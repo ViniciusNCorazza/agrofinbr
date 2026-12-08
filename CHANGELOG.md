@@ -4,6 +4,7 @@
 
 - Add exact-cent crop cash components, seasonal debt/funding components with explicit disbursement choice and later-payment disclosure, and strict idempotent column-group replacement.
 - Add CLI CSV composition commands and integration tests.
+- Connect crop and seasonal loan tools to cashflow with explicit local CSV exports, selective replacement preview/confirmation and end-to-end browser reconciliation.
 
 
 ## 0.14.0 (published 2026-12-08)

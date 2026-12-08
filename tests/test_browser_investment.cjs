@@ -52,3 +52,10 @@ assert.throws(()=>seasonalCredit(100,10,1,2,1));
 assert.throws(()=>seasonalCredit(100,10,1,12,120));
 assert.match(seasonalCsv(seasonal),/12;12;120000;/);
 console.log("Seasonal credit reference:",JSON.stringify({seasonal,monthly}));
+
+const cash=context.module.exports.creditCash(seasonal,1,"include");
+assert.equal(cash.rows[0].funding,12000000n);
+assert.equal(cash.rows[11].debt,5200000n);
+assert.equal(cash.count,2);assert.equal(cash.later,9200000n);
+assert.equal(context.module.exports.creditCash(seasonal,1,"exclude").rows[0].funding,0n);
+assert.throws(()=>context.module.exports.creditCash(seasonal,1,""));

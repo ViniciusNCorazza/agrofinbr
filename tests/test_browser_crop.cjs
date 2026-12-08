@@ -23,3 +23,12 @@ assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-act
 assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Crop season: quick and detailed inputs, no double counting, downside, zero yield, exact coverage and CSP passed.");
 console.log("Crop reference:",JSON.stringify(r,(_,v)=>v&&typeof v==="object"&&"n" in v&&"d" in v?number(v):v));
+
+const {cropCash,cropCashCsv,referenceCents}=ctx.module.exports;
+const component=cropCash("1000,01","100.01",6,1,3);
+assert.deepEqual(Array.from(component.slice(0,3),x=>x.operating),[3334n,3334n,3333n]);
+assert.equal(component[5].receipts,100001n);
+assert.match(cropCashCsv(component),/6;1000,01;0,00;0,00;0,00;0,00;0,00/);
+assert.equal(referenceCents(r.base.total_revenue),"900000.00");
+assert.throws(()=>cropCash("1.001","10",6,1,5));
+assert.throws(()=>cropCash("1","10",6,5,1));

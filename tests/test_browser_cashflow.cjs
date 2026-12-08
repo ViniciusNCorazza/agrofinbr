@@ -45,3 +45,10 @@ assert.throws(()=>parseBudgetCsv("x".repeat(32769)));
 assert.throws(()=>budgetCsv(months.map(m=>({...m,receipts:.001}))));
 near(stress(parsed,3000,1000,-20,15)[0].closing,9000);
 console.log("Local budget CSV: two dialects, roundtrip, invalid cells, strict schema and no formula evaluation passed.");
+
+const merge=context.module.exports.replaceColumns;
+const component=parsed.map((m,i)=>({receipts:i===5?900000:0,operating:i<5?100000:0,taxes:0,capital:0,debt:0,funding:0}));
+const replaced=merge(parsed,component,"crop");
+assert.equal(JSON.stringify(merge(replaced,component,"crop")),JSON.stringify(replaced));
+assert.equal(replaced[5].receipts,900000);assert.equal(replaced[0].debt,500);
+assert.throws(()=>merge(parsed,parsed,"crop"));

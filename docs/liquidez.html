@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cszIR4t8Cf35b41ClpmsjL8WMOtzmA2y00orsgfd5pY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
-:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:26px 20px 46px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.muted,footer{color:var(--muted);font-size:.9rem}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{font:inherit;border:1px solid #91a99a;border-radius:7px;padding:8px;width:100%;background:white;color:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}thead{background:#edf3ed}th:first-child{text-align:left}#month-inputs input{min-width:110px;max-width:170px}button{background:var(--accent);color:white;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.error{color:var(--loss);font-weight:600;min-height:1.5em}.chartrow{display:grid;grid-template-columns:40px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}.bar{position:absolute;top:2px;bottom:2px;background:#236b45;border-radius:2px}.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}.value{font-size:.8rem;display:block;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{gap:6px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0URblhq9C1m5aueyNm/NNNNl+vtsowgcPPJcfHccqH4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:26px 20px 46px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.muted,footer{color:var(--muted);font-size:.9rem}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input,select{font:inherit;border:1px solid #91a99a;border-radius:7px;padding:8px;width:100%;background:white;color:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}thead{background:#edf3ed}th:first-child{text-align:left}#month-inputs input{min-width:110px;max-width:170px}button{background:var(--accent);color:white;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.error{color:var(--loss);font-weight:600;min-height:1.5em}.chartrow{display:grid;grid-template-columns:40px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}.bar{position:absolute;top:2px;bottom:2px;background:#236b45;border-radius:2px}.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}.value{font-size:.8rem;display:block;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{gap:6px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
 </style></head><body><main>
 <nav aria-label="Ferramentas"><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a> · <a href="risco.html">Risco Monte Carlo</a> · <a href="painel.html">Painel agrofinanceiro</a></nav>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Liquidez sazonal e capacidade de pagamento</h1><p>Descubra quando a atividade pode precisar de caixa, mesmo se o resultado anual for suficiente para cobrir a dívida. Compare os cenários base e de estresse sem enviar os valores digitados a um servidor.</p></header>
 <noscript><p>Ative JavaScript local para usar o simulador.</p></noscript>
-<section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Importar ou salvar orçamento (CSV)</h2><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Somente os 12 meses são substituídos; caixa inicial, reserva e choques continuam como estão. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
+<section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Integrar safra e crédito ou importar orçamento (CSV)</h2><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Escolha quais colunas substituir; caixa inicial, reserva e choques continuam como estão. Para começar um orçamento novo, importe o CSV de caixa da safra como orçamento inteiro e depois o CSV de crédito como somente crédito. Para preservar lançamentos existentes, use os modos parciais. Os componentes representam o total das colunas escolhidas, não valores a somar. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="field"><label for="import-scope">Quais colunas substituir?</label><select id="import-scope"><option value="all">Orçamento inteiro (12 meses)</option><option value="crop">Somente safra: recebimentos e despesas operacionais</option><option value="credit">Somente crédito: dívidas e financiamentos/aportes</option></select></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><div id="merge-preview" hidden><h3>Conferir substituição</h3><p id="merge-totals" class="muted"></p><div class="scroll"><table><thead><tr><th>Mês</th><th id="merge-first-label">Primeira coluna</th><th id="merge-second-label">Segunda coluna</th></tr></thead><tbody id="merge-rows"></tbody></table></div><div class="actions"><button type="button" id="apply-component" disabled>Confirmar substituição destas colunas</button><button type="button" id="cancel-component" class="secondary">Cancelar</button></div></div><p class="muted"><a href="safra.html#safra-caixa">Preparar caixa da safra</a> · <a href="investimentos.html#credito-sazonal">Preparar crédito sazonal</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/integration.md">Como combinar os arquivos</a></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
 <form class="panel" id="budget"><h2>1. Premissas e orçamento de 12 meses</h2><p class="muted">Valores em reais, regime de caixa. O mês 1 pode ser qualquer mês do ano. Informe somente valores não negativos. O exemplo inicial é fictício.</p>
 <div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input type="number" id="opening" min="0" max="1000000000000" step="any" required value="3000"></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input type="number" id="reserve" min="0" max="1000000000000" step="any" required value="1000"></div><div class="field"><label for="receiptShock">Choque de recebimentos (%)</label><input type="number" id="receiptShock" min="-100" max="1000" step="any" required value="-20"></div><div class="field"><label for="costShock">Choque de custos operacionais (%)</label><input type="number" id="costShock" min="-100" max="1000" step="any" required value="15"></div></div>
 <div class="scroll"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
@@ -78,17 +78,25 @@ function budgetCsv(months,d=";"){
  })].join(d));
  return "\uFEFF"+[budgetColumns.join(d),...rows].join("\r\n")+"\r\n";
 }
+const componentScopes={crop:["receipts","operating"],credit:["debt","funding"]};
+function replaceColumns(base,component,scope){
+ const selected=componentScopes[scope];if(!selected||!Array.isArray(base)||!Array.isArray(component)||base.length!==12||component.length!==12)throw new RangeError("Escopo ou orçamento inválido.");
+ budgetCsv(base);budgetCsv(component);
+ if(component.some(m=>fields.some(k=>!selected.includes(k)&&m[k]!==0)))throw new RangeError("O arquivo possui valores fora das colunas escolhidas. Confira o tipo do componente.");
+ return base.map((m,i)=>({...m,...Object.fromEntries(selected.map(k=>[k,component[i][k]]))}));
+}
 function budgetTemplate(){return budgetCsv(Array.from({length:12},(_,i)=>({receipts:i===5?24000:0,operating:1000,taxes:0,capital:0,debt:500,funding:0})));}
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
  const names=["Recebimentos","Custos operacionais","Impostos e retiradas","Investimentos pagos","Dívidas (principal + juros)","Financiamentos e aportes"];
- const inputs=[];let result=null,revision=0,importing=false;
+ const inputs=[];let result=null,revision=0,importing=false,pendingComponent=null;
  for(let i=1;i<=12;i++){
   const row=el("tr"),title=el("th",i);title.scope="row";row.append(title);
   const defaults=[i===6?24000:0,1000,0,0,500,0];
   const line={};fields.forEach((k,j)=>{const cell=el("td"),input=el("input");input.type="number";input.step="any";input.min="0";input.max="1000000000000";input.required=true;input.defaultValue=String(defaults[j]);input.setAttribute("aria-label","Mês "+i+": "+names[j]);cell.append(input);row.append(cell);line[k]=input;});inputs.push(line);get("month-inputs").append(row);
  }
+ function clearPreview(){pendingComponent=null;get("merge-preview").hidden=true;get("apply-component").disabled=true;get("merge-rows").replaceChildren();get("merge-totals").textContent="";}
  function render(){
   const table=get("summary"),chart=get("chart"),details=get("detail");table.replaceChildren();chart.replaceChildren();details.replaceChildren();get("cash-answer").replaceChildren();result=null;get("download").disabled=true;
   try{
@@ -112,8 +120,8 @@ if(typeof document!=="undefined"){
   }catch(e){get("error").textContent=e.message;}
  }
  get("budget").addEventListener("submit",e=>{e.preventDefault();render();});
- get("budget").addEventListener("reset",()=>{revision++;setTimeout(render,0);});
- get("budget").addEventListener("input",()=>{revision++;result=null;get("download").disabled=true;for(const id of ["summary","chart","detail","cash-answer"])get(id).replaceChildren();get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
+ get("budget").addEventListener("reset",()=>{revision++;clearPreview();setTimeout(render,0);});
+ get("budget").addEventListener("input",()=>{revision++;clearPreview();result=null;get("download").disabled=true;for(const id of ["summary","chart","detail","cash-answer"])get(id).replaceChildren();get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
  function saveCsv(text,name){const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  get("download").addEventListener("click",()=>{if(result)saveCsv(toCsv(result),"agrofinbr-liquidez.csv");});
  get("template-budget").addEventListener("click",()=>saveCsv(budgetTemplate(),"agrofinbr-modelo-orcamento.csv"));
@@ -122,24 +130,43 @@ if(typeof document!=="undefined"){
    saveCsv(budgetCsv(data),"agrofinbr-orcamento.csv");get("import-status").textContent="Orçamento preparado para salvar localmente.";
   }catch(e){get("import-status").textContent="Confira os valores mensais: o orçamento exige números não negativos com até duas casas decimais.";}
  });
+ function updateScope(){revision++;clearPreview();get("import-budget").textContent=get("import-scope").value==="all"?"Importar e substituir 12 meses":"Ler componente e conferir";}
+ get("import-scope").addEventListener("change",updateScope);
+ get("budget-file").addEventListener("change",()=>{revision++;clearPreview();});
+ get("cancel-component").addEventListener("click",()=>{clearPreview();get("import-status").textContent="Substituição cancelada. Orçamento mantido.";});
+ get("apply-component").addEventListener("click",()=>{
+  const p=pendingComponent;if(!p||p.revision!==revision){clearPreview();get("import-status").textContent="Premissas alteradas. Importe novamente.";return;}
+  p.data.forEach((m,i)=>p.fields.forEach(k=>{inputs[i][k].value=String(m[k]);}));
+  revision++;clearPreview();render();get("import-status").textContent="Colunas selecionadas substituídas; as demais foram mantidas. Confira os valores e os cenários.";
+ });
  get("import-budget").addEventListener("click",async()=>{
   if(importing)return;
   const file=get("budget-file").files[0];
   if(!file){get("import-status").textContent="Selecione um arquivo CSV.";return;}
   if(file.size>budgetMaxBytes){get("import-status").textContent="O arquivo excede 32 KiB.";return;}
-  const started=revision;importing=true;get("import-budget").disabled=true;get("budget-file").disabled=true;
+  clearPreview();const started=revision,scope=get("import-scope").value;importing=true;get("import-budget").disabled=true;get("budget-file").disabled=true;
   try{
    let contents;
    try{contents=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}
    catch(e){throw new RangeError("Não foi possível ler um CSV UTF-8 válido.");}
    const data=parseBudgetCsv(contents);
    if(started!==revision)throw new RangeError("O orçamento foi editado durante a leitura. Importe novamente para confirmar a substituição.");
-   data.forEach((m,i)=>fields.forEach(k=>{inputs[i][k].value=String(m[k]);}));
-   revision++;render();get("import-status").textContent="Orçamento de 12 meses importado. Confira os totais e os cenários.";
+   if(scope==="all"){
+    data.forEach((m,i)=>fields.forEach(k=>{inputs[i][k].value=String(m[k]);}));
+    revision++;render();get("import-status").textContent="Orçamento de 12 meses importado. Confira os totais e os cenários.";
+   }else{
+    const current=inputs.map(m=>Object.fromEntries(fields.map(k=>[k,csvAmount(m[k].value,",")])));
+    const merged=replaceColumns(current,data,scope),selected=componentScopes[scope];
+    const label=k=>names[fields.indexOf(k)],total=(rows,k)=>rows.reduce((a,x)=>a+x[k],0);
+    get("merge-first-label").textContent=label(selected[0]);get("merge-second-label").textContent=label(selected[1]);
+    get("merge-totals").textContent=selected.map(k=>label(k)+": "+money.format(total(current,k))+" → "+money.format(total(merged,k))).join(" | ")+". Estas colunas serão substituídas, não somadas. As demais não mudam.";
+    for(const [i,m] of merged.entries()){const tr=el("tr"),th=el("th",i+1);th.scope="row";tr.append(th,...selected.map(k=>el("td",money.format(m[k]))));get("merge-rows").append(tr);}
+    pendingComponent={data:merged,fields:selected,revision};get("merge-preview").hidden=false;get("apply-component").disabled=false;get("import-status").textContent="Componente lido. Nenhum valor alterado até confirmar.";
+   }
   }catch(e){get("import-status").textContent=e instanceof RangeError?e.message:"Não foi possível importar o arquivo.";}
   finally{importing=false;get("import-budget").disabled=false;get("budget-file").disabled=false;get("budget-file").value="";}
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate};
+if(typeof module!=="undefined")module.exports={calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate,replaceColumns};
 </script></body></html>

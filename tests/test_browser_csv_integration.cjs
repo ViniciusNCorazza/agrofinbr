@@ -341,6 +341,52 @@ async function main() {
     await editField("#efficiency","50");
     assert.match(await evalJS("document.getElementById('machine-status').textContent"),/168,00/);
     console.log("Chromium practical workflows: seasonal grace, detailed dairy independence, gain denominator and hectare quote conversion passed.");
+
+    // End-to-end local workflow: crop -> credit -> cash, preview and repeat.
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/safra.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('suggest-cash') && !document.getElementById('suggest-cash').disabled"),"crop cash reference");
+    await evalJS("document.getElementById('suggest-cash').click();true");
+    assert.equal(await evalJS("document.getElementById('cash-receipts').value"),"900000.00");
+    assert.equal(await evalJS("document.getElementById('cash-costs').value"),"500000.00");
+    await evalJS("document.getElementById('crop-cash-form').requestSubmit();document.getElementById('download-cash').click();true");
+    const cropCashPath=path.join(downloads,"agrofinbr-safra-caixa.csv");
+    const cropCash=await waitFor(async()=>{try{return await fs.readFile(cropCashPath,"utf8");}catch(e){return null;}},"crop cash export");
+    assert.match(cropCash,/6;900000,00;0,00;0,00;0,00;0,00;0,00/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('disbursement') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"credit cash initialization");
+    await editField("#disbursement","include");
+    await evalJS("document.getElementById('seasonal').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('seasonal-result').textContent"),/92\.000,00/);
+    await evalJS("[...document.querySelectorAll('#seasonal-result button')].find(x=>x.textContent.includes('crédito para o caixa')).click();true");
+    const creditCashPath=path.join(downloads,"agrofinbr-credito-caixa.csv");
+    const creditCash=await waitFor(async()=>{try{return await fs.readFile(creditCashPath,"utf8");}catch(e){return null;}},"credit cash export");
+    assert.match(creditCash,/12;0,00;0,00;0,00;0,00;52000,00;0,00/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('import-scope') && document.querySelectorAll('#month-inputs tr').length===12"),"integrated cash initialization");
+    await editField("#opening","100000");
+    await selectFile(cropCashPath);
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[5].querySelector('input').value"),"900000");
+    await editField("#import-scope","credit");
+    // editField emits input; dispatch the native select change as well.
+    await evalJS("document.getElementById('import-scope').dispatchEvent(new Event('change',{bubbles:true}));true");
+    await selectFile(creditCashPath);
+    assert.equal(await evalJS("document.getElementById('merge-preview').hidden"),false);
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[11].querySelectorAll('input')[4].value"),"0");
+    await evalJS("document.getElementById('apply-component').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[11].querySelectorAll('input')[4].value"),"52000");
+    assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/280\.000,00/);
+    assert.match(await evalJS("document.getElementById('summary').textContent"),/568\.000,00/);
+    await selectFile(creditCashPath);await evalJS("document.getElementById('apply-component').click();true");
+    assert.match(await evalJS("document.getElementById('summary').textContent"),/568\.000,00/);
+    await selectFile(cropCashPath);
+    assert.match(await evalJS("document.getElementById('import-status').textContent"),/fora das colunas/);
+    assert.equal(await evalJS("document.getElementById('apply-component').disabled"),true);
+    const mergedPython=spawnSync("python",["-m","agrofinbr","merge-budget",cropCashPath,creditCashPath,"credit"],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(mergedPython.status,0);
+    const mergedPath=path.join(dir,"synthetic-integrated.csv");await fs.writeFile(mergedPath,mergedPython.stdout);
+    const expectedPython=spawnSync("python",["-c","from agrofinbr import cash_liquidity,read_budget_csv; import sys; r=cash_liquidity(read_budget_csv(sys.argv[1]),100000); print(r.closing_cash,r.minimum_cash)",mergedPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(expectedPython.status,0);assert.match(expectedPython.stdout,/568000(?:\.00)? -280000(?:\.00)?/);
+    console.log("Chromium integrated cash: crop and seasonal credit exports, preview, idempotent replacement, wrong-scope rejection and Python reconciliation passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
