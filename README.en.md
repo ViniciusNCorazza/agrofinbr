@@ -161,3 +161,5 @@ not calibrated risk forecasts or legal inheritance calculations.
 ## Multi-case farm study (development)
 
 Combine up to four existing cash projects and optional, separately scoped risk and patrimonial assumptions. Export a local comparison report for producers or analysts. [File format and commands](docs/study.md).
+
+The multi-case study also has a local browser comparison page, with no Python installation required: [Compare scenarios](https://viniciusncorazza.github.io/agrofinbr/comparar.html). A voluntary pilot protocol prioritizes core cost, cash and credit tasks; no external participant results are claimed.

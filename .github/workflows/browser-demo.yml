@@ -11,6 +11,11 @@ on:
       - 'docs/projeto.html'
       - 'docs/decisoes.html'
       - 'docs/continuidade.html'
+      - 'docs/comparar.html'
+      - 'src/agrofinbr/study.py'
+      - 'scripts/sync_study_browser.cjs'
+      - 'tests/test_browser_study.cjs'
+      - 'scripts/check_study_parity.py'
       - 'src/agrofinbr/succession.py'
       - 'src/agrofinbr/portfolio.py'
       - 'tests/test_browser_continuity.cjs'
@@ -72,6 +77,11 @@ on:
       - 'docs/projeto.html'
       - 'docs/decisoes.html'
       - 'docs/continuidade.html'
+      - 'docs/comparar.html'
+      - 'src/agrofinbr/study.py'
+      - 'scripts/sync_study_browser.cjs'
+      - 'tests/test_browser_study.cjs'
+      - 'scripts/check_study_parity.py'
       - 'src/agrofinbr/succession.py'
       - 'src/agrofinbr/portfolio.py'
       - 'tests/test_browser_continuity.cjs'
@@ -136,6 +146,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - run: node scripts/sync_study_browser.cjs
+      - run: node tests/test_browser_study.cjs
       - run: node tests/test_browser_continuity.cjs
       - run: node tests/test_browser_decision.cjs
       - run: node tests/test_browser_project.cjs
@@ -165,5 +177,6 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_project_parity.py
       - run: PYTHONPATH=src python scripts/check_decision_parity.py
       - run: PYTHONPATH=src python scripts/check_continuity_parity.py
+      - run: PYTHONPATH=src python scripts/check_study_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs

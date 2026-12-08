@@ -78,3 +78,5 @@ O estudo comparativo versionado reúne até quatro alternativas com períodos al
 ## Prioridade orientada a demanda (08/12/2026)
 
 Consulte [evidências de necessidade e critérios de validação](market-validation.md). Priorizar orçamento de safra/pecuária, liquidez sazonal, crédito, comparações simples e exportação. Manter Monte Carlo, sucessão e otimização como ferramentas avançadas experimentais; não ampliar esses módulos antes de avaliação com usuários. A comparação exibe premissas e evita diferenças de insuficiência sob reservas/choques distintos. Não confundir evidência setorial com adoção do projeto.
+
+A comparação multicenário passou a ter interface local com importação/exportação do esquema de estudo, cálculos reutilizados dos módulos existentes e síntese imprimível. O painel prioriza custos, caixa e crédito, deixando módulos especializados em modo avançado. [Piloto voluntário](pilot.md): avaliar tarefas centrais antes de investir em novos modelos. A validação externa permanece pendente.

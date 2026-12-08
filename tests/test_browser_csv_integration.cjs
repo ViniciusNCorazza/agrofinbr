@@ -556,9 +556,36 @@ async function main() {
     await evalJS("delete document.body.dataset.print;true");
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     console.log("Chromium continuity and portfolio: comma-decimal input, invalidation, limits, activity editing, reconciliation and print passed.");
+    // Compare the two fictional projects and save a compatible study without Python.
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/comparar.html")).href});
+    await waitFor(()=>evalJS("!document.getElementById('save-study').disabled"),"study initial comparison");
+    assert.match(await evalJS("document.getElementById('results').textContent"),/6\.000,00/);
+    await editField("#baseline","1");
+    await evalJS("document.getElementById('baseline').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.equal(await evalJS("document.getElementById('save-study').disabled"),true);
+    await evalJS("document.getElementById('compare').click();true");
+    assert.match(await evalJS("document.getElementById('results').textContent"),/referência: alternativa/);
+    await evalJS("document.getElementById('save-study').click();true");
+    const savedStudy=path.join(downloads,"agrofinbr-estudo.json");
+    const studyData=await waitFor(async()=>{try{return JSON.parse(await fs.readFile(savedStudy,"utf8"));}catch(e){return null;}},"study download");
+    assert.equal(studyData[1],"alternativa");
+    const studyValidation=spawnSync("python",["-c","from agrofinbr import read_study,analyze_study; import sys; analyze_study(read_study(sys.argv[1]))",savedStudy],{cwd:path.join(__dirname,".."),env:{...process.env,PYTHONPATH:path.join(__dirname,"../src")},encoding:"utf8"});
+    assert.equal(studyValidation.status,0,studyValidation.stderr);
+    await evalJS("document.getElementById('add-case').click();true");
+    assert.equal(await evalJS("document.getElementById('save-study').disabled"),true);
+    await evalJS("document.getElementById('compare').click();true");
+    assert.equal(await evalJS("document.getElementById('save-study').disabled"),true);
+    await evalJS("document.getElementById('remove-case').click();document.getElementById('compare').click();true");
+    assert.equal(await evalJS("document.getElementById('save-study').disabled"),false);
+    await cdp.send("Emulation.setEmulatedMedia",{media:"print"});
+    assert.equal(await evalJS("getComputedStyle(document.getElementById('editor')).display"),"none");
+    assert.notEqual(await evalJS("getComputedStyle(document.getElementById('results')).display"),"none");
+    const studyPDF=await cdp.send("Page.printToPDF",{printBackground:false});
+    assert.ok(studyPDF.data.startsWith("JVBERi0"));
+    await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){

@@ -2,6 +2,9 @@
 
 ## 0.16.0 (development)
 
+- Add a local browser study comparison, confirmed JSON imports/exports, baseline selection, printable summary and shared-model synchronization with Python parity tests.
+- Prioritize core cost, cash and credit tasks in navigation, with a proposed voluntary pilot and structured public feedback template. No external adoption or professional validation claimed.
+
 - Complete browser export of confirmed risk and settlement assumptions for local studies; test download and Python file acceptance.
 - Make scenario opening balances, reserves and shocks explicit; omit non-comparable shortfall deltas and report net cash flow differences excluding opening balances.
 - Document market evidence, core priorities and proposed user validation without claiming adoption or professional endorsement.

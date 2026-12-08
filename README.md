@@ -37,12 +37,18 @@ O núcleo do projeto é orçamento, custos, caixa e planejamento de crédito rur
 [Revisão de necessidade do setor e limites de validação](docs/market-validation.md).
 Os módulos especializados permanecem experimentais; ainda não há comprovação de adoção ou homologação externa.
 
+## Comece pelas tarefas centrais
+
+[Orçamento de safra](https://viniciusncorazza.github.io/agrofinbr/safra.html) · [Pecuária](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) · [Fluxo de caixa](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) · [Crédito sazonal](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal).
+
+Para ajudar a verificar utilidade e facilidade de uso, consulte o [piloto voluntário](docs/pilot.md). A participação é opcional; não envie dados privados.
+
 ## Estudo comparativo de uma propriedade
 
 Reúna até quatro alternativas de caixa com premissas opcionais de risco conjunto
 e continuidade patrimonial, em um arquivo local versionado. Compare exercícios
 e gere relatórios para produtor ou analista, sem inferir aprovação de crédito.
-[Formato, comandos e exemplos](docs/study.md).
+[Comparar no navegador](https://viniciusncorazza.github.io/agrofinbr/comparar.html) · [Formato, comandos e exemplos](docs/study.md).
 
 ## Risco conjunto e continuidade patrimonial
 

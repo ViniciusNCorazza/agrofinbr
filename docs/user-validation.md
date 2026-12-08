@@ -81,3 +81,5 @@ Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](h
 ## Validação orientada a necessidade (proposta)
 
 Antes de ampliar o produto, convidar voluntariamente 5 produtores, 5 técnicos/consultores e 5 profissionais de crédito para executar tarefas fictícias, registrar tempo aproximado, conclusão sem ajuda, erros de interpretação, método atual e frequência declarada de uso. Critérios exploratórios: pelo menos 4 de 5 no público-alvo resolvem a tarefa corretamente sem ajuda; pelo menos 3 de 5 relatam uma necessidade recorrente concreta e interesse em repetir o uso. Não são inferências estatísticas. Para sucessão, testar apenas com participantes que já tenham a necessidade; para risco, verificar entendimento de probabilidades condicionais. Não coletar dados pessoais. Nenhum resultado foi obtido ainda.
+
+O [piloto voluntário](pilot.md) prioriza tarefas centrais e inclui perguntas não indutivas sobre frequência, método atual, compreensão e possibilidade de uso recorrente. Nenhum participante foi recrutado ou avaliado nesta rodada.

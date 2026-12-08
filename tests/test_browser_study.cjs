@@ -1,0 +1,24 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/comparar.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}}};
+vm.runInNewContext(script,ctx);const {compareStudy,validateStudy,example}=ctx.module.exports;
+const data=example(),r=compareStudy(data);
+assert.equal(r.periods[1].delta_net_cash_flow_vs_baseline,6000000000n);
+assert.equal(r.modules[0].settlement_reserve_shortfall,44500000n);
+assert.equal(r.modules[1].mean_operating_result,35000);
+const different=example(),p=different[2][1][1][1][0];p[1]="15000.00";p[2]="7000.00";p[3]="-30.00";different[2][1][2][3][0][5]="30000";
+const d=compareStudy(different);
+assert.equal(d.periods[1].delta_base_closing_vs_baseline,11000000000n);
+assert.equal(d.periods[1].delta_stress_shortfall_vs_baseline,null);
+assert.equal(d.modules[1].delta_settlement_shortfall_vs_baseline,null);
+const missing=example();missing[2][1][2]=[];assert.equal(compareStudy(missing).modules[1].mean_operating_result,null);
+const aligned=example();aligned[2][1][1][1][0][0]="2027-01";assert.throws(()=>validateStudy(aligned));
+const wrong=example();wrong[2][1][2][2][0]="50001";assert.throws(()=>validateStudy(wrong));
+const v1=example();v1[2][0][1][0]="agrofinbr-project-v1";v1[2][0][1][1][0][5][0].pop();
+assert.equal(compareStudy(v1).periods[0].base_closing_cash,r.periods[0].base_closing_cash);
+const uncertain=example();uncertain[2][0][2][2][4][0][1][0]=["800","1000","1200"];uncertain[2][0][2][2][4][0][1][1]=["90","120","150"];uncertain[2][0][2][2][4][0][2]="-0.3";uncertain[2][1][2][2][2]="1000";
+assert.equal(compareStudy(uncertain).modules[1].delta_below_target_vs_baseline,null);
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+function slim(x){return {baseline:x.baseline,periods:x.periods,modules:x.modules};}
+const cases=[data,different,missing,v1,uncertain].map(input=>[input,slim(compareStudy(input))]);
+console.log("Study parity: "+JSON.stringify(cases,(_,v)=>typeof v==="bigint"?v.toString():v));

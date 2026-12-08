@@ -1,0 +1,70 @@
+name: Teste voluntário de uma tarefa
+description: Relate uma tarefa fictícia, sua frequência e dificuldades. Não envie dados pessoais.
+title: "[Piloto] "
+body:
+  - type: markdown
+    attributes:
+      value: Este formulário é público e sua conta pode ser visível. Participação opcional. Não envie nomes, endereços, dados de clientes, credenciais ou arquivos reais.
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Perfil de uso
+      options:
+        - Produtor
+        - Consultor ou técnico
+        - Analista de crédito
+        - Estudante ou pesquisador
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: task
+    attributes:
+      label: Tarefa testada
+      options:
+        - Custos de safra
+        - Custos de pecuária
+        - Fluxo de caixa
+        - Crédito sazonal
+        - Comparação de cenários
+        - Outra tarefa
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Com que frequência você precisa resolver este problema?
+      options:
+        - Nunca
+        - Anualmente
+        - Por safra ou ciclo
+        - Mensalmente
+        - Semanalmente
+        - Diariamente
+    validations:
+      required: true
+  - type: dropdown
+    id: completion
+    attributes:
+      label: Resultado do teste fictício
+      options:
+        - Concluí sem ajuda e entendi o resultado
+        - Concluí com ajuda
+        - Não consegui concluir
+        - Não testei
+    validations:
+      required: true
+  - type: textarea
+    id: current_method
+    attributes:
+      label: Como você resolve esta tarefa hoje e o que mais dificulta?
+      description: Resposta genérica, sem dados reais ou pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: O que faria você utilizar a ferramenta novamente?
+      description: Aponte eventual erro de cálculo, unidade, entendimento ou etapa que faltou, usando dados fictícios.
+    validations:
+      required: true
