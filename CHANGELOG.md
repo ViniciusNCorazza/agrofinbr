@@ -6,7 +6,7 @@
 - Validate dimensions, source units, missing values and geographic codes; expose raw observations, query provenance and derived economic indicators.
 - Add regional CLI, documentation and mocked/live source checks.
 - Add local regional CSV and script-free HTML reports with provenance, source-text escaping and regression tests.
-- Add integrated browser dashboard, fixed official regional examples, validated local JSON import and descriptive crop yield comparison.
+- Add integrated browser dashboard, fixed official regional examples, validated local JSON import and descriptive crop yield comparison, with real-browser interaction checks using synthetic Python CLI output.
 
 ## 0.8.0 (published 2026-12-08)
 

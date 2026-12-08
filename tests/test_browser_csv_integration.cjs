@@ -135,6 +135,50 @@ async function main() {
     }, "CSV download");
     assert.equal(saved, valid);
     console.log("Chromium CSV integration: valid import, invalid import preserves data, parameters unchanged, local download matches input.");
+
+    // Generate a synthetic report using the actual Python CLI and serializer.
+    // Only a mocked SIDRA response is used; this test does not call public APIs.
+    const python = spawnSync("python", ["-c", [
+      "from unittest.mock import patch",
+      "from decimal import Decimal",
+      "from agrofinbr import SidraRow",
+      "from agrofinbr.cli import main",
+      "rows = [SidraRow(Decimal(n), str(n), 'Cabeças', {'D1C':'31','D1N':'Exemplo <img src=x>','D2C':'105','D3C':str(y),'D4C':'2670'}, {}) for y,n in [(2023,100),(2024,120)]]",
+      "with patch('agrofinbr.regional.sidra', return_value=rows):",
+      "    raise SystemExit(main(['regional','cattle','31','2024']))"
+    ].join("\n")], {encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(python.status,0,"Python regional export failed");
+    const reportPath=path.join(dir,"synthetic-regional.json"),badReportPath=path.join(dir,"synthetic-inconsistent.json");
+    await fs.writeFile(reportPath,python.stdout);
+    const badReport=JSON.parse(python.stdout);badReport.indicators[0].current_value="999";
+    await fs.writeFile(badReportPath,JSON.stringify(badReport));
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/painel.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('regional-values') && document.querySelectorAll('#regional-values tr').length===6"),"dashboard initialization");
+    assert.match(await evalJS("document.getElementById('region-title').textContent"),/Soja/);
+    await evalJS("document.getElementById('production').value='350000';document.getElementById('area').value='100';document.getElementById('yield-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('yield-result').textContent"),/3\.500 kg\/ha/);
+    const importReport=async filename=>{
+      const root=await cdp.send("DOM.getDocument");
+      const node=await cdp.send("DOM.querySelector",{nodeId:root.root.nodeId,selector:"#report-file"});
+      assert.ok(node.nodeId);
+      await cdp.send("DOM.setFileInputFiles",{nodeId:node.nodeId,files:[filename]});
+      await evalJS("document.getElementById('load-report').click();true");
+      await waitFor(()=>evalJS("!document.getElementById('load-report').disabled"),"regional import");
+    };
+    await importReport(reportPath);
+    assert.match(await evalJS("document.getElementById('import-status').textContent"),/importado/);
+    assert.match(await evalJS("document.getElementById('region-title').textContent"),/Exemplo <img src=x>/);
+    assert.equal(await evalJS("document.getElementById('region-title').querySelectorAll('img').length"),0);
+    assert.match(await evalJS("document.getElementById('regional-values').textContent"),/120/);
+    assert.equal(await evalJS("document.getElementById('yield-section').hidden"),true);
+    await importReport(badReportPath);
+    assert.match(await evalJS("document.getElementById('import-status').textContent"),/inconsistente/);
+    assert.match(await evalJS("document.getElementById('region-title').textContent"),/Exemplo/);
+    await evalJS("document.getElementById('restore').click();true");
+    assert.match(await evalJS("document.getElementById('region-title').textContent"),/Soja/);
+    assert.equal(await evalJS("document.getElementById('yield-section').hidden"),false);
+    console.log("Chromium dashboard integration: Python JSON import, inconsistent report rejected, text escaped, yield comparison and restore passed.");
+
   } finally {
     if (cdp) cdp.close();
     if (browser && browser.exitCode === null) {
