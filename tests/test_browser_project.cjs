@@ -39,3 +39,27 @@ for(const bad of ["1.00\n","1.00\r","-1.00","1000000000001.00",null,false]){
 assert.equal(formatMicro(132999999999998680000n),"R$ 132.999.999.999.998,68");
 assert.equal(formatMicro(-5000n),"-R$ 0,01");
 assert.equal(formatMicro(-4999n),"R$ 0,00");
+
+
+// A deterministic, independently generated suite: 64 cases with several
+// components, both schema versions, decimal shocks and varied cash timing.
+let seed=0xabc12345;
+const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};
+const centsText=ctx.module.exports.textCents;
+const cases=[];
+for(let i=0;i<64;i++){
+ const modern=i%2===0,version=modern?"agrofinbr-project-v2":"agrofinbr-project-v1";
+ const components=Array.from({length:1+i%5},(_,j)=>{
+  const scope=["activity","credit","other","general"][j%4];
+  const allowed={activity:[0,1],credit:[4,5],other:[2,3],general:[0,1,2,3,4,5]}[scope];
+  const rows=Array.from({length:12},(_,m)=>Array.from({length:6},(_,k)=>centsText(allowed.includes(k)&&(rng()%4!==0)?BigInt(rng()%10000001):0n)));
+  const part=["parte_"+j,scope,rows];
+  if(modern)part.push(["credit","general"].includes(scope)&&j%2===1?centsText(BigInt(rng()%1000000)):"");
+  return part;
+ });
+ const project=[version,[["2026-07",centsText(BigInt(rng()%10000001)),centsText(BigInt(rng()%5000001)),centsText(BigInt(rng()%110001)-10000n),centsText(BigInt(rng()%110001)-10000n),components]],[]];
+ cases.push({p:project,r:analyze(project)});
+}
+const extreme=JSON.parse(JSON.stringify(legacy));extreme[1]=[["2026-12","1000000000000.00","0.01","1000.00","-100.00",[["fluxo","general",Array.from({length:12},()=>["999999999999.99","0.01","0.00","0.00","0.00","0.00"])]]]];
+cases.push({p:extreme,r:analyze(extreme)});
+console.log("Project cases:",JSON.stringify(cases,(_,v)=>typeof v==="bigint"?String(v):v));

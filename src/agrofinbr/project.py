@@ -154,7 +154,7 @@ def _component(row, schema):
         if any(v!=0 for i,v in enumerate(values) if i not in SCOPES[scope]):
             raise ValueError("Component contains amounts outside its scope.")
         out.append(CashMonth(*values))
-    tail=values[3] if schema==SCHEMA_V2 else ""
+    tail=row[3] if schema==SCHEMA_V2 else ""
     if not isinstance(tail,str):
         raise ValueError("Future debt service must be a decimal string or empty (unknown).")
     if tail and scope not in ("credit","general"):
