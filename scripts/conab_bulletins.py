@@ -150,7 +150,7 @@ def collect(all_reports=False):
         links.feed(read_url(url,2*1024*1024).decode("utf-8"))
     # Exact URLs already reviewed when the original sample was prepared.
     links.links.setdefault(28,ARCHIVE+"/desempenho_de_mercado28.pdf")
-    links.links.setdefault(40,ARCHIVE+"/desempenho_de_mercado40-2.pdf")
+    links.links[40]=ARCHIVE+"/desempenho_de_mercado40-2.pdf"
     result=defaultdict(dict)
     provenance=[]
     for n in (range(1,41) if all_reports else PICKS):
@@ -174,6 +174,8 @@ def collect(all_reports=False):
                 raise ValueError("Reference bulletin 28 mismatch.")
             if n==40 and (date!="2026-10-02" or values.get(("boi","MT","BRL/15kg"))!="329.33"
                           or values.get(("trigo","PR","BRL/sc60kg"))!="82.01"):
+                print("CONAB reference 40 diagnostic:",url,date,repr(values.get(("boi","MT","BRL/15kg"))),repr(values.get(("trigo","PR","BRL/sc60kg"))),flush=True)
+                print("CONAB reference 40 text:",repr(text.split("\f",1)[0][:6500]),flush=True)
                 raise ValueError("Reference bulletin 40 mismatch.")
             for key,v in values.items():
                 if date in result[key] and result[key][date]!=v:
