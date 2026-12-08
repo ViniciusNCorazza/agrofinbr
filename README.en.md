@@ -145,7 +145,7 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.15.0 was published to PyPI on 2026-12-08. Version 0.16.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.15.0 was published to PyPI on 2026-12-08. Version 0.17.0 is prepared for publication; check PyPI for the currently published version. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
 
 See [decision model methodology](docs/decision.md) for illustrative insurance, terminal price protection, user-provided feed budgets and comparable benchmarks; dated debt schedules are described in [project integration](docs/project.md).
 
@@ -164,4 +164,4 @@ Combine up to four existing cash projects and optional, separately scoped risk a
 
 The multi-case study also has a local browser comparison page, with no Python installation required: [Compare scenarios](https://viniciusncorazza.github.io/agrofinbr/comparar.html). A voluntary pilot protocol prioritizes core cost, cash and credit tasks; no external participant results are claimed.
 
-Market and cycles: [local dashboard](https://viniciusncorazza.github.io/agrofinbr/mercado.html) and [data provenance and methods](docs/market.md). Dated historical producer-price sample and explicit noncommercial optional CEPEA acquisition; no live public feed or automated price forecast.
+Market and cycles: [local dashboard](https://viniciusncorazza.github.io/agrofinbr/mercado.html) and [data provenance and methods](docs/market.md). 10,252 observations across 222 independently identified physical-price series, exact-date trade ratios, official crop progress and 118 IBGE cattle slaughter quarters, 388 IPCA index months, explicit optional local acquisition and confirmed calculator references. The DERAL local converter covers 38 monthly series and 12,345 observations. No live public feed or automated price forecast.

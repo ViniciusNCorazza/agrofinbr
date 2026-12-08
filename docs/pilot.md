@@ -67,3 +67,11 @@ Não remover a API atual sem aviso, nem interpretar intenção como adoção.
 Não preencha sem observações concretas. Verificar junto a especialistas
 os conceitos de custo, datas, unidades, crédito e interpretação antes
 de anunciar validação externa. Não utilizar dados privados no repositório.
+
+## Tarefas adicionais: mercado, histórico e ciclo (0.17)
+
+- Localize boi ou milho por praça e fonte, confirme unidade, período e data do último preço; explique por que não é uma cotação ao vivo.
+- Compare duas séries físicas compatíveis na mesma praça, informe o numerador/denominador e verifique se a relação de troca usa somente datas em comum.
+- Envie uma referência à calculadora, confira se o preço permanece inalterado antes de confirmar e se a produtividade, quantidades e custos permanecem inalterados após confirmação.
+- No ciclo bovino, diferencie participação de fêmeas no abate e participação no rebanho; explique por que a mudança trimestral e a móvel podem divergir.
+- Repita no celular e registre problemas de legibilidade e navegação sem dados reais. Não houve validação com participantes nesta etapa; são tarefas propostas.

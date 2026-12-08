@@ -35,3 +35,11 @@ class HistoryTests(unittest.TestCase):
                          ["agrofinbr-ipca-v1",[["2020-10","5000.1"]]])
         with self.assertRaises(ValueError):
             ipca_from_sidra([header,row,row],as_of="2020-12-01")
+
+    def test_deral_potato_units(self):
+        from agrofinbr.market_history import deral_partitions
+        data=deral_partitions("BATATA LISA",[["2023-06-30","80"],["2023-07-31","45"]])
+        self.assertEqual([(r[2],r[6]) for r in data],[("BRL/50kg",[["2023-06-30","80"]]),("BRL/25kg",[["2023-07-31","45"]])])
+        self.assertEqual(deral_partitions("CAFÉ EM COCO",[["2020-01-31","10"]])[0][2],"BRL/kg_renda")
+        for row in data:
+            self.assertEqual(summarize_market(["agrofinbr-market-v1",[row]],as_of="2026-12-08")[0].observations,1)

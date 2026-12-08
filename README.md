@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.16.0 em desenvolvimento; última versão publicada no PyPI: 0.15.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI para a última versão publicada) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
@@ -22,7 +22,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; recorte histórico Conab com 550 observações de 30 boletins, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; 10.252 observações de preços em 222 séries (550 de boletins Conab e 9.702 via Painel Commodities), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 ## Hedge agropecuário e comercialização
 
@@ -267,4 +267,4 @@ Mercado histórico (desenvolvimento): importação local normalizada CSV/JSON de
 
 [Atividades produtivas](https://viniciusncorazza.github.io/agrofinbr/atividades.html) e [Minha fazenda](https://viniciusncorazza.github.io/agrofinbr/projeto.html#farm-builder) (em desenvolvimento): escolha o produto ou crie uma estrutura de caixa, preenchendo valores antes de interpretar resultados.
 
-Histórico local (em revisão): consulte [o guia de geração de um HTML com DERAL e IPCA](docs/market.md). A revisão de boletins Conab não publica automaticamente candidatos; B3 continua dependente de acesso autorizado.
+Histórico local DERAL (12.345 observações em 38 séries mensais de 1995 a 2025): consulte [o guia de geração de um HTML com DERAL e IPCA](docs/market.md). A revisão de boletins Conab não publica automaticamente candidatos; B3 continua dependente de acesso autorizado.

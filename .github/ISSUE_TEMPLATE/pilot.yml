@@ -27,6 +27,10 @@ body:
         - Fluxo de caixa
         - Crédito sazonal
         - Comparação de cenários
+        - Histórico e seleção de preços
+        - Relação de troca e ciclo pecuário
+        - Referência de preço na calculadora
+        - Navegação no celular
         - Outra tarefa
     validations:
       required: true

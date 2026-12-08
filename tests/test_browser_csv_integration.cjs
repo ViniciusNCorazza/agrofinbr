@@ -595,7 +595,12 @@ async function main() {
     await evalJS("document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('hedge-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/36\.960,00/);
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
-    await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"market initial sample");
+    await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market initialized with expanded data");
+    assert.match(await evalJS("document.getElementById('meta').textContent"),/Painel Commodities/);
+    assert.match(await evalJS("document.getElementById('cattle-metrics').textContent"),/2026-Q2/);
+    await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
+    await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
+    assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
     assert.match(await evalJS("document.getElementById('coverage').textContent"),/30 observações/);
     assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);
@@ -603,6 +608,11 @@ async function main() {
     assert.match(await evalJS("document.getElementById('quote-source-link').href"),/desempenho_de_mercado40-2\.pdf$/);
     assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),30);
+    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
+    await evalJS("document.getElementById('real-mode').value='real';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
+    assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-10/);
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/329,33/);
+    await evalJS("document.getElementById('real-mode').value='nominal';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.getElementById('missing').hidden"),false);
     assert.equal(await evalJS("document.getElementById('price-report').hidden"),true);
@@ -613,6 +623,9 @@ async function main() {
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo"});
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
+    assert.equal(await evalJS("document.getElementById('crop-progress-link').hidden"),false);
+    assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,4%/);
+    assert.equal(await evalJS("document.getElementById('crop-progress-bar').value"),98.4);
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder"});
     await waitFor(()=>evalJS("document.getElementById('farm-count')?.textContent.includes('3 componente')"),"farm builder initialized");
     await evalJS("window.confirm=()=>true;document.getElementById('farm-build').click();true");
@@ -621,6 +634,25 @@ async function main() {
     assert.match(await evalJS("document.getElementById('components').textContent"),/leite/);
     assert.doesNotMatch(await evalJS("document.getElementById('components').textContent"),/safra_1/);
     assert.match(await evalJS("document.getElementById('empty-components').textContent"),/sem valores informados/);
+    // Market reference links carry only the nominal reference and do not apply
+    // any input until the user confirms on the destination page.
+    const refUrl=pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#boi";
+    await cdp.send("Page.navigate",{url:refUrl});
+    await waitFor(()=>evalJS("document.readyState==='complete' && document.getElementById('product')?.value==='boi' && !document.getElementById('reference-action')?.hidden"),"market reference link");
+    const quoteLink=await evalJS("document.getElementById('reference-link').href");
+    assert.match(quoteLink,/pecuaria\.html#ref=/);
+    const quoted=JSON.parse(decodeURIComponent(quoteLink.split("#ref=")[1]));
+    await cdp.send("Page.navigate",{url:quoteLink});
+    await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference')?.hidden && !document.getElementById('market-reference-apply')?.disabled"),"reference confirmation");
+    assert.equal(await evalJS("document.getElementById('beef-price').value"),"280");
+    await evalJS("document.getElementById('market-reference-apply').click();true");
+    assert.equal(Number(await evalJS("document.getElementById('beef-price').value")),Number(quoted[7]));
+    assert.equal(await evalJS("document.getElementById('beef-placed').value"),"100");
+    const cropLink=pathToFileURL(path.join(__dirname,"../docs/safra.html")).href+"#ref="+encodeURIComponent(JSON.stringify(["milho","MG","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","60"]));
+    await cdp.send("Page.navigate",{url:cropLink});
+    await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
+    await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
+    assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -639,7 +671,7 @@ async function main() {
         if(width===360)for(const href of audit.links){
           const [target,fragment]=href.split("#");
           const content=await fs.readFile(path.join(__dirname,"../docs",target||name),"utf8");
-          if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
+          if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
         }
       }
       console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow.");

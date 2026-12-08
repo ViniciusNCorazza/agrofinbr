@@ -17,7 +17,9 @@ on:
       - 'docs/mercado.html'
       - 'src/agrofinbr/market.py'
       - 'src/agrofinbr/market_history.py'
+      - 'src/agrofinbr/market_intelligence.py'
       - 'tests/test_browser_market.cjs'
+      - 'tests/test_market_reference.cjs'
       - 'scripts/check_market_parity.py'
       - 'src/agrofinbr/hedge.py'
       - 'tests/test_browser_hedge.cjs'
@@ -93,7 +95,9 @@ on:
       - 'docs/mercado.html'
       - 'src/agrofinbr/market.py'
       - 'src/agrofinbr/market_history.py'
+      - 'src/agrofinbr/market_intelligence.py'
       - 'tests/test_browser_market.cjs'
+      - 'tests/test_market_reference.cjs'
       - 'scripts/check_market_parity.py'
       - 'src/agrofinbr/hedge.py'
       - 'tests/test_browser_hedge.cjs'
@@ -170,6 +174,7 @@ jobs:
       - run: node tests/test_browser_study.cjs
       - run: node tests/test_browser_hedge.cjs
       - run: node tests/test_browser_market.cjs
+      - run: node tests/test_market_reference.cjs
       - run: node tests/test_browser_continuity.cjs
       - run: node tests/test_browser_decision.cjs
       - run: node tests/test_browser_project.cjs

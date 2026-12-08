@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
-const {summarize,parse,freshness,windowed,SNAPSHOT,REPORTS,CATALOG}=ctx.module.exports;
+const {summarize,parse,freshness,windowed,SNAPSHOT,REPORTS,SUPPLEMENTAL,SUPPLEMENTAL_META,SLAUGHTER,cattleIndicators,ratioPoints,CATALOG}=ctx.module.exports;
 const data=summarize(SNAPSHOT,"2026-12-08"),boi=data.find(x=>x.product==="boi");
 assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,30);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,5);assert.equal(data.length,19);
 assert.equal(data.reduce((sum,s)=>sum+s.observations,0),550);
@@ -34,3 +34,22 @@ assert.ok(Math.abs(seasonality(pts)[0].index-100/6.5)<1e-10);
 assert.equal(parseIPCA('["agrofinbr-ipca-v1",[["2026-10","7000"]]]',"2026-12-08").size,1);
 assert.throws(()=>parseIPCA('["agrofinbr-ipca-v1",[["2026-12","7000"]]]',"2026-12-08"));
 console.log("History: B3 maturity separation, CSV import, merge conflicts, seasonal index and IPCA validation passed.");
+
+const extra=summarize(SUPPLEMENTAL,"2026-12-08");
+assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),9702);
+assert.equal(SUPPLEMENTAL_META.length,15);assert.ok(!extra.some(s=>s.product==="milho"&&s.market==="MT"));assert.ok(!extra.some(s=>s.product==="arroz"&&s.market==="RS"));
+assert.ok(extra.every(s=>s.source==="conab_painel"&&s.points.every(p=>new Date(p.time).getUTCDay()===1)));
+const corn=data.find(s=>s.product==="milho"&&s.market==="MT");
+const ratio=ratioPoints(boi,corn);assert.equal(ratio.length,30);assert.ok(Math.abs(ratio.at(-1).value-329.33/49.87)<1e-12);
+assert.throws(()=>ratioPoints(boi,extra.find(s=>s.product==="milho"&&s.market==="PR")));
+const cattle=cattleIndicators(SLAUGHTER,"2026-12-08");assert.equal(cattle.length,118);assert.equal(cattle.at(-1).quarter,"2026-Q2");assert.equal(cattle.at(-1).total,10721343);assert.ok(Math.abs(cattle.at(-1).share_pct-49.044583313862825)<1e-10);assert.ok(Math.abs(cattle.at(-1).rolling_yoy_share_pp-1.463647441540409)<1e-10);
+const badCattle=JSON.parse(JSON.stringify(SLAUGHTER));badCattle[1].push(badCattle[1][0]);assert.throws(()=>cattleIndicators(badCattle,"2026-12-08"));
+console.log("Expanded source data, exact-date ratio and IBGE historical indicators passed.");
+
+const {cropProgress}=ctx.module.exports;
+assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
+assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;2023-07-31;45\n","2026-12-08")[0].unit,"BRL/25kg");
+
+const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
+const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
+const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);

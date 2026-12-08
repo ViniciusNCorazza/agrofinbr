@@ -77,7 +77,7 @@ nesta revisão. Não redistribua automaticamente dados CEPEA pelo site.
 
 ## Formato de importação
 
-O JSON utiliza somente arrays e strings, máximo 2 MiB, 80 séries e 10 mil
+O JSON utiliza somente arrays e strings, máximo 2 MiB, 400 séries e 30 mil
 observações no total. Preço positivo, ponto decimal, até seis casas; data
 AAAA-MM-DD a partir de 1990 e não futura. Exemplo **fictício**, não cotação:
 
@@ -142,7 +142,7 @@ Conab é a referência física prioritária (consulta desde 2014, janela de quat
 
 A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não presume que todo produto tem 31 anos. Não redistribuímos o arquivo original. A data de uma média mensal DERAL é o fim do mês. Preço zero/ausente não é observado. Dados de terceiros não integram licença MIT.
 
-Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 80 séries e 10 mil observações no conjunto carregado; divida por atividade.
+Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 400 séries e 30 mil observações no conjunto carregado; divida por atividade.
 
 ### B3
 
@@ -193,3 +193,23 @@ sem verificar termos; código aberto não altera direitos de dados de terceiros.
 A base pública continua separada. B3 exige acesso autorizado.
 
 A página pública de mercado apresenta o recorte aprovado sem importação manual, com link do último boletim de cada série incorporada. Importações locais não recebem a indicação de fonte conferida automaticamente. O histórico completo desde 2014, preços de hoje e alimentação autorizada B3 permanecem pendentes. Os dados Conab não fazem parte da licença MIT do código.
+
+## Expansão 0.17 — dados complementares e ciclo bovino
+
+Em 08/12/2026, a aquisição de todos os registros disponíveis dos 16 CSVs selecionados de [Painel Commodities](https://painelcommodities.com.br/dados/) validou esquema, datas, unidades declaradas e duplicatas. Fonte primária Conab; fonte intermediária Painel Commodities, que permite reutilização com atribuição. O recorte publicado contém 9702 observações em 203 séries estaduais, de 15 arquivos, mais 550 preços dos boletins oficiais. Ovos permanecem fora (803 registros; unidade precisa ser verificada), bem como 106 pontos de milho MT e arroz RS por divergências materiais com os boletins. Não se afirma que a base da Conab foi obtida integralmente. Os períodos da fonte intermediária começam na segunda-feira; as datas dos boletins são fim de semana. Não agregamos nem fazemos equivalência automática. As condições da Conab (atribuição, não comercialização) permanecem. A tabela de fontes da página lista os arquivos, contagens e SHA-256. [Teste de aquisição](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48183904273).
+
+IBGE: tabela 1092, 118 trimestres de 1997-Q1 a 2026-Q2, quantidade de bovinos abatidos sob inspeção, vacas e novilhas, total do trimestre e de inspeções, Brasil. Participação móvel = soma de fêmeas/soma de abates de quatro trimestres consecutivos; comparação anual usa janelas de quatro trimestres separadas por um ano. Se faltar trimestre, o cálculo móvel fica ausente. Indicadores não são um classificador do ciclo. Em 2026-Q2 a participação trimestral recuou 1,58 p.p. ante 2025-Q2, mas a participação móvel subiu 1,46 p.p.: sinais mistos. Fonte [SIDRA](https://sidra.ibge.gov.br/tabela/1092), consulta https://apisidra.ibge.gov.br/values/t/1092/n1/all/v/284/p/all/c12716/115236/c18/992,56,111735/c12529/118225, SHA-256 faa852a27415a44873251880cb875cbbfbf15ab1f46824eeb10d96b6a8b8015e.
+
+Relações de troca: preço por unidade física de A dividido pelo preço por unidade de B na mesma data, região, frequência, origem e nível comercial. Resultado em unidades B por unidade A, sem imputação, mistura de fontes, câmbio ou cálculo de margem. A API Python e o navegador aplicam os mesmos critérios. O filtro recorta o histórico da relação até a última data comum.
+
+### Referências nas calculadoras
+
+Transfira a observação nominal selecionada em fragmento local da URL. A origem é declarada, não autenticada. A confirmação explícita altera apenas o campo compatível de preço: safra (conversão da unidade de massa), pecuária (boi, aquisição por cabeça ou leite detalhado), hedge (somente ajuste BGI/CCM do contrato compatível, arredondado a centavos). Nenhum custo, produtividade, quantidade, prêmio, base ou preço futuro de saída é preenchido. Um ajuste histórico não é cotação executável. O orçamento permanece local.
+
+## Revisão ampliada DERAL, IPCA e progresso de safra
+
+O teste com a planilha histórica oficial de preços recebidos do DERAL, em 08/12/2026 ([execução 48187177142](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48187177142)), conferiu 38 abas totais, das quais 37 apresentavam o leiaute mensal. Todas as 37 foram mapeadas, em 38 séries independentes, contendo 12.345 observações positivas numéricas do arquivo, entre 1995 e 2025. A batata lisa tem duas unidades: 50 kg até junho/2023 e 25 kg desde julho/2023; não se convertem preços nem se unem séries. Café beneficiado sem espécie declarada permanece distinto de arábica e conilon; café em coco mantém a unidade kg/renda, sem conversão. Ovos do DERAL são separados por tamanho, em 30 dúzias, sem confundir com a unidade em revisão da fonte intermediária. Algumas séries são descontinuadas ou têm lacunas. O arquivo é de uso local, não faz parte da base pública ou da distribuição do pacote. A fonte continua [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos).
+
+O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorpora esse índice, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
+
+O progresso nacional observado de soja, milho 1ª safra, arroz, feijão 1ª safra e trigo vem da primeira página do [Monitoramento Semanal das Condições das Lavouras de 07/12/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-30-11-a-06-12-26/monitoramento-das-condicoes-das-lavouras). Soja 92,0%, milho 1ª safra 72,8%, arroz 84,1%, feijão 1ª safra 63,4% de semeadura; trigo 98,4% de colheita. Não inferir progresso estadual ou por variedade desses percentuais nacionais.

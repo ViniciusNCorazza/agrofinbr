@@ -45,6 +45,30 @@ DERAL_SHEETS = {
     "CANA-DE-AÇÚCAR": ("cana", "CANA-DE-AÇÚCAR", "T", "BRL/t", "PR"),
     "MANDIOCA": ("mandioca", "MANDIOCA", "T", "BRL/t", "PR"),
     "SUÍNO RAÇA": ("suino", "SUÍNO RAÇA", "KG", "BRL/kg", "PR suino raca"),
+    "ALGODÃO": ("algodao_caroco", "ALGODÃO EM CAROÇO", "@", "BRL/@", "PR"),
+    "AMENDOIM": ("amendoim", "AMENDOIM EM CASCA", "25 KG", "BRL/25kg", "PR"),
+    "CAFÉ BENEFICIADO": ("cafe_beneficiado", "CAFÉ BENEFICIADO PELO PRODUTOR", "60 KG", "BRL/sc60kg", "PR"),
+    "CAFÉ EM COCO": ("cafe_coco", "CAFÉ EM COCO", "KG/ RENDA", "BRL/kg_renda", "PR"),
+    "AVEIA": ("aveia", "AVEIA", "60 KG", "BRL/sc60kg", "PR"),
+    "CENTEIO": ("centeio", "CENTEIO", "60 KG", "BRL/sc60kg", "PR"),
+    "BATATA LISA": ("batata_lisa", "BATATA LISA - MUDANÇA DE UNIDADE - 50 PARA 25 KG EM JUL/23", "25 KG", "BRL/25kg", "PR"),
+    "BETERRABA": ("beterraba", "BETERRABA", "23 KG", "BRL/23kg", "PR"),
+    "CEBOLA": ("cebola", "CEBOLA", "20 KG", "BRL/20kg", "PR"),
+    "CENOURA": ("cenoura", "CENOURA", "23 KG", "BRL/23kg", "PR"),
+    "CHUCHU": ("chuchu", "CHUCHU", "22 KG", "BRL/22kg", "PR"),
+    "COUVE-FLOR": ("couve_flor", "COUVE-FLOR", "DZ", "BRL/dz", "PR"),
+    "REPOLHO": ("repolho", "REPOLHO", "28 KG", "BRL/28kg", "PR"),
+    "TOMATE": ("tomate", "TOMATE", "23 KG", "BRL/23kg", "PR"),
+    "ABACATE": ("abacate", "ABACATE", "20 KG", "BRL/20kg", "PR"),
+    "BANANA NANICA CATURRA": ("banana_nanica", "BANANA NANICA/CATURRA", "22 KG", "BRL/22kg", "PR"),
+    "ERVA-MATE": ("erva_mate", "ERVA-MATE VERDE", "ARROBA", "BRL/@", "PR"),
+    "FUMO ESTUFA": ("fumo_estufa", "FUMO ESTUFA", "@", "BRL/@", "PR"),
+    "FUMO GALPÃO": ("fumo_galpao", "FUMO GALPÃO", "@", "BRL/@", "PR"),
+    "CASULO DE PRIMEIRA": ("casulo_primeira", "CASULO DE PRIMEIRA", "KG", "BRL/kg", "PR"),
+    "FRANGO VIVO": ("frango_vivo", "FRANGO VIVO", "KG", "BRL/kg", "PR"),
+    "OVO GRANDE": ("ovo_grande", "OVO GRANDE", "30 DZ", "BRL/30dz", "PR"),
+    "OVO MÉDIO": ("ovo_medio", "OVO MÉDIO", "30 DZ", "BRL/30dz", "PR"),
+    "VACA EM PÉ": ("vaca_em_pe", "VACA EM PÉ", "@", "BRL/@", "PR"),
 }
 
 
@@ -95,6 +119,21 @@ def normalized_market_csv(text, *, as_of=None):
     return data
 
 
+def deral_partitions(sheet, points):
+    """Keep the documented July 2023 potato unit change as separate series.
+
+    All other recognized worksheet units are kept exactly as reported.
+    "kg/renda" is an opaque source unit, not a conversion to kilograms.
+    """
+    product, _, _, canonical, market = DERAL_SHEETS[sheet]
+    groups = [(canonical, points)]
+    if sheet == "BATATA LISA":
+        groups = [("BRL/50kg", [p for p in points if p[0] < "2023-07-01"]),
+                  ("BRL/25kg", [p for p in points if p[0] >= "2023-07-01"])]
+    return [[product, market, unit, "producer", "monthly", "deral", pts]
+            for unit, pts in groups if pts]
+
+
 def read_deral_history(path):
     """Convert verified worksheets of a locally obtained DERAL XLS.
 
@@ -133,7 +172,7 @@ def read_deral_history(path):
                 y=int(y)
                 for m in range(1,13):
                     c=s.cell(r,m+1)
-                    if c.ctype != xlrd.XL_CELL_NUMBER or c.value <= 0:
+                    if c.ctype != xlrd.XL_CELL_NUMBER or not math.isfinite(c.value) or c.value <= 0:
                         continue
                     v=D(str(c.value)).quantize(D("0.000001"))
                     if v <= 0:
@@ -144,7 +183,7 @@ def read_deral_history(path):
                     pts.append([day, format(v,"f").rstrip("0").rstrip(".")])
             if not pts:
                 raise ValueError("No valid DERAL observations: "+sheet)
-            rows.append([product,market,canonical,"producer","monthly","deral",pts])
+            rows.extend(deral_partitions(sheet, pts))
     finally:
         book.release_resources()
     data=[SCHEMA,rows]
