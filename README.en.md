@@ -45,7 +45,7 @@ Uses official monthly BCB SGS series 20701 (directed rural credit originations t
 
 Save and reopen versioned local plans, combine activity and debt
 components, compare nominal periods and attach explicitly exported
-CONAB state survey references via agrobr. [Schema and CLI](docs/project.md).
+CONAB state survey references via agrobr. [Schema and CLI](docs/project.md). Explicit `agrobr-fetch-conab` queries require a separately installed agrobr.
 
 ## Local cash budget integration (0.15.0 development)
 

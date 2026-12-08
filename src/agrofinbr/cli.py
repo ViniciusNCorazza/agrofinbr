@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv
 
 
 def main(argv=None):
@@ -152,6 +152,11 @@ def main(argv=None):
     project_budget_cmd.add_argument("start")
     conab = sub.add_parser("agrobr-conab", help="Validate local agrobr CONAB survey reference CSV")
     conab.add_argument("path")
+    conab_fetch = sub.add_parser("agrobr-fetch-conab", help="Explicit optional public CONAB query through agrobr")
+    for key in ("product","season","uf"):
+        conab_fetch.add_argument(key)
+    conab_fetch.add_argument("survey",type=int)
+    conab_fetch.add_argument("--csv",action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -261,6 +266,12 @@ def main(argv=None):
             return 0
         elif args.command == "agrobr-conab":
             result = [asdict(x) for x in read_agrobr_conab_csv(args.path)]
+        elif args.command == "agrobr-fetch-conab":
+            r = fetch_agrobr_conab(args.product,args.season,args.uf,args.survey)
+            if args.csv:
+                sys.stdout.write(conab_reference_csv((r,)))
+                return 0
+            result = asdict(r)
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

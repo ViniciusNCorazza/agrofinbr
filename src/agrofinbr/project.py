@@ -244,3 +244,73 @@ def project_budget(data,start):
     if r is None:
         raise ValueError("Period not found.")
     return tuple(CashMonth(*(getattr(row,k) for k in FIELDS)) for row in r.base.rows)
+
+
+def fetch_agrobr_conab(product, season, uf, survey):
+    """Explicit optional public CONAB query via installed agrobr.sync.conab.
+
+    Requests only public dimensions, a specific survey and a single UF.
+    Never loads a project or sends its data. No auto-install, implicit
+    fallback to another provider, or imputation. Third-party code may
+    have its own network/cache/logging behavior. Consult its terms.
+    """
+    _code(product)
+    _pattern(season,r"(?:19[0-9]{2}|20[0-9]{2}|21[0-9]{2})/[0-9]{2}")
+    if (int(season[:4])+1)%100!=int(season[-2:]) or not isinstance(uf,str) or uf not in UFS:
+        raise ValueError("Use a valid biennial season and state UF.")
+    if isinstance(survey,bool) or not isinstance(survey,int) or not 1<=survey<=12:
+        raise ValueError("Choose an explicit survey number from 1 to 12.")
+    try:
+        from agrobr.sync import conab
+    except ImportError:
+        raise ValueError("Optional agrobr is not available; install it separately or import a local CSV.") from None
+    try:
+        df=conab.safras(product,safra=season,uf=uf,levantamento=survey,
+                       as_polars=False,return_meta=False)
+        if len(df)>100:
+            raise ValueError("Too many source rows.")
+        records=df.to_dict(orient="records")
+        selected=[r for r in records if (r["produto"],r["safra"],r["uf"])==(product,season,uf)]
+        if len(selected)!=1:
+            raise ValueError("Expected one matching state survey row.")
+        row=selected[0]
+        source=getattr(row["fonte"],"value",row["fonte"])
+        value=D(str(row["produtividade"]))
+        edition=D(str(row["levantamento"]))
+        if not value.is_finite() or not edition.is_finite() or edition!=survey:
+            raise ValueError("Incomplete or mismatched source row.")
+        if not 0<value<=1000000:
+            raise ValueError("Unsupported productivity.")
+        with localcontext() as ctx:
+            ctx.prec=40
+            canonical=value.quantize(D(".000001"))
+            if canonical!=value:
+                raise ValueError("Unsupported productivity precision.")
+        publication=row["data_publicacao"]
+        if hasattr(publication,"date"):
+            publication=publication.date()
+        reference=_reference([source,product,season,uf,format(canonical,"f"),
+                              str(survey),str(publication)])
+        return reference
+    except Exception:
+        # Never echo third-party exception payloads or credentials.
+        # A missing/incomplete result is not converted into a zero.
+        raise ValueError("CONAB query failed or returned an unsupported/incomplete survey row.") from None
+
+
+def conab_reference_csv(references):
+    """Export validated survey references to the project's narrow CSV."""
+    if not isinstance(references,(tuple,list)) or not 1<=len(references)<=MAX_REFERENCES:
+        raise ValueError("Provide 1 to 24 CONAB references.")
+    rows=[]
+    for r in references:
+        if not isinstance(r,ConabReference):
+            raise ValueError("Expected CONAB references.")
+        row=["conab",r.product,r.season,r.uf,format(r.yield_kg_ha,"f"),
+             str(r.survey),r.publication_date]
+        _reference(row)
+        if r.source!="CONAB via agrobr":
+            raise ValueError("Unexpected provenance.")
+        rows.append(",".join(row))
+    _unique_refs(references)
+    return ",".join(CONAB_COLUMNS)+"\n"+"\n".join(rows)+"\n"

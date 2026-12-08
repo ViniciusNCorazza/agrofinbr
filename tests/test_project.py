@@ -87,3 +87,34 @@ class ProjectTests(unittest.TestCase):
             with self.assertRaises(ValueError): parse_agrobr_conab_csv(text)
         a=sample();a[2]=[row.strip().split(",")]
         self.assertEqual(analyze_project(a).references,(r,))
+
+
+    def test_optional_agrobr_contract(self):
+        from unittest.mock import Mock, patch
+        from types import ModuleType
+        from datetime import date
+        from agrofinbr import fetch_agrobr_conab, conab_reference_csv
+        module=ModuleType("agrobr.sync")
+        row={"fonte":"conab","produto":"soja","safra":"2025/26","uf":"MG",
+             "produtividade":3600.5,"levantamento":12,"data_publicacao":date(2026,9,1)}
+        class Frame:
+            def __init__(self,rows): self.rows=rows
+            def __len__(self): return len(self.rows)
+            def to_dict(self,orient): return self.rows
+        module.conab=Mock()
+        module.conab.safras.return_value=Frame([row])
+        with patch.dict("sys.modules",{"agrobr":ModuleType("agrobr"),"agrobr.sync":module}):
+            r=fetch_agrobr_conab("soja","2025/26","MG",12)
+            module.conab.safras.assert_called_once_with("soja",safra="2025/26",uf="MG",
+                                                      levantamento=12,as_polars=False,return_meta=False)
+            self.assertEqual(r.yield_kg_ha,D("3600.5"))
+            self.assertEqual(parse_agrobr_conab_csv(conab_reference_csv((r,))),(r,))
+            with redirect_stdout(StringIO()) as out:
+                self.assertEqual(main(["agrobr-fetch-conab","soja","2025/26","MG","12","--csv"]),0)
+            self.assertEqual(parse_agrobr_conab_csv(out.getvalue()),(r,))
+            for bad in ([],[row,row],[{**row,"levantamento":11}],[{**row,"produtividade":float("nan")}],
+                        [{**row,"data_publicacao":None}]):
+                module.conab.safras.return_value=Frame(bad)
+                with self.assertRaises(ValueError):
+                    fetch_agrobr_conab("soja","2025/26","MG",12)
+            with self.assertRaises(ValueError): fetch_agrobr_conab("soja","2025/26","MG",0)

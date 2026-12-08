@@ -25,7 +25,7 @@ python -m pip install .
 Salve períodos, atividades, financiamentos, demais desembolsos e
 referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
-[Formato e comandos](docs/project.md).
+[Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
 
 ## Integração local: safra, crédito e caixa (0.15.0 em desenvolvimento)
 

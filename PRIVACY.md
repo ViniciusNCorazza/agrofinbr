@@ -35,3 +35,5 @@ O orçamento de safra (0.13.0) calcula premissas por hectare localmente. Não es
 A integração da versão 0.15.0 usa apenas CSVs locais selecionados e salvos explicitamente. Não usa armazenamento persistente do navegador, URL com valores ou transmissão de premissas. Os CSVs podem conter informações financeiras privadas; mantenha-os fora do repositório público.
 
 Projetos integrados guardam fluxos e premissas em JSON local, sem cadastro, nome de propriedade ou campos pessoais. Referências da CONAB podem ser importadas de CSV preparado explicitamente pelo usuário via agrobr. O projeto não instala ou executa agrobr, não transmite dados financeiros e não registra arquivos de projeto no repositório. O código não pode impedir que um usuário escolha um código identificável: use apenas identificadores genéricos.
+
+Exceção explícita: o comando opcional agrobr-fetch-conab, quando invocado pelo usuário com agrobr instalado, realiza consulta de dados públicos por produto, safra, UF e levantamento. Não lê nem transmite o projeto. O pacote de terceiros tem seu próprio comportamento de rede, cache e logs; confira suas condições. A importação de CSV permanece local.
