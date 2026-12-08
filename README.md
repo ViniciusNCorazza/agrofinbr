@@ -94,6 +94,12 @@ com reconciliação exata de centavos e calcule indicadores de balanço e
 rentabilidade anual. Importação JSON local, sem score ou aprovação de crédito.
 [Simulador no navegador](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) · [Metodologia e exemplos](docs/whole-farm.md).
 
+## Máquinas agrícolas e serviços terceirizados (0.11.0 em desenvolvimento)
+
+Capacidade de campo em ha/h, depreciação, custo de capital e operação por
+hora, comparação de custos próprios e contratados e horas de igualdade.
+[Metodologia e comandos](docs/machinery.md).
+
 ## Painel agrofinanceiro
 
 [Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.

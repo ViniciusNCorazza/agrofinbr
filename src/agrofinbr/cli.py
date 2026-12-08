@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery
 
 
 def main(argv=None):
@@ -97,6 +97,18 @@ def main(argv=None):
     whole.add_argument("path", help="Local UTF-8 JSON file")
     diagnosis = sub.add_parser("financial-diagnosis", help="Annual balance and income ratios")
     diagnosis.add_argument("path", help="Local UTF-8 JSON file")
+    capacity = sub.add_parser("field-capacity", help="Metric field capacity and work hours")
+    for key in ("width_m","speed_kmh","field_efficiency_pct","area_ha"):
+        capacity.add_argument(key)
+    machinery = sub.add_parser("machinery", help="Annual ownership versus custom hire")
+    for key in ("current_value","residual_value","remaining_life_years","annual_capital_rate_pct","annual_hours"):
+        machinery.add_argument(key)
+    for key in ("annual-other-fixed-costs","fuel-litres-per-hour","fuel-price-per-litre",
+                "repairs-per-hour","lubricants-per-hour","labor-per-hour",
+                "other-operating-per-hour","custom-fixed-cost"):
+        machinery.add_argument("--"+key,default="0")
+    machinery.add_argument("--custom-cost-per-hour",required=True)
+    machinery.add_argument("--maximum-own-hours")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -171,6 +183,10 @@ def main(argv=None):
             result = asdict(read_whole_farm(args.path))
         elif args.command == "financial-diagnosis":
             result = asdict(read_financial_diagnosis(args.path))
+        elif args.command in ("field-capacity", "machinery"):
+            inputs = {k:v for k,v in vars(args).items() if k!="command"}
+            result = asdict(field_capacity(**inputs) if args.command=="field-capacity"
+                            else compare_machinery(**inputs))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

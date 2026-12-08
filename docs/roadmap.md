@@ -54,3 +54,5 @@ entregas ainda não estão implementadas nesta revisão.
 A versão 0.10.0 em desenvolvimento inicia os custos econômicos COE/COT/CT e orçamento parcial com metodologia documentada em [custos econômicos](economics.md). Consolidação de atividades e balanço patrimonial continuam pendentes.
 
 A versão 0.11.0 reúne consolidação de atividades e diagnóstico financeiro em [propriedade integrada](whole-farm.md). A primeira versão limita-se a transferências consumidas no período, pesos comuns de rateio, balanços resumidos e indicadores de renda anual; não substitui contabilidade ou análise bancária.
+
+A mesma versão inclui [máquinas agrícolas](machinery.md), inspirada nas referências de Iowa State, com capacidade operacional, custos anuais equivalentes e horas de igualdade. Próximas etapas: integrar a interface, ampliar análise de arrendamento e planejamento com restrições de recursos.

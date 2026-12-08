@@ -197,6 +197,36 @@ async function main() {
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
 
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('farm-summary') && document.querySelectorAll('#farm-summary .metric').length===6"),"whole farm initialization");
+    assert.match(await evalJS("document.getElementById('farm-summary').textContent"),/110\.000,00/);
+    assert.match(await evalJS("document.getElementById('balance-results').textContent"),/700\.000,00/);
+    const editField=async(selector,value)=>evalJS("(()=>{const x=document.querySelector("+JSON.stringify(selector)+");x.value="+JSON.stringify(value)+";x.dispatchEvent(new Event('input',{bubbles:true}));return true})()");
+    await editField("#transfers tr td:nth-child(3) input","50000");
+    assert.match(await evalJS("document.getElementById('farm-summary').textContent"),/110\.000,00/);
+    await editField("#transfers tr td:nth-child(2) input","unknown");
+    assert.equal(await evalJS("document.querySelectorAll('#farm-summary .metric').length"),0);
+    assert.equal(await evalJS("document.getElementById('farm-export').disabled"),true);
+    await evalJS("document.getElementById('farm-reset').click();true");
+    assert.match(await evalJS("document.getElementById('farm-summary').textContent"),/110\.000,00/);
+    await evalJS("document.getElementById('farm-export').click();true");
+    const farmPath=path.join(downloads,"agrofinbr-propriedade.json");
+    await waitFor(async()=>{try{return await fs.readFile(farmPath,"utf8");}catch(e){return null;}},"whole farm JSON download");
+    const farmPython=spawnSync("python",["-m","agrofinbr","whole-farm",farmPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(farmPython.status,0,"whole farm JSON rejected by Python");
+    assert.equal(Number(JSON.parse(farmPython.stdout).economic_profit),110000);
+    await editField("#closing-current_liabilities","0");
+    assert.match(await evalJS("document.getElementById('balance-results').textContent"),/Liquidez corrente2x—/);
+    await evalJS("document.getElementById('diag-reset').click();true");
+    await evalJS("document.getElementById('diag-export').click();true");
+    const diagPath=path.join(downloads,"agrofinbr-balanco.json");
+    await waitFor(async()=>{try{return await fs.readFile(diagPath,"utf8");}catch(e){return null;}},"diagnosis JSON download");
+    const diagPython=spawnSync("python",["-m","agrofinbr","financial-diagnosis",diagPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(diagPython.status,0,"financial JSON rejected by Python");
+    assert.equal(Number(JSON.parse(diagPython.stdout).return_on_assets_pct),10);
+    console.log("Chromium whole-farm interaction: transfer invariance, invalid inputs, reset and Python roundtrip of both local exports passed.");
+
+
 
   } finally {
     if (cdp) cdp.close();

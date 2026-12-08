@@ -88,6 +88,12 @@ Consolidate enterprises, eliminate internal transfers and allocate shared costs
 with exact cent reconciliation. Annual balance-sheet and income-based ratios,
 local JSON interchange, no lending score. Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) or see [methodology](docs/whole-farm.md).
 
+## Machinery ownership and custom hire (0.11.0 development)
+
+Metric field capacity, annual ownership and operating costs, equivalent
+custom-hire costs, and equal-cost hours with optional capacity limit.
+See [methodology and CLI](docs/machinery.md).
+
 ## Integrated browser dashboard
 
 [Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
