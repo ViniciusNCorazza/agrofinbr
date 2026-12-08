@@ -4,6 +4,7 @@
 
 - Add practical crop-season budgets per hectare and marketed unit, layered economic costs, break-even thresholds and fixed-hectare cost stress analysis.
 - Document task-oriented usability review and outstanding user validation.
+- Add guided local crop browser calculator with independent quick/detailed cost modes, explicit units, exact rational comparisons, Portuguese decimal input, practical dashboard navigation, parity and Chromium interaction tests.
 
 
 ## 0.12.0 (published 2026-12-08)

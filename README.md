@@ -24,7 +24,7 @@ python -m pip install .
 
 Produtividade comercializável, preço por unidade, custos por hectare,
 COE/COT/CT, ponto de equilíbrio e cenário de quebra de safra.
-[Metodologia e comandos](docs/crop-season.md). Consulte a
+[Calcular safra no navegador](https://viniciusncorazza.github.io/agrofinbr/safra.html) · [Metodologia e comandos](docs/crop-season.md). Consulte a
 [revisão de usabilidade e prioridades](docs/usability.md).
 
 ## Exemplo: orçamento de uma atividade agrícola

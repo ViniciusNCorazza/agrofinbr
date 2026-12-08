@@ -55,4 +55,6 @@ agrofinbr crop-season 100 60 150 5000 --cot-additions-per-ha 500 --ct-additions-
 
 A API Python usa Decimal e aceita valores não negativos até 1e9, área
 positiva, choques entre -100% e 1000%. A interface tem os mesmos limites,
-usa ponto flutuante para apresentação e não envia entradas a serviços.
+usa frações racionais para cálculos com entradas de até seis casas decimais e ponto flutuante apenas para apresentação/CSV. Não envia entradas a serviços.
+
+[Abrir a calculadora](https://viniciusncorazza.github.io/agrofinbr/safra.html). Os modos rápido e detalhado são independentes: só o COE do modo selecionado entra na soma. A unidade de venda altera o rótulo, não converte preço ou produtividade. O CSV exporta resultados por camada em ambos os cenários, com unidade, área, preço e produção; não é um arquivo de restauração de entradas. A CI verifica paridade Python/JavaScript, troca de modo, vírgula decimal, rejeição, restauração e download em Chromium.

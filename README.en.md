@@ -45,7 +45,7 @@ Uses official monthly BCB SGS series 20701 (directed rural credit originations t
 
 Hectare-based crop budget with marketed yield, three cost layers, unit
 costs, break-even thresholds and downside scenarios.
-See [methodology](docs/crop-season.md).
+Try the [Portuguese crop calculator](https://viniciusncorazza.github.io/agrofinbr/safra.html) or see [methodology](docs/crop-season.md).
 
 ## Farm budget stress tests
 

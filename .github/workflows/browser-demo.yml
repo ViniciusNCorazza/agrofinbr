@@ -12,6 +12,10 @@ on:
       - 'docs/propriedade.html'
       - 'docs/maquinas.html'
       - 'docs/planejamento.html'
+      - 'docs/safra.html'
+      - 'tests/test_browser_crop.cjs'
+      - 'src/agrofinbr/crop.py'
+      - 'scripts/check_crop_parity.py'
       - 'tests/test_browser_planning.cjs'
       - 'src/agrofinbr/planning.py'
       - 'src/agrofinbr/leasing.py'
@@ -51,6 +55,10 @@ on:
       - 'docs/propriedade.html'
       - 'docs/maquinas.html'
       - 'docs/planejamento.html'
+      - 'docs/safra.html'
+      - 'tests/test_browser_crop.cjs'
+      - 'src/agrofinbr/crop.py'
+      - 'scripts/check_crop_parity.py'
       - 'tests/test_browser_planning.cjs'
       - 'src/agrofinbr/planning.py'
       - 'src/agrofinbr/leasing.py'
@@ -92,6 +100,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - run: node tests/test_browser_crop.cjs
       - run: node tests/test_browser_planning.cjs
       - run: node tests/test_browser_machinery.cjs
       - run: node tests/test_browser_wholefarm.cjs
@@ -112,5 +121,6 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_wholefarm_parity.py
       - run: PYTHONPATH=src python scripts/check_machinery_parity.py
       - run: PYTHONPATH=src python scripts/check_planning_parity.py
+      - run: PYTHONPATH=src python scripts/check_crop_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs

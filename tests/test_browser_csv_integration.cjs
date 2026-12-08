@@ -265,6 +265,30 @@ async function main() {
     await evalJS("document.getElementById('land-form').reset();true");
     await waitFor(()=>evalJS("document.querySelectorAll('#land-results tr').length===3"),"land reset");
     console.log("Chromium planning interaction: exact solution, infeasible minimum, Python export roundtrip, land stress and validation passed.");
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/safra.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('crop-summary') && document.querySelectorAll('#crop-summary .metric').length===6"),"crop initialization");
+    assert.match(await evalJS("document.getElementById('crop-summary').textContent"),/250\.000,00/);
+    await editField("#mode","detail");
+    assert.equal(await evalJS("document.getElementById('detail-cost').hidden"),false);
+    assert.match(await evalJS("document.getElementById('used-coe').textContent"),/5\.000,00/);
+    await editField("#fertilizers","2000");
+    assert.match(await evalJS("document.getElementById('crop-summary').textContent"),/230\.000,00/);
+    await editField("#mode","quick");
+    assert.match(await evalJS("document.getElementById('crop-summary').textContent"),/250\.000,00/);
+    await editField("#yield","60,5");
+    assert.match(await evalJS("document.getElementById('crop-summary').textContent"),/257\.500,00/);
+    await editField("#area","0");
+    assert.equal(await evalJS("document.querySelectorAll('#crop-summary .metric').length"),0);
+    assert.equal(await evalJS("document.getElementById('download-crop').disabled"),true);
+    await evalJS("document.getElementById('crop-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#crop-summary .metric').length===6"),"crop reset");
+    await evalJS("document.getElementById('download-crop').click();true");
+    const cropPath=path.join(downloads,"agrofinbr-safra.csv");
+    const cropCsv=await waitFor(async()=>{try{return await fs.readFile(cropPath,"utf8");}catch(e){return null;}},"crop CSV download");
+    assert.match(cropCsv,/base;sc;100;60;150;CT;6500;650000;/);
+    assert.match(cropCsv,/estresse;sc;100;48;135;CT;7000;700000;/);
+    console.log("Chromium crop interaction: independent cost modes, comma decimal, invalid input, reset and local CSV export passed.");
+
 
 
 

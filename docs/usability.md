@@ -46,3 +46,5 @@ unidades e interpretar a resposta sem ajuda; registrar somente dificuldades
 e resultados sintéticos, com consentimento. Não coletar documentos,
 nomes, valores financeiros privados ou credenciais. Não alegar adoção,
 superioridade ou validação profissional antes de evidência independente.
+
+Implementação: navegação do painel por perguntas práticas; fluxo de safra com COE total ou por sete grupos, interpretação das camadas, custo unitário e equilíbrio, vírgula decimal, cenário de estresse, CSV e encaminhamento para fluxo de caixa. Ainda é necessário testar com usuários reais e aprofundar os demais módulos.
