@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+from importlib import import_module
 from urllib.parse import urlparse, parse_qs
 from datetime import date
 from decimal import Decimal
@@ -39,7 +40,7 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sgs('invalid', '2024-01-01', '2024-01-02')
 
-    @patch('agrofinbr.sidra.get_json')
+    @patch.object(import_module('agrofinbr.sidra'), 'get_json')
     def test_sidra_preserves_units_and_missing(self, http):
         http.return_value = [{'V':'Valor','MN':'Unidade de Medida','D1N':'Brasil'}, {'V':'123.4','MN':'Toneladas','D1N':'Brasil'}, {'V':'...','MN':'Toneladas','D1N':'Brasil'}, {'V':'0','MN':'Toneladas','D1N':'Brasil'}]
         rows = sidra('t/1612/n1/all/v/all/p/2024/c81/all')
@@ -51,7 +52,7 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(rows[2].value, 0)
         self.assertTrue(http.call_args.args[0].startswith('https://apisidra.ibge.gov.br/values/'))
 
-    @patch('agrofinbr.sidra.get_json', return_value={'message':'error'})
+    @patch.object(import_module('agrofinbr.sidra'), 'get_json', return_value={'message':'error'})
     def test_sidra_bad_payload(self, http):
         with self.assertRaises(DataSourceError):
             sidra('t/1612/n1/all')
