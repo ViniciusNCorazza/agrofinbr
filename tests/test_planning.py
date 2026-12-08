@@ -98,3 +98,13 @@ class PlanningTests(unittest.TestCase):
             with redirect_stdout(StringIO()) as out:
                 self.assertEqual(main(["optimize-plan",str(p)]),0)
             self.assertEqual(json.loads(out.getvalue())["objective_value"],"21/4")
+
+    def test_caller_decimal_precision_does_not_round_inputs(self):
+        from decimal import localcontext
+        with localcontext() as ctx:
+            ctx.prec=3
+            r=ResourceLimit("land","123456789.123456")
+            self.assertEqual(r.capacity,Q(123456789123456,1000000))
+            self.assertEqual(optimize_farm_plan([PlanActivity("a","1.234567",2,[1])],
+                                               [ResourceLimit("r",2)]).objective_value,
+                             Q(1234567,500000))

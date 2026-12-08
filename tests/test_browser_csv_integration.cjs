@@ -243,6 +243,30 @@ async function main() {
     await waitFor(()=>evalJS("document.querySelectorAll('#capacity-summary .metric').length===3"),"capacity reset");
     console.log("Chromium machinery interaction: capacity warning, equal cost, invalid residual, and resets passed.");
 
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/planejamento.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('plan-summary') && document.querySelectorAll('#plan-summary .metric').length===3"),"planning initialization");
+    assert.match(await evalJS("document.getElementById('plan-status').textContent"),/612000\/7/);
+    await editField("#a-min","100");
+    assert.match(await evalJS("document.getElementById('plan-status').textContent"),/Mínimos inviáveis/);
+    assert.equal(await evalJS("document.getElementById('save-plan').disabled"),true);
+    await evalJS("document.getElementById('plan-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#plan-summary .metric').length===3"),"planning reset");
+    await evalJS("document.getElementById('save-plan').click();true");
+    const planPath=path.join(downloads,"agrofinbr-plano.json");
+    await waitFor(async()=>{try{return await fs.readFile(planPath,"utf8");}catch(e){return null;}},"plan JSON download");
+    const planPython=spawnSync("python",["-m","agrofinbr","optimize-plan",planPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(planPython.status,0,"planning JSON rejected by Python");
+    assert.equal(JSON.parse(planPython.stdout).objective_value,"612000/7");
+    assert.match(await evalJS("document.getElementById('land-summary').textContent"),/2\.500,00/);
+    assert.match(await evalJS("document.getElementById('land-results').textContent"),/-R\$\s*2\.400,00/);
+    await editField("#rent-share","101");
+    assert.equal(await evalJS("document.querySelectorAll('#land-results tr').length"),0);
+    assert.match(await evalJS("document.getElementById('land-status').textContent"),/100%/);
+    await evalJS("document.getElementById('land-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#land-results tr').length===3"),"land reset");
+    console.log("Chromium planning interaction: exact solution, infeasible minimum, Python export roundtrip, land stress and validation passed.");
+
+
 
 
 

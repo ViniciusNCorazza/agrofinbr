@@ -99,7 +99,7 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/m
 Small continuous linear programs with exact primal/dual certificates,
 minimum-plan shortfalls and finite activity bounds. Compare economic
 land payments in cash, product-unit equivalents and gross revenue shares.
-See [methodology](docs/planning.md).
+Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/planejamento.html) or see [methodology](docs/planning.md).
 
 ## Integrated browser dashboard
 

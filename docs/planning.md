@@ -99,3 +99,7 @@ Os três pagamentos acima equivalem a R$ 1.800/ha no cenário base;
 o resultado do operador é R$ 120.000 no total. No cenário de 45 unidades/ha
 e preço R$ 120, os resultados por hectare tornam-se −R$ 2.400, −R$ 2.040 e
 −R$ 1.680, respectivamente. Não são estimativas de rentabilidade futura.
+
+## Interface local e verificação independente
+
+[Abrir painel de planejamento](https://viniciusncorazza.github.io/agrofinbr/planejamento.html). No navegador, o modelo tem duas atividades e três recursos, solucionado por enumeração exata das interseções das restrições, em BigInt racional. Python usa simplex e suporta até oito atividades e oito recursos. A CI confronta o objetivo ou déficits exatos em 100 problemas gerados com semente fixa e testa a exportação local JSON para a CLI. A interface também permite comparar os três pagamentos pelo uso da terra em dois cenários. A apresentação arredonda, mas a viabilidade da otimização é verificada sem arredondamento; a exportação contém as premissas, não áreas arredondadas. Use até seis casas decimais e valores de entrada de até 1e9 na interface. Não são incluídos preços regionais automáticos, cláusulas contratuais ou regras de crédito.

@@ -1,0 +1,33 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/planejamento.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}}};vm.runInNewContext(script,ctx);
+const {optimize,land,parse,exact,example}=ctx.module.exports;
+const r=optimize(example);
+assert.equal(r.status,"optimal");assert.equal(exact(r.x),"150/7");assert.equal(exact(r.y),"540/7");assert.equal(exact(r.objective),"612000/7");
+assert.equal(exact(r.usage[0].remaining),"10/7");
+assert.equal(exact(r.usage[1].remaining),"0");assert.equal(exact(r.usage[2].remaining),"0");
+const infeasible=structuredClone(example);infeasible.activities[0].minimum_units="100";
+assert.equal(optimize(infeasible).status,"infeasible_minimum");
+assert.equal(exact(parse("12,345678")),"6172839/500000");
+for(const v of ["0.0000001","1e3","1000000001","=1+1","-1","",true])assert.throws(()=>parse(v));
+const fixed=structuredClone(example);fixed.activities.forEach(a=>{a.minimum_units="0";a.maximum_units="0";});
+assert.equal(exact(optimize(fixed).objective),"0");
+const offers=[{kind:"cash",amount:"1800"},{kind:"product_units",amount:"12"},{kind:"revenue_share",amount:"20"}];
+const base=land("100","60","150","6000","500",offers),stress=land("100","45","120","6000","500",offers);
+assert.equal(exact(base.maximum),"2500");assert.equal(stress.maximum,null);
+assert.deepEqual(Array.from(base.rows,x=>exact(x.total)),["120000","120000","120000"]);
+assert.deepEqual(Array.from(stress.rows,x=>exact(x.result)),["-2400","-2040","-1680"]);
+assert.throws(()=>land("0","60","150","6000","500",offers));
+assert.throws(()=>land("1","1","1","1","0",[{kind:"revenue_share",amount:"101"}]));
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-action 'none'"));
+assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+let cases=[];let seed=347;
+const next=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+for(let i=0;i<100;i++){
+ const p={activities:["a","b"].map(code=>{const maximum_units=String(next(15));return {code,maximum_units,minimum_units:String(next(Number(maximum_units)+1)),contribution_per_unit:String(next(25)-10),requirements:[String(next(6)),String(next(6)),String(next(6))]};}),resources:["terra","capital","trabalho"].map(code=>({code,capacity:String(next(40))}))};
+ const a=optimize(p);
+ cases.push({p,status:a.status,objective:a.status==="optimal"?exact(a.objective):null,shortfalls:a.status==="optimal"?[]:a.shortfalls.map(s=>({code:s.code,shortfall:exact(s.shortfall)}))});
+}
+console.log("Planning: exact geometry, bounded inputs, land payment scenarios and CSP passed.");
+console.log("Planning cases:",JSON.stringify(cases));
+console.log("Land reference:",JSON.stringify({base,stress},(_,v)=>v&&typeof v==="object"&&"n" in v&&"d" in v?exact(v):v));

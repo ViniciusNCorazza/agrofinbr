@@ -1,0 +1,116 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XrqOcXxuItr03cassf1YAGsJjprPrWo8cMNdIoZjiXY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgroFinBR | Planejamento rural</title><style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 44px}nav{display:flex;gap:15px;flex-wrap:wrap}a{color:var(--accent)}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;margin:12px 0}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input{font:inherit;width:100%;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:9px 14px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.2rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}th:first-child{text-align:left}thead{background:#edf3ed}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}td,th{white-space:normal;font-size:10px;padding:4px}}
+</style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="propriedade.html">Propriedade integrada</a><a href="custos.html">Custos econômicos</a><a href="maquinas.html">Máquinas</a></nav><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Planejamento de recursos e uso da terra</h1><p>Analise a distribuição de recursos escassos e compare pagamentos econômicos pelo uso da terra. Todos os exemplos são fictícios. Cálculos locais, sem cadastro.</p></header>
+<section class="panel"><h2>1. Otimizar duas atividades agrícolas</h2><p>Maximiza a margem de contribuição em um período, respeitando recursos e áreas mínimas/máximas. Informe valores sem separador de milhares, com até seis casas decimais. Margens podem ser negativas. Inclua custos variáveis pertinentes, não use receita bruta como margem.</p><form id="plan-form"><h3>Recursos disponíveis</h3><div class="fields"><div class="field"><label for="cap-terra">Terra disponível (ha)</label><input id="cap-terra" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="100"></div><div class="field"><label for="cap-capital">Capital disponível (R$)</label><input id="cap-capital" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="120000"></div><div class="field"><label for="cap-trabalho">Trabalho disponível (h)</label><input id="cap-trabalho" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="450"></div></div><div class="pair"><div><h3>Atividade A</h3><div class="fields"><div class="field"><label for="a-margin">Margem por hectare (R$)</label><input id="a-margin" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="1200"></div><div class="field"><label for="a-min">Área mínima (ha)</label><input id="a-min" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="0"></div><div class="field"><label for="a-max">Área máxima (ha)</label><input id="a-max" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="100"></div><div class="field"><label for="a-terra">Terra por unidade (ha/ha)</label><input id="a-terra" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="1"></div><div class="field"><label for="a-capital">Capital por hectare (R$)</label><input id="a-capital" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="2000"></div><div class="field"><label for="a-trabalho">Trabalho por hectare (h)</label><input id="a-trabalho" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="3"></div></div></div><div><h3>Atividade B</h3><div class="fields"><div class="field"><label for="b-margin">Margem por hectare (R$)</label><input id="b-margin" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="800"></div><div class="field"><label for="b-min">Área mínima (ha)</label><input id="b-min" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="0"></div><div class="field"><label for="b-max">Área máxima (ha)</label><input id="b-max" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="100"></div><div class="field"><label for="b-terra">Terra por unidade (ha/ha)</label><input id="b-terra" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="1"></div><div class="field"><label for="b-capital">Capital por hectare (R$)</label><input id="b-capital" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="1000"></div><div class="field"><label for="b-trabalho">Trabalho por hectare (h)</label><input id="b-trabalho" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="5"></div></div></div></div><div class="actions"><button type="submit">Otimizar</button><button type="reset" class="secondary">Restaurar</button><button type="button" class="secondary" id="save-plan" disabled>Salvar entradas para Python</button></div></form><div class="metrics" id="plan-summary" aria-live="polite"></div><p class="muted note" id="plan-status" role="status"></p><div class="scroll"><table><thead><tr><th>Recurso</th><th>Capacidade</th><th>Utilizado</th><th>Saldo</th><th>Saldo exato</th></tr></thead><tbody id="resource-results"></tbody></table></div><p class="muted">O navegador resolve dois cultivos por interseções exatas das restrições; a biblioteca Python usa simplex para até oito atividades e oito recursos e verifica certificado primal/dual. Não há restrições inteiras, rotação, custos fixos de ativação ou simulação climática. Ótimos podem não ser únicos. Não é recomendação de plantio.</p></section>
+<section class="panel"><h2>2. Pagamento econômico pelo uso da terra</h2><p>Compare três estruturas simplificadas: reais por hectare, valor equivalente a unidades fixas e participação na receita bruta. O operador suporta todos os demais custos; use a mesma unidade de produto, moeda e período. Não classifica contratos conforme a legislação brasileira.</p><form id="land-form"><div class="fields"><div class="field"><label for="land-area">Área (ha)</label><input id="land-area" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="100"></div><div class="field"><label for="target">Resultado-alvo por hectare (R$)</label><input id="target" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="500"></div><div class="field"><label for="rent-cash">Pagamento fixo (R$/ha)</label><input id="rent-cash" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="1800"></div><div class="field"><label for="rent-units">Unidades fixas por hectare</label><input id="rent-units" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="12"></div><div class="field"><label for="rent-share">Participação na receita (%)</label><input id="rent-share" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="20"></div></div><div class="pair"><div><h3>Cenário base</h3><div class="fields"><div class="field"><label for="base-yield">Produtividade (unidades/ha)</label><input id="base-yield" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="60"></div><div class="field"><label for="base-price">Preço (R$/unidade)</label><input id="base-price" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="150"></div><div class="field"><label for="base-cost">Demais custos (R$/ha)</label><input id="base-cost" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="6000"></div></div></div><div><h3>Cenário de estresse</h3><div class="fields"><div class="field"><label for="stress-yield">Produtividade (unidades/ha)</label><input id="stress-yield" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="45"></div><div class="field"><label for="stress-price">Preço (R$/unidade)</label><input id="stress-price" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="120"></div><div class="field"><label for="stress-cost">Demais custos (R$/ha)</label><input id="stress-cost" type="text" inputmode="decimal" maxlength="20" autocomplete="off" required value="6000"></div></div></div></div><div class="actions"><button type="submit">Comparar cenários</button><button type="reset" class="secondary">Restaurar</button></div></form><div class="metrics" id="land-summary" aria-live="polite"></div><p id="land-status" class="muted note" role="status"></p><div class="scroll"><table><thead><tr><th>Estrutura</th><th>Pagamento base/ha</th><th>Resultado base/ha</th><th>Pagamento estresse/ha</th><th>Resultado estresse/ha</th><th>Total base</th><th>Total estresse</th><th>Alvo base?</th><th>Alvo estresse?</th><th>Equilíbrio base (un/ha)</th><th>Equilíbrio estresse (un/ha)</th></tr></thead><tbody id="land-results"></tbody></table></div><p class="muted">Limite de pagamento é o valor disponível após custos e alvo; se negativo, nenhuma remuneração não negativa atende ao alvo (—). Produtividade de equilíbrio cobre custos e pagamento, sem alvo. A equivalência em unidades não presume entrega física nem exigibilidade contratual. Não há preços de mercado ou taxas sugeridos.</p></section>
+<noscript><p>Ative JavaScript local para utilizar as análises.</p></noscript><footer><p>Implementações próprias, aritmética racional exata em navegador e otimização Python por Fraction. Resultados formatados são aproximados; a análise econômica Python usa Decimal. Nenhum dado digitado é transmitido pelo código. Arquivos exportados ficam sob controle do usuário.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/planning.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer></main><script>
+"use strict";
+const abs=x=>x<0n?-x:x;
+function gcd(a,b){a=abs(a);b=abs(b);while(b){const r=a%b;a=b;b=r;}return a||1n;}
+function rational(n,d=1n){if(d===0n)throw new RangeError("Divisão por zero.");if(d<0n){n=-n;d=-d;}const g=gcd(n,d);return {n:n/g,d:d/g};}
+const zero=rational(0n),one=rational(1n),hundred=rational(100n);
+const add=(a,b)=>rational(a.n*b.d+b.n*a.d,a.d*b.d);
+const neg=a=>rational(-a.n,a.d);
+const sub=(a,b)=>add(a,neg(b));
+const mul=(a,b)=>rational(a.n*b.n,a.d*b.d);
+const div=(a,b)=>rational(a.n*b.d,a.d*b.n);
+const cmp=(a,b)=>{const v=a.n*b.d-b.n*a.d;return v<0n?-1:v>0n?1:0;};
+const exact=a=>a===null?null:a.d===1n?String(a.n):String(a.n)+"/"+String(a.d);
+const approx=a=>Number(a.n)/Number(a.d);
+function parse(v,signed=false){
+ if(typeof v!=="string"||v.length>20||!/^[-]?[0-9]{1,10}(?:[.,][0-9]{1,6})?$/.test(v))throw new RangeError("Informe números sem separador de milhares, com até seis casas decimais.");
+ const negative=v.startsWith("-"),[a,b=""]=v.replace(/^-/,"").split(/[.,]/);
+ const result=rational((BigInt(a)*1000000n+BigInt(b.padEnd(6,"0")))*(negative?-1n:1n),1000000n);
+ if(abs(result.n)>1000000000n*result.d||(!signed&&result.n<0n))throw new RangeError("Valor fora do limite de entrada.");
+ return result;
+}
+const resources=["terra","capital","trabalho"];
+const example={activities:[
+ {code:"a",contribution_per_unit:"1200",maximum_units:"100",minimum_units:"0",requirements:["1","2000","3"]},
+ {code:"b",contribution_per_unit:"800",maximum_units:"100",minimum_units:"0",requirements:["1","1000","5"]}],
+ resources:[{code:"terra",capacity:"100"},{code:"capital",capacity:"120000"},{code:"trabalho",capacity:"450"}]};
+function optimize(data){
+ if(!Array.isArray(data.activities)||data.activities.length!==2||!Array.isArray(data.resources)||data.resources.length!==3)throw new RangeError("O painel exige duas atividades e três recursos.");
+ const acts=data.activities.map(a=>({lo:parse(a.minimum_units),hi:parse(a.maximum_units),c:parse(a.contribution_per_unit,true),req:a.requirements.map(v=>parse(v))}));
+ if(acts.some(a=>a.req.length!==3||cmp(a.lo,a.hi)>0))throw new RangeError("O mínimo não pode superar o máximo; informe três coeficientes.");
+ const caps=data.resources.map(r=>parse(r.capacity)),used=(i,x,y)=>add(mul(acts[0].req[i],x),mul(acts[1].req[i],y));
+ const shortfalls=caps.map((cap,i)=>({code:resources[i],shortfall:sub(used(i,acts[0].lo,acts[1].lo),cap)})).filter(s=>s.shortfall.n>0n);
+ if(shortfalls.length)return {status:"infeasible_minimum",shortfalls};
+ // Independent exact vertex enumeration in two dimensions. The rectangle
+ // is bounded, hence a maximum exists at an intersection, including
+ // degenerate line/point regions. Do not approximate feasibility.
+ const constraints=caps.map((cap,i)=>[acts[0].req[i],acts[1].req[i],cap]);
+ constraints.push([one,zero,acts[0].hi],[zero,one,acts[1].hi],[neg(one),zero,neg(acts[0].lo)],[zero,neg(one),neg(acts[1].lo)]);
+ let best=null,vertices=0;
+ for(let i=0;i<constraints.length;i++)for(let j=i+1;j<constraints.length;j++){
+  const [a,b,c]=constraints[i],[d,e,f]=constraints[j],det=sub(mul(a,e),mul(b,d));
+  if(det.n===0n)continue;
+  const x=div(sub(mul(c,e),mul(b,f)),det),y=div(sub(mul(a,f),mul(c,d)),det);
+  if(!constraints.every(([g,h,k])=>cmp(add(mul(g,x),mul(h,y)),k)<=0))continue;
+  vertices++;const objective=add(mul(x,acts[0].c),mul(y,acts[1].c));
+  if(best===null||cmp(objective,best.objective)>0)best={x,y,objective};
+ }
+ if(best===null)throw new RangeError("Nenhum vértice viável encontrado.");
+ const usage=caps.map((cap,i)=>{const v=used(i,best.x,best.y);return {code:resources[i],used:v,remaining:sub(cap,v),capacity:cap};});
+ return {status:"optimal",...best,usage,vertices};
+}
+function land(area,yieldPerHa,price,cost,target,offers){
+ const [a,y,p,c,t]=[area,yieldPerHa,price,cost,target].map(v=>parse(v));
+ if(a.n<=0n)throw new RangeError("A área deve ser positiva.");
+ const revenue=mul(y,p),available=sub(sub(revenue,c),t);
+ const rows=offers.map(o=>{
+  const amount=parse(o.amount);let payment,be;
+  if(o.kind==="cash"){payment=amount;be=p.n?div(add(c,amount),p):null;}
+  else if(o.kind==="product_units"){payment=mul(amount,p);be=p.n?add(div(c,p),amount):null;}
+  else if(o.kind==="revenue_share"){
+   if(cmp(amount,hundred)>0)throw new RangeError("Participação na receita entre 0 e 100%.");
+   const share=div(amount,hundred),netPrice=mul(p,sub(one,share));payment=mul(revenue,share);be=netPrice.n?div(c,netPrice):null;
+  }else throw new RangeError("Forma de pagamento desconhecida.");
+  const result=sub(sub(revenue,c),payment);
+  return {kind:o.kind,payment,result,total:mul(result,a),meets:cmp(result,t)>=0,be};
+ });
+ return {revenue,available,maximum:available.n>=0n?available:null,rows};
+}
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id),el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;};
+ const num=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:4}),money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+ const format=v=>v===null?"—":num.format(approx(v)),brl=v=>v===null?"—":money.format(approx(v));
+ function cards(target,pairs){target.replaceChildren();for(const [label,v] of pairs){const box=el("div",undefined,"metric");box.append(el("span",label,"muted"),el("strong",v));target.append(box);}}
+ function row(target,values){const tr=el("tr"),th=el("th",values[0]);th.scope="row";tr.append(th,...values.slice(1).map(v=>el("td",v)));target.append(tr);}
+ function readPlan(){
+  return {activities:["a","b"].map(code=>({code,contribution_per_unit:get(code+"-margin").value,minimum_units:get(code+"-min").value,maximum_units:get(code+"-max").value,requirements:resources.map(r=>get(code+"-"+r).value)})),resources:resources.map(code=>({code,capacity:get("cap-"+code).value}))};
+ }
+ let lastPlan=null;
+ function renderPlan(){
+  lastPlan=null;get("save-plan").disabled=true;get("plan-summary").replaceChildren();get("resource-results").replaceChildren();
+  try{
+   const data=readPlan(),r=optimize(data);
+   if(r.status!=="optimal"){get("plan-status").textContent="Mínimos inviáveis: "+r.shortfalls.map(s=>s.code+" (déficit "+format(s.shortfall)+")").join("; ")+". Nenhuma alocação retornada.";return;}
+   cards(get("plan-summary"),[["Atividade A (ha)",format(r.x)],["Atividade B (ha)",format(r.y)],["Margem de contribuição",brl(r.objective)]]);
+   for(const u of r.usage)row(get("resource-results"),[u.code,format(u.capacity),format(u.used),format(u.remaining),exact(u.remaining)]);
+   get("plan-status").textContent="Ótimo contínuo verificado por enumeração exata de vértices. Áreas exatas: A = "+exact(r.x)+", B = "+exact(r.y)+". Objetivo exato: "+exact(r.objective)+" reais. A apresentação é arredondada; revalide antes de arredondar para execução.";
+   // Canonicalize decimal strings to dot form for the Python CLI; no user labels.
+   const canonical=v=>v.replace(",",".");
+   lastPlan={activities:data.activities.map(a=>({...a,contribution_per_unit:canonical(a.contribution_per_unit),minimum_units:canonical(a.minimum_units),maximum_units:canonical(a.maximum_units),requirements:a.requirements.map(canonical)})),resources:data.resources.map(r=>({...r,capacity:canonical(r.capacity)}))};
+   get("save-plan").disabled=false;
+  }catch(e){get("plan-status").textContent=e.message;}
+ }
+ function renderLand(){
+  get("land-summary").replaceChildren();get("land-results").replaceChildren();
+  try{
+   const offers=[{kind:"cash",amount:get("rent-cash").value},{kind:"product_units",amount:get("rent-units").value},{kind:"revenue_share",amount:get("rent-share").value}];
+   const run=prefix=>land(get("land-area").value,get(prefix+"-yield").value,get(prefix+"-price").value,get(prefix+"-cost").value,get("target").value,offers);
+   const base=run("base"),stress=run("stress");
+   cards(get("land-summary"),[["Limite base por hectare",brl(base.maximum)],["Limite estresse por hectare",brl(stress.maximum)],["Valor disponível base (com alvo)",brl(base.available)],["Valor disponível estresse (com alvo)",brl(stress.available)]]);
+   for(const [i,label] of ["Reais fixos","Unidades fixas (equivalência)","Participação na receita"].entries()){
+    const a=base.rows[i],b=stress.rows[i];
+    row(get("land-results"),[label,brl(a.payment),brl(a.result),brl(b.payment),brl(b.result),brl(a.total),brl(b.total),a.meets?"Sim":"Não",b.meets?"Sim":"Não",format(a.be),format(b.be)]);
+   }
+   get("land-status").textContent="Comparações econômicas condicionadas aos preços, produtividade e custos informados. Não se trata de enquadramento jurídico ou cotação de arrendamento.";
+  }catch(e){get("land-status").textContent=e.message;}
+ }
+ get("save-plan").addEventListener("click",()=>{if(!lastPlan)return;const url=URL.createObjectURL(new Blob([JSON.stringify(lastPlan,null,2)+"\n"],{type:"application/json;charset=utf-8"}));const a=el("a");a.href=url;a.download="agrofinbr-plano.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ for(const [id,render] of [["plan-form",renderPlan],["land-form",renderLand]]){const form=get(id);form.addEventListener("submit",e=>{e.preventDefault();render();});form.addEventListener("input",render);form.addEventListener("reset",()=>setTimeout(render,0));render();}
+}
+if(typeof module!=="undefined")module.exports={optimize,land,parse,exact,approx,example};
+</script></body></html>

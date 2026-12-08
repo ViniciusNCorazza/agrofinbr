@@ -105,7 +105,7 @@ hora, comparação de custos próprios e contratados e horas de igualdade.
 Otimização linear contínua de até oito atividades e oito recursos, com
 certificado exato de otimalidade e déficits de mínimos inviáveis. Compare
 pagamentos econômicos pela terra em reais, unidades de produto e participação
-na receita, sem inferir validade de contratos. [Métodos e comandos](docs/planning.md).
+na receita, sem inferir validade de contratos. [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/planejamento.html) · [Métodos e comandos](docs/planning.md).
 
 ## Painel agrofinanceiro
 

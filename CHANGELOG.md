@@ -5,6 +5,7 @@
 - Add exact continuous farm resource allocation for bounded small linear programs, primal/dual certificates and explicit minimum-plan shortfalls.
 - Add economic land-use payment comparison, target residual and break-even yields.
 - Add local CLI input, independent geometric optimization tests and documented limits.
+- Add browser planning for two continuous activities and three resources using exact rational vertex enumeration; compare 100 deterministic problems with Python simplex, compare land-payment reference indicators, and exercise local export and validation in Chromium.
 
 ## 0.11.0 (published 2026-12-08)
 

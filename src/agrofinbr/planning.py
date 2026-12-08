@@ -27,15 +27,16 @@ def _number(v, *, signed=False):
     if isinstance(v,bool) or not isinstance(v,(int,float,str,Decimal)) or len(str(v))>64:
         raise ValueError("Use bounded decimal inputs with at most six decimal places.")
     d = _d(v)
-    if abs(d)>Decimal("1e9") or (not signed and d<0):
+    if d.copy_abs()>Decimal("1e9") or (not signed and d<0):
         raise ValueError("Planning input outside supported range.")
     with localcontext() as ctx:
         ctx.prec=40
-        if d.quantize(Decimal(".000001"))!=d:
+        canonical=d.quantize(Decimal(".000001"))
+        if canonical!=d:
             raise ValueError("Planning inputs support at most six decimal places.")
-    # Canonicalizing first prevents enormous Fraction denominators for zero
-    # or values with very large insignificant exponents.
-    return Q(d.quantize(Decimal(".000001")))
+        # Canonicalizing first bounds the denominator, even for zero with
+        # a huge insignificant exponent.
+        return Q(canonical)
 
 
 @dataclass(frozen=True)
