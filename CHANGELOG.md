@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.8.0 (development)
+## 0.9.0 (development)
+
+- Add typed annual regional IBGE benchmarks for soybean, corn, cattle and milk.
+- Validate dimensions, source units, missing values and geographic codes; expose raw observations, query provenance and derived economic indicators.
+- Add regional CLI, documentation and mocked/live source checks.
+
+## 0.8.0 (published 2026-12-08)
 
 - Add bounded local CSV import and template export for seasonal cash budgets.
 - Support Brazilian and dot-decimal formats with exact fixed-schema and numeric validation.

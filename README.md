@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.8.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.9.0 em desenvolvimento; última versão publicada no PyPI: 0.8.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.5.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.5.0/):
+Requer Python 3.10 ou superior. A versão 0.8.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.8.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -79,6 +79,13 @@ Importe os 12 meses de uma planilha em CSV UTF-8, valide as categorias e gere
 relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
 O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
 valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) ou consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
+
+## Indicadores econômicos regionais (0.9.0 em desenvolvimento)
+
+Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
+validação de unidades, identificação do território, comparação anual e
+indicadores derivados de produtividade e valor da produção. Não são preços
+de mercado em tempo real. [Metodologia e exemplo](docs/regional.md).
 
 ## Calculadora interativa no navegador
 

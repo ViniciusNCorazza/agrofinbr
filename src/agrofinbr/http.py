@@ -49,7 +49,7 @@ def get_json(url: str, timeout: float = 30):
     if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
             or not 0 < timeout <= 120 or not math.isfinite(timeout)):
         raise ValueError("timeout must be a finite number of seconds in (0, 120].")
-    request = Request(url, headers={"Accept": "application/json", "User-Agent": "agrofinbr/0.8.0"})
+    request = Request(url, headers={"Accept": "application/json", "User-Agent": "agrofinbr/0.9.0"})
     # Default HTTPS handlers verify server certificates. Respect the host's
     # normal proxy configuration; no custom credentials are included here.
     opener = build_opener(_NoRedirect())
