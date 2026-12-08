@@ -12,6 +12,8 @@ on:
       - 'scripts/check_browser_smoke.py'
       - 'src/agrofinbr/risk.py'
       - 'tests/test_browser_cashflow.cjs'
+      - 'tests/test_browser_csv_integration.cjs'
+      - 'src/agrofinbr/budget_io.py'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
       - 'tests/test_browser_demo.cjs'
@@ -28,6 +30,8 @@ on:
       - 'scripts/check_browser_smoke.py'
       - 'src/agrofinbr/risk.py'
       - 'tests/test_browser_cashflow.cjs'
+      - 'tests/test_browser_csv_integration.cjs'
+      - 'src/agrofinbr/budget_io.py'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
       - 'tests/test_browser_demo.cjs'
@@ -58,3 +62,4 @@ jobs:
           python-version: '3.12'
       - run: PYTHONPATH=src python scripts/check_risk_parity.py
       - run: python scripts/check_browser_smoke.py
+      - run: node tests/test_browser_csv_integration.cjs

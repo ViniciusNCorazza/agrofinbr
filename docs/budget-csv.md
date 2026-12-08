@@ -62,3 +62,13 @@ publique em issues ou commits. Consulte [privacidade](../PRIVACY.md).
 
 O modelo não coleta informações de identificação, nem toma decisões de crédito.
 É responsabilidade de quem usa conferir os valores e a categorização.
+
+## Verificação
+
+Os testes Python e JavaScript usam orçamentos fictícios. A CI também testa
+seleção e importação de arquivos, rejeição de uma fórmula com preservação
+do orçamento anterior e download local em Chromium, em perfil temporário.
+Nenhum arquivo pessoal é usado. Para editar em Excel, selecione CSV UTF-8
+(com ponto e vírgula quando configurado no padrão brasileiro). Em terminais
+que redirecionam texto em outra codificação, salve explicitamente em UTF-8
+ou prefira o modelo baixado no navegador.

@@ -1,0 +1,152 @@
+// Exercise real local file selection, import, validation and download in a
+// separate headless Chromium profile with synthetic budgets only.
+const assert = require("node:assert/strict");
+const { spawn, spawnSync } = require("node:child_process");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function waitFor(test, label, timeout = 20000) {
+  const until = Date.now() + timeout;
+  while (Date.now() < until) {
+    const result = await test();
+    if (result) return result;
+    await pause(100);
+  }
+  throw new Error("Timed out: " + label);
+}
+
+function findBrowser() {
+  for (const name of ["google-chrome", "chromium", "chromium-browser"]) {
+    const result = spawnSync(name, ["--version"], {stdio: "ignore", timeout: 5000});
+    if (result.status === 0) return name;
+  }
+  throw new Error("Chromium unavailable.");
+}
+
+async function connect(url) {
+  const socket = new WebSocket(url);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Debugger connection timeout")), 5000);
+    socket.addEventListener("open", () => {clearTimeout(timer); resolve();}, {once: true});
+    socket.addEventListener("error", () => {clearTimeout(timer); reject(new Error("Debugger connection error"));}, {once: true});
+  });
+  let id = 0;
+  const pending = new Map();
+  socket.addEventListener("message", event => {
+    const message = JSON.parse(event.data);
+    const entry = pending.get(message.id);
+    if (!entry) return;
+    pending.delete(message.id);
+    clearTimeout(entry.timer);
+    if (message.error) entry.reject(new Error("Debugger command failed: " + entry.method));
+    else entry.resolve(message.result);
+  });
+  return {
+    close: () => socket.close(),
+    send: (method, params = {}) => new Promise((resolve, reject) => {
+      const request = ++id;
+      const timer = setTimeout(() => {
+        pending.delete(request);
+        reject(new Error("Debugger command timeout: " + method));
+      }, 10000);
+      pending.set(request, {resolve, reject, timer, method});
+      socket.send(JSON.stringify({id: request, method, params}));
+    })
+  };
+}
+
+async function main() {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agrofinbr-csv-test-"));
+  let browser, cdp;
+  try {
+    const profile = path.join(dir, "profile");
+    const downloads = path.join(dir, "downloads");
+    await fs.mkdir(downloads);
+    const header = "mes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes";
+    const valid = "\uFEFF" + [header, ...Array.from({length: 12}, (_, i) =>
+      [i + 1, i === 5 ? "30000,00" : "0,00", "1000,00", "0,00", "0,00", "500,00", "0,00"].join(";")
+    )].join("\r\n") + "\r\n";
+    const invalid = valid.replace("1;0,00;", "1;=1+1;");
+    const validPath = path.join(dir, "synthetic-valid.csv");
+    const invalidPath = path.join(dir, "synthetic-invalid.csv");
+    await fs.writeFile(validPath, valid);
+    await fs.writeFile(invalidPath, invalid);
+    browser = spawn(findBrowser(), [
+      "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
+      "--disable-background-networking", "--disable-component-update",
+      "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+      "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0",
+      "--user-data-dir=" + profile, "about:blank"
+    ], {stdio: "ignore"});
+    browser.on("error", () => {});
+    const port = await waitFor(async () => {
+      if (browser.exitCode !== null) throw new Error("Chromium exited during startup.");
+      try {
+        const text = await fs.readFile(path.join(profile, "DevToolsActivePort"), "utf8");
+        return Number(text.split("\n")[0]) || null;
+      } catch (e) { return null; }
+    }, "local debugger");
+    const pages = await (await fetch("http://127.0.0.1:" + port + "/json/list",
+      {signal: AbortSignal.timeout(5000)})).json();
+    const page = pages.find(x => x.type === "page");
+    assert.ok(page, "missing debugger page");
+    cdp = await connect(page.webSocketDebuggerUrl);
+    const evalJS = async expression => {
+      const r = await cdp.send("Runtime.evaluate", {expression, returnByValue: true, awaitPromise: true});
+      if (r.exceptionDetails) throw new Error("Page script evaluation failed.");
+      return r.result.value;
+    };
+    await cdp.send("Page.enable");
+    await cdp.send("DOM.enable");
+    await cdp.send("Page.setDownloadBehavior", {behavior: "allow", downloadPath: downloads});
+    const url = pathToFileURL(path.join(__dirname, "../docs/liquidez.html")).href;
+    await cdp.send("Page.navigate", {url});
+    await waitFor(() => evalJS("document.querySelectorAll('#month-inputs tr').length === 12 && document.querySelectorAll('#summary tr').length > 0"), "initial calculator");
+    const selectFile = async filename => {
+      const root = await cdp.send("DOM.getDocument");
+      const node = await cdp.send("DOM.querySelector", {nodeId: root.root.nodeId, selector: "#budget-file"});
+      assert.ok(node.nodeId, "file input not found");
+      await cdp.send("DOM.setFileInputFiles", {nodeId: node.nodeId, files: [filename]});
+      await evalJS("document.getElementById('import-budget').click(); true");
+      await waitFor(() => evalJS("!document.getElementById('import-budget').disabled"), "file import");
+    };
+    const opening = await evalJS("document.getElementById('opening').value");
+    const reserve = await evalJS("document.getElementById('reserve').value");
+    await selectFile(validPath);
+    assert.match(await evalJS("document.getElementById('import-status').textContent"), /12 meses importado/);
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[5].querySelector('input').value"), "30000");
+    assert.equal(await evalJS("document.getElementById('opening').value"), opening);
+    assert.equal(await evalJS("document.getElementById('reserve').value"), reserve);
+    assert.match(await evalJS("document.getElementById('summary').textContent"), /15\.000,00/);
+    await selectFile(invalidPath);
+    assert.match(await evalJS("document.getElementById('import-status').textContent"), /Mês 1/);
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[5].querySelector('input').value"), "30000");
+    assert.equal(await evalJS("document.querySelectorAll('#month-inputs tr')[0].querySelector('input').value"), "0");
+    assert.match(await evalJS("document.getElementById('summary').textContent"), /15\.000,00/);
+    assert.equal(await evalJS("document.getElementById('budget-file').value"), "");
+    await evalJS("document.getElementById('save-budget').click(); true");
+    const saved = await waitFor(async () => {
+      try {return await fs.readFile(path.join(downloads, "agrofinbr-orcamento.csv"), "utf8");}
+      catch (e) {return null;}
+    }, "CSV download");
+    assert.equal(saved, valid);
+    console.log("Chromium CSV integration: valid import, invalid import preserves data, parameters unchanged, local download matches input.");
+  } finally {
+    if (cdp) cdp.close();
+    if (browser && browser.exitCode === null) {
+      browser.kill();
+      await Promise.race([new Promise(resolve => browser.once("exit", resolve)), pause(3000)]);
+      if (browser.exitCode === null) browser.kill("SIGKILL");
+    }
+    await fs.rm(dir, {recursive: true, force: true, maxRetries: 3, retryDelay: 200});
+  }
+}
+
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

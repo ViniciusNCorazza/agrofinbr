@@ -7,6 +7,7 @@
 - Add CLI budget-template and liquidity analysis with JSON/CSV reports.
 - Add privacy-preserving validation errors and regression tests.
 - Add local browser file selection, explicit import, template and edited budget exports, without uploading values.
+- Add isolated Chromium regression test for valid/invalid file import and actual local download.
 
 ## 0.7.0 (development)
 
