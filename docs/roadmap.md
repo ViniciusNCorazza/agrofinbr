@@ -68,3 +68,19 @@ A 0.13.0 prioriza tarefas reais do usuário: [revisão heurística](usability.md
 Novos modelos de decisão e cronogramas datados: [metodologia](decision.md), [projeto](project.md). Validação técnica externa, dados comparáveis de custos e formulação nutricional por profissionais permanecem abertas.
 
 A 0.16.0 acrescenta a interface de decisão e a comparação direta de razões econômicas com o painel IBGE. [Roteiro de revisão independente](review-protocol.md); não houve ainda revisão profissional externa.
+
+A versão 0.16.0 em desenvolvimento amplia [decisões integradas](integrated-differentials.md): risco conjunto com choques comuns explícitos, liquidez de sucessão patrimonial hipotética e relatório HTML estático exportável. As verificações matemáticas não equivalem a revisão externa; permanecem pendentes calibração de riscos, análise jurídica, teste de impressão/acessibilidade e validação com usuários.
+
+A interface local de continuidade patrimonial e risco conjunto inclui edição de atividades, distribuição hipotética, resultados e impressão de cada cenário. A paridade entre Python e JavaScript e a renderização Chromium são verificadas na CI; a avaliação externa de adequação permanece necessária.
+
+O estudo comparativo versionado reúne até quatro alternativas com períodos alinhados, baseline explícito, relatórios locais para produtor e analista e preservação dos projetos V1/V2. A adequação profissional e a calibração externa continuam abertas.
+
+## Prioridade orientada a demanda (08/12/2026)
+
+Consulte [evidências de necessidade e critérios de validação](market-validation.md). Priorizar orçamento de safra/pecuária, liquidez sazonal, crédito, comparações simples e exportação. Manter Monte Carlo, sucessão e otimização como ferramentas avançadas experimentais; não ampliar esses módulos antes de avaliação com usuários. A comparação exibe premissas e evita diferenças de insuficiência sob reservas/choques distintos. Não confundir evidência setorial com adoção do projeto.
+
+A comparação multicenário passou a ter interface local com importação/exportação do esquema de estudo, cálculos reutilizados dos módulos existentes e síntese imprimível. O painel prioriza custos, caixa e crédito, deixando módulos especializados em modo avançado. [Piloto voluntário](pilot.md): avaliar tarefas centrais antes de investir em novos modelos. A validação externa permanece pendente.
+
+Hedge BRL de boi gordo e milho: [métodos e limites](hedge.md). Não incluir soja em USD ou café com entrega física como se fossem BGI/CCM. Próximas prioridades: controle de exposição comercial por vencimento, importação explícita de volume/custos, cenários de base e volume e integração de pagamentos datados. Calibração e avaliação profissional pendentes.
+
+Mercado agropecuário: [séries, fontes e ciclos](market.md). Priorizar fonte licenciada para atualização pública automática, maior cobertura histórica, validação de adaptador real e observações de abate, rebanho e progresso regional. Não anunciar dados diários ou fase de ciclo atual sem evidência datada.

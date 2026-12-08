@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
+const {summarize,parse,freshness,windowed,SNAPSHOT,CATALOG}=ctx.module.exports;
+const data=summarize(SNAPSHOT,"2026-12-08"),boi=data.find(x=>x.product==="boi");
+assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,4);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,3);assert.equal(data.length,15);
+assert.ok(Object.keys(CATALOG).length>=25);
+assert.throws(()=>parse('{"foo":1}',"2026-12-08"));
+const invalid=JSON.parse(JSON.stringify(SNAPSHOT));invalid[1][0][6].push(["2026-12-09","1"]);assert.throws(()=>summarize(invalid,"2026-12-08"));
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+const keys=["product","market","unit","kind","frequency","source","observations","first_date","latest_date","latest","previous","change_pct","minimum","maximum","mean","age_days"];
+console.log("Market parity: "+JSON.stringify([SNAPSHOT,data.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));

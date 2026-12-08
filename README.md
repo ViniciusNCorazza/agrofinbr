@@ -20,6 +20,14 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
+## Mercado agropecuário e ciclos
+
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; amostra histórica Conab, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+
+## Hedge agropecuário e comercialização
+
+Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra de insumos, comparação de futuro e opção, gráfico de resultado, prêmio-limite e estresse de liquidez. [Simulador](https://viniciusncorazza.github.io/agrofinbr/hedge.html) · [Metodologia, especificações e pesquisa de aplicativos](docs/hedge.md). Não executa ordens, não fornece cotações nem recomenda operações.
+
 ## Proteção, alimentação e benchmarks
 
 Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Abrir ferramentas](https://viniciusncorazza.github.io/agrofinbr/decisoes.html) · [Métodos e limites](docs/decision.md) · [Roteiro de revisão independente](docs/review-protocol.md).
@@ -30,6 +38,33 @@ Salve períodos, atividades, financiamentos, demais desembolsos e
 referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
 [Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
+
+## Prioridades e evidências
+
+O núcleo do projeto é orçamento, custos, caixa e planejamento de crédito rural.
+[Revisão de necessidade do setor e limites de validação](docs/market-validation.md).
+Os módulos especializados permanecem experimentais; ainda não há comprovação de adoção ou homologação externa.
+
+## Comece pelas tarefas centrais
+
+[Orçamento de safra](https://viniciusncorazza.github.io/agrofinbr/safra.html) · [Pecuária](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) · [Fluxo de caixa](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) · [Crédito sazonal](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal).
+
+Para ajudar a verificar utilidade e facilidade de uso, consulte o [piloto voluntário](docs/pilot.md). A participação é opcional; não envie dados privados.
+
+## Estudo comparativo de uma propriedade
+
+Reúna até quatro alternativas de caixa com premissas opcionais de risco conjunto
+e continuidade patrimonial, em um arquivo local versionado. Compare exercícios
+e gere relatórios para produtor ou analista, sem inferir aprovação de crédito.
+[Comparar no navegador](https://viniciusncorazza.github.io/agrofinbr/comparar.html) · [Formato, comandos e exemplos](docs/study.md).
+
+## Risco conjunto e continuidade patrimonial
+
+Simule resultados de atividades simultâneas sob choques comuns explicitamente
+definidos e analise o caixa necessário para uma divisão econômica hipotética
+do patrimônio rural. O relatório de projetos também pode ser exportado em HTML
+local e imprimível. [Abrir simuladores no navegador](https://viniciusncorazza.github.io/agrofinbr/continuidade.html) · [Métodos e exemplos](docs/integrated-differentials.md).
+Sem inferir direitos hereditários, impostos, correlação calibrada ou aprovação de crédito.
 
 ## Integração local: safra, crédito e caixa
 

@@ -1,0 +1,24 @@
+"""Compare market sample statistics across Python and browser models."""
+import json
+import math
+import subprocess
+from decimal import Decimal
+from dataclasses import asdict
+from pathlib import Path
+from agrofinbr import summarize_market
+root=Path(__file__).resolve().parents[1]
+p=subprocess.run(["node",str(root/"tests/test_browser_market.cjs")],check=True,capture_output=True,text=True,timeout=30)
+data,actual=json.loads(next(s.removeprefix("Market parity: ") for s in p.stdout.splitlines() if s.startswith("Market parity: ")))
+expected=summarize_market(data,as_of="2026-12-08")
+assert len(expected)==len(actual)
+count=0
+for a,b in zip(actual,expected):
+    b=asdict(b)
+    assert a.keys()==b.keys()
+    for k,v in b.items():
+        if isinstance(v,Decimal):
+            assert math.isclose(a[k],float(v),rel_tol=1e-12,abs_tol=1e-8),(k,a[k],v)
+        else:
+            assert a[k]==v,(k,a[k],v)
+        count+=1
+print(f"Market parity: {count} fields across {len(actual)} separate series.")

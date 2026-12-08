@@ -77,3 +77,15 @@ Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](h
 16. Comparar rendimento/valor da produção com mesma unidade e período, sem confundir referência regional com preço atual ou lucro.
 
 17. No painel regional, escolher soja ou leite, informar valor nominal da produção e quantidade correspondente; conferir a referência, unidade e ano. Trocar o produto e verificar que a comparação antiga desaparece. A avaliação independente das fórmulas está descrita em [review-protocol.md](review-protocol.md). Nenhum participante foi recrutado nesta rodada.
+
+## Validação orientada a necessidade (proposta)
+
+Antes de ampliar o produto, convidar voluntariamente 5 produtores, 5 técnicos/consultores e 5 profissionais de crédito para executar tarefas fictícias, registrar tempo aproximado, conclusão sem ajuda, erros de interpretação, método atual e frequência declarada de uso. Critérios exploratórios: pelo menos 4 de 5 no público-alvo resolvem a tarefa corretamente sem ajuda; pelo menos 3 de 5 relatam uma necessidade recorrente concreta e interesse em repetir o uso. Não são inferências estatísticas. Para sucessão, testar apenas com participantes que já tenham a necessidade; para risco, verificar entendimento de probabilidades condicionais. Não coletar dados pessoais. Nenhum resultado foi obtido ainda.
+
+O [piloto voluntário](pilot.md) prioriza tarefas centrais e inclui perguntas não indutivas sobre frequência, método atual, compreensão e possibilidade de uso recorrente. Nenhum participante foi recrutado ou avaliado nesta rodada.
+
+## Proteção de preços
+
+No exemplo de hedge BGI, localizar 5 contratos, 1.650 arrobas cobertas, resultado sem hedge -R$18.000 e futuro R$64.400. Explicar diferença entre preço de referência e local, por que a opção custa prêmio, por que a garantia não é despesa, e como redução de volume pode criar exposição excedente. Testar compra de milho contra alta; identificar necessidade de caixa. Verificar se usuários com experiência em comercialização conseguem usar sem ajuda. Nenhum teste externo realizado nesta rodada.
+
+No mercado, abrir boi em MT e identificar a última média semanal da amostra (R$329,33/15 kg, referência 02/10/2026), não preço atual. Trocar para leite e identificar lacunas sem zeros; escolher bezerro e confirmar ausência de observação. Importar JSON fictício com preço e praça explícitos; distinguir indicador físico, ajuste futuro e preço local. Explicar por que ciclo não garante preço. Nenhum teste externo ainda.

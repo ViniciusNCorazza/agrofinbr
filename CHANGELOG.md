@@ -2,6 +2,27 @@
 
 ## 0.16.0 (development)
 
+- Add dated market dashboard with source/unit/market/frequency separation, historical observations, range statistics, missing/stale labels and product-specific cycle notes; explicit optional local noncommercial CEPEA acquisition and parity tests. No live public feed or automatic cycle forecast.
+
+- Add BRL BGI/CCM hedge sizing from conservative open exposure, seller/buyer alternatives, terminal future and purchased option scenarios, price/result curves, conditional premium limits, basis, overhedge and cash stress checks; educational guides and browser parity tests.
+
+- Add a local browser study comparison, confirmed JSON imports/exports, baseline selection, printable summary and shared-model synchronization with Python parity tests.
+- Prioritize core cost, cash and credit tasks in navigation, with a proposed voluntary pilot and structured public feedback template. No external adoption or professional validation claimed.
+
+- Complete browser export of confirmed risk and settlement assumptions for local studies; test download and Python file acceptance.
+- Make scenario opening balances, reserves and shocks explicit; omit non-comparable shortfall deltas and report net cash flow differences excluding opening balances.
+- Document market evidence, core priorities and proposed user validation without claiming adoption or professional endorsement.
+
+- Add bounded versioned multi-case studies, preserving V1/V2 cash projects and optional module assumptions; compare aligned periods against an explicit baseline and produce local producer/analyst reports.
+- Add CLI study packing, fictional template, exact comparison, missing-value and resource-limit regression tests.
+
+- Add local browser calculators for joint activity risk and illustrative patrimonial continuity, exact-cent BigInt arithmetic, seeded parity, accessible controls and printable individual scenarios.
+
+- Add multi-activity operating-result risk with explicit shared ranks, common costs deducted once, reproducibility and analytic reference cases.
+- Add illustrative patrimonial settlement liquidity, exact-cent allocations and explicit debt, expense and reserve assumptions.
+- Add static local printable project HTML export and optional risk/continuity sections in the Python API, with escaping and reference tests.
+- Add a manually certified three-resource optimization reference; external professional validation remains outstanding.
+
 - Add local decision calculator interface and dated debt preview/confirmation workflow with cross-language and Chromium tests.
 - Compare farm production value ratios directly to the selected IBGE reference, preserving source, year, unit and missing values.
 - Document reproducible independent review tasks and remaining validation limits.

@@ -1,0 +1,353 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ONBd+QaFB7efeKyrtZm5jyyTAgCD/QY/QOFkDwfh2u4='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>AgroFinBR | Comparar cenários</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:20px 16px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section,fieldset{background:white;border:1px solid #dbe4dc;border-radius:9px;padding:15px;margin:14px 0;min-width:0}fieldset fieldset{background:#f8faf8}legend{font-weight:700}label{display:block;margin:10px 0;font-weight:600}input,select{display:block;font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}p{max-width:85ch;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-width:100%;margin-bottom:15px}table{border-collapse:collapse;min-width:650px;width:100%;font-size:.9rem}th,td{border:1px solid #dbe4dc;padding:8px;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}.note{color:#52665a;font-size:.9rem}[hidden]{display:none!important}@media print{body{background:white}main{max-width:none;padding:0}nav,#editor,.actions,#status{display:none}section{border:none;padding:0}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px}tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}}@media(max-width:520px){main{padding:12px}section,fieldset{padding:10px}}
+</style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel</a><a href="projeto.html">Projetos de caixa</a><a href="continuidade.html">Premissas avançadas</a></nav><header><h1>Comparar cenários da propriedade</h1><p>Compare até quatro alternativas de caixa, sem instalar Python. Os valores iniciais são fictícios. Importe arquivos locais de períodos iguais, selecione uma referência e calcule. Módulos de risco e continuidade são opcionais.</p></header><fieldset id="editor"><legend>1. Escolha os cenários</legend><p>Crie cada orçamento em <a href="projeto.html">Projeto integrado</a> e salve o JSON. Use códigos genéricos; não inclua dados pessoais. Um arquivo válido substitui somente a parte selecionada. Nenhum arquivo é enviado.</p><label for="open-study">Reabrir um estudo salvo (JSON, até 2 MiB)<input type="file" id="open-study" accept=".json,application/json"></label><div id="cases"></div><div class="actions"><button type="button" id="add-case">Adicionar cenário</button><button type="button" id="remove-case">Remover último</button><button type="button" id="reset-example">Restaurar exemplo fictício</button></div><label for="baseline">Cenário de referência<select id="baseline"></select></label><button type="button" id="compare">2. Comparar cenários</button></fieldset><p role="status" aria-live="polite" id="status"></p><div class="actions"><button type="button" id="save-study" disabled>Baixar estudo (JSON)</button><button type="button" id="print-study" disabled>Imprimir resumo / salvar PDF</button></div><section id="results" hidden></section><footer><p class="note">AgroFinBR · código aberto. Processamento local sem cadastro ou telemetria pelo código. Arquivos privados ficam sob sua responsabilidade. Modelo experimental, não parecer profissional.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/study.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/pilot.md">Teste voluntário</a></p></footer></main><script>
+"use strict";
+// BEGIN CASH MODEL
+const cashModel=(()=>{
+
+"use strict";
+const SCHEMA_V1="agrofinbr-project-v1",SCHEMA="agrofinbr-project-v2",LIMIT=100000000000000n,MAX_BYTES=262144;
+const scopes={activity:[0,1],credit:[4,5],other:[2,3],general:[0,1,2,3,4,5]};
+const names=["Recebimentos","Despesas operacionais","Impostos/retiradas","Investimentos","Dívidas","Aportes/financiamentos"];
+const budgetHead="mes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes";
+const conabHead="fonte,produto,safra,uf,produtividade,levantamento,data_publicacao";
+const ufs=new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
+const fail=m=>{throw new RangeError(m);},check=(yes,m)=>{if(!yes)fail(m);};
+const arr=(x,n)=>{check(Array.isArray(x)&&(n===undefined||x.length===n),"Estrutura de projeto inválida.");return x;};
+const matches=(s,p)=>typeof s==="string"&&p.exec(s)?.[0]===s;
+const validCode=s=>matches(s,/^[a-z][a-z0-9_]{0,23}$/);
+const validStart=s=>matches(s,/^(?:19\d{2}|20\d{2}|21\d{2})-(?:0[1-9]|1[0-2])$/);
+const clone=x=>JSON.parse(JSON.stringify(x));
+function cents(s,strict=true,negative=false){
+ check(typeof s==="string"&&s.length<=17,"Valor decimal inválido.");
+ const p=strict?(negative?/^-?[0-9]{1,13}\.[0-9]{2}$/:/^[0-9]{1,13}\.[0-9]{2}$/):(negative?/^-?[0-9]{1,13}(?:[.,][0-9]{1,2})?$/:/^[0-9]{1,13}(?:[.,][0-9]{1,2})?$/);
+ check(matches(s,p),"Informe valores sem milhares e com até dois decimais.");
+ const [a,b=""]=s.replace(/^-/,"").split(/[.,]/),v=(BigInt(a)*100n+BigInt(b.padEnd(2,"0")))*(s.startsWith("-")?-1n:1n);
+ check(v<=LIMIT&&v>=-LIMIT,"Valor acima do limite.");return v;
+}
+function textCents(n,mark="."){const sign=n<0n?"-":"";if(n<0n)n=-n;return sign+(n/100n)+mark+(n%100n).toString().padStart(2,"0");}
+const zeroRows=()=>Array.from({length:12},()=>Array(6).fill("0.00"));
+const add=(a,b)=>a+b, max=(a,b)=>a>b?a:b;
+function ref(row){
+ const [source,product,season,uf,yield_,survey,date]=arr(row,7);
+ check(source==="conab"&&validCode(product)&&ufs.has(uf),"Referência deve ser um levantamento estadual CONAB.");
+ check(matches(season,/^(?:19\d{2}|20\d{2}|21\d{2})\/\d{2}$/)&&(Number(season.slice(0,4))+1)%100===Number(season.slice(-2)),"Safra de referência inválida.");
+ check(matches(yield_,/^[0-9]{1,7}(?:\.[0-9]{1,6})?$/)&&Number(yield_)>0&&Number(yield_)<=1e6,"Produtividade ausente ou inválida.");
+ check(matches(survey,/^(?:[1-9]|1[0-2])$/)&&matches(date,/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)&&!date.startsWith("0000"),"Informe levantamento e data da publicação.");
+ const d=new Date(date+"T00:00:00Z");check(Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===date,"Data de publicação inválida.");
+ return row;
+}
+function refs(rows){arr(rows);check(rows.length<=24,"Até 24 referências.");const keys=new Set();for(const r of rows){ref(r);const k=r.slice(1,4).join("|");check(!keys.has(k),"Escolha uma revisão por produto, safra e UF.");keys.add(k);}return rows;}
+function conabCsv(s){check(typeof s==="string"&&s.length<=32768,"CSV de referência excede 32 KiB.");const lines=s.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").split("\n");if(lines.at(-1)==="")lines.pop();check(lines.length>=2&&lines[0]===conabHead,"Cabeçalho CONAB inesperado.");return refs(lines.slice(1).map(x=>x.split(",")));}
+function budgetCsv(rows){return "\uFEFF"+budgetHead+"\r\n"+rows.map((r,i)=>[i+1,...r.map(x=>textCents(x,","))].join(";")).join("\r\n")+"\r\n";}
+function readBudget(s){
+ check(typeof s==="string"&&s.length<=32768,"CSV de orçamento excede 32 KiB.");
+ const lines=s.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").split("\n");if(lines.at(-1)==="")lines.pop();
+ const cell=x=>{x=x.replace(/^[ \t]+|[ \t]+$/g,"");return x.startsWith('"')&&x.endsWith('"')?x.slice(1,-1).replace(/^[ \t]+|[ \t]+$/g,""):x;};
+ const delim=[";",","].find(d=>lines[0].split(d).map(cell).join(";")===budgetHead);
+ check(delim&&lines.length===13,"Use o modelo de orçamento de 12 meses.");
+ return lines.slice(1).map((l,i)=>{
+  const row=l.split(delim).map(cell);check(row.length===7&&row[0]===String(i+1),"Ordem ou colunas mensais inválidas.");
+  return row.slice(1).map(v=>textCents(cents(v,false)));
+ });
+}
+function component(row,schema=SCHEMA){
+ const [code,scope,months,tail=""]=arr(row,schema===SCHEMA_V1?3:4);check(validCode(code)&&typeof scope==="string"&&Object.hasOwn(scopes,scope),"Código ou escopo inválido.");
+ check(typeof tail==="string"&&(tail===""||["credit","general"].includes(scope)),"Pagamentos futuros só se aplicam a crédito/orçamento geral.");
+ const future=tail===""?null:cents(tail);
+ return {code,scope,future,rows:arr(months,12).map(m=>arr(m,6).map((v,i)=>{const n=cents(v);check(scopes[scope].includes(i)||n===0n,"Valores fora do escopo escolhido.");return n;}))};
+}
+function cash(rows,opening,reserve,rs=0n,cs=0n){
+ // Each amount uses 1/1,000,000 BRL: cents times 10,000. Both percentage
+ // shocks are stored as hundredths of a percent. All balances remain exact.
+ const scaled=rows.map(r=>r.map((v,i)=>v*(i===0?10000n+rs:i===1?10000n+cs:10000n)));
+ let close=opening*10000n,min=close,minMonth=0;const target=reserve*10000n;
+ const totals=Array(6).fill(0n),months=scaled.map((r,i)=>{
+  r.forEach((x,j)=>totals[j]+=x);const before=r[0]-r[1]-r[2]-r[3],net=before-r[4]+r[5];close+=net;if(close<min){min=close;minMonth=i+1;}return {month:i+1,amounts:r,before,net,close};
+ });
+ const before=totals[0]-totals[1]-totals[2]-totals[3];
+ return {totals,opening:opening*10000n,reserve:target,before,coverage:totals[4]?Number(before)/Number(totals[4]):null,closing:close,min,minMonth,gap:max(0n,-min),reserveGap:max(0n,target-min),months};
+}
+function analyze(data){
+ const [tag,periods,references]=arr(data,3);check([SCHEMA_V1,SCHEMA].includes(tag),"Versão de projeto não suportada.");
+ refs(references);arr(periods);check(periods.length>=1&&periods.length<=6,"De um a seis períodos.");
+ const starts=new Set();
+ return periods.map(p=>{
+  const [start,o,r,rs,cs,parts]=arr(p,6);check(validStart(start)&&!starts.has(start),"Período inválido ou duplicado.");starts.add(start);
+  const opening=cents(o),reserve=cents(r),receiptShock=cents(rs,true,true),costShock=cents(cs,true,true);
+  check([receiptShock,costShock].every(v=>v>=-10000n&&v<=100000n),"Choque fora de -100% a 1000%.");
+  arr(parts);check(parts.length<=16,"Até 16 componentes por período.");
+  const codes=new Set(),components=parts.map(x=>{const part=component(x,tag);check(!codes.has(part.code),"Código de componente duplicado.");codes.add(part.code);return part;});
+  const rows=Array.from({length:12},(_,i)=>Array.from({length:6},(_,j)=>{
+   const sum=components.reduce((a,x)=>a+x.rows[i][j],0n);check(sum<=LIMIT,"Total de uma coluna mensal acima de R$ 1 trilhão.");return sum;
+  }));
+  const debts=components.filter(x=>["credit","general"].includes(x.scope));
+  return {start,components,rows,knownFuture:debts.reduce((a,x)=>a+(x.future??0n),0n),unknownFuture:debts.filter(x=>x.future===null).map(x=>x.code),base:cash(rows,opening,reserve),stress:cash(rows,opening,reserve,receiptShock,costShock)};
+ }).sort((a,b)=>a.start.localeCompare(b.start));
+}
+function parseProject(s){check(typeof s==="string"&&s.length<=MAX_BYTES,"Projeto excede 256 KiB.");let p;try{p=JSON.parse(s.replace(/^\uFEFF/,""));}catch(e){fail("JSON inválido.");}analyze(p);return p;}
+function upgrade(data){analyze(data);const next=clone(data);if(next[0]===SCHEMA_V1){next[0]=SCHEMA;for(const period of next[1])for(const part of period[5])part.push("");}return next;}
+function calendarIndex(s){check(validStart(s),"Mês inválido. Use AAAA-MM.");return Number(s.slice(0,4))*12+Number(s.slice(5))-1;}
+function parseDebt(s){
+ check(typeof s==="string"&&s.length<=32768,"Cronograma excede 32 KiB.");
+ const rows=s.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n").split("\n");if(rows.at(-1)==="")rows.pop();
+ check(rows.length>=2&&rows.length<=601&&rows[0]==="mes,servico_divida,financiamentos_aportes","Cabeçalho ou comprimento de cronograma inválido.");
+ let prev=null;return rows.slice(1).map(l=>{const [date,a,b]=arr(l.split(","),3),m=calendarIndex(date);check(prev===null||m===prev+1,"Meses precisam ser consecutivos.");prev=m;return [m,cents(a),cents(b)];});
+}
+function applyDebt(data,code,s){
+ check(validCode(code),"Código de crédito inválido.");const next=upgrade(data),schedule=parseDebt(s),periods=[...next[1]].sort((a,b)=>a[0].localeCompare(b[0])),starts=periods.map(p=>calendarIndex(p[0])),end=starts.at(-1)+12;
+ check(starts.every((x,i)=>i===0||x===starts[i-1]+12),"Crie períodos consecutivos sem sobreposição.");
+ check(schedule[0][0]>=starts[0]&&schedule[0][0]<end&&!schedule.some(([m,a,b])=>m>=end&&b!==0n),"Cronograma começa fora do horizonte ou contém liberação posterior ao horizonte.");
+ for(const [i,p] of periods.entries()){
+  const start=starts[i],rows=zeroRows();let tail=0n;
+  for(const [m,a,b] of schedule){if(m>=start+12)tail+=a;else if(m>=start){rows[m-start][4]=textCents(a);rows[m-start][5]=textCents(b);}}
+  const part=[code,"credit",rows,textCents(tail)],index=p[5].findIndex(x=>x[0]===code);
+  if(index>=0){check(p[5][index][1]==="credit","Código já pertence a componente não financeiro.");p[5][index]=part;}else p[5].push(part);
+ }
+ analyze(next);return next;
+}
+function replaceComponent(data,start,newPart){
+ component(newPart,data[0]);
+ const next=clone(data),p=next[1].find(x=>x[0]===start);
+ check(p,"Período não encontrado.");const index=p[5].findIndex(x=>x[0]===newPart[0]);
+ if(index>=0)p[5][index]=clone(newPart);else p[5].push(clone(newPart));
+ analyze(next);return next;
+}
+function componentWarnings(parts){
+ const warnings=[],seen=new Map();
+ for(const part of parts){
+  if(!part.rows.some(r=>r.some(v=>v!==0n)))continue;
+  const key=part.rows.map(r=>r.join(";")).join("|");
+  if(seen.has(key))warnings.push("Fluxos idênticos em "+seen.get(key)+" e "+part.code+". Confira possível duplicidade; podem ser operações legítimas distintas.");
+  else seen.set(key,part.code);
+ }
+ if(parts.some(x=>x.scope==="general")&&parts.length>1)warnings.push("Orçamento geral com outros componentes: confira se os fluxos já consolidados não se sobrepõem.");
+ return warnings;
+}
+function makeExample(){
+ const make=(code,scope,fn,tail="")=>[code,scope,Array.from({length:12},(_,i)=>fn(i).map(x=>textCents(BigInt(x)*100n))),tail];
+ return [SCHEMA,[["2026-01","100000.00","10000.00","-20.00","15.00",[
+  make("safra_1","activity",i=>[i===5?900000:0,i<5?100000:0,0,0,0,0]),
+  make("credito_1","credit",i=>[0,0,0,0,i===11?52000:0,i===0?120000:0],"92000.00"),
+  make("leite_1","activity",()=>[10000,6000,0,0,0,0]),
+  make("credito_2","credit",i=>[0,0,0,0,1000,i===0?10000:0])
+ ]],["2027-01","200000.00","10000.00","0.00","0.00",[]]],[]];
+}
+// Round only for presentation, without converting large monetary values to Number.
+function formatMicro(n){
+ const negative=n<0n,abs=negative?-n:n,rounded=(abs+5000n)/10000n;
+ const whole=(rounded/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+ return (negative&&rounded?"-":"")+"R$ "+whole+","+(rounded%100n).toString().padStart(2,"0");
+}
+
+return {analyze,formatMicro,cents,validStart,validCode};
+})();
+// END CASH MODEL
+// BEGIN MODULE MODEL
+const moduleModel=(()=>{
+
+"use strict";
+function requireValue(ok,message){if(!ok)throw new RangeError(message);}
+function decimal(raw,lo,hi){
+ requireValue(typeof raw==="string"&&/^-?[0-9]{1,16}(?:[.,][0-9]{1,6})?$/.test(raw),"Informe números sem separador de milhar.");
+ const n=Number(raw.replace(",","."));
+ requireValue(Number.isFinite(n)&&n>=lo&&n<=hi,"Número fora do intervalo permitido.");
+ return n;
+}
+function cents(raw){
+ requireValue(typeof raw==="string"&&/^[0-9]{1,16}(?:[.,][0-9]{1,2})?$/.test(raw),"Use valores positivos em reais, com até dois decimais.");
+ const [a,b=""]=raw.replace(",",".").split("."),v=BigInt(a)*100n+BigInt(b.padEnd(2,"0"));
+ requireValue(v<=100000000000000000n,"Valor monetário acima do limite.");
+ return v;
+}
+function bp(n){requireValue(Number.isInteger(n)&&n>=0&&n<=10000,"Percentual inválido.");return n;}
+function code(c){requireValue(typeof c==="string"&&/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(c),"Código inválido.");}
+const max=(a,b)=>a>b?a:b;
+function succession(input){
+ requireValue(Array.isArray(input.amounts)&&input.amounts.length===6,"Informe seis valores patrimoniais.");
+ const [liquid,nonliquid,debt,due,cost,reserve]=input.amounts.map(cents);
+ requireValue(due<=debt,"A dívida imediata não pode exceder o passivo total.");
+ const shares=input.shares;
+ requireValue(shares.length>=1&&shares.length<=100,"Informe de uma a cem participações.");
+ const seen=new Set();
+ for(const s of shares){code(s.code);bp(s.share_bps);bp(s.cash_bps);requireValue(!seen.has(s.code),"Código repetido.");seen.add(s.code);}
+ requireValue(shares.reduce((a,s)=>a+s.share_bps,0)===10000,"As participações devem somar 100%.");
+ const gross_assets=liquid+nonliquid,net_equity_after_costs=gross_assets-debt-cost,allocatable_equity=max(0n,net_equity_after_costs);
+ const amounts=shares.map(s=>allocatable_equity*BigInt(s.share_bps)/10000n);
+ const order=shares.map((s,i)=>[i,allocatable_equity*BigInt(s.share_bps)%10000n]).sort((a,b)=>a[1]===b[1]?a[0]-b[0]:a[1]>b[1]?-1:1);
+ const remaining=allocatable_equity-amounts.reduce((a,b)=>a+b,0n);
+ for(let i=0;i<Number(remaining);i++)amounts[order[i][0]]++;
+ const allocations=shares.map((s,i)=>{const economic_allocation=amounts[i],cash_settlement=(economic_allocation*BigInt(s.cash_bps)+5000n)/10000n;return{share:s,economic_allocation,cash_settlement,in_kind_equivalent:economic_allocation-cash_settlement};});
+ const cash_settlements=allocations.reduce((a,r)=>a+r.cash_settlement,0n),immediate_cash_uses=due+cost+cash_settlements,cash_after_immediate_uses=liquid-immediate_cash_uses;
+ return {liquid_assets:liquid,nonliquid_assets:nonliquid,liabilities:debt,debt_due_now:due,transfer_costs:cost,minimum_reserve:reserve,gross_assets,net_equity_after_costs,allocatable_equity,patrimonial_deficit:max(0n,-net_equity_after_costs),cash_settlements,in_kind_equivalent:allocatable_equity-cash_settlements,immediate_cash_uses,cash_after_immediate_uses,reserve_shortfall:max(0n,reserve-cash_after_immediate_uses),allocations};
+}
+function finite(n,lo,hi){requireValue(typeof n==="number"&&Number.isFinite(n)&&n>=lo&&n<=hi,"Número fora do intervalo permitido.");return n;}
+function triangular(a){
+ requireValue(Array.isArray(a)&&a.length===3,"Informe mínimo, moda e máximo.");
+ a.forEach(x=>finite(x,0,1e12));
+ requireValue(a[0]<=a[1]&&a[1]<=a[2],"Use mínimo ≤ moda ≤ máximo.");
+ return {low:a[0],mode:a[1],high:a[2]};
+}
+function at(d,u){const a=d.low,m=d.mode,b=d.high;if(a===b)return a;return u<(m-a)/(b-a)?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m));}
+function rng(seed){requireValue(Number.isInteger(seed)&&seed>=1&&seed<=4294967295,"Semente inválida.");let x=seed>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
+function sum(values){let s=0,c=0;for(const v of values){const t=s+v;c+=Math.abs(s)>=Math.abs(v)?(s-t)+v:(v-t)+s;s=t;}return s+c;}
+function summary(values){
+ const o=values.slice().sort((a,b)=>a-b),n=o.length,mean=sum(o)/n,sd=Math.sqrt(sum(o.map(v=>(v-mean)**2))/(n-1)),q=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?o[i]:o[i]+(o[i+1]-o[i])*(pos-i);},k=Math.ceil(n/20),neg=o.filter(x=>x<0).length,zero=o.filter(x=>x===0).length;
+ return {minimum:o[0],p05:q(.05),median:q(.5),p95:q(.95),maximum:o[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:sum(o.slice(0,k))/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
+}
+function outcome(a,u){let [uq,up,choice,uv,uf]=u;const k=a.price_quantity_coupling;if(choice<Math.abs(k))up=k>0?uq:1-uq;return at(a.quantity,uq)*(at(a.price,up)-at(a.variable_cost,uv))-at(a.fixed_cost,uf);}
+function portfolio(input){
+ const n=input.samples,seed=input.seed,shared=triangular(input.shared_cost),target=finite(input.target_result,-1e27,1e27);
+ requireValue(Number.isInteger(n)&&n>=100&&n<=50000,"Use de 100 a 50.000 amostras.");
+ requireValue(input.activities.length>=1&&input.activities.length<=20,"Use de uma a vinte atividades.");
+ const seen=new Set(),items=input.activities.map(a=>{code(a.code);requireValue(!seen.has(a.code),"Código repetido.");seen.add(a.code);const assumptions={};for(const k of ["quantity","price","variable_cost","fixed_cost"])assumptions[k]=triangular(a.assumptions[k]);assumptions.price_quantity_coupling=finite(a.assumptions.price_quantity_coupling,-1,1);return{code:a.code,assumptions,common_shock_weight:finite(a.common_shock_weight,0,1)};});
+ const next=rng(seed),ranks=()=>Array.from({length:5},next),values=items.map(()=>[]),net=[];let below=0,anyNegative=0;
+ for(let i=0;i<n;i++){const common=ranks(),row=items.map((a,j)=>{const v=outcome(a.assumptions,next()<a.common_shock_weight?common:ranks());values[j].push(v);return v;});const result=sum(row)-at(shared,next());net.push(result);if(result<target)below++;if(row.some(x=>x<0))anyNegative++;}
+ return {samples:n,seed,generator:"xorshift32-portfolio-v1",shared_cost:shared,target_result:target,summary:summary(net),fraction_below_target:below/n,fraction_any_activity_negative:anyNegative/n,activities:items.map((activity,i)=>({activity,summary:summary(values[i])}))};
+}
+function encodeModules(period,risk,settlement){
+ requireValue(typeof period==="string"&&/^(?:19[0-9]{2}|20[0-9]{2}|21[0-9]{2})-(?:0[1-9]|1[0-2])$/.test(period),"Use um período AAAA-MM entre 1900 e 2199.");
+ requireValue(risk!==null||settlement!==null,"Selecione pelo menos um módulo.");
+ const canon=x=>String(x).replace(",",".");
+ let r=[],s=[];
+ if(risk!==null){
+  // Canonical input strings are preserved, never derived binary-float outputs.
+  r=[canon(risk.samples),canon(risk.seed),canon(risk.target),risk.shared.map(canon),risk.activities.map(a=>[a.code,a.inputs.map(v=>v.map(canon)),canon(a.coupling),canon(a.weight)])];
+ }
+ if(settlement!==null){
+  s=[settlement.amounts.map(canon),settlement.shares.map(x=>[x.code,String(x.share_bps),String(x.cash_bps)])];
+ }
+ return ["agrofinbr-modules-v1",period,r,s];
+}
+const successionExample={amounts:["100000","900000","200000","100000","50000","20000"],shares:[{code:"P1",share_bps:5000,cash_bps:10000},{code:"P2",share_bps:5000,cash_bps:0}]};
+const fixed=x=>[x,x,x];
+const portfolioExample={samples:10000,seed:42,shared_cost:[4000,5000,6000],target_result:0,activities:[{code:"A1",assumptions:{quantity:[800,1000,1200],price:[90,120,150],variable_cost:fixed(75),fixed_cost:fixed(20000),price_quantity_coupling:-.3},common_shock_weight:.6},{code:"A2",assumptions:{quantity:[350,400,450],price:[240,270,300],variable_cost:fixed(185),fixed_cost:fixed(18000),price_quantity_coupling:0},common_shock_weight:.3}]};
+
+return {portfolio,succession};
+})();
+// END MODULE MODEL
+const SCHEMA="agrofinbr-study-v1",MOD="agrofinbr-modules-v1",MAX_BYTES=2097152;
+const check=(ok,message)=>{if(!ok)throw new RangeError(message);};
+function arr(v,n){check(Array.isArray(v)&&(n===undefined||v.length===n),"Estrutura de arquivo inválida.");return v;}
+function matches(v,p){return typeof v==="string"&&p.exec(v)?.[0]===v;}
+function integer(v,lo,hi){check(matches(v,/^[0-9]{1,10}$/),"Use inteiro em formato de texto.");const n=Number(v);check(n>=lo&&n<=hi,"Inteiro fora do limite.");return n;}
+function decimal(v,lo,hi,places=6){const pattern=new RegExp("^"+(lo<0?"-?":"")+"[0-9]{1,17}(?:\\.[0-9]{1,"+places+"})?$");check(matches(v,pattern),"Use número decimal em texto, sem expoente.");const n=Number(v);check(Number.isFinite(n)&&n>=lo&&n<=hi,"Número fora do limite.");return n;}
+function tri(v){const a=arr(v,3).map(x=>decimal(x,0,1e12));check(a[0]<=a[1]&&a[1]<=a[2],"Mínimo, moda e máximo devem estar ordenados.");return a;}
+function genericCode(v){check(matches(v,/^[A-Za-z][A-Za-z0-9_-]{0,31}$/),"Código genérico inválido.");return v;}
+function parseText(text,limit){check(typeof text==="string"&&text.length<=limit,"Arquivo acima do limite.");let value;try{value=JSON.parse(text.replace(/^\uFEFF/,""));}catch(e){throw new RangeError("JSON inválido.");}return value;}
+function byteLimit(v,limit){check(JSON.stringify(v).length<=limit,"Arquivo incorporado acima do limite.");}
+function parseModules(v){
+ const [tag,period,rawRisk,rawSucc]=arr(v,4);
+ check(tag===MOD&&cashModel.validStart(period),"Versão ou período de módulo inválido.");
+ let risk=null,settlement=null,draws=0;
+ if(arr(rawRisk).length){
+  const [samples,seed,target,shared,rows]=arr(rawRisk,5);
+  const n=integer(samples,100,50000);check(arr(rows).length>=1&&rows.length<=20,"Até vinte atividades.");
+  const codes=new Set(),activities=rows.map(row=>{const [code,inputs,coupling,weight]=arr(row,4);genericCode(code);check(!codes.has(code),"Atividade duplicada.");codes.add(code);const [quantity,price,variable_cost,fixed_cost]=arr(inputs,4).map(tri);return {code,assumptions:{quantity,price,variable_cost,fixed_cost,price_quantity_coupling:decimal(coupling,-1,1)},common_shock_weight:decimal(weight,0,1)};});
+  risk={samples:n,seed:integer(seed,1,4294967295),target_result:decimal(target,-1e16,1e16),shared_cost:tri(shared),activities};draws=n*activities.length;
+ }
+ if(arr(rawSucc).length){
+  const [amounts,shares]=arr(rawSucc,2);
+  arr(amounts,6).forEach(x=>decimal(x,0,1e15,2));
+  check(arr(shares).length>=1&&shares.length<=100,"Até cem participações.");
+  settlement=moduleModel.succession({amounts,shares:shares.map(row=>{const [code,share,cash]=arr(row,3);return {code:genericCode(code),share_bps:integer(share,0,10000),cash_bps:integer(cash,0,10000)};})});
+ }
+ check(risk!==null||settlement!==null,"Módulos vazios.");
+ return {period,risk,settlement,draws};
+}
+function validateStudy(data){
+ const [tag,baseline,rows]=arr(data,3);check(tag===SCHEMA&&cashModel.validCode(baseline),"Versão ou cenário de referência inválido.");
+ check(arr(rows).length>=1&&rows.length<=4,"Use de um a quatro cenários.");byteLimit(data,MAX_BYTES);
+ let starts=null,anchor=null,draws=0;const seen=new Set();
+ const cases=rows.map(row=>{
+  const [code,cash,mods]=arr(row,3);check(cashModel.validCode(code)&&!seen.has(code),"Códigos de cenário inválidos ou repetidos.");seen.add(code);
+  byteLimit(cash,262144);const project=cashModel.analyze(cash),periods=project.map(x=>x.start);
+  if(starts===null)starts=periods.join(",");check(starts===periods.join(","),"Todos os cenários precisam dos mesmos períodos.");
+  let modules=null;if(arr(mods).length){byteLimit(mods,65536);modules=parseModules(mods);check(periods.includes(modules.period),"Período do módulo ausente no projeto.");if(anchor===null)anchor=modules.period;check(anchor===modules.period,"Use o mesmo período de referência nos módulos.");draws+=modules.draws;check(draws<=2000000,"Limite de dois milhões de avaliações de atividade excedido.");}
+  return {code,project,raw:cash,modules};
+ });
+ check(seen.has(baseline),"Cenário de referência ausente.");return {baseline,cases};
+}
+function compareStudy(data){
+ const {baseline,cases}=validateStudy(data);
+ const computed=cases.map(c=>({...c,risk:c.modules?.risk?moduleModel.portfolio(c.modules.risk):null,succession:c.modules?.settlement??null}));
+ const base=computed.find(c=>c.code===baseline);
+ const first=r=>r.months.find(m=>m.close<0n)?.month??null;
+ const assumptions=(c,p)=>c.raw[1].find(row=>row[0]===p.start);
+ const periods=computed.flatMap(c=>c.project.map((p,i)=>{
+  const b=base.project[i],a=assumptions(c,p),z=assumptions(base,b);
+  const rs=cashModel.cents(a[3],true,true),cs=cashModel.cents(a[4],true,true);
+  const same=p.base.reserve===b.base.reserve&&rs===cashModel.cents(z[3],true,true)&&cs===cashModel.cents(z[4],true,true);
+  return {case:c.code,period_start:p.start,base_closing_cash:p.base.closing,stress_closing_cash:p.stress.closing,base_reserve_shortfall:p.base.reserveGap,stress_reserve_shortfall:p.stress.reserveGap,base_coverage_ratio:p.base.coverage,stress_coverage_ratio:p.stress.coverage,base_first_negative_month:first(p.base),stress_first_negative_month:first(p.stress),known_future_debt_service:p.knownFuture,unknown_future_debt_components:p.unknownFuture,delta_base_closing_vs_baseline:p.base.closing-b.base.closing,delta_stress_shortfall_vs_baseline:same?p.stress.reserveGap-b.stress.reserveGap:null,opening_cash:p.base.opening,minimum_reserve:p.base.reserve,receipts_shock_pct:Number(rs)/100,operating_costs_shock_pct:Number(cs)/100,same_opening_cash:p.base.opening===b.base.opening,same_stress_and_reserve:same,delta_net_cash_flow_vs_baseline:(p.base.closing-p.base.opening)-(b.base.closing-b.base.opening)};
+ }));
+ const modules=computed.map(c=>{const r=c.risk,b=base.risk,s=c.succession,bs=base.succession;return {case:c.code,reference_period:c.modules?.period??null,mean_operating_result:r?.summary.mean??null,loss_frequency:r?.summary.fraction_negative??null,target_result:r?.target_result??null,frequency_below_target:r?.fraction_below_target??null,delta_loss_frequency_vs_baseline:r&&b?r.summary.fraction_negative-b.summary.fraction_negative:null,delta_below_target_vs_baseline:r&&b&&r.target_result===b.target_result?r.fraction_below_target-b.fraction_below_target:null,settlement_reserve_shortfall:s?.reserve_shortfall??null,delta_settlement_shortfall_vs_baseline:s&&bs&&s.minimum_reserve===bs.minimum_reserve?s.reserve_shortfall-bs.reserve_shortfall:null};});
+ return {baseline,periods,modules,details:computed};
+}
+function example(){
+ const cash=receipt=>["agrofinbr-project-v2",[["2026-01","10000.00","5000.00","-20.00","15.00",[["crop","activity",Array.from({length:12},()=>[receipt,"1000.00","0.00","0.00","0.00","0.00"]),""]]]],[]];
+ const mods=price=>[MOD,"2026-01",["1000","42","0",["0","0","0"],[["A1",[["1000","1000","1000"],[price,price,price],["75","75","75"],["20000","20000","20000"]],"0","0"]]],[["100000","900000","200000","100000","50000","20000"],[["P1","5000","10000"],["P2","5000","0"]]]];
+ return [SCHEMA,"base",[["base",cash("2000.00"),mods("120")],["alternativa",cash("2500.00"),mods("130")]]];
+}
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id),el=(tag,text)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x;};
+ const money=v=>v===null?"Não informado":typeof v==="bigint"?cashModel.formatMicro(v):"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const cent=v=>v===null?"Não informado":money(v*10000n);
+ const pct=v=>v===null?"Não informado":(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2})+"%";
+ const delta=v=>v===null?"Não comparável":(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2})+" p.p.";
+ const ratio=v=>v===null?"Não aplicável":v.toLocaleString("pt-BR",{maximumFractionDigits:4});
+ let data=example(),baselineIndex=0,confirmed=null,busy=false;
+ function notify(message){get("status").textContent=message;}
+ function invalidate(message="Premissas alteradas. Compare novamente."){confirmed=null;get("results").hidden=true;get("save-study").disabled=true;get("print-study").disabled=true;notify(message);}
+ function updateBaseline(){
+  const target=get("baseline");target.replaceChildren();
+  data[2].forEach((r,i)=>{const opt=el("option",r[0]||"Sem código");opt.value=String(i);target.append(opt);});
+  baselineIndex=Math.max(0,Math.min(baselineIndex,data[2].length-1));target.value=String(baselineIndex);
+ }
+ function loadFile(input,limit,apply){const file=input.files?.[0];if(!file)return;if(busy)return;busy=true;get("editor").disabled=true;invalidate("Lendo arquivo local...");
+  Promise.resolve().then(()=>{check(file.size<=limit,"Arquivo acima do limite.");return file.text();}).then(text=>apply(parseText(text,limit))).catch(e=>notify(e instanceof RangeError?e.message+" Os arquivos confirmados anteriores foram preservados.":"Falha de leitura. Os arquivos confirmados anteriores foram preservados.")).finally(()=>{busy=false;get("editor").disabled=false;input.value="";});
+ }
+ function field(label,input){const l=el("label",label);l.append(input);return l;}
+ function renderControls(){
+  const dest=get("cases");dest.replaceChildren();data[2].forEach((row,i)=>{
+   const box=el("fieldset");box.append(el("legend","Cenário "+(i+1)));
+   const code=el("input");code.type="text";code.maxLength=24;code.autocomplete="off";code.value=row[0];code.addEventListener("input",()=>{row[0]=code.value;updateBaseline();invalidate();});box.append(field("Código genérico (sem dados pessoais)",code));
+   const cash=el("input");cash.type="file";cash.accept=".json,application/json";cash.id="cash-"+i;
+   box.append(field("Substituir projeto de caixa (JSON)",cash));box.append(el("p",row[1].length?"Projeto confirmado: "+row[1][1].length+" período(s).":"Nenhum projeto de caixa importado."));
+   cash.addEventListener("change",()=>loadFile(cash,262144,v=>{cashModel.analyze(v);row[1]=v;renderControls();notify("Projeto de caixa importado. Compare novamente.");}));
+   const modules=el("input");modules.type="file";modules.accept=".json,application/json";modules.id="modules-"+i;
+   box.append(field("Premissas opcionais de risco e sucessão (JSON)",modules));box.append(el("p",row[2].length?"Módulos confirmados: "+row[2][1]:"Sem módulos adicionais."));
+   modules.addEventListener("change",()=>loadFile(modules,65536,v=>{parseModules(v);row[2]=v;renderControls();notify("Premissas importadas. Compare novamente.");}));
+   const remove=el("button","Retirar módulos deste cenário");remove.type="button";remove.disabled=!row[2].length;remove.addEventListener("click",()=>{row[2]=[];renderControls();invalidate();});box.append(remove);dest.append(box);
+  });updateBaseline();get("add-case").disabled=data[2].length>=4;get("remove-case").disabled=data[2].length<=1;
+ }
+ function table(target,headers,rows){const wrap=el("div");wrap.className="scroll";const t=el("table"),head=el("thead"),tr=el("tr");headers.forEach(h=>{const x=el("th",h);x.scope="col";tr.append(x);});head.append(tr);t.append(head);const body=el("tbody");rows.forEach(row=>{const r=el("tr");row.forEach(v=>r.append(el("td",String(v))));body.append(r);});t.append(body);wrap.append(t);target.append(wrap);}
+ function renderReport(report){
+  const results=get("results");results.replaceChildren(el("h2","Comparação · referência: "+report.baseline),el("p","Valores nominais em reais, calculados com as premissas confirmadas. Diferenças são cenário menos referência. Não se trata de recomendação financeira ou aprovação de crédito."));
+  table(results,["Cenário","Período","Caixa final base","Caixa final estresse","Insuficiência base","Insuficiência estresse","Variação do fluxo líquido","Variação da insuficiência no estresse"],report.periods.map(p=>[p.case,p.period_start,money(p.base_closing_cash),money(p.stress_closing_cash),money(p.base_reserve_shortfall),money(p.stress_reserve_shortfall),money(p.delta_net_cash_flow_vs_baseline),p.delta_stress_shortfall_vs_baseline===null?"Não comparável":money(p.delta_stress_shortfall_vs_baseline)]));
+  results.append(el("h3","Premissas que podem mudar a comparação"),el("p","A insuficiência é a maior falta frente à reserva, incluindo o início do período. A diferença de insuficiência é omitida se reserva ou choques forem diferentes. Fluxo líquido exclui o caixa inicial."));
+  table(results,["Cenário","Período","Caixa inicial","Reserva","Choque receitas (%)","Choque despesas (%)","Mesmo caixa inicial?","Mesmos choques e reserva?"],report.periods.map(p=>[p.case,p.period_start,money(p.opening_cash),money(p.minimum_reserve),p.receipts_shock_pct,p.operating_costs_shock_pct,p.same_opening_cash?"Sim":"Não",p.same_stress_and_reserve?"Sim":"Não"]));
+  results.append(el("h3","Liquidez, dívida e capacidade de pagamento"));
+  table(results,["Cenário","Período","Primeiro mês negativo base","Primeiro mês negativo estresse","Cobertura base","Cobertura estresse","Pagamentos futuros conhecidos","Componentes sem informação"],report.periods.map(p=>[p.case,p.period_start,p.base_first_negative_month??"Nenhum",p.stress_first_negative_month??"Nenhum",ratio(p.base_coverage_ratio),ratio(p.stress_coverage_ratio),cent(p.known_future_debt_service),p.unknown_future_debt_components.join(", ")||"Nenhum declarado"]));
+  results.append(el("p","Cobertura de dívida é simplificada; não é um indicador bancário homologado. Pagamentos futuros não são saldo devedor e não devem ser somados entre períodos."));
+  results.append(el("h3","Módulos avançados (opcionais)"));
+  table(results,["Cenário","Referência","Resultado médio","Frequência de perda","Diferença da frequência","Alvo","Abaixo do alvo","Diferença abaixo do alvo","Falta de caixa na sucessão","Diferença na sucessão"],report.modules.map(m=>[m.case,m.reference_period??"Não informado",money(m.mean_operating_result),pct(m.loss_frequency),delta(m.delta_loss_frequency_vs_baseline),money(m.target_result),pct(m.frequency_below_target),delta(m.delta_below_target_vs_baseline),cent(m.settlement_reserve_shortfall),m.delta_settlement_shortfall_vs_baseline===null?"Não comparável":cent(m.delta_settlement_shortfall_vs_baseline)]));
+  results.append(el("p","Frequências dependem de hipóteses, não são previsões calibradas. Alvos distintos e reservas de sucessão distintas impedem diferenças comparáveis. Não some resultados econômicos ou pagamentos patrimoniais ao caixa sem reconciliação."));
+  for(const c of report.details){
+   if(c.risk)results.append(el("p",c.code+": "+c.risk.samples+" amostras, semente "+c.risk.seed+", gerador "+c.risk.generator+"."));
+   if(c.succession)results.append(el("p",c.code+": reserva de sucessão "+cent(c.succession.minimum_reserve)+"."));
+  }
+  results.append(el("h3","Antes de decidir"),el("p","Confira os custos, produtividade, datas e origem de cada valor. Compare períodos e hipóteses equivalentes. O relatório resumido do navegador é complementado pelo relatório detalhado da biblioteca Python. Nenhuma avaliação jurídica, contábil ou bancária externa é presumida."));results.hidden=false;
+ }
+ function run(){if(busy)return;invalidate();try{data[1]=data[2][baselineIndex][0];const report=compareStudy(data);renderReport(report);confirmed=JSON.stringify(data)+"\n";get("save-study").disabled=false;get("print-study").disabled=false;notify("Comparação calculada. Exporte ou imprima se desejar.");}catch(e){notify(e instanceof RangeError?e.message:"Não foi possível calcular.");}}
+ get("baseline").addEventListener("change",()=>{baselineIndex=Number(get("baseline").value);invalidate();});
+ get("add-case").addEventListener("click",()=>{if(data[2].length<4){let n=1;while(data[2].some(x=>x[0]==="caso"+n))n++;data[2].push(["caso"+n,[],[]]);renderControls();invalidate("Importe o caixa do novo cenário.");}});
+ get("remove-case").addEventListener("click",()=>{if(data[2].length>1){data[2].pop();renderControls();invalidate();}});
+ get("reset-example").addEventListener("click",()=>{if(!window.confirm("Substituir os arquivos por um exemplo fictício? Salve o estudo antes se precisar mantê-lo."))return;data=example();baselineIndex=0;renderControls();run();});
+ get("open-study").addEventListener("change",()=>loadFile(get("open-study"),MAX_BYTES,v=>{validateStudy(v);data=v;baselineIndex=data[2].findIndex(x=>x[0]===data[1]);renderControls();notify("Estudo importado. Compare novamente para confirmar os resultados.");}));
+ get("compare").addEventListener("click",run);
+ get("save-study").addEventListener("click",()=>{if(confirmed===null)return;const url=URL.createObjectURL(new Blob([confirmed],{type:"application/json;charset=utf-8"})),a=el("a");a.href=url;a.download="agrofinbr-estudo.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ get("print-study").addEventListener("click",()=>{if(confirmed!==null)window.print();});
+ renderControls();run();
+}
+if(typeof module!=="undefined")module.exports={compareStudy,validateStudy,parseModules,example};
+</script></body></html>

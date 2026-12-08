@@ -41,3 +41,16 @@ ajuste diário; dieta não é formulação nem prescrição; referências region
 não medem lucro ou preço atual; cronogramas não são contratos bancários.
 A revisão só será considerada realizada após recebimento e análise de
 evidências concretas. Não se presume endosso das instituições citadas.
+
+## Extensão: modelos integrados
+
+- Continuidade patrimonial: conferir manualmente o exemplo de R$ 445.000 de insuficiência de caixa, distinguir passivos totais e dívida imediata e verificar soma de centavos. Solicitar revisão contábil/jurídica sem dados pessoais.
+- Risco conjunto: comparar a variância teórica 1/3 e 2/3 de duas triangulares (0,1,2) independentes e perfeitamente compartilhadas; revisar os pressupostos de dependência com especialista em risco.
+- Planejamento: provar o limite 15 somando x+y<=8, y+z<=10, x+z<=12 e conferir a solução (5,3,7).
+- Relatório: conferir valores contra o orçamento de origem e impressão, teclado e leitura de tabelas em ambiente independente.
+
+Consulte [métodos e limitações](integrated-differentials.md). Nenhuma revisão externa é afirmada.
+
+Na interface continuidade.html, confira entradas com vírgula decimal, soma das participações, invalidação de resultados após edição, impressão com premissas e resultados, e ausência de comunicações de rede. Teste também com teclado e leitor de tela.
+
+Para estudos comparativos, confira a mesma data inicial em todas as alternativas, o cálculo manual de R$ 6.000 de diferença no caixa final do exemplo, as frequências condicionais com alvos distintos e a separação entre insuficiência de caixa do orçamento e da sucessão. Não interprete o relatório como aprovação de crédito.
