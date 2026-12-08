@@ -33,7 +33,9 @@ precisão ou adoção. Não há superioridade geral demonstrada.
    artificial para inflar métricas.
 
 Próximas tarefas: importar orçamentos tabulares locais com validação e
-tratamento de erros; estabelecer testes de integração em navegador real;
+tratamento de erros; ampliar os testes em navegador real para interações e acessibilidade;
 comparar resultados com referências independentes; buscar revisão
 metodológica e experiência de usuários. Evitar confundir número de testes
 com maturidade ou relevância comprovada.
+
+A CI também inclui comparação numérica Python/JavaScript do risco e um smoke test com Chromium instalado no ambiente de testes, sem abrir páginas externas. O teste de navegador verifica a renderização inicial, não cobre todas as interações ou acessibilidade.

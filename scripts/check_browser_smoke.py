@@ -1,0 +1,82 @@
+"""Check initial rendered results using a real, locally installed Chromium.
+
+Only repository HTML files are opened, in an ephemeral browser profile.
+No private data, external pages, login or browser credentials are used.
+"""
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+class VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.hidden = 0
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style", "noscript"):
+            self.hidden += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style", "noscript"):
+            self.hidden = max(0, self.hidden - 1)
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.parts.append(data)
+
+    def content(self):
+        return re.sub(r"\s+", " ", " ".join(self.parts))
+
+
+PAGES = {
+    "index.html": ("R$ 25.000,00", "R$ 8.400,00"),
+    "pecuaria.html": ("R$ 63.880,36", "R$ 17.500,00"),
+    "investimentos.html": ("Primeira parcela", "Última parcela", "Fluxo detalhado"),
+    "liquidez.html": ("R$ 9.000,00", "R$ 4.500,00", "2x"),
+    "risco.html": ("10.000 simulações por sistema", "Resultado médio", "R$ 20.691,37"),
+}
+
+
+def main():
+    browser = next((p for name in ("google-chrome", "chromium", "chromium-browser")
+                    if (p := shutil.which(name))), None)
+    if not browser:
+        print("Real browser unavailable; browser smoke test cannot run.", file=sys.stderr)
+        return 1
+    root = Path(__file__).resolve().parents[1] / "docs"
+    for page, expected in PAGES.items():
+        with tempfile.TemporaryDirectory(prefix="agrofinbr-browser-") as profile:
+            args = [browser, "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
+                    "--disable-background-networking", "--disable-component-update",
+                    "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+                    "--user-data-dir=" + profile, "--dump-dom", (root / page).as_uri()]
+            try:
+                run = subprocess.run(args, capture_output=True, text=True,
+                                     check=True, timeout=35)
+            except (subprocess.SubprocessError, OSError):
+                print(f"Real browser failed on {page}.", file=sys.stderr)
+                return 1
+        parser = VisibleText()
+        parser.feed(run.stdout)
+        text = parser.content()
+        if not all(x in text for x in expected):
+            print(f"Expected rendered values missing on {page}.", file=sys.stderr)
+            return 1
+        # Chrome may report unrelated system warnings, but a policy violation
+        # for the application's inline scripts is a meaningful regression.
+        if "Refused to execute inline script" in run.stderr:
+            print(f"Inline script blocked by CSP on {page}.", file=sys.stderr)
+            return 1
+        print(f"Real browser initial render: {page} passed.")
+    print(f"Real browser smoke test: {len(PAGES)} local pages passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

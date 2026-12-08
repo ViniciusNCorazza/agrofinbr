@@ -82,3 +82,5 @@ O AgroFinBR implementa um modelo próprio, deliberadamente menor que simuladores
 agropecuários especializados. As referências motivam a análise de risco,
 não certificam este código nem suas hipóteses. Não há dados privados,
 rede, telemetria ou calibração automática nesta funcionalidade.
+
+A rotina `scripts/check_risk_parity.py` confronta os 36 indicadores do exemplo pareado em Python e JavaScript, com tolerância numérica explícita e metadados da execução. Os testes analíticos separados verificam resultados determinísticos, média e variância triangulares e dependência extrema de postos.

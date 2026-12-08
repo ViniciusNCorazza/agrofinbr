@@ -8,6 +8,9 @@ on:
       - 'docs/liquidez.html'
       - 'docs/risco.html'
       - 'tests/test_browser_risk.cjs'
+      - 'scripts/check_risk_parity.py'
+      - 'scripts/check_browser_smoke.py'
+      - 'src/agrofinbr/risk.py'
       - 'tests/test_browser_cashflow.cjs'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
@@ -21,6 +24,9 @@ on:
       - 'docs/liquidez.html'
       - 'docs/risco.html'
       - 'tests/test_browser_risk.cjs'
+      - 'scripts/check_risk_parity.py'
+      - 'scripts/check_browser_smoke.py'
+      - 'src/agrofinbr/risk.py'
       - 'tests/test_browser_cashflow.cjs'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
@@ -32,6 +38,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -46,3 +53,8 @@ jobs:
       - run: node tests/test_browser_investment.cjs
       - run: node tests/test_browser_cashflow.cjs
       - run: node tests/test_browser_risk.cjs
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: PYTHONPATH=src python scripts/check_risk_parity.py
+      - run: python scripts/check_browser_smoke.py
