@@ -14,7 +14,9 @@ from .cashflow import CashMonth, liquidity_stress, LiquidityReport
 from .budget_io import budget_csv, FIELDS
 
 D = Decimal
-SCHEMA = "agrofinbr-project-v1"
+SCHEMA_V1 = "agrofinbr-project-v1"
+SCHEMA_V2 = "agrofinbr-project-v2"
+SCHEMA = SCHEMA_V2
 MAX_PROJECT_BYTES = 262144
 MAX_PERIODS = 6
 MAX_COMPONENTS = 16
@@ -121,6 +123,7 @@ class Component:
     code: str
     scope: str
     months: tuple[CashMonth,...]
+    future_debt_service: Decimal | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +132,8 @@ class PeriodReport:
     components: tuple[Component,...]
     base: LiquidityReport
     stress: LiquidityReport
+    known_future_debt_service: Decimal
+    unknown_future_debt_components: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -137,8 +142,9 @@ class ProjectReport:
     references: tuple[ConabReference,...]
 
 
-def _component(row):
-    code,scope,months=_arr(row,3)
+def _component(row, schema):
+    values = _arr(row,3 if schema==SCHEMA_V1 else 4)
+    code,scope,months=values[:3]
     _code(code)
     if not isinstance(scope,str) or scope not in SCOPES:
         raise ValueError("Unknown component scope.")
@@ -148,7 +154,12 @@ def _component(row):
         if any(v!=0 for i,v in enumerate(values) if i not in SCOPES[scope]):
             raise ValueError("Component contains amounts outside its scope.")
         out.append(CashMonth(*values))
-    return Component(code,scope,tuple(out))
+    tail=values[3] if schema==SCHEMA_V2 else ""
+    if not isinstance(tail,str):
+        raise ValueError("Future debt service must be a decimal string or empty (unknown).")
+    if tail and scope not in ("credit","general"):
+        raise ValueError("Future debt service is only valid for credit/general components.")
+    return Component(code,scope,tuple(out),_money(tail) if tail else None)
 
 
 def analyze_project(data):
@@ -159,9 +170,12 @@ def analyze_project(data):
     codes within a period and are summed in exact cents. The same code can
     be used in a different period. No automatic carry-forward, inflation
     correction, internal-transfer elimination, or bank approval inference.
+    V2 records explicitly declared payments beyond the horizon, without
+    counting them in 12-month liquidity. Missing (including V1) is unknown,
+    never assumed to be zero. This is not outstanding principal.
     """
     tag,periods,refs=_arr(data,3)
-    if tag!=SCHEMA or not 1<=len(_arr(periods))<=MAX_PERIODS or len(_arr(refs))>MAX_REFERENCES:
+    if tag not in (SCHEMA_V1,SCHEMA_V2) or not 1<=len(_arr(periods))<=MAX_PERIODS or len(_arr(refs))>MAX_REFERENCES:
         raise ValueError("Unsupported schema or project size.")
     references=tuple(_reference(r) for r in refs)
     _unique_refs(references)
@@ -178,7 +192,7 @@ def analyze_project(data):
             opening,reserve,rs,cs=_money(opening),_money(reserve),_shock(rs),_shock(cs)
             if len(_arr(rows))>MAX_COMPONENTS:
                 raise ValueError("Too many components in one period.")
-            parts=tuple(_component(r) for r in rows)
+            parts=tuple(_component(r,tag) for r in rows)
             if len({x.code for x in parts})!=len(parts):
                 raise ValueError("Duplicate component code.")
             combined=tuple(CashMonth(*(sum((getattr(part.months[i],field) for part in parts),D(0))
@@ -187,7 +201,11 @@ def analyze_project(data):
             budget_csv(combined)
             scenarios=liquidity_stress(combined,opening,reserve,
                                         receipts_change_pct=rs,operating_costs_change_pct=cs)
-            reports.append(PeriodReport(start,parts,scenarios["base"],scenarios["stress"]))
+            debt_parts = tuple(p for p in parts if p.scope in ("credit","general"))
+            known = sum((p.future_debt_service for p in debt_parts
+                         if p.future_debt_service is not None),D(0))
+            unknown = tuple(p.code for p in debt_parts if p.future_debt_service is None)
+            reports.append(PeriodReport(start,parts,scenarios["base"],scenarios["stress"],known,unknown))
     return ProjectReport(tuple(sorted(reports,key=lambda r:r.start)),references)
 
 

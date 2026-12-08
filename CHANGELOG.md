@@ -7,6 +7,7 @@
 - Add bounded versioned multi-period cash projects, exact component aggregation, consolidated credit-oriented reports, nominal period comparison and local CONAB survey CSV adapter following agrobr's documented schema.
 - Add project workspace with explicit component editing/import, local save/reopen, printable report, consolidated CSV, exact browser/Python parity and responsive integration checks.
 - Add empty-project creation, printed component breakdown, non-blocking possible duplicate warnings and a ready-to-use voluntary validation worksheet.
+- Add backward-compatible V2 project records with explicit known/unknown post-horizon debt-service metadata; keep future payments outside the twelve-month budget.
 - Add an explicit optional agrobr CONAB survey query and compatible CSV output; validate its documented interface with synthetic tests, without installing agrobr by default.
 - Connect crop and seasonal loan tools to cashflow with explicit local CSV exports, selective replacement preview/confirmation and end-to-end browser reconciliation.
 

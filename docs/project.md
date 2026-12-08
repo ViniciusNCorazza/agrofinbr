@@ -12,9 +12,9 @@ O JSON utiliza exclusivamente arrays de tamanho fixo e strings, evitando
 chaves duplicadas, metadados livres e campos pessoais. Limite de 256 KiB.
 
 ```text
-["agrofinbr-project-v1", [periodo, ...], [referencia_conab, ...]]
+["agrofinbr-project-v2", [periodo, ...], [referencia_conab, ...]]
 periodo = [inicio_YYYY_MM, caixa_inicial, reserva, choque_receitas, choque_custos, [componente, ...]]
-componente = [codigo_generico, escopo, [linha_mes_1, ..., linha_mes_12]]
+componente = [codigo_generico, escopo, [linha_mes_1, ..., linha_mes_12], dividas_apos_horizonte]
 linha = [recebimentos, custos_operacionais, impostos_retiradas, investimentos, dividas, aportes]
 referencia_conab = ["conab", produto, safra, uf, produtividade_kg_ha, levantamento, data_publicacao]
 ```
@@ -37,8 +37,15 @@ O relatório consolida somas mensais, saldo mínimo, necessidade de caixa,
 reserva, cobertura simplificada do serviço da dívida, saldos e estresse,
 e compara períodos nominalmente. Não é balanço, DRE, parecer bancário,
 score de crédito ou avaliação de garantia. Financiamentos vencendo além
-do horizonte não são inferidos a partir de CSV; mantenha cronogramas
-originais e confira compromissos futuros. Choques incidem sobre as
+do horizonte não são inferidos a partir de CSV. A V2 permite informar
+explicitamente, para cada componente credit/general, a soma nominal
+estimada de principal e juros a pagar depois dos 12 meses (string de
+centavos ou string vazia quando desconhecida). Zero declarado é distinto
+de informação ausente. Atividades e outros custos exigem string vazia.
+A soma conhecida é parcial se houver componentes sem informação; não é
+saldo devedor atual nem altera o caixa de 12 meses. Mantenha cronogramas
+originais e confira compromissos futuros. Arquivos V1 são aceitos e os
+valores posteriores ao horizonte são tratados como desconhecidos. Choques incidem sobre as
 receitas e despesas de todas as atividades, não modelam risco conjunto.
 
 ```bash
@@ -96,3 +103,5 @@ agrofinbr agrobr-fetch-conab soja 2025/26 MG 12 --csv > conab-referencia.csv
 ```
 
 Exige uma edição explícita, um único registro estadual compatível, produtividade finita positiva e data de publicação. Não instala dependências automaticamente. A biblioteca opcional pode acessar rede, manter caches ou emitir avisos conforme suas próprias configurações; verifique seus termos e comportamento. O adaptador foi testado com um substituto sintético da interface documentada, não com coleta real. Se a consulta falhar, não inventa valores nem troca de fonte. O CSV local continua disponível sem agrobr instalado.
+
+A evolução V2 preserva leitura de V1: o arquivo antigo tem três campos por componente e nenhuma informação pós-horizonte. Não há necessidade de converter manualmente. A atualização no navegador salva V2. Valores declarados são hipóteses do usuário, não confirmação de dívida contratual. A comparação entre exercícios não soma dívidas futuras de períodos diferentes, pois o mesmo contrato pode aparecer em vários exercícios.

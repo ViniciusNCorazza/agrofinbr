@@ -118,3 +118,53 @@ class ProjectTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     fetch_agrobr_conab("soja","2025/26","MG",12)
             with self.assertRaises(ValueError): fetch_agrobr_conab("soja","2025/26","MG",0)
+
+
+    def test_v2_future_obligations_preserve_cash(self):
+        old=sample()
+        a=deepcopy(old)
+        a[0]="agrofinbr-project-v2"
+        for period in a[1]:
+            for part in period[5]:
+                part.append("")
+        a[1][0][5][1][3]="92000.00"
+        r=analyze_project(a).periods[0]
+        self.assertEqual(r.known_future_debt_service,92000)
+        self.assertEqual(r.unknown_future_debt_components,("credito_2",))
+        self.assertEqual(r.base,analyze_project(old).periods[0].base)
+        self.assertEqual(r.stress,analyze_project(old).periods[0].stress)
+        self.assertEqual(analyze_project(old).periods[0].unknown_future_debt_components,
+                         ("credito_1","credito_2"))
+        self.assertEqual(parse_project_json(project_json(a)),a)
+        a[1][0][5][3][3]="0.00"
+        self.assertEqual(analyze_project(a).periods[0].unknown_future_debt_components,())
+        self.assertEqual(analyze_project(a).periods[0].known_future_debt_service,92000)
+
+    def test_v2_rejects_bad_future_amounts_and_mixed_schema(self):
+        a=sample()
+        a[0]="agrofinbr-project-v2"
+        for p in a[1]:
+            for part in p[5]:
+                part.append("")
+        for bad in ("-1.00","1.001","1.00\n","1e3","1000000000001.00",None,False):
+            b=deepcopy(a);b[1][0][5][1][3]=bad
+            with self.assertRaises(ValueError): analyze_project(b)
+        b=deepcopy(a);b[1][0][5][0][3]="0.00"
+        with self.assertRaises(ValueError): analyze_project(b)
+        b=deepcopy(a);b[0]="agrofinbr-project-v1"
+        with self.assertRaises(ValueError): analyze_project(b)
+        b=deepcopy(a);b[1][0][5][1].pop()
+        with self.assertRaises(ValueError): analyze_project(b)
+
+    def test_project_cash_extreme_and_noncanonical(self):
+        a=sample()
+        a[1][0]=["2026-12","1000000000000.00","0.01","1000.00","-100.00",[
+            component("fluxo","general",[(D("999999999999.99"),D(".01"),0,0,0,0)]*12)]]
+        r=analyze_project(a).periods[0]
+        self.assertEqual(r.base.closing_cash,D("12999999999999.76"))
+        self.assertEqual(r.stress.closing_cash,D("132999999999998.68"))
+        self.assertIsNone(r.stress.coverage_ratio)
+        self.assertEqual(r.base.minimum_cash_month,0)
+        for bad in ("1.00\n","1.00\r","1.00\u0000","１.００","1.0"," 1.00"):
+            b=sample();b[1][0][1]=bad
+            with self.assertRaises(ValueError): analyze_project(b)
