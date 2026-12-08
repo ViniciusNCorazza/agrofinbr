@@ -2,20 +2,50 @@
 
 A página mercado.html separa produto, praça, unidade, nível comercial,
 fonte e frequência. Não é feed em tempo real e não faz consultas automáticas.
-A versão inicial inclui 15 séries selecionadas, com 57 observações semanais
-históricas da Conab/Siagro (21/08 a 02/10/2026). São médias recebidas pelo
+O recorte público ampliado inclui 19 séries, com 550 observações semanais
+históricas da Conab/Siagro (06/02 a 02/10/2026), de 30 boletins aceitos.
+A amostra inicial tinha 15 séries e 57 observações; todos esses valores
+foram conferidos e preservados na ampliação. São médias recebidas pelo
 produtor, e não valores de futuros, preços mínimos ou cotações de hoje.
 O recorte não é o histórico completo da Conab. Quando não há série,
 exibimos ausência; não copiamos valores de outro produto ou região.
 Dados de terceiros não estão sob MIT nem são incluídos no wheel.
 
-Fontes da amostra (página 1 dos resumos; data de referência = último dia da
-semana indicada na tabela, não data de publicação):
+Fontes da base (página 1 dos resumos; referência = último dia da semana,
+não data de publicação). Teste de aquisição: [GitHub Actions 48180048203](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48180048203), em 08/12/2026. Todos os pontos coincidentes com a amostra anterior foram conferidos; não houve substituição de valor. Boletins excluídos: 1, 2, 3, 4, 5, 19, 20, 21, 22, 29. Não preencher as lacunas.
 
-- [Publicação 24/08/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/Desempenho_de_Mercado34.pdf) — referência 2026-08-21.
-- [Publicação 21/09/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado38.pdf) — referência 2026-09-18.
-- [Publicação 28/09/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado39.pdf) — referência 2026-09-25.
-- [Publicação 05/10/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado40-2.pdf) — referência 2026-10-02.
+| Referência | Boletim Conab | Observações |
+|---|---|---:|
+| 2026-02-06 | [06](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado06.pdf) | 17 |
+| 2026-02-13 | [07](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado07.pdf) | 17 |
+| 2026-02-20 | [08](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado08.pdf) | 17 |
+| 2026-02-27 | [09](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado09.pdf) | 17 |
+| 2026-03-06 | [10](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado10.pdf) | 17 |
+| 2026-03-13 | [11](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado11.pdf) | 17 |
+| 2026-03-20 | [12](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado12.pdf) | 19 |
+| 2026-03-27 | [13](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado13.pdf) | 19 |
+| 2026-04-03 | [14](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado14.pdf) | 19 |
+| 2026-04-10 | [15](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado15.pdf) | 18 |
+| 2026-04-17 | [16](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado16.pdf) | 19 |
+| 2026-04-24 | [17](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado17.pdf) | 19 |
+| 2026-05-01 | [18](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado18.pdf) | 19 |
+| 2026-06-05 | [23](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado23.pdf) | 19 |
+| 2026-06-12 | [24](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado24.pdf) | 19 |
+| 2026-06-19 | [25](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado25.pdf) | 19 |
+| 2026-06-26 | [26](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado26.pdf) | 19 |
+| 2026-07-03 | [27](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado27.pdf) | 19 |
+| 2026-07-10 | [28](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado28.pdf) | 19 |
+| 2026-07-24 | [30](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado30.pdf) | 19 |
+| 2026-07-31 | [31](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado31.pdf) | 19 |
+| 2026-08-07 | [32](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado32.pdf) | 18 |
+| 2026-08-14 | [33](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado33.pdf) | 18 |
+| 2026-08-21 | [34](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/Desempenho_de_Mercado34.pdf) | 18 |
+| 2026-08-28 | [35](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado35.pdf) | 18 |
+| 2026-09-04 | [36](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado36.pdf) | 19 |
+| 2026-09-11 | [37](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado37.pdf) | 18 |
+| 2026-09-18 | [38](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado38.pdf) | 18 |
+| 2026-09-25 | [39](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado39.pdf) | 18 |
+| 2026-10-02 | [40](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/analises-do-mercado-agropecuario-e-extrativista/analises-de-mercado/historico-semanal/historico-semanal-resumo-executivo/desempenho-de-mercado-2026-1/desempenho_de_mercado40-2.pdf) | 19 |
 
 [Consulta de preços Conab](https://consultaprecosdemercado.conab.gov.br/) permite reprodução com atribuição
 e proíbe comercialização das informações. Amostra apenas informativa não
@@ -140,9 +170,7 @@ as informações. A rotina de revisão scripts/conab_bulletins.py consulta uma
 lista limitada de resumos semanais oficiais de 2026, identifica a tabela
 de preço recebido, confere datas, colunas e unidades e exige referências
 conhecidas. Não automatiza o portal de consulta de quatro semanas, não
-consulta B3 e não publica automaticamente os candidatos. Conferência da
-aquisição e revisão dos resultados são necessárias antes de substituir a
-amostra pública. Fonte: https://consultaprecosdemercado.conab.gov.br/.
+consulta B3 e não publica automaticamente os candidatos. A execução de revisão de 08/12/2026 aprovou 30 de 40 boletins; 550 observações em 19 séries. A publicação do recorte aprovado é uma alteração explícita revisada no repositório, nunca uma coleta que atualiza o site automaticamente. Fonte: https://consultaprecosdemercado.conab.gov.br/.
 
 A atualização editorial de 01/12/2026 usa [boletim oficial Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-23-11-a-29-11-26/desempenho-de-mercado)
 como contexto separado dos ciclos estruturais e dos preços observados.
@@ -163,3 +191,5 @@ visualização posterior não. O comando recusa sobrescrever arquivos e
 não envia dados da propriedade. Não versione nem redistribua o HTML gerado
 sem verificar termos; código aberto não altera direitos de dados de terceiros.
 A base pública continua separada. B3 exige acesso autorizado.
+
+A página pública de mercado apresenta o recorte aprovado sem importação manual, com link do último boletim de cada série incorporada. Importações locais não recebem a indicação de fonte conferida automaticamente. O histórico completo desde 2014, preços de hoje e alimentação autorizada B3 permanecem pendentes. Os dados Conab não fazem parte da licença MIT do código.

@@ -22,7 +22,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; amostra histórica Conab, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; recorte histórico Conab com 550 observações de 30 boletins, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 ## Hedge agropecuário e comercialização
 
