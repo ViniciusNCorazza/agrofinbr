@@ -74,3 +74,7 @@ A versão 0.16.0 em desenvolvimento amplia [decisões integradas](integrated-dif
 A interface local de continuidade patrimonial e risco conjunto inclui edição de atividades, distribuição hipotética, resultados e impressão de cada cenário. A paridade entre Python e JavaScript e a renderização Chromium são verificadas na CI; a avaliação externa de adequação permanece necessária.
 
 O estudo comparativo versionado reúne até quatro alternativas com períodos alinhados, baseline explícito, relatórios locais para produtor e analista e preservação dos projetos V1/V2. A adequação profissional e a calibração externa continuam abertas.
+
+## Prioridade orientada a demanda (08/12/2026)
+
+Consulte [evidências de necessidade e critérios de validação](market-validation.md). Priorizar orçamento de safra/pecuária, liquidez sazonal, crédito, comparações simples e exportação. Manter Monte Carlo, sucessão e otimização como ferramentas avançadas experimentais; não ampliar esses módulos antes de avaliação com usuários. A comparação exibe premissas e evita diferenças de insuficiência sob reservas/choques distintos. Não confundir evidência setorial com adoção do projeto.

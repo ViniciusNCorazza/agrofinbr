@@ -76,3 +76,5 @@ preservam os detalhamentos, premissas e limites. Os testes verificam
 aritmética manual, comparabilidade, ausência de módulos, limites de
 trabalho, roundtrip de JSON e saída local. Revisão externa profissional
 e validação de uso real continuam pendentes.
+
+A comparação explicita caixa inicial, reserva e choques. A diferença de fluxo líquido exclui o caixa inicial. A diferença de insuficiência no estresse não é calculada se reserva ou choques diferirem; a diferença de insuficiência patrimonial requer reserva igual. Os valores individuais continuam visíveis. Igualdade de premissas não comprova equivalência de riscos ou adequação profissional.

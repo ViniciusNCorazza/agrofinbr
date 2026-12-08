@@ -39,6 +39,23 @@ class StudyTests(unittest.TestCase):
         self.assertIsNone(r.modules[1].settlement_reserve_shortfall)
         self.assertEqual(r.periods[1].delta_base_closing_vs_baseline, 6000)
 
+    def test_comparability_and_opening_cash(self):
+        data = study_template()
+        p = data[2][1][1][1][0]
+        p[1],p[2],p[3] = "15000.00","7000.00","-30.00"
+        data[2][1][2][3][0][5] = "30000"
+        r = analyze_study(data)
+        alt = r.periods[1]
+        self.assertEqual(alt.delta_base_closing_vs_baseline,11000)
+        self.assertEqual(alt.delta_net_cash_flow_vs_baseline,6000)
+        self.assertFalse(alt.same_opening_cash)
+        self.assertFalse(alt.same_stress_and_reserve)
+        self.assertIsNone(alt.delta_stress_shortfall_vs_baseline)
+        self.assertIsNone(r.modules[1].delta_settlement_shortfall_vs_baseline)
+        html = study_report_html(r)
+        self.assertIn("Premissas e comparabilidade",html)
+        self.assertIn("Não comparável",html)
+
     def test_invalid_schema_and_alignment(self):
         for mutate in (
             lambda d: d.__setitem__(1,"missing"),

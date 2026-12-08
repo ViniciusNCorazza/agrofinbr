@@ -31,6 +31,12 @@ referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
 [Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
 
+## Prioridades e evidências
+
+O núcleo do projeto é orçamento, custos, caixa e planejamento de crédito rural.
+[Revisão de necessidade do setor e limites de validação](docs/market-validation.md).
+Os módulos especializados permanecem experimentais; ainda não há comprovação de adoção ou homologação externa.
+
 ## Estudo comparativo de uma propriedade
 
 Reúna até quatro alternativas de caixa com premissas opcionais de risco conjunto

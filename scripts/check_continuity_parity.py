@@ -41,5 +41,10 @@ def check(a, b):
         assert a == b, (a,b)
     return 1
 
+from agrofinbr import parse_modules_json
+modules = parse_modules_json(json.dumps(actual.pop('modules')))
+assert modules[1] == '2026-01'
+assert modules[2][0] == '10000'
+assert modules[3][1][0] == ['P1','5000','10000']
 count = check(actual, {"s":asdict(s),"p":asdict(p),"tiny":asdict(tiny)})
 print(f"Python/JavaScript continuity parity: {count} fields agree.")

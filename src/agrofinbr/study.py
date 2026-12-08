@@ -210,7 +210,14 @@ class PeriodComparison:
     known_future_debt_service: Decimal
     unknown_future_debt_components: tuple[str, ...]
     delta_base_closing_vs_baseline: Decimal
-    delta_stress_shortfall_vs_baseline: Decimal
+    delta_stress_shortfall_vs_baseline: Decimal | None
+    opening_cash: Decimal
+    minimum_reserve: Decimal
+    receipts_shock_pct: Decimal
+    operating_costs_shock_pct: Decimal
+    same_opening_cash: bool
+    same_stress_and_reserve: bool
+    delta_net_cash_flow_vs_baseline: Decimal
 
 
 @dataclass(frozen=True)
@@ -239,16 +246,24 @@ def _first_negative(report):
     return next((r.month for r in report.rows if r.closing_cash < 0), None)
 
 
-def _period_comparison(code, p, b):
+def _period_comparison(code, p, b, assumptions, base_assumptions):
     with localcontext() as ctx:
         ctx.prec = 40
+        receipts_shock, costs_shock = map(D, assumptions)
+        same_stress = (p.base.minimum_reserve == b.base.minimum_reserve
+                       and tuple(map(D, assumptions)) == tuple(map(D, base_assumptions)))
         return PeriodComparison(code, p.start, p.base.closing_cash, p.stress.closing_cash,
                                 p.base.maximum_reserve_shortfall, p.stress.maximum_reserve_shortfall,
                                 p.base.coverage_ratio, p.stress.coverage_ratio,
                                 _first_negative(p.base), _first_negative(p.stress),
                                 p.known_future_debt_service, p.unknown_future_debt_components,
                                 p.base.closing_cash-b.base.closing_cash,
-                                p.stress.maximum_reserve_shortfall-b.stress.maximum_reserve_shortfall)
+                                p.stress.maximum_reserve_shortfall-b.stress.maximum_reserve_shortfall
+                                if same_stress else None,
+                                p.base.opening_cash,p.base.minimum_reserve,receipts_shock,costs_shock,
+                                p.base.opening_cash==b.base.opening_cash,same_stress,
+                                (p.base.closing_cash-p.base.opening_cash)
+                                -(b.base.closing_cash-b.base.opening_cash))
 
 
 def analyze_study(data):
@@ -272,7 +287,9 @@ def analyze_study(data):
             succession = _settlement(*modules.succession)
         cases.append(CaseResult(code, project, modules.period_start if modules else None, risk, succession))
     base = next(c for c in cases if c.code == baseline)
-    periods = tuple(_period_comparison(c.code,p,b) for c in cases
+    assumptions = {row[0]: {p[0]: (p[3],p[4]) for p in row[1][1]} for row in data[2]}
+    periods = tuple(_period_comparison(c.code,p,b,assumptions[c.code][p.start],
+                                      assumptions[baseline][b.start]) for c in cases
                     for p,b in zip(c.project.periods,base.project.periods))
     results = []
     with localcontext() as ctx:
@@ -287,7 +304,7 @@ def analyze_study(data):
                 r.fraction_below_target-b.fraction_below_target
                 if r and b and r.target_result==b.target_result else None,
                 s.reserve_shortfall if s else None,
-                s.reserve_shortfall-bs.reserve_shortfall if s and bs else None))
+                s.reserve_shortfall-bs.reserve_shortfall if s and bs and s.minimum_reserve==bs.minimum_reserve else None))
     return StudyReport(baseline, tuple(cases), periods, tuple(results))
 
 
@@ -313,9 +330,17 @@ def study_report_html(report, *, audience="analyst"):
            _table(("Cenário","Período","Caixa final base","Caixa final estresse","Insuficiência base","Insuficiência estresse","Variação do caixa base","Variação da insuficiência estresse"),
                   ((p.case,p.period_start,_money(p.base_closing_cash),_money(p.stress_closing_cash),
                     _money(p.base_reserve_shortfall),_money(p.stress_reserve_shortfall),
-                    _money(p.delta_base_closing_vs_baseline),_money(p.delta_stress_shortfall_vs_baseline))
+                    _money(p.delta_base_closing_vs_baseline),
+                    "Não comparável" if p.delta_stress_shortfall_vs_baseline is None else _money(p.delta_stress_shortfall_vs_baseline))
                    for p in report.periods)),
-           "<p>Insuficiência: maior diferença para a reserva mínima, inclusive no início do período. Variações são cenário menos referência; menor insuficiência não comprova viabilidade.</p>",
+           "<p>Insuficiência: maior diferença para a reserva mínima, inclusive no início do período. Variações são cenário menos referência; menor insuficiência não comprova viabilidade. A diferença de insuficiência é omitida se reservas ou choques diferirem. Caixa final pode variar apenas pelo caixa inicial.</p>",
+           "<h2>Premissas e comparabilidade</h2>",
+           _table(("Cenário","Período","Caixa inicial","Reserva","Choque receitas (%)","Choque custos (%)","Mesmo caixa inicial?","Mesmo estresse e reserva?","Variação do fluxo líquido (sem caixa inicial)"),
+                  ((p.case,p.period_start,_money(p.opening_cash),_money(p.minimum_reserve),
+                    _number(p.receipts_shock_pct),_number(p.operating_costs_shock_pct),
+                    "Sim" if p.same_opening_cash else "Não",
+                    "Sim" if p.same_stress_and_reserve else "Não",
+                    _money(p.delta_net_cash_flow_vs_baseline)) for p in report.periods)),
            "<h2>Primeiro mês com caixa negativo</h2>",
            _table(("Cenário","Período","Base (mês relativo)","Estresse (mês relativo)"),
                   ((p.case,p.period_start,p.base_first_negative_month or "Nenhum",
@@ -333,9 +358,9 @@ def study_report_html(report, *, audience="analyst"):
                          _freq(m.loss_frequency),_delta_pp(m.delta_loss_frequency_vs_baseline),
                          _money(m.target_result),_freq(m.frequency_below_target),
                          _delta_pp(m.delta_below_target_vs_baseline),
-                         _money(m.settlement_reserve_shortfall),_money(m.delta_settlement_shortfall_vs_baseline))
+                         _money(m.settlement_reserve_shortfall),"Não comparável" if m.delta_settlement_shortfall_vs_baseline is None else _money(m.delta_settlement_shortfall_vs_baseline))
                         for m in report.modules)),
-                "<p>Frequências condicionadas a hipóteses; diferenças em pontos percentuais não são probabilidades de uma alternativa superar outra. Alvos distintos não são comparados. Ausência de dados não significa zero.</p>"])
+                "<p>Frequências condicionadas a hipóteses; diferenças em pontos percentuais não são probabilidades de uma alternativa superar outra. Alvos distintos não são comparados. Diferença de insuficiência patrimonial exige a mesma reserva. Ausência de dados não significa zero.</p>"])
     if audience=="producer":
         out.append("<h2>Questões para decidir com seu assessor</h2><p>Há recursos suficientes no mês de menor caixa? O cenário depende de novos financiamentos? É possível cumprir pagamentos futuros? As premissas de preço, produtividade, custos e divisão patrimonial foram verificadas? Confira o detalhamento abaixo.</p>")
     for c in report.cases:

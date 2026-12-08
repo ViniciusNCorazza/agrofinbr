@@ -2,6 +2,10 @@
 
 ## 0.16.0 (development)
 
+- Complete browser export of confirmed risk and settlement assumptions for local studies; test download and Python file acceptance.
+- Make scenario opening balances, reserves and shocks explicit; omit non-comparable shortfall deltas and report net cash flow differences excluding opening balances.
+- Document market evidence, core priorities and proposed user validation without claiming adoption or professional endorsement.
+
 - Add bounded versioned multi-case studies, preserving V1/V2 cash projects and optional module assumptions; compare aligned periods against an explicit baseline and produce local producer/analyst reports.
 - Add CLI study packing, fictional template, exact comparison, missing-value and resource-limit regression tests.
 

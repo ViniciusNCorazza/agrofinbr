@@ -532,6 +532,19 @@ async function main() {
     await editField("#samples","1000");
     await evalJS("document.getElementById('port-form').requestSubmit();true");
     assert.equal(await evalJS("document.querySelectorAll('#port-table tbody tr').length"),2);
+    // The browser exports only confirmed module inputs and rejects stale results.
+    assert.equal(await evalJS("document.getElementById('save-modules').disabled"),false);
+    await editField("#liquid","200001");
+    assert.equal(await evalJS("document.getElementById('save-modules').disabled"),true);
+    await evalJS("document.getElementById('succ-form').requestSubmit();true");
+    await evalJS("document.getElementById('save-modules').click();true");
+    const modulesPath=path.join(downloads,"agrofinbr-modulos.json");
+    const exportedModules=await waitFor(async()=>{try{return JSON.parse(await fs.readFile(modulesPath,"utf8"));}catch(e){return null;}},"confirmed module download");
+    assert.equal(exportedModules[0],"agrofinbr-modules-v1");
+    assert.equal(exportedModules[2][0],"1000");
+    assert.equal(exportedModules[3][0][0],"200001");
+    const moduleValidation=spawnSync("python",["-c","from agrofinbr import read_modules; import sys; read_modules(sys.argv[1])",modulesPath],{cwd:path.join(__dirname,".."),env:{...process.env,PYTHONPATH:path.join(__dirname,"../src")},encoding:"utf8"});
+    assert.equal(moduleValidation.status,0,moduleValidation.stderr);
     // Verify the selected print section includes premises and results, and can produce a PDF.
     await cdp.send("Emulation.setEmulatedMedia",{media:"print"});
     await evalJS("document.body.dataset.print='succ';true");

@@ -77,3 +77,7 @@ Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](h
 16. Comparar rendimento/valor da produção com mesma unidade e período, sem confundir referência regional com preço atual ou lucro.
 
 17. No painel regional, escolher soja ou leite, informar valor nominal da produção e quantidade correspondente; conferir a referência, unidade e ano. Trocar o produto e verificar que a comparação antiga desaparece. A avaliação independente das fórmulas está descrita em [review-protocol.md](review-protocol.md). Nenhum participante foi recrutado nesta rodada.
+
+## Validação orientada a necessidade (proposta)
+
+Antes de ampliar o produto, convidar voluntariamente 5 produtores, 5 técnicos/consultores e 5 profissionais de crédito para executar tarefas fictícias, registrar tempo aproximado, conclusão sem ajuda, erros de interpretação, método atual e frequência declarada de uso. Critérios exploratórios: pelo menos 4 de 5 no público-alvo resolvem a tarefa corretamente sem ajuda; pelo menos 3 de 5 relatam uma necessidade recorrente concreta e interesse em repetir o uso. Não são inferências estatísticas. Para sucessão, testar apenas com participantes que já tenham a necessidade; para risco, verificar entendimento de probabilidades condicionais. Não coletar dados pessoais. Nenhum resultado foi obtido ainda.
