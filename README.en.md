@@ -59,7 +59,7 @@ Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payba
 
 ## Seasonal cash liquidity and debt-service analysis (0.6.0 development version)
 
-A twelve-month cash budget separates cash coverage of debt from monthly liquidity, cash reserves and financing inflows. Deterministic revenue and cost stresses expose seasonal shortfalls even when annual coverage exceeds one. It is not a credit score or a lending decision. See [methodology and example](docs/cashflow.md).
+A twelve-month cash budget separates cash coverage of debt from monthly liquidity, cash reserves and financing inflows. Deterministic revenue and cost stresses expose seasonal shortfalls even when annual coverage exceeds one. It is not a credit score or a lending decision. Try the [browser simulator in Portuguese](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) or see [methodology and example](docs/cashflow.md).
 
 ## Development
 

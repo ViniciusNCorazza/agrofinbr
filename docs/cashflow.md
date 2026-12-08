@@ -5,6 +5,8 @@ disponibilidade mensal de caixa, importante para atividades com receitas
 concentradas na safra. Não é score, modelo de probabilidade de inadimplência,
 parecer de crédito, nem regra de concessão de um banco.
 
+[Simulador online de liquidez e capacidade de pagamento](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). A interface web usa ponto flutuante, exporta CSV localmente e bloqueia conexões e envio de formulários. Não use registros confidenciais em exemplos compartilhados.
+
 ## Exemplo hipotético
 
 ```python

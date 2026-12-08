@@ -4,6 +4,7 @@
 
 - Add twelve-month cash liquidity and simplified debt-service coverage, excluding new financing from coverage.
 - Add explicit reserve shortfalls, required opening cash, deterministic revenue and operating-cost stress, examples and tests.
+- Add offline browser simulator, CSV exports and numerical parity/CSP checks.
 
 ## 0.5.1 (development)
 

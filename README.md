@@ -62,7 +62,7 @@ O site permite exportar fluxos e cronogramas comparativos em CSV. No código-fon
 
 Orçamento mensal de caixa rural, cobertura simplificada do serviço da dívida, necessidade de reserva e cenários determinísticos de estresse. Separa fluxos operacionais de novas entradas de financiamento. Não atribui score ou aprova crédito.
 
-[Metodologia e exemplo calculado](docs/cashflow.md) · [Exemplo Python](examples/seasonal_credit.py).
+[Simulador de liquidez sazonal](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) · [Metodologia e exemplo calculado](docs/cashflow.md) · [Exemplo Python](examples/seasonal_credit.py).
 
 ## Calculadora interativa no navegador
 
