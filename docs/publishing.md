@@ -21,3 +21,5 @@ O arquivo `.github/workflows/publish-to-pypi.yml` prepara uma publicação manua
 5. Após sucesso, confira o projeto e a versão no PyPI. Não anuncie a publicação antes de verificá-la.
 
 Referência: [documentação oficial de novos projetos por OIDC](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/). A configuração pendente não reserva o nome.
+
+A [publicação 0.15.0](https://pypi.org/project/agrofinbr/0.15.0/) foi concluída pelo workflow [48163939102](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48163939102), com wheel e pacote-fonte. As alterações posteriores integram 0.16.0 em desenvolvimento.

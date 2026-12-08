@@ -484,6 +484,23 @@ async function main() {
     await evalJS("document.getElementById('feed-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('feed-results').textContent"),/97\.500,00/);
     console.log("Chromium dated schedule and decision workflows passed.");
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/painel.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('value-section') && !document.getElementById('value-section').hidden"),"regional economic comparator");
+    await editField("#farm-production-value","900000");
+    await editField("#farm-denominator","600");
+    await evalJS("document.getElementById('value-form').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#value-results .metric').length"),4);
+    assert.match(await evalJS("document.getElementById('value-results').textContent"),/1\.500,00/);
+    await editField("#farm-denominator","500");
+    assert.equal(await evalJS("document.getElementById('value-results').textContent"),"");
+    await editField("#product","milk");
+    await evalJS("document.getElementById('product').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.match(await evalJS("document.getElementById('denominator-label').textContent"),/litros/);
+    assert.equal(await evalJS("document.getElementById('farm-denominator').value"),"");
+    await editField("#product","cattle");
+    await evalJS("document.getElementById('product').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.equal(await evalJS("document.getElementById('value-section').hidden"),true);
+    console.log("Chromium regional value comparison: selected source, units and stale-result invalidation passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

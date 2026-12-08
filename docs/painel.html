@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M6eo9ThiNS7GeP81y6+rvk5l4jbWPJJzIp0Ovgu/9t8='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c5MwLGIP3Hs0Lh0GqBOHCwcWDOyz4SzxoEtMDH94Osg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 44px}h1{font-size:clamp(2rem,5vw,3rem);margin:8px 0;line-height:1.15}h2{font-size:1.35rem;margin:0 0 12px}h3{font-size:1.04rem;margin:0 0 5px}p{margin:0 0 12px}a{color:var(--accent)}header{margin-bottom:24px}.muted,footer{font-size:.9rem;color:var(--muted)}.tiles,.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tile{display:block;color:inherit;text-decoration:none;background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.tile:hover{border-color:var(--accent);box-shadow:0 2px 8px #20382c14}.tile span{display:block;color:var(--accent);font-weight:600;margin-top:10px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,select{width:100%;font:inherit;padding:9px;border:1px solid #91a99a;border-radius:8px;background:white;color:inherit}button{background:var(--accent);color:white;font:inherit;font-weight:600;border:1px solid var(--accent);border-radius:8px;padding:9px 14px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.91rem;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}.note{border-left:3px solid var(--accent);padding-left:12px}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.2rem;overflow-wrap:anywhere}code{overflow-wrap:anywhere;white-space:normal}details{margin-top:12px}summary{cursor:pointer;font-weight:600}[hidden]{display:none!important}@media(max-width:540px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.tiles,.actions,input,select{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:10px;padding:4px}}
 </style></head><body><main>
 <header><p class="muted">AgroFinBR · Código aberto · Licença MIT</p><h1>Painel agrofinanceiro</h1><p>Dados públicos de referência, planejamento de caixa, produção, investimento e risco em um único ponto de acesso. Ferramentas com integração por arquivos locais: nenhum orçamento é enviado ou compartilhado automaticamente entre as páginas.</p></header>
@@ -23,6 +23,7 @@
 <details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão 0.9.0 disponível no código-fonte, execute, por exemplo:</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
 </section>
 <section class="panel" id="yield-section" hidden><h2>Comparar rendimento de soja ou milho</h2><p id="yield-reference" class="muted"></p><form id="yield-form"><p>Informe produção em quilogramas e área colhida em hectares, para a mesma cultura e período. O cálculo ocorre localmente.</p><div class="fields"><div class="field"><label for="production">Produção (kg)</label><input id="production" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="area">Área colhida (ha)</label><input id="area" type="number" min="0.000001" max="1000000000000" step="any" required></div></div><div class="actions"><button type="submit">Comparar rendimento</button></div></form><div id="yield-result" class="metrics" aria-live="polite"></div><p id="yield-message" class="muted" role="status"></p><p class="muted">Uma média estadual não controla clima, solo, tecnologia, safra ou estrutura de custos. Não use a comparação isoladamente para avaliar uma propriedade.</p></section>
+<section class="panel" id="value-section" hidden><h2>Comparar valor econômico da produção</h2><p>Use o mesmo produto, ano e conceito da referência regional selecionada. Informe o valor total nominal da produção e o denominador correspondente, não apenas o faturamento recebido ou a margem.</p><form id="value-form"><div class="fields"><div class="field"><label for="value-metric">Indicador regional</label><select id="value-metric"></select></div><div class="field"><label for="farm-production-value">Valor da produção no ano (R$)</label><input id="farm-production-value" type="number" min="0" max="1000000000000" step="any" required autocomplete="off"></div><div class="field"><label for="farm-denominator" id="denominator-label">Quantidade produzida ou área</label><input id="farm-denominator" type="number" min="0.000001" max="1000000000000" step="any" required autocomplete="off"></div></div><p class="muted" id="value-reference"></p><div class="actions"><button type="submit">Comparar com o IBGE</button></div></form><div id="value-results" class="metrics" aria-live="polite"></div><p id="value-status" class="muted" role="status"></p><p class="muted">O valor da produção por unidade é uma razão anual histórica. Não representa necessariamente preço de venda, custo ou lucro. Não há ajuste pela inflação nem controle de diferenças de qualidade, época de comercialização ou tecnologia.</p></section>
 <noscript><p>As ferramentas interativas exigem JavaScript local. Os links de navegação continuam disponíveis.</p></noscript>
 <footer><p>Sem cadastro, telemetria ou persistência de valores pelo código do painel. O provedor de hospedagem e os serviços vinculados têm políticas próprias. Os arquivos locais podem conter informações privadas.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código e documentação</a> · <a href="https://pypi.org/project/agrofinbr/">Biblioteca no PyPI</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
 </main><script>
@@ -138,12 +139,30 @@ function compareYield(productionKg,areaHa,benchmark){
  if(![ownYield,delta,pct].every(Number.isFinite))throw new RangeError("Resultado fora do limite numérico.");
  return {ownYield,delta,pct};
 }
+const VALUE_METRICS={
+ implied_value_brl_per_tonne:"Quantidade produzida (toneladas)",
+ production_value_brl_per_ha:"Área colhida (ha)",
+ implied_value_brl_per_litre:"Quantidade produzida (litros)"
+};
+function compareProductionValue(value,denominator,reference){
+ if(![value,denominator,reference].every(v=>typeof v==="number"&&Number.isFinite(v))||value<0||denominator<=0||reference<0||value>1e12||denominator>1e12)throw new RangeError("Informe valor não negativo e denominador positivo; referência deve ser válida.");
+ const own=value/denominator,delta=own-reference,pct=reference>0?delta/reference*100:null;
+ if(!Number.isFinite(own)||!Number.isFinite(delta)||(pct!==null&&!Number.isFinite(pct)))throw new RangeError("Resultado fora do limite numérico.");
+ return {own,reference,delta,pct};
+}
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2,minimumFractionDigits:0});
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
  let active=snapshot("soybean"),revision=0;
  function format(v,unit){return v===null?"—":unit==="BRL"||unit.startsWith("BRL/")?money.format(v):number.format(v);}
+ function valueRef(){
+  get("value-results").replaceChildren();get("value-status").textContent="";
+  const key=get("value-metric").value,m=active.metrics.find(x=>x.key===key);
+  if(!m)return;
+  get("denominator-label").textContent=VALUE_METRICS[key];
+  get("value-reference").textContent=PRODUCTS[active.product].label+" — "+active.name+" · "+active.year+" · "+METRICS[key][0]+": "+format(m.current,METRICS[key][1])+" ("+METRICS[key][1]+").";
+ }
  function render(){
   get("region-title").textContent=PRODUCTS[active.product].label+" — "+active.name;
   get("region-meta").textContent="Código IBGE "+active.code+" · Ano "+active.year+" · Tabela "+active.table;
@@ -155,6 +174,8 @@ if(typeof document!=="undefined"){
   const benchmark=active.metrics.find(m=>m.key==="yield_kg_per_ha")?.current;
   get("yield-section").hidden=!(typeof benchmark==="number"&&benchmark>0);
   get("yield-result").replaceChildren();get("yield-message").textContent="";
+  const available=active.metrics.filter(m=>Object.hasOwn(VALUE_METRICS,m.key)&&m.current!==null&&m.current>=0),sel=get("value-metric");sel.replaceChildren();for(const m of available){const o=el("option",METRICS[m.key][0]);o.value=m.key;sel.append(o);}
+  get("value-section").hidden=!available.length;get("farm-production-value").value="";get("farm-denominator").value="";valueRef();
   if(typeof benchmark==="number"&&benchmark>0)get("yield-reference").textContent="Referência regional: "+number.format(benchmark)+" kg/ha (ano "+active.year+").";
  }
  get("product").addEventListener("change",()=>{revision++;active=snapshot(get("product").value);render();get("import-status").textContent="Demonstração pública selecionada.";});
@@ -176,7 +197,18 @@ if(typeof document!=="undefined"){
    get("yield-message").textContent="Comparação descritiva. Não estima eficiência, lucro ou risco de crédito.";
   }catch(err){get("yield-message").textContent=err.message;}
  });
+ get("yield-form").addEventListener("input",()=>{get("yield-result").replaceChildren();get("yield-message").textContent="Premissas alteradas. Compare novamente.";});
+ get("value-metric").addEventListener("change",()=>{get("farm-denominator").value="";valueRef();});
+ get("value-form").addEventListener("input",()=>{get("value-results").replaceChildren();get("value-status").textContent="Premissas alteradas. Compare novamente.";});
+ get("value-form").addEventListener("submit",e=>{
+  e.preventDefault();get("value-results").replaceChildren();
+  try{const key=get("value-metric").value,m=active.metrics.find(x=>x.key===key);if(!m||!Object.hasOwn(VALUE_METRICS,key))throw new RangeError("Selecione uma referência disponível.");
+   const r=compareProductionValue(get("farm-production-value").valueAsNumber,get("farm-denominator").valueAsNumber,m.current),unit=METRICS[key][1];
+   for(const [label,value] of [["Propriedade",format(r.own,unit)],["Referência regional",format(r.reference,unit)],["Diferença absoluta",format(r.delta,unit)],["Diferença relativa",r.pct===null?"—":number.format(r.pct)+"%"]]){const box=el("div",undefined,"metric");box.append(el("span",label,"muted"),el("strong",value));get("value-results").append(box);}
+   get("value-status").textContent="Comparação nominal e descritiva. Confira a metodologia de valor da produção; não é uma medida de lucro.";
+  }catch(e){get("value-status").textContent=e.message;}
+ });
  render();
 }
-if(typeof module!=="undefined")module.exports={snapshot,parseReport,compareYield,source};
+if(typeof module!=="undefined")module.exports={snapshot,parseReport,compareYield,compareProductionValue,source};
 </script></body></html>

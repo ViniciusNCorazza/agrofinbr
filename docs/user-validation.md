@@ -75,3 +75,5 @@ Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](h
 14. Comparar seguro hipotético com evento coberto e excluído, identificar prêmio e limites. Diferenciar proteção terminal de liquidez para ajustes diários.
 15. Conferir dieta informada: 20 kg naturais a 30% MS e 5 kg a 90% MS = 10,5 kg MS; explicar por que o resultado não é prescrição nutricional.
 16. Comparar rendimento/valor da produção com mesma unidade e período, sem confundir referência regional com preço atual ou lucro.
+
+17. No painel regional, escolher soja ou leite, informar valor nominal da produção e quantidade correspondente; conferir a referência, unidade e ano. Trocar o produto e verificar que a comparação antiga desaparece. A avaliação independente das fórmulas está descrita em [review-protocol.md](review-protocol.md). Nenhum participante foi recrutado nesta rodada.

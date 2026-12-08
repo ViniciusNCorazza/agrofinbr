@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.15.0 (development)
+## 0.16.0 (development)
 
 - Add local decision calculator interface and dated debt preview/confirmation workflow with cross-language and Chromium tests.
+- Compare farm production value ratios directly to the selected IBGE reference, preserving source, year, unit and missing values.
+- Document reproducible independent review tasks and remaining validation limits.
+
+## 0.15.0 (published 2026-12-08)
 - Add complete dated seasonal debt schedule export and idempotent multi-period credit replacement with explicit later payments.
 - Add illustrative yield insurance, terminal price protection, feed mass/cost budget and comparable regional metrics with documented assumptions and regression tests.
 

@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.15.0 em desenvolvimento; última versão publicada no PyPI: 0.14.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.16.0 em desenvolvimento; última versão publicada no PyPI: 0.15.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.14.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.14.0/):
+Requer Python 3.10 ou superior. A versão 0.15.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.15.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -22,7 +22,7 @@ python -m pip install .
 
 ## Proteção, alimentação e benchmarks
 
-Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Métodos e limites](docs/decision.md).
+Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Abrir ferramentas](https://viniciusncorazza.github.io/agrofinbr/decisoes.html) · [Métodos e limites](docs/decision.md) · [Roteiro de revisão independente](docs/review-protocol.md).
 
 ## Projetos integrados de caixa e relatório
 
@@ -31,7 +31,7 @@ referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
 [Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
 
-## Integração local: safra, crédito e caixa (0.15.0 em desenvolvimento)
+## Integração local: safra, crédito e caixa
 
 Transforme recebimentos e pagamentos explicitamente datados em CSV de
 12 meses. Importe apenas colunas de safra ou crédito, sem somá-las duas
@@ -61,7 +61,7 @@ print(productivity(60000, 10)) # 6000 kg/ha
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
 
-## Indicadores práticos e crédito sazonal (0.14.0 em desenvolvimento)
+## Indicadores práticos e crédito sazonal
 
 Custo de ganho na terminação, custos detalhados do leite, conversão de
 serviços por hectare e cronograma sazonal de amortização. [Métodos](docs/practical.md).

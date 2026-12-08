@@ -68,3 +68,5 @@ perdas de alimento, denominadores zero e unidades. Não representam
 validação profissional, pesquisa de mercado ou auditoria independente.
 
 [Interface de decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html): aceita vírgula ou ponto decimal, insumos múltiplos e campos independentes. A CI compara os resultados com Python e testa as interações do navegador. Os resultados não são automaticamente lançados no caixa; confirme os fluxos e datas para evitar dupla contagem.
+
+O [painel regional](https://viniciusncorazza.github.io/agrofinbr/painel.html) também permite comparar valor anual da produção por tonelada, hectare ou litro usando a referência IBGE selecionada. A entrada da propriedade é valor nominal anual dividido pela produção ou área compatível. O painel mantém ano, território e unidade explícitos, não usa cotações e invalida resultados ao alterar entradas ou fonte. A amostra inicial é de 2024; outras referências requerem JSON obtido explicitamente. A autenticidade de um JSON importado não é certificada.

@@ -66,3 +66,5 @@ A interface de planejamento usa um método geométrico exato independente do sim
 A 0.13.0 prioriza tarefas reais do usuário: [revisão heurística](usability.md) e [orçamento de safra](crop-season.md). Não equivale a teste com produtores. Priorizar compreensão e integração dos módulos antes de novos modelos.
 
 Novos modelos de decisão e cronogramas datados: [metodologia](decision.md), [projeto](project.md). Validação técnica externa, dados comparáveis de custos e formulação nutricional por profissionais permanecem abertas.
+
+A 0.16.0 acrescenta a interface de decisão e a comparação direta de razões econômicas com o painel IBGE. [Roteiro de revisão independente](review-protocol.md); não houve ainda revisão profissional externa.

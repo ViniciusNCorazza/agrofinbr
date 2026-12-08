@@ -1,6 +1,6 @@
 # Projeto integrado de caixa e relatório de crédito
 
-A 0.15.0 em desenvolvimento mantém a biblioteca sem dependências obrigatórias.
+A biblioteca mantém sem dependências obrigatórias.
 O arquivo de projeto reúne até seis períodos independentes de 12 meses,
 com até 16 componentes de fluxo de caixa por período. Não contém o estado
 de cada calculadora econômica, balanços patrimoniais ou contratos completos:

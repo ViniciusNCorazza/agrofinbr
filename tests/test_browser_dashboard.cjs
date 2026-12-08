@@ -47,3 +47,10 @@ assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update
 assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-action 'none'"));
 for(const p of ["index.html","pecuaria.html","investimentos.html","liquidez.html","risco.html"])assert.ok(html.includes('href="'+p+'"'));
 console.log("Dashboard: official example values, benchmark calculation, regional JSON validation, local navigation and CSP passed.");
+
+const compareValue=ctx.module.exports.compareProductionValue;
+near(compareValue(36000,12000,2.5).pct,20);
+near(compareValue(36000,12000,2.5).delta,.5);
+assert.equal(compareValue(0,1,0).pct,null);
+assert.throws(()=>compareValue(10,0,1));
+assert.throws(()=>compareValue(10,1,null));
