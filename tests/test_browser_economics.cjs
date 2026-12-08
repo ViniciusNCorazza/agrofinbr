@@ -5,7 +5,7 @@ const {economics,dep,capital,partial,example}=ctx.module.exports;
 const r=economics(example);
 assert.equal(r.coe,70000);assert.equal(r.cot,100000);assert.equal(r.ct,128000);
 assert.equal(r.gross_margin,30000);assert.equal(r.net_margin,0);assert.equal(r.economic_profit,-28000);
-assert.equal(r.ct_per_unit,12.8);assert.equal(r.economic_margin_pct,-28);
+assert.equal(r.ct_per_unit,12.8);assert.ok(Math.abs(r.economic_margin_pct+28)<1e-10);
 assert.equal(economics({...example,quantity:null}).ct_per_unit,null);
 assert.equal(economics({...example,revenue:0,quantity:0}).economic_margin_pct,null);
 assert.equal(dep(200000,20000,10),18000);assert.equal(dep(200000,20000,10,.5),9000);

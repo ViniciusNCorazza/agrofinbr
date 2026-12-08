@@ -179,6 +179,25 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('yield-section').hidden"),false);
     console.log("Chromium dashboard integration: Python JSON import, inconsistent report rejected, text escaped, yield comparison and restore passed.");
 
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/custos.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('economic-result') && document.querySelectorAll('#economic-result .metric').length===10"),"economic cost initialization");
+    assert.match(await evalJS("document.getElementById('economic-result').textContent"),/128\.000,00/);
+    assert.match(await evalJS("document.getElementById('economic-result').textContent"),/-R\$\s*28\.000,00/);
+    await evalJS("document.getElementById('revenue').value='150000';document.getElementById('revenue').dispatchEvent(new Event('input',{bubbles:true}));true");
+    assert.match(await evalJS("document.getElementById('economic-result').textContent"),/22\.000,00/);
+    await evalJS("document.getElementById('revenue').value='-1';document.getElementById('revenue').dispatchEvent(new Event('input',{bubbles:true}));true");
+    assert.equal(await evalJS("document.querySelectorAll('#economic-result .metric').length"),0);
+    assert.match(await evalJS("document.getElementById('economic-status').textContent"),/não negativos/);
+    await evalJS("document.getElementById('economic-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#economic-result .metric').length===10"),"economic cost reset");
+    assert.match(await evalJS("document.getElementById('economic-result').textContent"),/-R\$\s*28\.000,00/);
+    await evalJS("document.getElementById('dep-period').value='0.5';document.getElementById('dep-period').dispatchEvent(new Event('input',{bubbles:true}));true");
+    assert.match(await evalJS("document.getElementById('dep-result').textContent"),/9\.000,00/);
+    assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
+    assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
+    console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
+
+
   } finally {
     if (cdp) cdp.close();
     if (browser && browser.exitCode === null) {

@@ -89,3 +89,5 @@ não limites de enquadramento econômico.
 ## Interface web
 
 [Abrir calculadora de custos](https://viniciusncorazza.github.io/agrofinbr/custos.html). A página usa ponto flutuante, limita entradas a 1e12 e mantém os dados no navegador. Os auxiliares de depreciação e remuneração do capital não alteram automaticamente o orçamento; transfira manualmente apenas a parcela pertinente. A CI compara o caso de referência com Python, testa validações e verifica renderização inicial em Chromium.
+
+O teste de interação no Chromium também altera receita, verifica a rejeição de entradas negativas, restaura o exemplo e confere a separação entre o auxiliar de depreciação e os valores do orçamento.
