@@ -1,6 +1,6 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
-Disponível no código-fonte da versão 0.4.0 em preparação. Os valores dos exemplos são **hipotéticos**, não cotações, metas de desempenho ou recomendações nutricionais. A API trabalha com Decimal e não exige internet.
+Disponível no pacote publicado 0.5.0. Os valores dos exemplos são **hipotéticos**, não cotações, metas de desempenho ou recomendações nutricionais. A API trabalha com Decimal e não exige internet.
 
 [Experimente a calculadora de corte e leite no navegador](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html). A demonstração usa números de ponto flutuante e foi comparada com exemplos e validações da API Python; não transmite dados digitados.
 

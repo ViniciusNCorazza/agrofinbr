@@ -57,6 +57,10 @@ The source tree includes deterministic cattle finishing and dairy-period budgets
 
 Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. CSV export for cash flows and installments is available in the 0.5.1 source tree and browser demo. Try the [Portuguese browser demo](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) or see [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Included in the published 0.5.0 package.
 
+## Seasonal cash liquidity and debt-service analysis (0.6.0 development version)
+
+A twelve-month cash budget separates cash coverage of debt from monthly liquidity, cash reserves and financing inflows. Deterministic revenue and cost stresses expose seasonal shortfalls even when annual coverage exceeds one. It is not a credit score or a lending decision. See [methodology and example](docs/cashflow.md).
+
 ## Development
 
 ```bash
@@ -66,4 +70,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.5.0 was published to PyPI on 2026-12-08. Version 0.5.1 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.5.0 was published to PyPI on 2026-12-08. Version 0.6.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

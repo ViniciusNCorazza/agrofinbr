@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (development)
+
+- Add twelve-month cash liquidity and simplified debt-service coverage, excluding new financing from coverage.
+- Add explicit reserve shortfalls, required opening cash, deterministic revenue and operating-cost stress, examples and tests.
+
 ## 0.5.1 (development)
 
 - Restrict Python network requests to documented HTTPS BCB and IBGE data endpoints; reject redirects, malformed and oversized responses, and excessive query ranges.

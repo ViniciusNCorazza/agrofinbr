@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.5.1 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.6.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
@@ -57,6 +57,12 @@ agrofinbr financing 12000 1 12 --method SAC
 O site permite exportar fluxos e cronogramas comparativos em CSV. No código-fonte 0.5.1, os comandos `investment` e `financing` aceitam `--csv` para exportar fluxos e cronogramas.
 
 [Simuladores de investimento e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) · [Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível na versão 0.5.0 publicada.
+
+## Capacidade de pagamento e liquidez sazonal (0.6.0 em desenvolvimento)
+
+Orçamento mensal de caixa rural, cobertura simplificada do serviço da dívida, necessidade de reserva e cenários determinísticos de estresse. Separa fluxos operacionais de novas entradas de financiamento. Não atribui score ou aprova crédito.
+
+[Metodologia e exemplo calculado](docs/cashflow.md) · [Exemplo Python](examples/seasonal_credit.py).
 
 ## Calculadora interativa no navegador
 

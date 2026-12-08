@@ -12,5 +12,7 @@ from .livestock import FeedlotResult, DairyResult, feedlot_budget, dairy_budget,
 
 from .investment import CashFlowRow, InvestmentResult, LoanInstallment, FinancingResult, evaluate_investment, compare_investments, financing_schedule, investment_csv, financing_csv
 
-__version__ = "0.5.1"
-__all__ = ["sgs", "SERIES", "Observation", "sidra", "SidraRow", "farm_budget", "loan_payment", "real_return", "compound_return", "productivity", "FarmBudget", "DataSourceError", "RuralCreditMonth", "RuralCreditYear", "rural_credit_year", "credit_csv", "Scenario", "ScenarioResult", "DEFAULT_SCENARIOS", "stress_test", "scenario_html", "FeedlotResult", "DairyResult", "feedlot_budget", "dairy_budget", "ARROBA_CARCASS_KG", "CashFlowRow", "InvestmentResult", "LoanInstallment", "FinancingResult", "evaluate_investment", "compare_investments", "financing_schedule", "investment_csv", "financing_csv"]
+from .cashflow import CashMonth, LiquidityMonth, LiquidityReport, cash_liquidity, liquidity_stress
+
+__version__ = "0.6.0"
+__all__ = ["sgs", "SERIES", "Observation", "sidra", "SidraRow", "farm_budget", "loan_payment", "real_return", "compound_return", "productivity", "FarmBudget", "DataSourceError", "RuralCreditMonth", "RuralCreditYear", "rural_credit_year", "credit_csv", "Scenario", "ScenarioResult", "DEFAULT_SCENARIOS", "stress_test", "scenario_html", "FeedlotResult", "DairyResult", "feedlot_budget", "dairy_budget", "ARROBA_CARCASS_KG", "CashFlowRow", "InvestmentResult", "LoanInstallment", "FinancingResult", "evaluate_investment", "compare_investments", "financing_schedule", "investment_csv", "financing_csv", "CashMonth", "LiquidityMonth", "LiquidityReport", "cash_liquidity", "liquidity_stress"]
