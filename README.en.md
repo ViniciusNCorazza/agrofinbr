@@ -41,7 +41,7 @@ agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
 
 Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
 
-## Crop season budget (0.13.0 development)
+## Crop season budget
 
 Hectare-based crop budget with marketed yield, three cost layers, unit
 costs, break-even thresholds and downside scenarios.
@@ -69,44 +69,44 @@ The source tree includes deterministic cattle finishing and dairy-period budgets
 
 Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. CSV export for cash flows and installments is available in the 0.5.1 source tree and browser demo. Try the [Portuguese browser demo](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) or see [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Included in the published 0.5.0 package.
 
-## Seasonal cash liquidity and debt-service analysis (0.6.0 development version)
+## Seasonal cash liquidity and debt-service analysis
 
 A twelve-month cash budget separates cash coverage of debt from monthly liquidity, cash reserves and financing inflows. Deterministic revenue and cost stresses expose seasonal shortfalls even when annual coverage exceeds one. It is not a credit score or a lending decision. Try the [browser simulator in Portuguese](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) or see [methodology and example](docs/cashflow.md).
 
-## Monte Carlo operating risk (0.7.0 development version)
+## Monte Carlo operating risk
 
 Bounded triangular inputs, explicit price/quantity rank coupling, reproducible
 simulation, downside frequency and quantiles, and paired system comparison.
 Results are conditional on assumed distributions, not empirical forecasts.
 Try the [Portuguese browser simulator](https://viniciusncorazza.github.io/agrofinbr/risco.html) or see [methodology](docs/risk.md) and [quality roadmap](docs/roadmap.md).
 
-## Local budget CSV interchange (0.8.0 development version)
+## Local budget CSV interchange
 
 Import a fixed-schema UTF-8 monthly budget locally. Validation rejects extra
 columns, missing or out-of-order months, formulas, negative values and
 ambiguous numeric formats. Export the input template or analyze the base
 and stress scenarios via the CLI or the [local browser simulator](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). See [CSV contract](docs/budget-csv.md).
 
-## Economic cost layers and partial budgeting (0.10.0 development)
+## Economic cost layers and partial budgeting
 
 Calculate effective operating, total operating and full economic costs,
 gross/net margins and economic profit; straight-line depreciation and
 explicit own-capital opportunity costs; incremental partial budgets.
 Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/custos.html) or see [methodology and examples](docs/economics.md).
 
-## Whole-farm budgets and financial diagnosis (0.11.0 development)
+## Whole-farm budgets and financial diagnosis
 
 Consolidate enterprises, eliminate internal transfers and allocate shared costs
 with exact cent reconciliation. Annual balance-sheet and income-based ratios,
 local JSON interchange, no lending score. Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) or see [methodology](docs/whole-farm.md).
 
-## Machinery ownership and custom hire (0.11.0 development)
+## Machinery ownership and custom hire
 
 Metric field capacity, annual ownership and operating costs, equivalent
 custom-hire costs, and equal-cost hours with optional capacity limit.
 Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) or see [methodology and CLI](docs/machinery.md).
 
-## Resource allocation and land-use payments (0.12.0 development)
+## Resource allocation and land-use payments
 
 Small continuous linear programs with exact primal/dual certificates,
 minimum-plan shortfalls and finite activity bounds. Compare economic
@@ -117,7 +117,7 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/p
 
 [Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
 
-## Regional benchmarks (0.9.0 development version)
+## Regional benchmarks
 
 Annual soybean, corn, cattle and milk indicators from official IBGE SIDRA,
 with validated geography, dimensions, units, prior-year comparison and

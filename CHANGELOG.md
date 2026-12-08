@@ -4,6 +4,7 @@
 
 - Add finishing gain cost denominators, detailed dairy COE/COT/CT, contractor quote conversion and seasonal repayment schedule with fixed annual effective rate.
 - Add a privacy-preserving proposed user validation protocol and numerical regression tests.
+- Add responsive small-viewport checks, labelled-control checks and internal-link validation in Chromium.
 - Add guided practical/advanced navigation, detailed dairy and finishing metrics, seasonal loan CSV, hectare quote conversion and balance interpretation, with browser interaction and cross-language checks.
 
 

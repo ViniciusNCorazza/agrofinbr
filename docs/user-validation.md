@@ -37,6 +37,6 @@ variados e repetir após correções; não transformar amostra pequena
 em afirmação de superioridade. Uma issue pública pode receber somente
 observações gerais e exemplos fictícios, nunca dados pessoais ou reais.
 
-Teste automatizado de navegador verifica funcionamento e casos de erro;
+Teste automatizado de navegador verifica funcionamento, casos de erro, navegação local, controles rotulados e largura de tela simulada;
 não substitui este protocolo, revisão profissional ou teste de
 acessibilidade com tecnologia assistiva.

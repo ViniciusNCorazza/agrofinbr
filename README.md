@@ -20,7 +20,7 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
-## Orçamento de safra por hectare (0.13.0 em desenvolvimento)
+## Orçamento de safra por hectare
 
 Produtividade comercializável, preço por unidade, custos por hectare,
 COE/COT/CT, ponto de equilíbrio e cenário de quebra de safra.
@@ -71,13 +71,13 @@ O site permite exportar fluxos e cronogramas comparativos em CSV. No código-fon
 
 [Simuladores de investimento e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) · [Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível na versão 0.5.0 publicada.
 
-## Capacidade de pagamento e liquidez sazonal (0.6.0 em desenvolvimento)
+## Capacidade de pagamento e liquidez sazonal
 
 Orçamento mensal de caixa rural, cobertura simplificada do serviço da dívida, necessidade de reserva e cenários determinísticos de estresse. Separa fluxos operacionais de novas entradas de financiamento. Não atribui score ou aprova crédito.
 
 [Simulador de liquidez sazonal](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) · [Metodologia e exemplo calculado](docs/cashflow.md) · [Exemplo Python](examples/seasonal_credit.py).
 
-## Risco probabilístico e comparação de sistemas (0.7.0 em desenvolvimento)
+## Risco probabilístico e comparação de sistemas
 
 Simulação de Monte Carlo de orçamento rural com distribuições triangulares,
 associação explícita entre preço e quantidade, resultados reproduzíveis por
@@ -86,34 +86,34 @@ Não utiliza previsões, scores ou probabilidades calibradas automaticamente.
 
 [Simulador de risco online](https://viniciusncorazza.github.io/agrofinbr/risco.html) · [Metodologia e limites](docs/risk.md) · [Exemplo Python](examples/risk_comparison.py) · [Critérios de qualidade e roadmap](docs/roadmap.md).
 
-## Importação local de orçamento CSV (0.8.0 em desenvolvimento)
+## Importação local de orçamento CSV
 
 Importe os 12 meses de uma planilha em CSV UTF-8, valide as categorias e gere
 relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
 O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
 valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) ou consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
 
-## Custos econômicos e orçamento parcial (0.10.0 em desenvolvimento)
+## Custos econômicos e orçamento parcial
 
 COE, COT, CT, margens, custos por unidade, depreciação linear, remuneração
 alternativa do capital próprio e análise incremental de mudanças.
 Implementação própria inspirada em referências públicas, sem estimar
 preços ou aprovar crédito. [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/custos.html) · [Metodologia](docs/economics.md).
 
-## Propriedade integrada e diagnóstico financeiro (0.11.0 em desenvolvimento)
+## Propriedade integrada e diagnóstico financeiro
 
 Consolide atividades, elimine transferências internas, rateie custos comuns
 com reconciliação exata de centavos e calcule indicadores de balanço e
 rentabilidade anual. Importação JSON local, sem score ou aprovação de crédito.
 [Simulador no navegador](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) · [Metodologia e exemplos](docs/whole-farm.md).
 
-## Máquinas agrícolas e serviços terceirizados (0.11.0 em desenvolvimento)
+## Máquinas agrícolas e serviços terceirizados
 
 Capacidade de campo em ha/h, depreciação, custo de capital e operação por
 hora, comparação de custos próprios e contratados e horas de igualdade.
 [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) · [Metodologia e comandos](docs/machinery.md).
 
-## Planejamento de recursos e uso da terra (0.12.0 em desenvolvimento)
+## Planejamento de recursos e uso da terra
 
 Otimização linear contínua de até oito atividades e oito recursos, com
 certificado exato de otimalidade e déficits de mínimos inviáveis. Compare
@@ -124,7 +124,7 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 [Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
 
-## Indicadores econômicos regionais (0.9.0 em desenvolvimento)
+## Indicadores econômicos regionais
 
 Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e

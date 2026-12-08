@@ -54,3 +54,5 @@ A revisão adicional torna explícitos o primeiro mês negativo, o recurso adici
 A 0.14.0 desenvolve os [indicadores práticos e crédito sazonal](practical.md). O [protocolo de validação](user-validation.md) define tarefas e resultados esperados para futuros testes voluntários; não foram recrutados participantes.
 
 A 0.14.0 organiza a navegação por níveis prático/avançado, introduz orçamento leiteiro detalhado, ganho de terminação, crédito sazonal, conversão por hectare e interpretação patrimonial. O teste com usuários externos ainda é uma tarefa proposta.
+
+A CI verifica também larguras de viewport de 360 e 768 pixels em Chromium, IDs únicos, rótulos dos controles e links internos. Este é um teste automatizado de layout básico, não uma auditoria WCAG ou teste em aparelho físico.

@@ -341,6 +341,30 @@ async function main() {
     await editField("#efficiency","50");
     assert.match(await evalJS("document.getElementById('machine-status').textContent"),/168,00/);
     console.log("Chromium practical workflows: seasonal grace, detailed dairy independence, gain denominator and hectare quote conversion passed.");
+    // Verify small-width layouts and local navigation. Headless viewport
+    // simulation does not replace physical-device or assistive-tech testing.
+    const docPages=["painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    for(const width of [360,768]){
+      await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
+      for(const name of docPages){
+        const local=pathToFileURL(path.join(__dirname,"../docs",name)).href;
+        await cdp.send("Page.navigate",{url:local});
+        await waitFor(()=>evalJS("location.href==="+JSON.stringify(local)+" && document.readyState==='complete'"),"responsive page "+name);
+        const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
+        assert.equal(audit.width,width,name+" viewport");
+        assert.ok(audit.scroll<=width+2,name+" page overflow "+audit.scroll+" > "+width);
+        assert.deepEqual(audit.duplicateIds,[],name+" duplicate IDs");
+        assert.deepEqual(audit.unlabelled,[],name+" controls without labels");
+        if(width===360)for(const href of audit.links){
+          const [target,fragment]=href.split("#");
+          const content=await fs.readFile(path.join(__dirname,"../docs",target||name),"utf8");
+          if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
+        }
+      }
+      console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow.");
+    }
+    await cdp.send("Emulation.clearDeviceMetricsOverride");
+
 
 
 
