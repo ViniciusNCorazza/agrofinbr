@@ -32,6 +32,6 @@ class HistoryTests(unittest.TestCase):
         header={"D1C":"Brasil (Código)","D2C":"Variável (Código)","D3C":"Mês (Código)"}
         row={"D1C":"1","D2C":"2266","D3C":"202010","V":"5000.10"}
         self.assertEqual(ipca_from_sidra([header,row],as_of="2020-12-01"),
-                         ["agrofinbr-ipca-v1",[["2020-10","5000.10"]]])
+                         ["agrofinbr-ipca-v1",[["2020-10","5000.1"]]])
         with self.assertRaises(ValueError):
             ipca_from_sidra([header,row,row],as_of="2020-12-01")

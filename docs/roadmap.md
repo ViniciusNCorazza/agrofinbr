@@ -86,3 +86,5 @@ Hedge BRL de boi gordo e milho: [métodos e limites](hedge.md). Não incluir soj
 Mercado agropecuário: [séries, fontes e ciclos](market.md). Priorizar fonte licenciada para atualização pública automática, maior cobertura histórica, validação de adaptador real e observações de abate, rebanho e progresso regional. Não anunciar dados diários ou fase de ciclo atual sem evidência datada.
 
 Históricos: priorizar Conab físico e B3 futuro com acesso autorizado. DERAL como complemento histórico PR. Conversão XLS, importação incremental, curva por data e contrato, filtros de longo prazo, IPCA e sazonalidade. Pendentes: cobertura completa Conab, licença e fornecimento automático B3, atualização pública e verificação externa dos ciclos. Não confundir suporte de importação com base preenchida.
+
+Interface: painel com dois percursos, diretório por atividade e assistente de estrutura V2, alerta para componentes sem valores. Calculadoras existentes e navegação preservadas. Próximos passos: pressupostos produtivos e econômicos integrados com conversão explícita, feedback de usuários e atualização de séries autorizadas.

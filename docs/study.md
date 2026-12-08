@@ -82,3 +82,5 @@ A comparação explicita caixa inicial, reserva e choques. A diferença de fluxo
 ## Comparação diretamente no navegador
 
 Abra [Comparar cenários](https://viniciusncorazza.github.io/agrofinbr/comparar.html) pelo painel. Substitua os projetos fictícios por arquivos de caixa locais, acrescente módulos opcionais e selecione a referência. Após cada edição, calcule novamente para habilitar impressão e download. O JSON exportado usa o mesmo esquema do comando study-report. O resumo visual mostra caixa, reserva, dívida, comparabilidade e módulos, enquanto o relatório HTML da API preserva detalhamento adicional. Os modelos internos de caixa e módulos são reutilizados dos simuladores existentes, com verificação de sincronização e paridade em CI. Limites de trabalho permanecem explícitos. Não há comunicação de rede pelo código.
+
+O assistente Minha fazenda cria componentes vazios a partir das atividades escolhidas no próprio projeto de caixa V2. Preencha os lançamentos e confira os componentes sem valores antes de interpretar ou comparar cenários; nenhum custo, receita, endividamento ou recomendação é inferido.

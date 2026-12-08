@@ -604,9 +604,21 @@ async function main() {
     await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),2);
+    // Activity-specific entry and a selected farm structure.
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo"});
+    await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder"});
+    await waitFor(()=>evalJS("document.getElementById('farm-count')?.textContent.includes('3 componente')"),"farm builder initialized");
+    await evalJS("window.confirm=()=>true;document.getElementById('farm-build').click();true");
+    assert.match(await evalJS("document.getElementById('components').textContent"),/soja/);
+    assert.match(await evalJS("document.getElementById('components').textContent"),/milho/);
+    assert.match(await evalJS("document.getElementById('components').textContent"),/leite/);
+    assert.doesNotMatch(await evalJS("document.getElementById('components').textContent"),/safra_1/);
+    assert.match(await evalJS("document.getElementById('empty-components').textContent"),/sem valores informados/);
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){

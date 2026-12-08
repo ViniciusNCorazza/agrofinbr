@@ -164,9 +164,20 @@ def ipca_from_sidra(raw, *, as_of=None):
         if month < "1994-07":
             continue
         _date(month+"-01")
+        v=r.get("V")
+        # SIDRA uses non-numeric symbols for unavailable observations.
+        # Never fill these months or treat them as zero.
+        if v in ("...", "..", "-", "X", "x", "", None):
+            continue
         if month >= cutoff.strftime("%Y-%m") or month in values:
             raise ValueError("Future, incomplete or duplicated IPCA month.")
-        v=r.get("V")
+        if not isinstance(v,str):
+            raise ValueError("Unexpected SIDRA index type.")
+        v=v.replace(",",".")
+        if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,16})?",v):
+            raise ValueError("Unexpected SIDRA index format at "+month)
+        index=D(v).quantize(D("0.000001"))
+        v=format(index,"f").rstrip("0").rstrip(".")
         _price(v)
         values[month]=v
     if not values:

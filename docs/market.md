@@ -125,3 +125,5 @@ Filtros de 10 e 20 anos apenas recortam observações reais; tabelas paginadas e
     agrofinbr market-ipca > ipca.json
 
 Importe JSON em Mercado. Preço real = preço nominal × índice do mês de referência / índice do mês da observação. Mês de referência: último índice importado. Somente BRL, após julho de 1994; meses sem índice omitidos. Valor em destaque continua nominal. Não extrapola IPCA. Sazonalidade: média de cada mês dividida pela média simples dos 12 meses daquele ano ×100, depois média entre anos igualmente ponderados. Exclui anos sem 12 meses observados; meses podem ter amostras incompletas. Não é previsão nem comprova ciclo. Fonte: https://sidra.ibge.gov.br/tabela/1737. A aquisição real do IPCA e a conversão DERAL devem ser verificadas na CI.
+
+A página Atividades oferece atalhos para cada série por fragmento de URL validado. O diretório não duplica modelos nem aplica preços automaticamente. A inspeção do DERAL confirmou seis séries com 2.201 observações reais entre 1995 e 2025; o teste não redistribui os preços.
