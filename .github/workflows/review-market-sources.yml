@@ -5,6 +5,9 @@ on:
       - 'scripts/review_market_sources.py'
       - '.github/workflows/review-market-sources.yml'
   workflow_dispatch:
+  # Weekly read-only source review; does not alter or publish the archive.
+  schedule:
+    - cron: '17 12 * * 2'
 permissions:
   contents: read
 jobs:

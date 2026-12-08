@@ -77,7 +77,7 @@ nesta revisão. Não redistribua automaticamente dados CEPEA pelo site.
 
 ## Formato de importação
 
-O JSON utiliza somente arrays e strings, máximo 2 MiB, 80 séries e 10 mil
+O JSON utiliza somente arrays e strings, máximo 2 MiB, 400 séries e 30 mil
 observações no total. Preço positivo, ponto decimal, até seis casas; data
 AAAA-MM-DD a partir de 1990 e não futura. Exemplo **fictício**, não cotação:
 
@@ -142,7 +142,7 @@ Conab é a referência física prioritária (consulta desde 2014, janela de quat
 
 A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não presume que todo produto tem 31 anos. Não redistribuímos o arquivo original. A data de uma média mensal DERAL é o fim do mês. Preço zero/ausente não é observado. Dados de terceiros não integram licença MIT.
 
-Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 80 séries e 10 mil observações no conjunto carregado; divida por atividade.
+Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 400 séries e 30 mil observações no conjunto carregado; divida por atividade.
 
 ### B3
 

@@ -90,6 +90,31 @@ def crosscheck(data):
             if end in matches:deviations.append(abs(Decimal(v)/matches[end]-1)*100)
     return {"overlaps":len(deviations),"median_abs_pct":float(median(deviations)) if deviations else None,"max_abs_pct":float(max(deviations)) if deviations else None}
 
+def revision_diff(candidate):
+    """Compare incoming rolling files with accepted archive without mutation.
+
+    A missing old point is retained; a changed value must be reviewed.
+    Quarantined products/markets remain excluded pending source clarification.
+    """
+    from pathlib import Path
+    from decimal import Decimal
+    page=(Path(__file__).resolve().parents[1]/"docs/mercado.html").read_text(encoding="utf-8")
+    old=json.JSONDecoder().raw_decode(page.split("const SUPPLEMENTAL=",1)[1])[0]
+    product=candidate[1][0][0]
+    archive={tuple(r[:6]):dict(r[6]) for r in old[1] if r[0]==product}
+    incoming={tuple(r[:6]):dict(r[6]) for r in candidate[1]}
+    quarantined={("milho","MT"),("arroz","RS")}
+    new_points=old_missing=changed=held=0
+    for k,points in incoming.items():
+        if (k[0],k[1]) in quarantined or k[0]=="ovos":
+            held+=len(points);continue
+        previous=archive.get(k,{})
+        new_points+=len(points.keys()-previous.keys())
+        changed+=sum(Decimal(v)!=Decimal(previous[d]) for d,v in points.items() if d in previous)
+    for k,points in archive.items():
+        old_missing+=len(points.keys()-incoming.get(k,{}).keys())
+    return {"new_points":new_points,"old_points_not_in_new_file_keep":old_missing,"revisions_require_review":changed,"quarantined_points":held}
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--group",choices=("a","b","c","d","cycle"),required=True)
     args=p.parse_args();groups={"a":list(FILES)[:4],"b":list(FILES)[4:8],"c":list(FILES)[8:12],"d":list(FILES)[12:],"cycle":[]}
@@ -97,6 +122,7 @@ def main():
         name=FILES[product];raw=get(BASE+name);data=normalize_csv(product,raw)
         meta=[product,BASE+name,hashlib.sha256(raw).hexdigest(),sum(len(r[6]) for r in data[1]),crosscheck(data)]
         print("CSV_REVIEW="+json.dumps(meta,separators=(",",":")),flush=True)
+        print("ARCHIVE_DIFF="+json.dumps([product,revision_diff(data)],separators=(",",":")),flush=True)
         if product!="ovos":print("CSV_CANDIDATE="+json.dumps([meta,data],separators=(",",":")),flush=True)
         else:print("CSV_QUARANTINE ovos: verify kg vs unit independently.",flush=True)
     if args.group=="cycle":

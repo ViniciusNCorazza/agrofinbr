@@ -12,3 +12,5 @@ const milk=b.refDecode(ref("leite","PR","BRL/L","producer","monthly","deral","20
 const ft=h.refDecode(ref("milho","CCMF27","BRL/sc60kg","future_settlement","daily","b3","2026-12-04","72.345"),day);assert.equal(h.refTarget(ft,"hedge","CCM").value,"72.35");assert.throws(()=>h.refTarget(ft,"hedge","BGI"));assert.throws(()=>c.refTarget(ft,"crop","sc"));
 for(const a of [["milho","MT","BRL/sc60kg","producer","weekly","conab_painel","2026-02-30","60"],["milho","MT","BRL/sc60kg","producer","weekly","conab_painel","2027-01-01","60"],["milho","MT","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","0"],["milho","<script>","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","60"],["milho","CCMF25","BRL/sc60kg","future_settlement","daily","b3","2026-12-04","60"],["milho","CCMF27","BRL/sc60kg","producer","daily","b3","2026-12-04","60"]])assert.throws(()=>c.refDecode(ref(...a),day));
 console.log("Market reference validation passed.");
+const buy=b.refDecode(ref("boi_magro","MG","BRL/cabeca","producer","weekly","conab_siagro","2026-10-02","2750"),day);assert.equal(b.refTarget(buy,"buy").id,"beef-buy");
+assert.throws(()=>b.refTarget(buy,"beef"));

@@ -63,3 +63,7 @@ unreleased until the new checks and source reviews are complete.
 ## Source acquisition outcome
 
 The five source-review jobs passed: 9,808 rows of 15 candidate CSVs; 803 eggs records held separately. 106 rows excluded from the public secondary subset owing to discrepancies. 9702 retained, with source metadata and direct CSV links. 118 quarterly IBGE records normalized. All observations in approved series are retained; the review cannot assert full national history or validate series without overlapping official observations. B3 access and full Conab export remain outstanding. Public noncommercial viewer only; no licensed feed or claim of current-day trading prices.
+
+## Refresh and external acceptance
+
+A read-only weekly GitHub Actions review is configured, active only once the workflow is present on the default branch. It compares incoming rows with the retained archive, reports new and revised observations, points absent from the rolling source that must be retained, and quarantines. It does not publish, commit, overwrite or imply that an unlicensed feed is available. Review source terms and exact changes before release. Full long-run data exceeds a single import; use activity-specific partitions until a reviewed partitioned archive is implemented.
