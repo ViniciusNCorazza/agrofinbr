@@ -31,6 +31,13 @@ referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
 [Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
 
+## Estudo comparativo de uma propriedade
+
+Reúna até quatro alternativas de caixa com premissas opcionais de risco conjunto
+e continuidade patrimonial, em um arquivo local versionado. Compare exercícios
+e gere relatórios para produtor ou analista, sem inferir aprovação de crédito.
+[Formato, comandos e exemplos](docs/study.md).
+
 ## Risco conjunto e continuidade patrimonial
 
 Simule resultados de atividades simultâneas sob choques comuns explicitamente

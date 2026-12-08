@@ -92,3 +92,7 @@ do modelo Python, com somas compensadas. A impressão de cada cenário inclui
 premissas e resultados; alterações invalidam resultados anteriores. O HTML do
 projeto integrado continua disponível pelo comando project-report --html.
 Nenhum dado é enviado, persistido ou utilizado para criar um cadastro.
+
+## Comparar alternativas completas
+
+O [estudo comparativo](study.md) incorpora projetos de caixa existentes e premissas opcionais dos módulos, em arquivo versionado separado, com relatórios para produtor e analista. Não confunde risco operacional, saldo de caixa e liquidação patrimonial.

@@ -157,3 +157,7 @@ See [methodology and examples](docs/integrated-differentials.md). These are
 not calibrated risk forecasts or legal inheritance calculations.
 
 [Local browser tools](https://viniciusncorazza.github.io/agrofinbr/continuidade.html) include printable scenarios in Portuguese.
+
+## Multi-case farm study (development)
+
+Combine up to four existing cash projects and optional, separately scoped risk and patrimonial assumptions. Export a local comparison report for producers or analysts. [File format and commands](docs/study.md).

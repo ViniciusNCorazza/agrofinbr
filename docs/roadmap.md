@@ -72,3 +72,5 @@ A 0.16.0 acrescenta a interface de decisão e a comparação direta de razões e
 A versão 0.16.0 em desenvolvimento amplia [decisões integradas](integrated-differentials.md): risco conjunto com choques comuns explícitos, liquidez de sucessão patrimonial hipotética e relatório HTML estático exportável. As verificações matemáticas não equivalem a revisão externa; permanecem pendentes calibração de riscos, análise jurídica, teste de impressão/acessibilidade e validação com usuários.
 
 A interface local de continuidade patrimonial e risco conjunto inclui edição de atividades, distribuição hipotética, resultados e impressão de cada cenário. A paridade entre Python e JavaScript e a renderização Chromium são verificadas na CI; a avaliação externa de adequação permanece necessária.
+
+O estudo comparativo versionado reúne até quatro alternativas com períodos alinhados, baseline explícito, relatórios locais para produtor e analista e preservação dos projetos V1/V2. A adequação profissional e a calibração externa continuam abertas.

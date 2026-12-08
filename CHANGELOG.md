@@ -2,6 +2,9 @@
 
 ## 0.16.0 (development)
 
+- Add bounded versioned multi-case studies, preserving V1/V2 cash projects and optional module assumptions; compare aligned periods against an explicit baseline and produce local producer/analyst reports.
+- Add CLI study packing, fictional template, exact comparison, missing-value and resource-limit regression tests.
+
 - Add local browser calculators for joint activity risk and illustrative patrimonial continuity, exact-cent BigInt arithmetic, seeded parity, accessible controls and printable individual scenarios.
 
 - Add multi-activity operating-result risk with explicit shared ranks, common costs deducted once, reproducibility and analytic reference cases.

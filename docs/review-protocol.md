@@ -52,3 +52,5 @@ evidências concretas. Não se presume endosso das instituições citadas.
 Consulte [métodos e limitações](integrated-differentials.md). Nenhuma revisão externa é afirmada.
 
 Na interface continuidade.html, confira entradas com vírgula decimal, soma das participações, invalidação de resultados após edição, impressão com premissas e resultados, e ausência de comunicações de rede. Teste também com teclado e leitor de tela.
+
+Para estudos comparativos, confira a mesma data inicial em todas as alternativas, o cálculo manual de R$ 6.000 de diferença no caixa final do exemplo, as frequências condicionais com alvos distintos e a separação entre insuficiência de caixa do orçamento e da sucessão. Não interprete o relatório como aprovação de crédito.
