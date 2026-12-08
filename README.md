@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.4.0 em preparação; versão publicada mais recente no PyPI: 0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.5.0 em desenvolvimento; versão publicada mais recente no PyPI: 0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
 
@@ -44,6 +44,17 @@ O código-fonte inclui orçamento de confinamento (ganho médio diário, rendime
 [Calculadoras de corte e leite no navegador](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) · [Metodologia, exemplos e limitações](docs/livestock.md) · [Exemplo executável](examples/livestock_budgets.py).
 
 Estas funções exigem a instalação a partir do código-fonte enquanto a 0.4.0 não estiver publicada no PyPI.
+
+## Viabilidade econômica e financiamento (0.5.0 em desenvolvimento)
+
+Análise de fluxos de caixa periódicos, VPL, TIR de fluxos convencionais, payback simples e descontado, comparação de projetos com horizonte igual e cronogramas de amortização PRICE e SAC.
+
+```bash
+agrofinbr investment 12 -100000 28000 30000 32000 34000 36000
+agrofinbr financing 12000 1 12 --method SAC
+```
+
+[Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível no código-fonte; o PyPI continua na 0.3.0 até nova publicação.
 
 ## Calculadora interativa no navegador
 

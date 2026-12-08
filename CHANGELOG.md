@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (development)
+
+- Add periodic cash-flow appraisal, NPV, conventional IRR and payback.
+- Add same-horizon project comparison, PRICE and SAC amortization schedules.
+- Add CLI commands, reproducible financial examples, documented limitations and numerical tests.
+
 ## 0.4.0 (development)
 
 - Add deterministic cattle finishing lot and dairy period budgets, with explicit units and assumptions.

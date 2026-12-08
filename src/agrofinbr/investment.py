@@ -1,0 +1,222 @@
+"""Periodic cash flow analysis and fixed-rate financing scenarios.
+
+Amounts use Decimal. All rates are effective percentages per stated period.
+No taxes, working capital, residual values or funding fees are assumed.
+"""
+from dataclasses import dataclass
+from decimal import Decimal, localcontext
+from itertools import islice
+from collections.abc import Iterable, Mapping
+
+from .finance import _d, _nonnegative
+
+D = Decimal
+MAX_PERIODS = 600
+
+
+def _flows(values: Iterable) -> tuple[Decimal, ...]:
+    if isinstance(values, (str, bytes)):
+        raise ValueError("Use an iterable of individual cash flows.")
+    flows = tuple(_d(v) for v in islice(values, MAX_PERIODS + 2))
+    if not 2 <= len(flows) <= MAX_PERIODS + 1:
+        raise ValueError("Provide time-zero cash flow and 1 to 600 subsequent periods.")
+    if any(abs(v) > D("1e24") for v in flows):
+        raise ValueError("Cash flow magnitude must not exceed 1e24.")
+    return flows
+
+
+def _discount(rate_pct) -> Decimal:
+    rate = _d(rate_pct)
+    if not -100 < rate <= D("1e6"):
+        raise ValueError("Effective discount rate must be > -100% and <= 1000000%.")
+    return rate
+
+
+@dataclass(frozen=True)
+class CashFlowRow:
+    period: int
+    cash_flow: Decimal
+    discounted_cash_flow: Decimal
+    cumulative_cash_flow: Decimal
+    cumulative_discounted_cash_flow: Decimal
+
+
+@dataclass(frozen=True)
+class InvestmentResult:
+    discount_rate_pct: Decimal
+    periods: int
+    net_present_value: Decimal
+    internal_rate_of_return_pct: Decimal | None
+    irr_status: str
+    simple_payback_periods: Decimal | None
+    discounted_payback_periods: Decimal | None
+    final_cash_flow: Decimal
+    rows: tuple[CashFlowRow, ...]
+
+
+def _polynomial(flows, factor):
+    value = D(0)
+    for v in reversed(flows):
+        value = value * factor + v
+    return value
+
+
+def _irr(flows):
+    # Conventional projects have a strictly monotonic NPV in the positive
+    # discount factor q = 1/(1+r). Reject ambiguous/nonconventional streams.
+    if flows[0] >= 0:
+        return None, "no_initial_outflow"
+    if any(v < 0 for v in flows[1:]):
+        return None, "nonconventional_cash_flows"
+    if not any(v > 0 for v in flows[1:]):
+        return None, "no_positive_inflows"
+    at_one = _polynomial(flows, D(1))
+    if at_one == 0:
+        return D(0), "ok"
+    if at_one > 0:
+        high = D(1)
+        low = high / 2
+        for _ in range(512):
+            if _polynomial(flows, low) <= 0:
+                break
+            high, low = low, low / 2
+        else:
+            return None, "outside_numeric_range"
+    else:
+        low, high = D(1), D(2)
+        for _ in range(512):
+            if _polynomial(flows, high) >= 0:
+                break
+            low, high = high, high * 2
+        else:
+            return None, "outside_numeric_range"
+    for _ in range(180):
+        middle = (low + high) / 2
+        y = _polynomial(flows, middle)
+        if y == 0 or high - low <= middle * D("1e-32"):
+            return (1 / middle - 1) * 100, "ok"
+        if y < 0:
+            low = middle
+        else:
+            high = middle
+    return (1 / ((low + high) / 2) - 1) * 100, "ok"
+
+
+def _payback(values):
+    """First recovery from negative time-zero balance, linearly interpolated."""
+    if values[0] >= 0:
+        return None
+    cumulative = values[0]
+    for t, v in enumerate(values[1:], 1):
+        after = cumulative + v
+        if cumulative < 0 <= after and v > 0:
+            return D(t - 1) - cumulative / v
+        cumulative = after
+    return None
+
+
+def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentResult:
+    """Time-zero flow followed by equally spaced, end-of-period cash flows.
+
+    VPL (NPV) supports any cash flow signs. TIR (IRR) is returned only for
+    negative initial flow followed by nonnegative flows with a positive inflow.
+    Payback is first recovery; later losses may reverse it. Interpolation
+    assumes uniform flow within the recovery period; no recovery means None.
+    """
+    flows, rate = _flows(cash_flows), _discount(discount_rate_pct)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        factor = 1 / (1 + rate / 100)
+        power = D(1)
+        cumulative = D(0)
+        discounted_cumulative = D(0)
+        rows = []
+        for t, v in enumerate(flows):
+            discounted = v * power
+            cumulative += v
+            discounted_cumulative += discounted
+            rows.append(CashFlowRow(t, v, discounted, cumulative, discounted_cumulative))
+            power *= factor
+        irr, status = _irr(flows)
+        return InvestmentResult(rate, len(flows) - 1, discounted_cumulative,
+                                irr, status, _payback(flows),
+                                _payback(tuple(row.discounted_cash_flow for row in rows)),
+                                cumulative, tuple(rows))
+
+
+def compare_investments(projects: Mapping[str, Iterable], discount_rate_pct) -> dict[str, InvestmentResult]:
+    """Compare named projects on the same date, currency, horizon and period.
+
+    The caller is responsible for consistent cash flow definitions and price
+    basis (real or nominal). No ranking or investment decision is automatic.
+    """
+    if not isinstance(projects, Mapping) or len(projects) < 2:
+        raise ValueError("Provide at least two named projects.")
+    results = {}
+    for name, values in projects.items():
+        if not isinstance(name, str) or not name.strip() or name.strip() in results:
+            raise ValueError("Project names must be nonempty and unique.")
+        results[name.strip()] = evaluate_investment(values, discount_rate_pct)
+    if len({r.periods for r in results.values()}) != 1:
+        raise ValueError("All compared projects must have the same number of periods.")
+    return results
+
+
+@dataclass(frozen=True)
+class LoanInstallment:
+    month: int
+    opening_balance: Decimal
+    amortization: Decimal
+    interest: Decimal
+    payment: Decimal
+    closing_balance: Decimal
+
+
+@dataclass(frozen=True)
+class FinancingResult:
+    method: str
+    principal: Decimal
+    monthly_rate_pct: Decimal
+    months: int
+    total_interest: Decimal
+    total_paid: Decimal
+    installments: tuple[LoanInstallment, ...]
+
+
+def financing_schedule(principal, monthly_rate_pct, months: int, method="PRICE") -> FinancingResult:
+    """Fixed-rate PRICE or SAC schedule, with no fees, grace or indexation.
+
+    The principal is fully released at time zero. Installments are monthly,
+    starting one month later. Values are calculated before currency rounding.
+    """
+    p, rate = _nonnegative(principal, monthly_rate_pct)
+    if p <= 0 or p > D("1e24") or rate > 100:
+        raise ValueError("Principal must be > 0 and <= 1e24; monthly rate must be <= 100%.")
+    if isinstance(months, bool) or not isinstance(months, int) or not 1 <= months <= MAX_PERIODS:
+        raise ValueError("months must be an integer from 1 to 600.")
+    if not isinstance(method, str) or method.upper() not in ("PRICE", "SAC"):
+        raise ValueError("method must be PRICE or SAC.")
+    method = method.upper()
+    with localcontext() as ctx:
+        ctx.prec = 40
+        r = rate / 100
+        q = 1 / (1 + r)
+        # PRICE principal components grow geometrically. Computing them via
+        # normalized discount factors avoids subtracting near-equal values.
+        weights = [q ** (months - i) if method == "PRICE" else D(1)
+                   for i in range(1, months + 1)]
+        total_weight = sum(weights, D(0))
+        amounts = [p * w / total_weight for w in weights]
+        balances = [D(0)] * (months + 1)
+        for i in range(months - 1, -1, -1):
+            balances[i] = balances[i + 1] + amounts[i]
+        balances[0] = p
+        rows = []
+        for i, amort in enumerate(amounts):
+            opening, closing = balances[i], balances[i + 1]
+            interest = opening * r
+            rows.append(LoanInstallment(i + 1, opening, amort, interest,
+                                        amort + interest, closing))
+        total_interest = sum((row.interest for row in rows), D(0))
+        return FinancingResult(method, p, rate, months, total_interest,
+                               p + total_interest, tuple(rows))

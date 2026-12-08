@@ -53,6 +53,10 @@ The portable HTML report compares five illustrative farm scenarios using a commo
 
 The source tree includes deterministic cattle finishing and dairy-period budgets. The feedlot model distinguishes live weight from carcass weight, includes actual animal-days and acquisition costs, and computes gross break-even selling price. The dairy model distinguishes produced and marketed milk and computes liters per lactating cow per day and costs per marketed liter. Try the [Portuguese livestock browser calculator](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) or see [methodology and example](docs/livestock.md). Install from source for these new functions until 0.4.0 is published to PyPI.
 
+## Investment appraisal and financing (0.5.0 development version)
+
+Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. See [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Install from source until a newer package is published.
+
 ## Development
 
 ```bash

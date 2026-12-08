@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule
 
 
 def main(argv=None):
@@ -43,6 +43,14 @@ def main(argv=None):
               "milk_price_per_liter", "feed_cost", "other_cost", "fixed_cost"):
         dairy.add_argument(x)
     dairy.add_argument("--other-revenue", default="0")
+    invest = sub.add_parser("investment", help="Periodic cash flow, NPV, conventional IRR and payback")
+    invest.add_argument("discount_rate_pct")
+    invest.add_argument("cash_flows", nargs="+")
+    financing = sub.add_parser("financing", help="Monthly PRICE or SAC amortization schedule")
+    financing.add_argument("principal")
+    financing.add_argument("monthly_rate_pct")
+    financing.add_argument("months", type=int)
+    financing.add_argument("--method", choices=("PRICE", "SAC"), default="PRICE")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -66,6 +74,10 @@ def main(argv=None):
         elif args.command in ("feedlot", "dairy"):
             inputs = {k: v for k, v in vars(args).items() if k != "command"}
             result = asdict(feedlot_budget(**inputs) if args.command == "feedlot" else dairy_budget(**inputs))
+        elif args.command == "investment":
+            result = asdict(evaluate_investment(args.cash_flows, args.discount_rate_pct))
+        elif args.command == "financing":
+            result = asdict(financing_schedule(args.principal, args.monthly_rate_pct, args.months, args.method))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:
