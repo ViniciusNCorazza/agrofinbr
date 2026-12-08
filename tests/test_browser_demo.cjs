@@ -28,3 +28,12 @@ assert.match(csv(rows),/Choque combinado;800,00;102,00;86,25;21000,00;81600,00;9
 assert.ok(!/<script[^>]+src=/i.test(html));
 assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage)\s*\(/.test(script));
 console.log("Browser demo: numeric parity, invalid inputs, CSV and offline checks passed.");
+
+// Match the exact inline script to the CSP hash; disallow form submission and networking.
+const cspHash = require("node:crypto").createHash("sha256").update(script,"utf8").digest("base64");
+assert.ok(html.includes("script-src 'sha256-"+cspHash+"'"));
+assert.ok(html.includes("connect-src 'none'"));
+assert.ok(html.includes("form-action 'none'"));
+assert.ok(html.includes("base-uri 'none'"));
+assert.ok(!/script-src[^;]*unsafe-inline/.test(html));
+assert.ok(html.includes('name="referrer" content="no-referrer"'));

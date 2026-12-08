@@ -22,6 +22,8 @@ def sidra(path: str, *, timeout: float = 30) -> list[SidraRow]:
     """
     if not isinstance(path, str):
         raise TypeError("path must be a SIDRA query string")
+    if len(path) > 1024:
+        raise ValueError("SIDRA query must not exceed 1024 characters.")
     path = path.strip("/")
     if not re.fullmatch(r"t/[0-9]+(?:/[A-Za-z0-9,_-]+)+", path):
         raise ValueError("Use a SIDRA API path beginning with t/<table>, not a URL.")

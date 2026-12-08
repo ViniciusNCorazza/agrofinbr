@@ -1,10 +1,11 @@
+import csv
 import json
 import unittest
 from contextlib import redirect_stdout
 from decimal import Decimal as D
 from io import StringIO
 
-from agrofinbr import evaluate_investment, compare_investments, financing_schedule, loan_payment
+from agrofinbr import evaluate_investment, compare_investments, financing_schedule, loan_payment, investment_csv, financing_csv
 from agrofinbr.cli import main
 
 
@@ -116,3 +117,21 @@ class InvestmentTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(main(["financing", "12000", "1", "12", "--method", "SAC"]), 0)
         self.assertEqual(D(json.loads(out.getvalue())["total_interest"]), 780)
+
+    def test_export_numeric_csv(self):
+        report = evaluate_investment([-1000, 550, 605], 10)
+        flows = list(csv.DictReader(StringIO(investment_csv(report))))
+        self.assertEqual(len(flows), 3)
+        self.assertEqual(flows[0]["cash_flow_brl"], "-1000")
+        self.assertClose(D(flows[2]["discounted_cash_flow_brl"]), 500)
+        loan = financing_schedule(12000, 1, 12, "SAC")
+        rows = list(csv.DictReader(StringIO(financing_csv(loan))))
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(D(rows[0]["payment_brl"]), 1120)
+        self.assertEqual(D(rows[-1]["closing_balance_brl"]), 0)
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["investment", "10", "-1000", "550", "605", "--csv"]), 0)
+        self.assertEqual(out.getvalue(), investment_csv(report))
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["financing", "12000", "1", "12", "--method", "SAC", "--csv"]), 0)
+        self.assertEqual(out.getvalue(), financing_csv(loan))

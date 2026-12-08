@@ -1,0 +1,21 @@
+# Privacidade / Privacy
+
+## Calculadoras e relatórios
+
+Os formulários do site AgroFinBR executam os cálculos localmente no navegador. O código das calculadoras não contém formulários de envio, analytics, cookies próprios, armazenamento local ou scripts externos. Os relatórios exportados são gerados localmente e podem conter os valores que você digitou. O arquivo salvo fica sob seu controle; não publique relatórios com dados de clientes ou da sua propriedade sem autorização.
+
+A hospedagem é oferecida pelo GitHub Pages. O acesso ao site pode gerar dados técnicos de conexão (por exemplo, IP, horário, navegador) tratados pelo provedor, conforme sua [declaração de privacidade](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). Os links externos levam a serviços com políticas próprias.
+
+## Biblioteca Python
+
+Os módulos de cálculos financeiros e produtivos funcionam sem internet. As funções de dados públicos do BCB e IBGE fazem requisições HTTPS aos servidores oficiais. Esses servidores podem receber dados técnicos de conexão e os parâmetros públicos da consulta (série, tabela, período, região). Os parâmetros das calculadoras não são enviados a essas APIs. A biblioteca não exige conta, chaves de API, telemetria ou cadastro e não grava os resultados automaticamente. A configuração de proxy do sistema pode afetar o transporte das consultas. Consulte as políticas dos provedores oficiais.
+
+## Projeto público
+
+Código, commits, issues e pull requests são públicos, inclusive seus metadados de autoria. Use um e-mail noreply do GitHub, dados sintéticos e exemplos mínimos. Não inclua CPFs, endereços, informações bancárias, credenciais, documentos ou registros produtivos privados em issues, código, exemplos ou logs. O arquivo .gitignore reduz o risco de inclusão acidental de arquivos locais, mas não protege arquivos já rastreados ou enviados de forma deliberada.
+
+Para questões de segurança, consulte [SECURITY.md](SECURITY.md).
+
+## English summary
+
+Calculations run locally, without application analytics, tracking scripts, browser storage, or submission of financial inputs. GitHub Pages and linked services may process technical access data under their own policies. The Python library makes HTTPS requests only when public data functions are called; public query parameters and technical connection information reach the corresponding BCB or IBGE service. Exported files stay under the user's control. Never include private records or credentials in the public repository or its issue tracker. This notice describes project behavior, not a guarantee concerning third-party infrastructure.

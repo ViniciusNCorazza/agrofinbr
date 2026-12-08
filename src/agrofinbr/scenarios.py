@@ -102,7 +102,7 @@ def scenario_html(rows: Iterable[ScenarioResult]) -> str:
                 r.budget.break_even_price, r.change_from_base)
         table.append(f'<tr><th scope="row">{label}</th>' + "".join(f"<td>{_display(v)}</td>" for v in vals) + "</tr>")
     return """<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgroFinBR | Cenários agrofinanceiros</title>
 <style>

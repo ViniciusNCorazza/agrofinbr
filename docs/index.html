@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zkIVFutiVtWyAKolLka5opOzArmX/TdedBJhICplGEs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Calculadora agrofinanceira gratuita e offline. Simule custos, produtividade, margens e cenários de risco.">
 <title>AgroFinBR | Calculadora de orçamento rural</title>
@@ -36,7 +36,7 @@
 <noscript><p>Esta calculadora precisa de JavaScript local ativado. Nenhum serviço externo é necessário.</p></noscript>
 <section class="panel" aria-labelledby="base-title"><h2 id="base-title">3. Resultado base</h2><div id="metrics" class="metrics" aria-live="polite"></div></section>
 <section class="panel"><h2>4. Comparação de cenários</h2><p class="muted">Resultado operacional (R$). O eixo central é zero; perdas à esquerda, ganhos à direita.</p><div id="chart"></div><div class="scroll"><table><caption>Resultados de hipóteses independentes sobre a mesma base</caption><thead><tr><th scope="col">Cenário</th><th scope="col">Receita</th><th scope="col">Custo total</th><th scope="col">Resultado</th><th scope="col">Margem (%)</th><th scope="col">Equilíbrio/un.</th><th scope="col">Diferença da base</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar CSV (planilha)</button></div></section>
-<footer><p>Resultado operacional = quantidade × (preço − custo variável unitário) − custo fixo. Margem = resultado / receita × 100. Preço de equilíbrio = custo total / quantidade. Valores indefinidos aparecem como “—”.</p><p>Esta demonstração usa números de ponto flutuante e arredonda a apresentação; a biblioteca Python utiliza Decimal. Não inclui impostos, dívidas ou outros custos não informados. Não substitui avaliação profissional.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código-fonte e documentação</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p></footer>
+<footer><p>Resultado operacional = quantidade × (preço − custo variável unitário) − custo fixo. Margem = resultado / receita × 100. Preço de equilíbrio = custo total / quantidade. Valores indefinidos aparecem como “—”.</p><p>Esta demonstração usa números de ponto flutuante e arredonda a apresentação; a biblioteca Python utiliza Decimal. Não inclui impostos, dívidas ou outros custos não informados. Não substitui avaliação profissional.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código-fonte e documentação</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main>
 <script>
 "use strict";

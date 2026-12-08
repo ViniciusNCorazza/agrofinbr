@@ -23,3 +23,12 @@ assert.throws(()=>milkCalc({...m,feed:NaN}));
 assert.ok(!/<script[^>]+src=/i.test(html));
 assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage)\s*\(/.test(script));
 console.log("Livestock browser formulas match Python reference examples, with zero-denominator and invalid-input checks.");
+
+// Match the exact inline script to the CSP hash; disallow form submission and networking.
+const cspHash = require("node:crypto").createHash("sha256").update(script,"utf8").digest("base64");
+assert.ok(html.includes("script-src 'sha256-"+cspHash+"'"));
+assert.ok(html.includes("connect-src 'none'"));
+assert.ok(html.includes("form-action 'none'"));
+assert.ok(html.includes("base-uri 'none'"));
+assert.ok(!/script-src[^;]*unsafe-inline/.test(html));
+assert.ok(html.includes('name="referrer" content="no-referrer"'));

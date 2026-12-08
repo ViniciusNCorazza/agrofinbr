@@ -3,6 +3,8 @@
 Amounts use Decimal. All rates are effective percentages per stated period.
 No taxes, working capital, residual values or funding fees are assumed.
 """
+import csv
+from io import StringIO
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from itertools import islice
@@ -220,3 +222,32 @@ def financing_schedule(principal, monthly_rate_pct, months: int, method="PRICE")
         total_interest = sum((row.interest for row in rows), D(0))
         return FinancingResult(method, p, rate, months, total_interest,
                                p + total_interest, tuple(rows))
+
+
+def _csv_report(header, rows) -> str:
+    """Fixed labels and numeric cells only; no user-supplied text formulas."""
+    output = StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(header)
+    for row in rows:
+        writer.writerow([format(v, "f") if isinstance(v, Decimal) else v for v in row])
+    return output.getvalue()
+
+
+def investment_csv(result: InvestmentResult) -> str:
+    """Export cash flow rows in BRL, using a dot decimal and comma delimiter."""
+    return _csv_report(
+        ["period", "cash_flow_brl", "discounted_cash_flow_brl",
+         "cumulative_cash_flow_brl", "cumulative_discounted_cash_flow_brl"],
+        ((row.period, row.cash_flow, row.discounted_cash_flow,
+          row.cumulative_cash_flow, row.cumulative_discounted_cash_flow)
+         for row in result.rows))
+
+
+def financing_csv(result: FinancingResult) -> str:
+    """Export numeric installment rows; no rounding during calculation."""
+    return _csv_report(
+        ["month", "opening_balance_brl", "amortization_brl", "interest_brl",
+         "payment_brl", "closing_balance_brl"],
+        ((row.month, row.opening_balance, row.amortization, row.interest,
+          row.payment, row.closing_balance) for row in result.installments))

@@ -1,5 +1,6 @@
-include LICENSE README.md README.en.md CHANGELOG.md CONTRIBUTING.md
+include LICENSE README.md README.en.md CHANGELOG.md CONTRIBUTING.md SECURITY.md PRIVACY.md
 recursive-include docs *.md
 recursive-include examples *.py
 recursive-include tests *.py
-global-exclude *.py[cod] __pycache__ .env *.pem *.key
+recursive-include scripts *.py
+global-exclude *.py[cod] __pycache__ .env .env.* .pypirc *.pem *.key *.p12 *.pfx *.kdbx credentials.json secrets.json *.csv *.xlsx *.xls *.pdf

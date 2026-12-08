@@ -30,13 +30,15 @@ def sgs(series: int | str, start: date | str, end: date | str, *, timeout: float
     if isinstance(series, str) and series in SERIES:
         code, unit = SERIES[series]
     else:
-        if isinstance(series, bool) or not str(series).isascii() or not str(series).isdigit() or int(series) < 1:
+        if isinstance(series, bool) or not str(series).isascii() or not str(series).isdigit() or len(str(series)) > 10 or int(series) < 1:
             raise ValueError("Use a positive SGS series code or a known alias.")
         code = int(series)
         unit = next((u for c, u in SERIES.values() if c == code), None)
     start, end = _as_date(start), _as_date(end)
     if start > end:
         raise ValueError("start must not be after end")
+    if end.year - start.year >= 100:
+        raise ValueError("Request at most 100 calendar years per call.")
     points = {}
     current = start
     while current <= end:

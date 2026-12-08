@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.5.0 em desenvolvimento; versão publicada mais recente no PyPI: 0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.5.1 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
-[English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
+[English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.3.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.3.0/):
+Requer Python 3.10 ou superior. A versão 0.5.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.5.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -37,15 +37,15 @@ print(productivity(60000, 10)) # 6000 kg/ha
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
 
-## Pecuária de corte e leite (0.4.0 em preparação)
+## Pecuária de corte e leite
 
 O código-fonte inclui orçamento de confinamento (ganho médio diário, rendimento de carcaça, arrobas vendidas, custos e preço de equilíbrio) e indicadores de produção leiteira (litros/vaca/dia, custo por litro comercializado, resultado e preço de equilíbrio). Os modelos usam entradas explícitas, sem preços de mercado presumidos.
 
 [Calculadoras de corte e leite no navegador](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) · [Metodologia, exemplos e limitações](docs/livestock.md) · [Exemplo executável](examples/livestock_budgets.py).
 
-Estas funções exigem a instalação a partir do código-fonte enquanto a 0.4.0 não estiver publicada no PyPI.
+Estas funções estão disponíveis na versão 0.5.0 publicada.
 
-## Viabilidade econômica e financiamento (0.5.0 em desenvolvimento)
+## Viabilidade econômica e financiamento
 
 Análise de fluxos de caixa periódicos, VPL, TIR de fluxos convencionais, payback simples e descontado, comparação de projetos com horizonte igual e cronogramas de amortização PRICE e SAC.
 
@@ -54,7 +54,9 @@ agrofinbr investment 12 -100000 28000 30000 32000 34000 36000
 agrofinbr financing 12000 1 12 --method SAC
 ```
 
-[Simuladores de investimento e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) · [Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível no código-fonte; o PyPI continua na 0.3.0 até nova publicação.
+O site permite exportar fluxos e cronogramas comparativos em CSV. No código-fonte 0.5.1, os comandos `investment` e `financing` aceitam `--csv` para exportar fluxos e cronogramas.
+
+[Simuladores de investimento e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) · [Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível na versão 0.5.0 publicada.
 
 ## Calculadora interativa no navegador
 
@@ -83,7 +85,7 @@ assert len(ipca) == 12
 print(compound_return(x.value for x in ipca))
 ```
 
-Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BRL por USD). Outros códigos SGS positivos também são aceitos; sua unidade será `None` se não estiver no catálogo interno. Datas são inclusivas e as consultas são divididas em janelas de até dez anos-calendário. Ausências não são preenchidas automaticamente. Valores são `Decimal`.
+Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BRL por USD). Outros códigos SGS positivos também são aceitos; sua unidade será `None` se não estiver no catálogo interno. Datas são inclusivas e as consultas são divididas em janelas de até dez anos-calendário. As consultas ficam restritas a endpoints HTTPS oficiais, sem redirecionamentos, com no máximo 100 anos-calendário por chamada (0.5.1). Ausências não são preenchidas automaticamente. Valores são `Decimal`.
 
 ## Crédito rural
 

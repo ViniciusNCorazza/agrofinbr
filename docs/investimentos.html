@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WaO8W5TEETCe3wydtEhPKOyIaXc9BKaQr0JrJ/kUNSk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--paper:#fff;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}main{max-width:1080px;margin:auto;padding:28px 20px 48px}h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.9rem}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,textarea,select{width:100%;border:1px solid #91a99a;border-radius:8px;padding:10px;font:inherit;color:inherit;background:white}textarea{resize:vertical;min-height:160px}button{border:1px solid var(--accent);background:var(--accent);color:white;padding:10px 15px;font:inherit;font-weight:600;border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:white}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 8px}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #90b49d;outline-offset:3px}.error{color:var(--loss);min-height:1.5em;font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}caption{text-align:left;font-weight:600;margin-bottom:6px}.negative{color:var(--loss)}details{margin-top:14px}summary{font-weight:600;cursor:pointer}.chartrow{display:grid;grid-template-columns:85px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.track{position:relative;height:22px;background:#edf3ed;border-radius:4px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #90a096}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.chartrow strong{text-align:right;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:12px}footer{font-size:.88rem;color:var(--muted);margin-top:20px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:70px 1fr 100px;font-size:.8rem}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:9px;padding:4px}}
 </style></head><body><main>
 <nav aria-label="Ferramentas"><a href="index.html">Agricultura e cenários</a><a href="pecuaria.html">Pecuária de corte e leite</a></nav>
@@ -22,7 +22,7 @@
 <div id="investment-result" aria-live="polite"></div>
 <p class="muted note">VPL considera o valor do dinheiro no tempo. TIR é calculada apenas para desembolso inicial negativo seguido de entradas não negativas, evitando uma raiz arbitrária em fluxos não convencionais. Payback representa a primeira recuperação, com interpolação dentro do período; perdas posteriores podem revertê-la. Não há decisão automática de investimento.</p></section>
 <section class="panel"><h2>2. Financiamento: comparação SAC e Price</h2><form id="financing"><div class="fields"><div class="field"><label for="principal">Valor financiado (R$)</label><input id="principal" type="number" min="0.01" max="1000000000000" step="any" value="60000" required></div><div class="field"><label for="rate">Taxa efetiva mensal (%)</label><input id="rate" type="number" min="0" max="100" step="any" value="1" required></div><div class="field"><label for="months">Prazo (meses)</label><input id="months" type="number" min="1" max="600" step="1" value="24" required></div></div><div class="actions"><button type="submit">Comparar financiamentos</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="financing-error" role="alert"></p></form><div id="financing-result" aria-live="polite"></div><p class="muted note">Parcelas mensais, taxa fixa, primeira parcela após um mês. Não inclui CET, IOF, tarifas, seguros, carência, indexação ou crédito subsidiado. Arredondamento apenas para exibição.</p></section>
-<footer><p>Modelos simplificados: não são propostas de crédito nem previsões de retorno. A demonstração utiliza ponto flutuante, enquanto a biblioteca Python usa Decimal. “—” representa indicador indefinido ou não calculado.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/investment.md">Metodologia e código</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Feedback sem dados pessoais</a></p></footer>
+<footer><p>Modelos simplificados: não são propostas de crédito nem previsões de retorno. A demonstração utiliza ponto flutuante, enquanto a biblioteca Python usa Decimal. “—” representa indicador indefinido ou não calculado.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/investment.md">Metodologia e código</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Feedback sem dados pessoais</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main><script>
 "use strict";
 function bounded(x,min,max){if(typeof x!=="number"||!Number.isFinite(x)||x<min||x>max)throw new RangeError("Confira valores e limites.");return x;}
@@ -68,6 +68,18 @@ function financing(principal,rate,months,method){
  const rows=amort.map((a,i)=>{const interest=bal[i]*r;return {month:i+1,opening:bal[i],amort:a,interest,payment:a+interest,closing:bal[i+1]};});
  const interest=rows.reduce((a,b)=>a+b.interest,0);return {method,total:p+interest,interest,rows};
 }
+function csvRows(headers, rows){
+ const value=x=>typeof x==="number"?(Number.isInteger(x)?String(x):x.toFixed(2).replace(".",",")):x;
+ return "\uFEFF"+headers.join(";")+"\r\n"+rows.map(row=>row.map(value).join(";")).join("\r\n")+"\r\n";
+}
+function investmentCsv(results){
+ return csvRows(["projeto","periodo","fluxo_brl","valor_presente_brl","acumulado_brl","acumulado_descontado_brl"],
+  results.flatMap((r,i)=>r.rows.map(x=>[i===0?"Projeto A":"Projeto B",x.t,x.flow,x.present,x.cum,x.dcum])));
+}
+function financingCsv(results){
+ return csvRows(["sistema","mes","saldo_inicial_brl","amortizacao_brl","juros_brl","prestacao_brl","saldo_final_brl"],
+  results.flatMap(r=>r.rows.map(x=>[r.method,x.month,x.opening,x.amort,x.interest,x.payment,x.closing])));
+}
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}),number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
@@ -79,6 +91,11 @@ if(typeof document!=="undefined"){
   t.append(thead,tbody);wrap.append(t);return wrap;
  }
  function expandable(title,content){const d=el("details");d.append(el("summary",title),content);return d;}
+ function downloadButton(text,filename,content){
+  const btn=el("button",text,"secondary");btn.type="button";
+  btn.addEventListener("click",()=>{const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  const box=el("div",undefined,"actions");box.append(btn);return box;
+ }
  function renderInvestment(){
   const target=get("investment-result");target.replaceChildren();
   try{const results=compare(parseFlows(get("flowsA").value),parseFlows(get("flowsB").value),get("discount").valueAsNumber),unit=get("period").value;
@@ -88,6 +105,7 @@ if(typeof document!=="undefined"){
    target.append(table("Indicadores",["Indicador","Projeto A","Projeto B"],[
     ["VPL",...results.map(r=>fmt(r.npv))],["TIR (% por período)",...results.map(r=>fmt(r.irr,"pct"))],["Status da TIR",...results.map(r=>r.irrStatus)],["Payback simples ("+unit+")",...results.map(r=>fmt(r.payback,"number"))],["Payback descontado ("+unit+")",...results.map(r=>fmt(r.discountedPayback,"number"))],["Saldo final não descontado",...results.map(r=>fmt(r.total))]]));
    results.forEach((r,i)=>target.append(expandable("Fluxo detalhado — projeto "+(i===0?"A":"B"),table("Fluxos",["Período","Fluxo","Valor presente","Acumulado","Acum. descontado"],r.rows.map(x=>[x.t,fmt(x.flow),fmt(x.present),fmt(x.cum),fmt(x.dcum)])))));
+   target.append(downloadButton("Baixar fluxos dos dois projetos (CSV)","agrofinbr-investimentos.csv",investmentCsv(results)));
    get("investment-error").textContent="";
   }catch(e){get("investment-error").textContent=e.message;}
  }
@@ -96,10 +114,11 @@ if(typeof document!=="undefined"){
   try{const p=get("principal").valueAsNumber,r=get("rate").valueAsNumber,n=get("months").valueAsNumber;const results=["SAC","PRICE"].map(m=>financing(p,r,n,m));
    target.append(table("Resumo",["Indicador","SAC","Price"],[["Primeira parcela",...results.map(x=>fmt(x.rows[0].payment))],["Última parcela",...results.map(x=>fmt(x.rows.at(-1).payment))],["Juros totais",...results.map(x=>fmt(x.interest))],["Total pago",...results.map(x=>fmt(x.total))]]));
    results.forEach(r=>target.append(expandable("Cronograma "+r.method,table("Parcelas",["Mês","Saldo inicial","Amortização","Juros","Parcela","Saldo final"],r.rows.map(x=>[x.month,fmt(x.opening),fmt(x.amort),fmt(x.interest),fmt(x.payment),fmt(x.closing)])))));
+   target.append(downloadButton("Baixar parcelas SAC e Price (CSV)","agrofinbr-financiamento.csv",financingCsv(results)));
    get("financing-error").textContent="";
   }catch(e){get("financing-error").textContent=e.message;}
  }
  for(const [id,render] of [["investment",renderInvestment],["financing",renderFinancing]]){const f=get(id);f.addEventListener("submit",e=>{e.preventDefault();render();});f.addEventListener("reset",()=>setTimeout(render,0));render();}
 }
-if(typeof module!=="undefined")module.exports={parseFlows,investment,compare,financing};
+if(typeof module!=="undefined")module.exports={parseFlows,investment,compare,financing,investmentCsv,financingCsv};
 </script></body></html>

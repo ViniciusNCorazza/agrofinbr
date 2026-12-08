@@ -48,6 +48,9 @@ class StressTests(unittest.TestCase):
         html = scenario_html(rows)
         self.assertIn("&lt;script&gt;", html)
         self.assertNotIn("<script>", html)
+        self.assertIn("script-src 'none'", html)
+        self.assertIn("connect-src 'none'", html)
+        self.assertIn("form-action 'none'", html)
         self.assertNotIn("https://", html)
         self.assertIn("<table>", html)
 

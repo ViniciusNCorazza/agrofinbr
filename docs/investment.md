@@ -1,6 +1,6 @@
 # Viabilidade econômica de investimentos rurais
 
-Módulo em desenvolvimento (0.5.0). Todos os exemplos são fictícios, em reais. A biblioteca calcula indicadores a partir das premissas informadas; não prevê preços, desempenho, taxas de financiamento ou rentabilidade futura.
+Módulo publicado na versão 0.5.0; exportação CSV disponível no código-fonte 0.5.1. Todos os exemplos são fictícios, em reais. A biblioteca calcula indicadores a partir das premissas informadas; não prevê preços, desempenho, taxas de financiamento ou rentabilidade futura.
 
 [Calculadora de investimentos e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html). O exemplo web utiliza ponto flutuante, permite até 120 períodos na comparação e não envia dados. O Python usa Decimal e admite até 600 períodos.
 
@@ -52,3 +52,8 @@ agrofinbr financing 12000 1 12 --method SAC
 ```
 
 JSON contém fluxos/parcelas completos e valores decimais em strings. Consulte [o exemplo de comparação](../examples/investment_comparison.py) e [os testes](../tests/test_investment.py) para reproduzir as fórmulas.
+
+
+## Exportação para planilhas (0.5.1)
+
+A API Python exporta os resultados por `investment_csv(result)` e `financing_csv(result)`, com separador vírgula e ponto decimal. Os comandos `investment` e `financing` aceitam `--csv`. Os arquivos preservam a precisão Decimal e não incluem nomes fornecidos pelo usuário. Se contiverem dados de uma propriedade real, mantenha-os em local privado. Consulte [privacidade](../PRIVACY.md).

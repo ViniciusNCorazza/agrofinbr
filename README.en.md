@@ -4,7 +4,7 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
-Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.3.0/):
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.5.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -49,13 +49,13 @@ agrofinbr stress 1000 120 75 20000 --html > scenarios.html
 
 The portable HTML report compares five illustrative farm scenarios using a common zero-centered operating-result chart and a table of assumptions. The report requires no internet connection. Custom shocks are available through the Python API; see [scenario documentation](docs/scenarios.md).
 
-## Livestock economics (0.4.0 development version)
+## Livestock economics
 
-The source tree includes deterministic cattle finishing and dairy-period budgets. The feedlot model distinguishes live weight from carcass weight, includes actual animal-days and acquisition costs, and computes gross break-even selling price. The dairy model distinguishes produced and marketed milk and computes liters per lactating cow per day and costs per marketed liter. Try the [Portuguese livestock browser calculator](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) or see [methodology and example](docs/livestock.md). Install from source for these new functions until 0.4.0 is published to PyPI.
+The source tree includes deterministic cattle finishing and dairy-period budgets. The feedlot model distinguishes live weight from carcass weight, includes actual animal-days and acquisition costs, and computes gross break-even selling price. The dairy model distinguishes produced and marketed milk and computes liters per lactating cow per day and costs per marketed liter. Try the [Portuguese livestock browser calculator](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html) or see [methodology and example](docs/livestock.md). Included in the published 0.5.0 package.
 
-## Investment appraisal and financing (0.5.0 development version)
+## Investment appraisal and financing
 
-Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. Try the [Portuguese browser demo](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) or see [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Install from source until a newer package is published.
+Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. CSV export for cash flows and installments is available in the 0.5.1 source tree and browser demo. Try the [Portuguese browser demo](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) or see [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Included in the published 0.5.0 package.
 
 ## Development
 
@@ -64,6 +64,6 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-The v0.3.0 release is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
+The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.3.0 was published to PyPI on 2026-12-08. See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.5.0 was published to PyPI on 2026-12-08. Version 0.5.1 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

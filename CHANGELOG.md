@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 (development)
+
+- Restrict Python network requests to documented HTTPS BCB and IBGE data endpoints; reject redirects, malformed and oversized responses, and excessive query ranges.
+- Add sanitized error messages, regression tests, credential/output ignore rules and a privacy notice.
+- Pin CI actions, disable checkout credential persistence and inspect distribution contents before publication, and enforce browser CSP with per-script hashes.
+- Export investment cash flows and financing schedules as local CSV files in Python, CLI and browser tools.
+
 ## 0.5.0 (development)
 
 - Add periodic cash-flow appraisal, NPV, conventional IRR and payback.

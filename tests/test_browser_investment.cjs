@@ -2,7 +2,7 @@ const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("n
 const html=fs.readFileSync(path.join(__dirname,"../docs/investimentos.html"),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context={module:{exports:{}}};vm.runInNewContext(script,context);
-const {parseFlows,investment,compare,financing}=context.module.exports;
+const {parseFlows,investment,compare,financing,investmentCsv,financingCsv}=context.module.exports;
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+" != "+b);
 const x=investment([-1000,550,605],10);
 near(x.npv,0);near(x.irr,10);near(x.payback,1+450/605);near(x.discountedPayback,2);
@@ -26,3 +26,17 @@ assert.throws(()=>financing(1000,1,1.5,"SAC"));
 assert.ok(!/<script[^>]+src=/i.test(html));
 assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage)\s*\(/.test(script));
 console.log("Investment browser demo: NPV, IRR restrictions, payback and SAC/PRICE reference checks passed.");
+
+// Match the exact inline script to the CSP hash; disallow form submission and networking.
+const cspHash = require("node:crypto").createHash("sha256").update(script,"utf8").digest("base64");
+assert.ok(html.includes("script-src 'sha256-"+cspHash+"'"));
+assert.ok(html.includes("connect-src 'none'"));
+assert.ok(html.includes("form-action 'none'"));
+assert.ok(html.includes("base-uri 'none'"));
+assert.ok(!/script-src[^;]*unsafe-inline/.test(html));
+assert.ok(html.includes('name="referrer" content="no-referrer"'));
+
+assert.match(investmentCsv([x,x]),/Projeto A;0;-1000;-1000;-1000;-1000/);
+assert.match(investmentCsv([x,x]),/Projeto B;2;605;500/);
+assert.match(financingCsv([sac,price]),/SAC;1;12000;1000;120;1120;11000/);
+assert.ok(financingCsv([sac,price]).includes("PRICE;12;"));
