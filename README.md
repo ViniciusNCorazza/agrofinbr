@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.13.0 em desenvolvimento; última versão publicada no PyPI: 0.12.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.14.0 em desenvolvimento; última versão publicada no PyPI: 0.13.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.12.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.12.0/):
+Requer Python 3.10 ou superior. A versão 0.13.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.13.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -43,6 +43,12 @@ print(productivity(60000, 10)) # 6000 kg/ha
 ```
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
+
+## Indicadores práticos e crédito sazonal (0.14.0 em desenvolvimento)
+
+Custo de ganho na terminação, custos detalhados do leite, conversão de
+serviços por hectare e cronograma sazonal de amortização. [Métodos](docs/practical.md).
+[Protocolo proposto de teste com usuários](docs/user-validation.md).
 
 ## Pecuária de corte e leite
 

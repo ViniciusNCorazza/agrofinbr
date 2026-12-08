@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.13.0 (development)
+## 0.14.0 (development)
+
+- Add finishing gain cost denominators, detailed dairy COE/COT/CT, contractor quote conversion and seasonal repayment schedule with fixed annual effective rate.
+- Add a privacy-preserving proposed user validation protocol and numerical regression tests.
+
+
+## 0.13.0 (published 2026-12-08)
 
 - Add practical crop-season budgets per hectare and marketed unit, layered economic costs, break-even thresholds and fixed-hectare cost stress analysis.
 - Document task-oriented usability review and outstanding user validation.

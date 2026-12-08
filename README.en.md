@@ -4,7 +4,7 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
-Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.12.0/):
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.13.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -54,6 +54,12 @@ agrofinbr stress 1000 120 75 20000 --html > scenarios.html
 ```
 
 The portable HTML report compares five illustrative farm scenarios using a common zero-centered operating-result chart and a table of assumptions. The report requires no internet connection. Custom shocks are available through the Python API; see [scenario documentation](docs/scenarios.md).
+
+## Practical livestock and seasonal credit (0.14.0 development)
+
+Finishing gain cost, detailed dairy cost layers, per-hectare custom hire
+conversion and seasonal repayment with initial grace-interest options.
+See [methods](docs/practical.md) and [proposed user testing](docs/user-validation.md).
 
 ## Livestock economics
 
@@ -127,4 +133,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.12.0 was published to PyPI on 2026-12-08. Version 0.13.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.13.0 was published to PyPI on 2026-12-08. Version 0.14.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

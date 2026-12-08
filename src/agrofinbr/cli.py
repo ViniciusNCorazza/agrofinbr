@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit
 
 
 def main(argv=None):
@@ -122,6 +122,12 @@ def main(argv=None):
     for key,default in (("cot-additions-per-ha","0"),("ct-additions-per-ha","0"),
                         ("yield-change-pct","-20"),("price-change-pct","-10"),("coe-change-pct","10")):
         crop.add_argument("--"+key,default=default)
+    seasonal = sub.add_parser("seasonal-credit", help="Seasonal equal-principal fixed-rate schedule")
+    seasonal.add_argument("principal")
+    seasonal.add_argument("annual_effective_rate_pct")
+    for key in ("first_principal_month","interval_months","principal_installments"):
+        seasonal.add_argument(key,type=int)
+    seasonal.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -208,6 +214,8 @@ def main(argv=None):
             result = asdict(read_farm_plan(args.path))
         elif args.command == "crop-season":
             result = asdict(crop_season(**{k:v for k,v in vars(args).items() if k!="command"}))
+        elif args.command == "seasonal-credit":
+            result = asdict(seasonal_credit(**{k:v for k,v in vars(args).items() if k!="command"}))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

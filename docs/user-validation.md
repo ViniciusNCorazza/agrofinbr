@@ -1,0 +1,42 @@
+# Protocolo de validação de usabilidade (proposto)
+
+Ainda não houve teste com participantes externos. Este roteiro serve para
+convidar voluntariamente produtores, técnicos e analistas, sem coleta de
+nome, e-mail, CPF, localização, documentos, dados de propriedades reais
+ou credenciais. Não gravar telas com dados privados. Use somente cenários
+fictícios e publique resultados agregados, após concordância dos voluntários.
+Não associar resultados a pessoas nem afirmar validação profissional.
+
+## Tarefas e respostas de referência
+
+1. Produtor: abrir o orçamento de safra e informar 100 ha, 60 sacas
+   vendidas/ha, R$150/saca, COE R$5.000/ha, COT adicional R$500/ha
+   e CT adicional R$1.000/ha. Identificar CT R$108,33/saca e
+   43,33 sacas/ha de equilíbrio. Explicar que o resultado depende dos custos.
+2. Técnico: distinguir custo de arroba vendida (inclui aquisição) de custo
+   do ganho estimado (exclui aquisição; rendimento inicial é hipótese).
+   Verificar o denominador e explicar que não são indicadores intercambiáveis.
+3. Produtor de leite: distinguir custo por litro produzido e vendido,
+   COE/COT/CT e preço de equilíbrio que credita outras receitas.
+4. Analista: simular R$120.000, taxa anual efetiva de 10%, três parcelas
+   anuais a partir do mês 12. Identificar meses 12, 24 e 36 e total
+   R$144.000, sem confundir com cotação bancária ou CET.
+5. Produtor: no fluxo sazonal fictício, identificar o primeiro mês negativo
+   e o montante necessário, sem confundir com crédito aprovado.
+6. Qualquer participante: localizar metodologia e privacidade, alterar
+   premissas, corrigir entrada inválida e exportar apenas um exemplo fictício.
+
+## Registro mínimo (sem identificação)
+
+Para cada tarefa: concluída sem ajuda / com ajuda / não concluída;
+resultado correto / incorreto; dificuldade observada sem dados privados;
+sugestão de melhoria. Não exigir conta, cadastro ou postagem pública.
+Critério inicial sugerido, não resultado: pelo menos 80% de conclusão
+sem ajuda e sem interpretação perigosa nos cenários. Recrutar grupos
+variados e repetir após correções; não transformar amostra pequena
+em afirmação de superioridade. Uma issue pública pode receber somente
+observações gerais e exemplos fictícios, nunca dados pessoais ou reais.
+
+Teste automatizado de navegador verifica funcionamento e casos de erro;
+não substitui este protocolo, revisão profissional ou teste de
+acessibilidade com tecnologia assistiva.
