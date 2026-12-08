@@ -163,3 +163,5 @@ not calibrated risk forecasts or legal inheritance calculations.
 Combine up to four existing cash projects and optional, separately scoped risk and patrimonial assumptions. Export a local comparison report for producers or analysts. [File format and commands](docs/study.md).
 
 The multi-case study also has a local browser comparison page, with no Python installation required: [Compare scenarios](https://viniciusncorazza.github.io/agrofinbr/comparar.html). A voluntary pilot protocol prioritizes core cost, cash and credit tasks; no external participant results are claimed.
+
+Market and cycles: [local dashboard](https://viniciusncorazza.github.io/agrofinbr/mercado.html) and [data provenance and methods](docs/market.md). Dated historical producer-price sample and explicit noncommercial optional CEPEA acquisition; no live public feed or automated price forecast.

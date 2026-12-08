@@ -4,6 +4,7 @@ from dataclasses import asdict
 import json
 import sys
 from .reporting import project_report_html
+from .market import CEPEA_PRODUCTS, fetch_cepea_market, market_json, read_market, summarize_market
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
 from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json
 
@@ -150,6 +151,14 @@ def main(argv=None):
     project = sub.add_parser("project-report", help="Consolidated local multi-period cash report")
     project.add_argument("path")
     project.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    market = sub.add_parser("market-summary", help="Summarize a local market price series file")
+    market.add_argument("path")
+    cepea = sub.add_parser("market-fetch-cepea", help="Explicit local noncommercial CEPEA query via optional agrobr")
+    cepea.add_argument("product", choices=sorted(CEPEA_PRODUCTS))
+    cepea.add_argument("start")
+    cepea.add_argument("end")
+    cepea.add_argument("--praca")
+    cepea.add_argument("--noncommercial", action="store_true")
     sub.add_parser("study-template", help="Write a fictional multi-case study JSON")
     study_pack = sub.add_parser("study-pack", help="Combine local cash projects and optional module assumptions")
     study_pack.add_argument("--baseline", required=True)
@@ -288,6 +297,12 @@ def main(argv=None):
                 sys.stdout.write(project_report_html(report))
                 return 0
             result = asdict(report)
+        elif args.command == "market-summary":
+            result = [asdict(r) for r in summarize_market(read_market(args.path))]
+        elif args.command == "market-fetch-cepea":
+            sys.stdout.write(market_json(fetch_cepea_market(args.product,args.start,args.end,
+                                                             praca=args.praca,noncommercial=args.noncommercial)))
+            return 0
         elif args.command == "study-template":
             sys.stdout.write(study_json(study_template()))
             return 0

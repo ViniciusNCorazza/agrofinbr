@@ -594,9 +594,19 @@ async function main() {
     await editField("#contract","CCM");
     await evalJS("document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('hedge-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/36\.960,00/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
+    await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"market initial sample");
+    assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
+    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),4);
+    await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('missing').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('price-report').hidden"),true);
+    await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
+    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),2);
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){

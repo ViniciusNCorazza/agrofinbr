@@ -82,3 +82,5 @@ Consulte [evidências de necessidade e critérios de validação](market-validat
 A comparação multicenário passou a ter interface local com importação/exportação do esquema de estudo, cálculos reutilizados dos módulos existentes e síntese imprimível. O painel prioriza custos, caixa e crédito, deixando módulos especializados em modo avançado. [Piloto voluntário](pilot.md): avaliar tarefas centrais antes de investir em novos modelos. A validação externa permanece pendente.
 
 Hedge BRL de boi gordo e milho: [métodos e limites](hedge.md). Não incluir soja em USD ou café com entrega física como se fossem BGI/CCM. Próximas prioridades: controle de exposição comercial por vencimento, importação explícita de volume/custos, cenários de base e volume e integração de pagamentos datados. Calibração e avaliação profissional pendentes.
+
+Mercado agropecuário: [séries, fontes e ciclos](market.md). Priorizar fonte licenciada para atualização pública automática, maior cobertura histórica, validação de adaptador real e observações de abate, rebanho e progresso regional. Não anunciar dados diários ou fase de ciclo atual sem evidência datada.

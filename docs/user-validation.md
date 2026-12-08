@@ -87,3 +87,5 @@ O [piloto voluntário](pilot.md) prioriza tarefas centrais e inclui perguntas n�
 ## Proteção de preços
 
 No exemplo de hedge BGI, localizar 5 contratos, 1.650 arrobas cobertas, resultado sem hedge -R$18.000 e futuro R$64.400. Explicar diferença entre preço de referência e local, por que a opção custa prêmio, por que a garantia não é despesa, e como redução de volume pode criar exposição excedente. Testar compra de milho contra alta; identificar necessidade de caixa. Verificar se usuários com experiência em comercialização conseguem usar sem ajuda. Nenhum teste externo realizado nesta rodada.
+
+No mercado, abrir boi em MT e identificar a última média semanal da amostra (R$329,33/15 kg, referência 02/10/2026), não preço atual. Trocar para leite e identificar lacunas sem zeros; escolher bezerro e confirmar ausência de observação. Importar JSON fictício com preço e praça explícitos; distinguir indicador físico, ajuste futuro e preço local. Explicar por que ciclo não garante preço. Nenhum teste externo ainda.

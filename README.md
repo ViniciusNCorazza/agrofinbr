@@ -20,6 +20,10 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
+## Mercado agropecuário e ciclos
+
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; amostra histórica Conab, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+
 ## Hedge agropecuário e comercialização
 
 Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra de insumos, comparação de futuro e opção, gráfico de resultado, prêmio-limite e estresse de liquidez. [Simulador](https://viniciusncorazza.github.io/agrofinbr/hedge.html) · [Metodologia, especificações e pesquisa de aplicativos](docs/hedge.md). Não executa ordens, não fornece cotações nem recomenda operações.
