@@ -21,7 +21,7 @@ PATTERNS = (
         r"AKIA[A-Z0-9]{16}|xox[baprs]-[A-Za-z0-9-]{10,})\b")),
     ("private key marker", re.compile(r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----")),
     ("personal identifier shape", re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b")),
-    ("personal machine path", re.compile(r"(?:[A-Za-z]:\\Users\\|/(?:home|Users)/[A-Za-z0-9._-]+/)")),
+    ("personal machine path", re.compile(r"(?:^|[\s\"'=(])(?:[A-Za-z]:\\Users\\|/(?:home|Users)/[A-Za-z0-9._-]+/)", re.MULTILINE)),
 )
 SENSITIVE_NAMES = {".env", ".pypirc", "credentials.json", "secrets.json"}
 SENSITIVE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".kdbx", ".csv", ".xlsx", ".xls", ".pdf"}

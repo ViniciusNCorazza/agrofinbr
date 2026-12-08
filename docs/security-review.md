@@ -9,3 +9,5 @@ Ações corretivas: limitar conexões HTTPS aos endpoints públicos documentados
 Ações dependentes do mantenedor: conferir 2FA, proteção de branch, secret scanning/push protection, reporte privado de vulnerabilidades e proteção do ambiente PyPI. A triagem não é uma auditoria independente ou certificação de segurança. Dados técnicos podem ser tratados pelos provedores de hospedagem e de APIs; arquivos exportados podem conter dados digitados pelo usuário.
 
 Referências: [GitHub — Secure use reference](https://docs.github.com/en/actions/reference/security/secure-use), [PyPI — Trusted Publishing security model](https://docs.pypi.org/trusted-publishers/security-model/), [política de privacidade do projeto](../PRIVACY.md).
+
+Atualização da versão 0.6.0: uma referência acadêmica com segmento de URL `/home/` acionou um falso positivo na heurística de caminho local. A regra foi ajustada para exigir início de texto ou delimitador de caminho; os testes cobrem URLs públicas e caminhos locais sintéticos. A inspeção continua ativa.

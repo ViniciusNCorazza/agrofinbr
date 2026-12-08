@@ -61,3 +61,12 @@ class PrivacyGuardTests(unittest.TestCase):
         marker = "-----BEGIN " + "PRIVATE KEY-----"
         with self.assertRaisesRegex(ValueError, "private key marker"):
             guard.inspect_text(marker.encode())
+
+
+    def test_public_url_does_not_match_local_home_path(self):
+        public_url = "https://example.org/home/public-article/"
+        local_path = "/" + "home/" + "fictional-user/" + "private.txt"
+        windows_path = "C:" + "\\" + "Users" + "\\" + "fictional-user" + "\\" + "notes.txt"
+        self.assertEqual(guard.findings(public_url), [])
+        self.assertIn("personal machine path", guard.findings("Location: " + local_path))
+        self.assertIn("personal machine path", guard.findings(windows_path))
