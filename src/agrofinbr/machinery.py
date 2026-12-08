@@ -5,7 +5,7 @@ quality; no implicit financing, tax savings, depreciation schedule or rates.
 """
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
-from .economics import _amounts, straight_line_depreciation, capital_opportunity_cost
+from .economics import _amounts, straight_line_depreciation
 
 D = Decimal
 
@@ -84,12 +84,14 @@ def compare_machinery(current_value, residual_value, remaining_life_years,
         custom_cost_per_hour,custom_fixed_cost)
     if not 1 <= life <= 100:
         raise ValueError("Remaining economic life must be from 1 to 100 years.")
+    if rate > 1000:
+        raise ValueError("Annual capital rate must be at most 1000%.")
     cap = None if maximum_own_hours is None else _amounts(maximum_own_hours)[0]
     with localcontext() as ctx:
         ctx.prec = 40
         depreciation = straight_line_depreciation(value,residual,life)
         average_capital = (value+residual)/2
-        capital = capital_opportunity_cost(average_capital,rate)
+        capital = average_capital*rate/100
         owned_fixed = depreciation+capital+fixed
         fuel = burn*price
         other_variable = repairs+lubricants+labor+other

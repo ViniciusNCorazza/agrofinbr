@@ -72,3 +72,7 @@ class MachineryTests(unittest.TestCase):
                                    "--lubricants-per-hour","5","--labor-per-hour","30",
                                    "--custom-cost-per-hour","250","--custom-fixed-cost","2000"]),0)
         self.assertEqual(D(json.loads(out.getvalue())["equal_cost_hours"]),464)
+
+    def test_small_valid_capital_intermediate(self):
+        r=compare_machinery("1e-12",0,1,100,1,custom_cost_per_hour=1)
+        self.assertEqual(r.annual_capital_cost,D("5e-13"))

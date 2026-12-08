@@ -35,6 +35,7 @@ class VisibleText(HTMLParser):
 
 
 PAGES = {
+    "maquinas.html": ("Máquinas agrícolas: custo e capacidade", "R$ 123.400,00", "R$ 127.000,00", "464 h"),
     "propriedade.html": ("Propriedade integrada e diagnóstico financeiro", "R$ 540.000,00", "R$ 110.000,00", "R$ 700.000,00"),
     "custos.html": ("Custos econômicos da atividade rural", "R$ 128.000,00", "R$ 28.000,00", "R$ 7.000,00"),
     "painel.html": ("Painel agrofinanceiro", "Soja — Minas Gerais", "7.740.542", "3.404,77"),

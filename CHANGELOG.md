@@ -5,7 +5,7 @@
 - Add whole-farm enterprise consolidation, internal transfer elimination and exact cent allocation of common costs.
 - Add balance-sheet, liquidity, solvency and income-based return metrics with explicit denominator handling.
 - Add strict bounded local JSON input, CLI, fictional examples and regression tests.
-- Add machinery field capacity and annual economic ownership/custom-hire comparison with crossing and capacity checks.
+- Add machinery field capacity and annual economic ownership/custom-hire comparison with crossing and capacity checks, browser calculator, parity and real-browser interaction tests.
 - Add local whole-farm and financial diagnosis browser editor, exact BigInt cent allocation, JSON input export, and numerical parity tests.
 
 ## 0.10.0 (published 2026-12-08)

@@ -81,5 +81,4 @@ agrofinbr machinery 300000 60000 10 8 500 --annual-other-fixed-costs 10000 --fue
 ```
 
 Os cálculos usam Decimal e não enviam dados. Limites de entrada são
-operacionais, não recomendações técnicas. A versão inicial está disponível
-na API Python e CLI, ainda sem interface específica no navegador.
+operacionais, não recomendações técnicas. [Abrir a calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/maquinas.html). A API usa Decimal; a página usa ponto flutuante e entradas até 1e12, sem transmissão. A CI verifica paridade de referência e interações no Chromium. A capacidade de campo e a comparação de custos são independentes; transfira manualmente as horas equivalentes.

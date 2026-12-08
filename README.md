@@ -98,7 +98,7 @@ rentabilidade anual. Importação JSON local, sem score ou aprovação de crédi
 
 Capacidade de campo em ha/h, depreciação, custo de capital e operação por
 hora, comparação de custos próprios e contratados e horas de igualdade.
-[Metodologia e comandos](docs/machinery.md).
+[Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) · [Metodologia e comandos](docs/machinery.md).
 
 ## Painel agrofinanceiro
 

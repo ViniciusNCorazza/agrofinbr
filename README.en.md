@@ -92,7 +92,7 @@ local JSON interchange, no lending score. Try the [Portuguese browser tool](http
 
 Metric field capacity, annual ownership and operating costs, equivalent
 custom-hire costs, and equal-cost hours with optional capacity limit.
-See [methodology and CLI](docs/machinery.md).
+Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) or see [methodology and CLI](docs/machinery.md).
 
 ## Integrated browser dashboard
 

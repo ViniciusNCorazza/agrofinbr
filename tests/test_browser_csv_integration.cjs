@@ -226,6 +226,24 @@ async function main() {
     assert.equal(Number(JSON.parse(diagPython.stdout).return_on_assets_pct),10);
     console.log("Chromium whole-farm interaction: transfer invariance, invalid inputs, reset and Python roundtrip of both local exports passed.");
 
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('machine-summary') && document.querySelectorAll('#machine-summary .metric').length===4"),"machinery initialization");
+    assert.match(await evalJS("document.getElementById('machine-summary').textContent"),/123\.400,00/);
+    await editField("#annual_hours","800");
+    assert.match(await evalJS("document.getElementById('machine-status').textContent"),/superior à capacidade/);
+    await editField("#annual_hours","464");
+    assert.match(await evalJS("document.querySelectorAll('#machine-summary .metric')[2].textContent"),/R\$\s*0,00/);
+    await editField("#residual_value","400000");
+    assert.equal(await evalJS("document.querySelectorAll('#machine-summary .metric').length"),0);
+    await evalJS("document.getElementById('machine-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#machine-summary .metric').length===4"),"machinery reset");
+    await editField("#efficiency","0");
+    assert.equal(await evalJS("document.querySelectorAll('#capacity-summary .metric').length"),0);
+    await evalJS("document.getElementById('capacity-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#capacity-summary .metric').length===3"),"capacity reset");
+    console.log("Chromium machinery interaction: capacity warning, equal cost, invalid residual, and resets passed.");
+
+
 
 
   } finally {
