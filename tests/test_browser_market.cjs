@@ -49,3 +49,7 @@ console.log("Expanded source data, exact-date ratio and IBGE historical indicato
 const {cropProgress}=ctx.module.exports;
 assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
 assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;2023-07-31;45\n","2026-12-08")[0].unit,"BRL/25kg");
+
+const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
+const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
+const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);

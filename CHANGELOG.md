@@ -1,6 +1,14 @@
 # Changelog
 
-## 0.16.0 (development)
+## 0.17.0 (prepared for manual publication)
+
+- Preserve 550 official bulletin observations and add 9,702 attributed noncommercial CONAB-derived observations from 15 reviewed intermediary CSV files, totaling 222 separately identified series. Keep material discrepancies and questionable units quarantined.
+- Add exact-date physical trade ratios and 118 national IBGE cattle slaughter quarters with weighted rolling female share, annual comparisons and explicit limitations.
+- Add dated national crop planting/harvest progress, 388 official IPCA index months directly in the public viewer, and explicit confirmed transfer of compatible nominal references to local calculators.
+- Expand the local DERAL producer-price workbook converter to all 37 monthly worksheets in the reviewed source, 38 separate series and 12,345 positive numeric observations, retaining the documented potato unit break. No public DERAL redistribution.
+- Add read-only weekly source review, archive change detection, validation tests and proposed producer pilot. Complete CONAB exports, authorized B3 delivery and external pilot remain pending.
+
+## 0.16.0 (development snapshot)
 
 - Expand the public noncommercial Conab historical snapshot to 550 observations across 19 separate series from 30 validated weekly bulletins; keep original overlapping values, explicit gaps, per-report attribution, and a source link for each built-in series' latest observation. Add local DERAL/IPCA viewer and dated market context; no live B3 feed or automatic market-data publication.
 

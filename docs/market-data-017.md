@@ -19,7 +19,7 @@
   grade, live animal as processed meat, or blend series with the bulletins.
   Only use noncommercially in accordance with the upstream CONAB conditions.
 - [DERAL](https://www.agricultura.pr.gov.br/deral/precos): the previous
-  converter validates 13 monthly series (4,805 observations in 1995–2025).
+  converter now validates all 37 monthly worksheets of the reviewed producer-price workbook (38 series, 12,345 numeric positive observations in 1995–2025).
   Confirm permission for republication of this particular dataset rather
   than treating general transparency portal terms as its license. Local
   viewer remains available. Seek more recent monthly files and distinct
@@ -67,3 +67,5 @@ The five source-review jobs passed: 9,808 rows of 15 candidate CSVs; 803 eggs re
 ## Refresh and external acceptance
 
 A read-only weekly GitHub Actions review is configured, active only once the workflow is present on the default branch. It compares incoming rows with the retained archive, reports new and revised observations, points absent from the rolling source that must be retained, and quarantines. It does not publish, commit, overwrite or imply that an unlicensed feed is available. Review source terms and exact changes before release. Full long-run data exceeds a single import; use activity-specific partitions until a reviewed partitioned archive is implemented.
+
+The 07/12/2026 Conab monitoring report supplies observed national planting/harvest progress for five crop groups. The public page also embeds all 388 verified post-Real IPCA index months through October 2026. DERAL remains local. Full Conab exports and B3 distribution rights remain unresolved.
