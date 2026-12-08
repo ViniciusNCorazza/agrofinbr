@@ -41,6 +41,12 @@ agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
 
 Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
 
+## Multi-period local cash projects
+
+Save and reopen versioned local plans, combine activity and debt
+components, compare nominal periods and attach explicitly exported
+CONAB state survey references via agrobr. [Schema and CLI](docs/project.md).
+
 ## Local cash budget integration (0.15.0 development)
 
 Explicit cash timing, seasonal debt-service components and idempotent

@@ -40,3 +40,13 @@ observações gerais e exemplos fictícios, nunca dados pessoais ou reais.
 Teste automatizado de navegador verifica funcionamento, casos de erro, navegação local, controles rotulados e largura de tela simulada;
 não substitui este protocolo, revisão profissional ou teste de
 acessibilidade com tecnologia assistiva.
+
+## Roteiro adicional: planejamento integrado
+
+7. Criar dois componentes de atividades e dois de crédito, usar códigos genéricos distintos e verificar os totais consolidados. Reimportar um código com substituição confirmada; conferir que o valor não duplica.
+8. Salvar o projeto local e reabrir em uma nova sessão; identificar período, caixa inicial, choques e componentes preservados.
+9. Criar um exercício seguinte com caixa inicial independente e comparar saldos nominais. Explicar por que os valores não são corrigidos por inflação.
+10. Identificar em um relatório a dívida no horizonte, cobertura simplificada e a maior insuficiência de caixa. Explicar por que o relatório não é aprovação bancária nem saldo devedor integral.
+11. Importar apenas referência fictícia com o contrato CONAB via agrobr e identificar unidade, UF, safra e data de publicação. Explicar por que uma produtividade estadual não prevê a produção da propriedade.
+
+O roteiro permanece sem participantes e sem resultados observados. Testar primeiro com dados fictícios, idealmente em pequenos grupos de produtores, técnicos e analistas. Solicitar autorização antes de registrar somente métricas agregadas; não solicitar dados pessoais, arquivos de propriedades reais ou documentos bancários.

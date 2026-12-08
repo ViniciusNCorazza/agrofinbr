@@ -1,0 +1,82 @@
+# Projeto integrado de caixa e relatório de crédito
+
+A 0.15.0 em desenvolvimento mantém a biblioteca sem dependências obrigatórias.
+O arquivo de projeto reúne até seis períodos independentes de 12 meses,
+com até 16 componentes de fluxo de caixa por período. Não contém o estado
+de cada calculadora econômica, balanços patrimoniais ou contratos completos:
+contém todos os lançamentos e premissas usados no planejamento de caixa.
+
+## Formato versionado
+
+O JSON utiliza exclusivamente arrays de tamanho fixo e strings, evitando
+chaves duplicadas, metadados livres e campos pessoais. Limite de 256 KiB.
+
+```text
+["agrofinbr-project-v1", [periodo, ...], [referencia_conab, ...]]
+periodo = [inicio_YYYY_MM, caixa_inicial, reserva, choque_receitas, choque_custos, [componente, ...]]
+componente = [codigo_generico, escopo, [linha_mes_1, ..., linha_mes_12]]
+linha = [recebimentos, custos_operacionais, impostos_retiradas, investimentos, dividas, aportes]
+referencia_conab = ["conab", produto, safra, uf, produtividade_kg_ha, levantamento, data_publicacao]
+```
+
+Início de período é YYYY-MM, entre 1900 e 2199; não há transferência
+automática do caixa final para outro exercício, nem inflação automática.
+Valores monetários são strings decimais com ponto e exatamente duas casas
+(até R$ 1e12 por campo mensal); choques são strings de -100.00 a 1000.00.
+Códigos genéricos de componentes são letras minúsculas, números e
+sublinhados, começando com letra (até 24 caracteres). Cada código é único
+dentro de um período. Escopos: activity (recebimentos e custos),
+credit (dívidas/aportes), other (impostos/retiradas/investimentos),
+general (orçamento inteiro). Valores fora do escopo precisam ser zero.
+Não duplique um orçamento inteiro em componentes separados. Transferências
+internas devem ser removidas antes da importação. O código único evita
+duplicação por substituição do mesmo identificador, não detecta contratos
+ou atividades economicamente duplicados com códigos diferentes.
+
+O relatório consolida somas mensais, saldo mínimo, necessidade de caixa,
+reserva, cobertura simplificada do serviço da dívida, saldos e estresse,
+e compara períodos nominalmente. Não é balanço, DRE, parecer bancário,
+score de crédito ou avaliação de garantia. Financiamentos vencendo além
+do horizonte não são inferidos a partir de CSV; mantenha cronogramas
+originais e confira compromissos futuros. Choques incidem sobre as
+receitas e despesas de todas as atividades, não modelam risco conjunto.
+
+```bash
+agrofinbr project-report projeto.json
+agrofinbr project-budget projeto.json 2026-01 > consolidado.csv
+```
+
+O relatório JSON é recalculado; o projeto não guarda resultados calculados.
+O CSV consolidado pode ser importado na liquidez existente. O arquivo
+JSON é privado e deve ser guardado localmente, fora do repositório público.
+
+## Referências públicas via agrobr
+
+A integração usa o contrato documentado de [agrobr conab.safras](https://github.com/bruno-portfolio/agrobr/blob/main/docs/api/conab.md)
+e a [documentação de licenças](https://agrobr.dev/docs/licenses/).
+Não redistribuímos bases de terceiros nem instalamos agrobr automaticamente.
+Em ambiente separado, após conferir os termos da CONAB e do agrobr,
+o usuário pode instalar agrobr e executar explicitamente:
+
+```python
+from agrobr.sync import conab
+df = conab.safras("soja", safra="2025/26", uf="MG", levantamento=12)
+cols = ["fonte", "produto", "safra", "uf", "produtividade",
+        "levantamento", "data_publicacao"]
+out = df.loc[:, cols].copy()
+# Converter datas publicadas e levantamentos não nulos para o formato estreito.
+out["data_publicacao"] = out["data_publicacao"].astype(str).str[:10]
+out["levantamento"] = out["levantamento"].astype("Int64")
+out.to_csv("conab-referencia.csv", index=False)
+```
+
+`agrofinbr agrobr-conab conab-referencia.csv` valida o arquivo local.
+Aceita até 24 registros do levantamento estadual com fonte conab, safra
+bienal, UF, produtividade positiva em kg/ha, número de levantamento e
+data ISO de publicação. Não aceita linhas de série histórica com
+publicação ausente, revisões duplicadas, nacional agregado ou outras fontes.
+Não usa o indicador como previsão de produtividade comercializável da
+propriedade. Dados podem ser revisados; guarde proveniência e consulte
+a publicação original. CEPEA não foi incluído por suas condições de uso
+comercial. Testes de contrato usam dados sintéticos; não foi efetuada
+uma consulta real via agrobr nesta etapa.

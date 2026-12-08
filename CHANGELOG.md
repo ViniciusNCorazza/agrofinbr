@@ -4,6 +4,7 @@
 
 - Add exact-cent crop cash components, seasonal debt/funding components with explicit disbursement choice and later-payment disclosure, and strict idempotent column-group replacement.
 - Add CLI CSV composition commands and integration tests.
+- Add bounded versioned multi-period cash projects, exact component aggregation, consolidated credit-oriented reports, nominal period comparison and local CONAB survey CSV adapter following agrobr's documented schema.
 - Connect crop and seasonal loan tools to cashflow with explicit local CSV exports, selective replacement preview/confirmation and end-to-end browser reconciliation.
 
 

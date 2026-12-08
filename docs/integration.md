@@ -67,3 +67,5 @@ privados sob responsabilidade do usuário; não os publique no GitHub.
 ## Interfaces
 
 [Safra → caixa](https://viniciusncorazza.github.io/agrofinbr/safra.html#safra-caixa) permite copiar as estimativas do cenário base apenas por clique explícito, editar os valores, escolher meses e conferir a tabela antes de salvar. [Crédito sazonal](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal) exige escolha da entrada do principal antes de disponibilizar o componente de caixa. [Liquidez](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) mostra prévia e comparação de totais para importações parciais e exige confirmação; cancelar ou editar o orçamento invalida a prévia. O arquivo de orçamento inteiro mantém o comportamento explícito de substituição integral. A CI testa a transferência local e reconciliação com Python. Não há persistência ou compartilhamento automático.
+
+Para consolidar múltiplos componentes e salvar períodos completos de caixa, use o novo [formato de projeto](project.md). Os comandos de substituição simples permanecem disponíveis.

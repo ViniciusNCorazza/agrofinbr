@@ -1,0 +1,246 @@
+"""Versioned, local multi-period planning files and cash-credit reports.
+
+The project format intentionally uses fixed-length arrays and decimal
+strings only. It has no arbitrary object keys, personal labels, executable
+content, automatic persistence, or source URLs supplied by the user.
+"""
+from dataclasses import dataclass
+from decimal import Decimal, localcontext
+from datetime import date
+import json
+import re
+from pathlib import Path
+from .cashflow import CashMonth, liquidity_stress, LiquidityReport
+from .budget_io import budget_csv, FIELDS
+
+D = Decimal
+SCHEMA = "agrofinbr-project-v1"
+MAX_PROJECT_BYTES = 262144
+MAX_PERIODS = 6
+MAX_COMPONENTS = 16
+MAX_REFERENCES = 24
+SCOPES = {"activity": (0, 1), "credit": (4, 5), "other": (2, 3),
+          "general": tuple(range(6))}
+CONAB_COLUMNS = ("fonte","produto","safra","uf","produtividade","levantamento","data_publicacao")
+UFS = frozenset("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
+
+
+def _arr(v,n=None):
+    if not isinstance(v,list) or (n is not None and len(v)!=n):
+        raise ValueError("Unexpected project array shape.")
+    return v
+
+
+def _pattern(v,pattern):
+    if not isinstance(v,str) or not re.fullmatch(pattern,v):
+        raise ValueError("Invalid project identifier or decimal format.")
+    return v
+
+
+def _money(v):
+    _pattern(v,r"[0-9]{1,13}\.[0-9]{2}")
+    d=D(v)
+    if d>D("1e12"):
+        raise ValueError("Cash amount exceeds 1e12.")
+    return d
+
+
+def _shock(v):
+    _pattern(v,r"-?[0-9]{1,4}\.[0-9]{2}")
+    d=D(v)
+    if not -100<=d<=1000:
+        raise ValueError("Shock outside -100% to 1000%.")
+    return d
+
+
+def _period(v):
+    _pattern(v,r"(?:19[0-9]{2}|20[0-9]{2}|21[0-9]{2})-(?:0[1-9]|1[0-2])")
+    return v
+
+
+def _code(v):
+    return _pattern(v,r"[a-z][a-z0-9_]{0,23}")
+
+
+@dataclass(frozen=True)
+class ConabReference:
+    product: str
+    season: str
+    uf: str
+    yield_kg_ha: Decimal
+    survey: int
+    publication_date: str
+    source: str = "CONAB via agrobr"
+
+
+def _reference(row):
+    source, product, season, uf, productivity, survey, publication = _arr(row,7)
+    if source!="conab" or uf not in UFS:
+        raise ValueError("Only CONAB state survey references are supported.")
+    _code(product)
+    _pattern(season,r"(?:19[0-9]{2}|20[0-9]{2}|21[0-9]{2})/[0-9]{2}")
+    if (int(season[:4])+1)%100 != int(season[-2:]):
+        raise ValueError("Invalid crop season.")
+    _pattern(productivity,r"[0-9]{1,7}(?:\.[0-9]{1,6})?")
+    y=D(productivity)
+    if not 0<y<=1000000:
+        raise ValueError("Missing, zero or unsupported reference productivity.")
+    _pattern(survey,r"(?:[1-9]|1[0-2])")
+    _pattern(publication,r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    date.fromisoformat(publication)
+    return ConabReference(product,season,uf,y,int(survey),publication)
+
+
+def parse_agrobr_conab_csv(text):
+    """Read the selected columns from a locally exported agrobr CONAB survey.
+
+    This deliberately accepts only state-level survey records with complete
+    publication provenance, not historical-series rows with null dates.
+    No network call, data imputation, source licensing or quote inference.
+    """
+    if not isinstance(text,str) or len(text)>32768 or len(text.encode("utf-8"))>32768:
+        raise ValueError("Reference CSV exceeds 32 KiB.")
+    lines=text.removeprefix("\ufeff").replace("\r\n","\n").split("\n")
+    if lines[-1]=="":
+        lines.pop()
+    if not 2<=len(lines)<=MAX_REFERENCES+1 or lines[0]!=",".join(CONAB_COLUMNS):
+        raise ValueError("Unexpected CONAB CSV header or row count.")
+    refs=tuple(_reference(line.split(",")) for line in lines[1:])
+    _unique_refs(refs)
+    return refs
+
+
+def _unique_refs(refs):
+    keys=[(r.product,r.season,r.uf) for r in refs]
+    if len(set(keys))!=len(keys):
+        raise ValueError("Choose only one survey revision per product, season and state.")
+
+
+@dataclass(frozen=True)
+class Component:
+    code: str
+    scope: str
+    months: tuple[CashMonth,...]
+
+
+@dataclass(frozen=True)
+class PeriodReport:
+    start: str
+    components: tuple[Component,...]
+    base: LiquidityReport
+    stress: LiquidityReport
+
+
+@dataclass(frozen=True)
+class ProjectReport:
+    periods: tuple[PeriodReport,...]
+    references: tuple[ConabReference,...]
+
+
+def _component(row):
+    code,scope,months=_arr(row,3)
+    _code(code)
+    if not isinstance(scope,str) or scope not in SCOPES:
+        raise ValueError("Unknown component scope.")
+    out=[]
+    for m in _arr(months,12):
+        values=[_money(v) for v in _arr(m,6)]
+        if any(v!=0 for i,v in enumerate(values) if i not in SCOPES[scope]):
+            raise ValueError("Component contains amounts outside its scope.")
+        out.append(CashMonth(*values))
+    return Component(code,scope,tuple(out))
+
+
+def analyze_project(data):
+    """Recalculate all periods; no saved derived values are trusted.
+
+    All periods are separate 12-month budgets with independent opening
+    cash, reserve and deterministic shocks. Components have unique generic
+    codes within a period and are summed in exact cents. The same code can
+    be used in a different period. No automatic carry-forward, inflation
+    correction, internal-transfer elimination, or bank approval inference.
+    """
+    tag,periods,refs=_arr(data,3)
+    if tag!=SCHEMA or not 1<=len(_arr(periods))<=MAX_PERIODS or len(_arr(refs))>MAX_REFERENCES:
+        raise ValueError("Unsupported schema or project size.")
+    references=tuple(_reference(r) for r in refs)
+    _unique_refs(references)
+    reports=[]
+    starts=set()
+    with localcontext() as ctx:
+        ctx.prec=40
+        for item in periods:
+            start,opening,reserve,rs,cs,rows=_arr(item,6)
+            _period(start)
+            if start in starts:
+                raise ValueError("Duplicate period start.")
+            starts.add(start)
+            opening,reserve,rs,cs=_money(opening),_money(reserve),_shock(rs),_shock(cs)
+            if len(_arr(rows))>MAX_COMPONENTS:
+                raise ValueError("Too many components in one period.")
+            parts=tuple(_component(r) for r in rows)
+            if len({x.code for x in parts})!=len(parts):
+                raise ValueError("Duplicate component code.")
+            combined=tuple(CashMonth(*(sum((getattr(part.months[i],field) for part in parts),D(0))
+                                      for field in FIELDS)) for i in range(12))
+            # Enforce interoperability of aggregated monthly amounts.
+            budget_csv(combined)
+            scenarios=liquidity_stress(combined,opening,reserve,
+                                        receipts_change_pct=rs,operating_costs_change_pct=cs)
+            reports.append(PeriodReport(start,parts,scenarios["base"],scenarios["stress"]))
+    return ProjectReport(tuple(sorted(reports,key=lambda r:r.start)),references)
+
+
+def _reject(v):
+    raise ValueError("Project must use only arrays and strings.")
+
+
+def parse_project_json(text):
+    if not isinstance(text,str) or len(text)>MAX_PROJECT_BYTES:
+        raise ValueError("Project exceeds 256 KiB.")
+    try:
+        if len(text.encode("utf-8"))>MAX_PROJECT_BYTES:
+            raise ValueError("Project exceeds 256 KiB.")
+        data=json.loads(text.removeprefix("\ufeff"),object_pairs_hook=_reject,
+                        parse_int=_reject,parse_float=_reject,parse_constant=_reject)
+        analyze_project(data)
+        return data
+    except (TypeError,ValueError,RecursionError,UnicodeError):
+        raise ValueError("Invalid project JSON; check version, amounts, scopes and unique codes.") from None
+
+
+def _local_text(path,limit):
+    try:
+        p=Path(path)
+        if not p.is_file():
+            raise ValueError("Expected regular file.")
+        with p.open("rb") as f:
+            data=f.read(limit+1)
+        if len(data)>limit:
+            raise ValueError("File too large.")
+        return data.decode("utf-8-sig")
+    except (OSError,ValueError,TypeError):
+        raise ValueError("Unable to read selected local file.") from None
+
+
+def read_project(path):
+    return parse_project_json(_local_text(path,MAX_PROJECT_BYTES))
+
+
+def read_agrobr_conab_csv(path):
+    return parse_agrobr_conab_csv(_local_text(path,32768))
+
+
+def project_json(data):
+    analyze_project(data)
+    out=json.dumps(data,ensure_ascii=True,separators=(",",":"))+"\n"
+    if len(out.encode("utf-8"))>MAX_PROJECT_BYTES:
+        raise ValueError("Project exceeds 256 KiB.")
+    return out
+
+
+def project_budget(data,start):
+    r=next((r for r in analyze_project(data).periods if r.start==start),None)
+    if r is None:
+        raise ValueError("Period not found.")
+    return tuple(CashMonth(*(getattr(row,k) for k in FIELDS)) for row in r.base.rows)

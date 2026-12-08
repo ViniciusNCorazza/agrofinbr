@@ -20,6 +20,13 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
+## Projetos integrados de caixa e relatório
+
+Salve períodos, atividades, financiamentos, demais desembolsos e
+referências públicas da CONAB via agrobr em um arquivo local versionado.
+Consolide componentes em centavos e compare exercícios nominais.
+[Formato e comandos](docs/project.md).
+
 ## Integração local: safra, crédito e caixa (0.15.0 em desenvolvimento)
 
 Transforme recebimentos e pagamentos explicitamente datados em CSV de
