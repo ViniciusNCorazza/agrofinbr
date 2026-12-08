@@ -25,3 +25,5 @@ A importação de orçamento CSV (0.8.0) lê apenas o arquivo selecionado pelo u
 Os indicadores regionais consultam somente códigos públicos de território, produto e ano. Não detectam localização do usuário nem enviam valores de orçamentos.
 
 O painel agrofinanceiro permite selecionar um JSON regional local. O arquivo é limitado a 128 KiB, validado em memória e não enviado; a interface não verifica a autenticidade da origem nem persiste o relatório ou os valores da comparação. A demonstração contém apenas dados públicos agregados.
+
+A consolidação e o diagnóstico financeiro (0.11.0) aceitam JSON local de até 128 KiB com campos fixos. As rotinas não enviam dados à rede, rejeitam chaves duplicadas e não repetem o caminho do arquivo nas mensagens de leitura. Use códigos genéricos e mantenha relatórios de propriedades reais privados.

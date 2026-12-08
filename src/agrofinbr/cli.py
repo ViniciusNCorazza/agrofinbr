@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis
 
 
 def main(argv=None):
@@ -93,6 +93,10 @@ def main(argv=None):
     capital.add_argument("average_own_capital")
     capital.add_argument("annual_rate_pct")
     capital.add_argument("--period-years", default="1")
+    whole = sub.add_parser("whole-farm", help="Consolidate local enterprise budgets")
+    whole.add_argument("path", help="Local UTF-8 JSON file")
+    diagnosis = sub.add_parser("financial-diagnosis", help="Annual balance and income ratios")
+    diagnosis.add_argument("path", help="Local UTF-8 JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -163,6 +167,10 @@ def main(argv=None):
                 result = {"depreciation": straight_line_depreciation(**inputs)}
             else:
                 result = {"opportunity_cost": capital_opportunity_cost(**inputs)}
+        elif args.command == "whole-farm":
+            result = asdict(read_whole_farm(args.path))
+        elif args.command == "financial-diagnosis":
+            result = asdict(read_financial_diagnosis(args.path))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

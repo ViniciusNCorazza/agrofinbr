@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.10.0 (development)
+## 0.11.0 (development)
+
+- Add whole-farm enterprise consolidation, internal transfer elimination and exact cent allocation of common costs.
+- Add balance-sheet, liquidity, solvency and income-based return metrics with explicit denominator handling.
+- Add strict bounded local JSON input, CLI, fictional examples and regression tests.
+
+## 0.10.0 (published 2026-12-08)
 
 - Add COE/COT/CT economic cost layers, margins and per-unit costs.
 - Add straight-line depreciation, own-capital opportunity cost and partial budgets.

@@ -4,7 +4,7 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
-Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.8.0/):
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.10.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -82,6 +82,12 @@ gross/net margins and economic profit; straight-line depreciation and
 explicit own-capital opportunity costs; incremental partial budgets.
 Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/custos.html) or see [methodology and examples](docs/economics.md).
 
+## Whole-farm budgets and financial diagnosis (0.11.0 development)
+
+Consolidate enterprises, eliminate internal transfers and allocate shared costs
+with exact cent reconciliation. Annual balance-sheet and income-based ratios,
+local JSON interchange, no lending score. See [methodology](docs/whole-farm.md).
+
 ## Integrated browser dashboard
 
 [Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
@@ -102,4 +108,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.8.0 was published to PyPI on 2026-12-08. Version 0.10.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.10.0 was published to PyPI on 2026-12-08. Version 0.11.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

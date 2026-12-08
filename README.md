@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.10.0 em desenvolvimento; última versão publicada no PyPI: 0.8.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.11.0 em desenvolvimento; última versão publicada no PyPI: 0.10.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.8.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.8.0/):
+Requer Python 3.10 ou superior. A versão 0.10.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.10.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -86,6 +86,13 @@ COE, COT, CT, margens, custos por unidade, depreciação linear, remuneração
 alternativa do capital próprio e análise incremental de mudanças.
 Implementação própria inspirada em referências públicas, sem estimar
 preços ou aprovar crédito. [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/custos.html) · [Metodologia](docs/economics.md).
+
+## Propriedade integrada e diagnóstico financeiro (0.11.0 em desenvolvimento)
+
+Consolide atividades, elimine transferências internas, rateie custos comuns
+com reconciliação exata de centavos e calcule indicadores de balanço e
+rentabilidade anual. Importação JSON local, sem score ou aprovação de crédito.
+[Metodologia e exemplos](docs/whole-farm.md).
 
 ## Painel agrofinanceiro
 
