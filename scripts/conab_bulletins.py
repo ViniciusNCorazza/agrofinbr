@@ -61,7 +61,20 @@ def parse_table(text):
     if not 0 <= (end-start).days <= 7 or end.year!=2026:
         raise ValueError("Unexpected weekly period.")
     rows=[]
-    for line in page[m.end():].splitlines():
+    lines=page[m.end():].splitlines()
+    # Some merged cells appear on a line between their two numeric rows.
+    # Only attach the standalone TRIGO label to immediately adjacent PR/RS
+    # rows with empty labels and the same explicit 60 kg unit.
+    for i,line in enumerate(lines):
+        if line.strip().upper()!="TRIGO":
+            continue
+        before=ROW.fullmatch(lines[i-1]) if i>0 else None
+        after=ROW.fullmatch(lines[i+1]) if i+1<len(lines) else None
+        if not before or not after or before["label"].strip() or after["label"].strip() or (before["uf"],after["uf"])!=("PR","RS") or any(" ".join(x["unit"].split())!="60 KG" for x in (before,after)):
+            raise ValueError("Ambiguous standalone wheat label.")
+        lines[i-1]="TRIGO "+lines[i-1]
+        lines[i]=""
+    for line in lines:
         match=ROW.fullmatch(line)
         if match:
             label,uf,unit,values=(match.group(k) for k in ("label","uf","unit","values"))
@@ -153,6 +166,13 @@ def collect(all_reports=False):
     links.links[40]=ARCHIVE+"/desempenho_de_mercado40-2.pdf"
     result=defaultdict(dict)
     provenance=[]
+    template=(Path(__file__).resolve().parents[1]/"docs/mercado.html").read_text(encoding="utf-8")
+    sample=json.JSONDecoder().raw_decode(template.split("const SNAPSHOT=",1)[1])[0]
+    known=defaultdict(dict)
+    for product,uf,unit,kind,freq,source,points in sample[1]:
+        if (kind,freq,source)==("producer","weekly","conab_siagro"):
+            for day,value in points:
+                known[day][(product,uf,unit)]=value
     for n in (range(1,41) if all_reports else PICKS):
         url=links.links.get(n)
         if url is None:
@@ -174,9 +194,15 @@ def collect(all_reports=False):
                 raise ValueError("Reference bulletin 28 mismatch.")
             if n==40 and (date!="2026-10-02" or values.get(("boi","MT","BRL/15kg"))!="329.33"
                           or values.get(("trigo","PR","BRL/sc60kg"))!="82.01"):
-                print("CONAB reference 40 diagnostic:",url,date,repr(values.get(("boi","MT","BRL/15kg"))),repr(values.get(("trigo","PR","BRL/sc60kg"))),flush=True)
-                print("CONAB reference 40 text:",repr(text.split("\f",1)[0][:6500]),flush=True)
                 raise ValueError("Reference bulletin 40 mismatch.")
+            from decimal import Decimal
+            mismatches=[(key,value,values[key]) for key,value in known[date].items()
+                        if key in values and Decimal(values[key])!=Decimal(value)]
+            if mismatches:
+                print("CONAB sample conflict:",n,repr(mismatches)[:1000],flush=True)
+                raise ValueError("Overlapping observation conflicts with reviewed sample.")
+            if n==40 and set(known[date])-set(values):
+                raise ValueError("Missing reviewed observation in reference bulletin.")
             for key,v in values.items():
                 if date in result[key] and result[key][date]!=v:
                     raise ValueError("Conflicting observations.")

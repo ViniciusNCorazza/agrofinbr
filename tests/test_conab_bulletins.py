@@ -40,3 +40,11 @@ class BulletinTests(unittest.TestCase):
                      BASE.replace("BOI MT 15 KG 310,00","BOI MT 15 KG 200,00 310,00")):
             with self.assertRaises(ValueError):
                 parse_table(text)
+
+    def test_wheat_merged_label(self):
+        text=BASE.replace("TRIGO          PR 60 KG 70,00 80,00 1,0% 2,0%\n               RS", "               PR 60 KG 70,00 80,00 1,0% 2,0%\nTRIGO\n               RS")
+        d,values=parse_table(text)
+        self.assertEqual(values["trigo","PR","BRL/sc60kg"],"80.00")
+        self.assertEqual(values["trigo","RS","BRL/sc60kg"],"81.00")
+        with self.assertRaises(ValueError):
+            parse_table(text.replace("TRIGO\n               RS","TRIGO\n               SP"))

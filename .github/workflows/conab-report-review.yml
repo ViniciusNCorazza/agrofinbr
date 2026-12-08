@@ -21,4 +21,4 @@ jobs:
           python-version: '3.12'
       - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
       - run: PYTHONPATH=src:. python -m unittest discover -s tests -p test_conab_bulletins.py
-      - run: PYTHONPATH=src:. python scripts/conab_bulletins.py --noncommercial-review
+      - run: PYTHONPATH=src:. python scripts/conab_bulletins.py --noncommercial-review --all
