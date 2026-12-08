@@ -7,6 +7,8 @@ on:
       - 'docs/investimentos.html'
       - 'docs/liquidez.html'
       - 'docs/risco.html'
+      - 'docs/painel.html'
+      - 'tests/test_browser_dashboard.cjs'
       - 'tests/test_browser_risk.cjs'
       - 'scripts/check_risk_parity.py'
       - 'scripts/check_browser_smoke.py'
@@ -25,6 +27,8 @@ on:
       - 'docs/investimentos.html'
       - 'docs/liquidez.html'
       - 'docs/risco.html'
+      - 'docs/painel.html'
+      - 'tests/test_browser_dashboard.cjs'
       - 'tests/test_browser_risk.cjs'
       - 'scripts/check_risk_parity.py'
       - 'scripts/check_browser_smoke.py'
@@ -50,6 +54,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - run: node tests/test_browser_dashboard.cjs
       - run: node tests/test_browser_demo.cjs
 
       - run: node tests/test_browser_livestock.cjs

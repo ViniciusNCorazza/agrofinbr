@@ -40,3 +40,5 @@ com maturidade ou relevância comprovada.
 A CI também inclui comparação numérica Python/JavaScript do risco e um smoke test com Chromium instalado no ambiente de testes, sem abrir páginas externas. O teste de navegador verifica a renderização inicial, não cobre todas as interações ou acessibilidade.
 
 A versão 0.8.0 estabelece um contrato de orçamento CSV com importação local e uma verificação em Chromium de importação válida, rejeição de fórmulas e download local. Ainda não cobre importação XLSX, acessibilidade completa ou todos os navegadores.
+
+A interface de painel agrega navegação, amostra pública regional, importação local de JSON e comparação descritiva de produtividade. Não há sincronização de orçamentos entre calculadoras, atualização automática de indicadores ou decisão de crédito.

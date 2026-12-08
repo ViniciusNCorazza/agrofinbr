@@ -1,0 +1,49 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/painel.html"),"utf8");
+const script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
+const {snapshot,parseReport,compareYield,source}=ctx.module.exports;
+const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+" != "+b);
+const soy=snapshot("soybean"),corn=snapshot("corn"),milk=snapshot("milk"),cattle=snapshot("cattle");
+const get=(r,key)=>r.metrics.find(m=>m.key===key).current;
+near(get(soy,"yield_kg_per_ha"),3404.772241524844);
+near(get(corn,"yield_kg_per_ha"),6038.350657323514);
+near(get(milk,"implied_value_brl_per_litre"),2.475087859327758);
+assert.equal(get(cattle,"herd_heads"),22064637);assert.equal(soy.previous,null);
+const r=compareYield(350000,100,3500);near(r.ownYield,3500);near(r.pct,0);
+near(compareYield(400000,100,3500).pct,100/7);
+assert.throws(()=>compareYield(100,0,100));assert.throws(()=>compareYield(1,1,null));
+assert.throws(()=>source("soybean","https://example.org",2024));
+const report={
+ product:"milk",geography_code:"31",geography_name:"Região fictícia",geography_level:"UF",previous_year:2023,current_year:2024,source_table:74,source_url:source("milk","31",2024),
+ observations:[
+  {year:2023,metric:"production_litres",value:"10000",unit:"L",raw_value:"10",source_unit:"Mil litros",variable_code:"106"},
+  {year:2023,metric:"production_value_brl",value:"20000",unit:"BRL",raw_value:"20",source_unit:"Mil Reais",variable_code:"215"},
+  {year:2024,metric:"production_litres",value:"12000",unit:"L",raw_value:"12",source_unit:"Mil litros",variable_code:"106"},
+  {year:2024,metric:"production_value_brl",value:"36000",unit:"BRL",raw_value:"36",source_unit:"Mil Reais",variable_code:"215"}
+ ],
+ indicators:[
+  {metric:"production_litres",unit:"L",previous_value:"10000",current_value:"12000",change_pct:"20"},
+  {metric:"production_value_brl",unit:"BRL",previous_value:"20000",current_value:"36000",change_pct:"80"},
+  {metric:"implied_value_brl_per_litre",unit:"BRL/L",previous_value:"2",current_value:"3",change_pct:"50"}
+ ]
+};
+const parsed=parseReport(JSON.stringify(report));assert.equal(parsed.origin,"local");assert.equal(get(parsed,"implied_value_brl_per_litre"),3);
+assert.throws(()=>parseReport(JSON.stringify({...report,source_url:"https://example.org"})));
+assert.throws(()=>parseReport(JSON.stringify({...report,geography_code:"99"})));
+assert.throws(()=>parseReport(JSON.stringify({...report,indicators:report.indicators.slice(1)})));
+assert.throws(()=>parseReport(JSON.stringify({...report,observations:report.observations.slice(1)})));
+const bad=structuredClone(report);bad.indicators[2].current_value="4";bad.indicators[2].change_pct="100";
+assert.throws(()=>parseReport(JSON.stringify(bad)));
+const badUnit=structuredClone(report);badUnit.observations[0].source_unit="Toneladas";
+assert.throws(()=>parseReport(JSON.stringify(badUnit)));
+const missing=structuredClone(report);missing.observations[2].value=null;missing.observations[2].raw_value="...";
+missing.indicators[0].current_value=null;missing.indicators[0].change_pct=null;
+missing.indicators[2].current_value=null;missing.indicators[2].change_pct=null;
+assert.equal(get(parseReport(JSON.stringify(missing)),"implied_value_brl_per_litre"),null);
+assert.throws(()=>parseReport("a".repeat(131073)));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval)\b/.test(script));
+assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-action 'none'"));
+for(const p of ["index.html","pecuaria.html","investimentos.html","liquidez.html","risco.html"])assert.ok(html.includes('href="'+p+'"'));
+console.log("Dashboard: official example values, benchmark calculation, regional JSON validation, local navigation and CSP passed.");

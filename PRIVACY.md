@@ -23,3 +23,5 @@ Calculations run locally, without application analytics, tracking scripts, brows
 A importação de orçamento CSV (0.8.0) lê apenas o arquivo selecionado pelo usuário. O parser aceita campos numéricos e cabeçalho fixo, limita o tamanho e não avalia fórmulas. As mensagens de validação não repetem valores inválidos nem o caminho local informado ao leitor. Os arquivos editados ou exportados continuam sob controle do usuário.
 
 Os indicadores regionais consultam somente códigos públicos de território, produto e ano. Não detectam localização do usuário nem enviam valores de orçamentos.
+
+O painel agrofinanceiro permite selecionar um JSON regional local. O arquivo é limitado a 128 KiB, validado em memória e não enviado; a interface não verifica a autenticidade da origem nem persiste o relatório ou os valores da comparação. A demonstração contém apenas dados públicos agregados.

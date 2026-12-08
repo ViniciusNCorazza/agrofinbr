@@ -80,6 +80,10 @@ relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
 O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
 valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) ou consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
 
+## Painel agrofinanceiro
+
+[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
+
 ## Indicadores econômicos regionais (0.9.0 em desenvolvimento)
 
 Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com

@@ -75,6 +75,10 @@ columns, missing or out-of-order months, formulas, negative values and
 ambiguous numeric formats. Export the input template or analyze the base
 and stress scenarios via the CLI or the [local browser simulator](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). See [CSV contract](docs/budget-csv.md).
 
+## Integrated browser dashboard
+
+[Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
+
 ## Regional benchmarks (0.9.0 development version)
 
 Annual soybean, corn, cattle and milk indicators from official IBGE SIDRA,
