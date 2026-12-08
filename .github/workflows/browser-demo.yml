@@ -12,6 +12,10 @@ on:
       - 'docs/decisoes.html'
       - 'docs/continuidade.html'
       - 'docs/comparar.html'
+      - 'docs/hedge.html'
+      - 'src/agrofinbr/hedge.py'
+      - 'tests/test_browser_hedge.cjs'
+      - 'scripts/check_hedge_parity.py'
       - 'src/agrofinbr/study.py'
       - 'scripts/sync_study_browser.cjs'
       - 'tests/test_browser_study.cjs'
@@ -78,6 +82,10 @@ on:
       - 'docs/decisoes.html'
       - 'docs/continuidade.html'
       - 'docs/comparar.html'
+      - 'docs/hedge.html'
+      - 'src/agrofinbr/hedge.py'
+      - 'tests/test_browser_hedge.cjs'
+      - 'scripts/check_hedge_parity.py'
       - 'src/agrofinbr/study.py'
       - 'scripts/sync_study_browser.cjs'
       - 'tests/test_browser_study.cjs'
@@ -148,6 +156,7 @@ jobs:
           node-version: '22'
       - run: node scripts/sync_study_browser.cjs
       - run: node tests/test_browser_study.cjs
+      - run: node tests/test_browser_hedge.cjs
       - run: node tests/test_browser_continuity.cjs
       - run: node tests/test_browser_decision.cjs
       - run: node tests/test_browser_project.cjs
@@ -178,5 +187,6 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_decision_parity.py
       - run: PYTHONPATH=src python scripts/check_continuity_parity.py
       - run: PYTHONPATH=src python scripts/check_study_parity.py
+      - run: PYTHONPATH=src python scripts/check_hedge_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs

@@ -2,6 +2,8 @@
 
 ## 0.16.0 (development)
 
+- Add BRL BGI/CCM hedge sizing from conservative open exposure, seller/buyer alternatives, terminal future and purchased option scenarios, price/result curves, conditional premium limits, basis, overhedge and cash stress checks; educational guides and browser parity tests.
+
 - Add a local browser study comparison, confirmed JSON imports/exports, baseline selection, printable summary and shared-model synchronization with Python parity tests.
 - Prioritize core cost, cash and credit tasks in navigation, with a proposed voluntary pilot and structured public feedback template. No external adoption or professional validation claimed.
 

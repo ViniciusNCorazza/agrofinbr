@@ -1,0 +1,17 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/hedge.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}}};vm.runInNewContext(script,ctx);
+const {hedge,curve,examples}=ctx.module.exports;
+const s=hedge(examples.BGI),b=hedge(examples.CCM);
+assert.equal(s.contracts,5);assert.equal(s.futures_result,64400);assert.equal(s.option_result,34700);assert.equal(s.futures_cash_shortfall,31100);
+assert.equal(b.contracts,2);assert.equal(b.futures_result,36960);assert.equal(b.option_result,29760);
+assert.equal(hedge({...examples.BGI,actual:"1000"}).excess_units,650);
+assert.equal(hedge({...examples.BGI,conservative:"100"}).contracts,0);
+assert.equal(hedge({...examples.BGI,actual:"0"}).coverage_actual_pct,null);
+assert.throws(()=>hedge({...examples.BGI,cover_pct:"101"}));
+assert.throws(()=>hedge({...examples.BGI,basis:"-251"}));
+assert.throws(()=>hedge({...examples.BGI,premium:"0.001"}));
+const points=curve(examples.BGI);assert.ok(points.length>20);assert.equal(points.find(x=>x.price===250).future,s.futures_result);
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+const cases=[examples.BGI,examples.CCM,{...examples.BGI,actual:"1000"},{...examples.BGI,actual:"0"},{...examples.BGI,conservative:"100"},{...examples.BGI,future_exit:"350"},{...examples.CCM,side:"sell",basis:"-4.25",cover_pct:"77.25",premium:"3.45"}];
+console.log("Hedge parity: "+JSON.stringify(cases.map(x=>[x,hedge(x)])));

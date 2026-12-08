@@ -583,9 +583,20 @@ async function main() {
     const studyPDF=await cdp.send("Page.printToPDF",{printBackground:false});
     assert.ok(studyPDF.data.startsWith("JVBERi0"));
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/hedge.html")).href});
+    await waitFor(()=>evalJS("!document.getElementById('results').hidden"),"hedge initial example");
+    assert.match(await evalJS("document.getElementById('comparison').textContent"),/64\.400,00/);
+    assert.equal(await evalJS("document.querySelectorAll('#chart polyline').length"),3);
+    await editField("#actual","1000");
+    assert.equal(await evalJS("document.getElementById('print').disabled"),true);
+    await evalJS("document.getElementById('hedge-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('warning').textContent"),/650/);
+    await editField("#contract","CCM");
+    await evalJS("document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('hedge-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('comparison').textContent"),/36\.960,00/);
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){

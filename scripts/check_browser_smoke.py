@@ -35,6 +35,7 @@ class VisibleText(HTMLParser):
 
 
 PAGES = {
+    "hedge.html": ("Hedge agropecuário: proteger preço e margem", "64.400,00", "34.700,00", "81.100,00"),
     "comparar.html": ("Comparar cenários da propriedade", "6.000,00", "445.000,00", "Premissas que podem mudar a comparação"),
     "continuidade.html": ("Risco conjunto e continuidade patrimonial", "445.000,00", "Resultado médio", "Frequência de prejuízo"),
     "decisoes.html": ("Proteção, alimentação e comparação", "20.000,00", "89.000,00", "48.750,00"),

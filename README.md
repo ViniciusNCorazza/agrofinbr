@@ -20,6 +20,10 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
+## Hedge agropecuário e comercialização
+
+Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra de insumos, comparação de futuro e opção, gráfico de resultado, prêmio-limite e estresse de liquidez. [Simulador](https://viniciusncorazza.github.io/agrofinbr/hedge.html) · [Metodologia, especificações e pesquisa de aplicativos](docs/hedge.md). Não executa ordens, não fornece cotações nem recomenda operações.
+
 ## Proteção, alimentação e benchmarks
 
 Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Abrir ferramentas](https://viniciusncorazza.github.io/agrofinbr/decisoes.html) · [Métodos e limites](docs/decision.md) · [Roteiro de revisão independente](docs/review-protocol.md).

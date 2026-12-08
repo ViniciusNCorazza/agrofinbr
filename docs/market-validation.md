@@ -70,3 +70,7 @@ conclusão correta de tarefas, tempo, necessidade recorrente e intenção
 de repetir o uso. Validar preços/unidades, conciliar com planilhas de
 referência e documentar divergências. Não publicar dados privados, não
 comprar métricas, não afirmar certificação ou demanda validada sem evidência.
+
+## Comercialização e proteção de preços
+
+[Revisão de produtos B3 e aplicativos de comercialização](hedge.md). A oferta existente de ferramentas de custos, venda e hedge confirma relevância do problema, não adoção do AgroFinBR. Priorizar preço efetivo, volume livre, contratos inteiros, riscos de base/volume/caixa e explicações em linguagem prática. Validar com produtores e profissionais de commodities.
