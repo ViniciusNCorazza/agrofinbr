@@ -2,6 +2,8 @@
 
 ## 0.16.0 (development)
 
+- Add local browser calculators for joint activity risk and illustrative patrimonial continuity, exact-cent BigInt arithmetic, seeded parity, accessible controls and printable individual scenarios.
+
 - Add multi-activity operating-result risk with explicit shared ranks, common costs deducted once, reproducibility and analytic reference cases.
 - Add illustrative patrimonial settlement liquidity, exact-cent allocations and explicit debt, expense and reserve assumptions.
 - Add static local printable project HTML export and optional risk/continuity sections in the Python API, with escaping and reference tests.

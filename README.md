@@ -36,7 +36,7 @@ Consolide componentes em centavos e compare exercícios nominais.
 Simule resultados de atividades simultâneas sob choques comuns explicitamente
 definidos e analise o caixa necessário para uma divisão econômica hipotética
 do patrimônio rural. O relatório de projetos também pode ser exportado em HTML
-local e imprimível. [Métodos e exemplos](docs/integrated-differentials.md).
+local e imprimível. [Abrir simuladores no navegador](https://viniciusncorazza.github.io/agrofinbr/continuidade.html) · [Métodos e exemplos](docs/integrated-differentials.md).
 Sem inferir direitos hereditários, impostos, correlação calibrada ou aprovação de crédito.
 
 ## Integração local: safra, crédito e caixa

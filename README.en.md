@@ -155,3 +155,5 @@ Joint operating-result risk with explicit common-shock weights, illustrative
 patrimonial settlement liquidity, and a local printable project report.
 See [methodology and examples](docs/integrated-differentials.md). These are
 not calibrated risk forecasts or legal inheritance calculations.
+
+[Local browser tools](https://viniciusncorazza.github.io/agrofinbr/continuidade.html) include printable scenarios in Portuguese.

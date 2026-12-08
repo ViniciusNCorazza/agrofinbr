@@ -50,3 +50,5 @@ evidências concretas. Não se presume endosso das instituições citadas.
 - Relatório: conferir valores contra o orçamento de origem e impressão, teclado e leitura de tabelas em ambiente independente.
 
 Consulte [métodos e limitações](integrated-differentials.md). Nenhuma revisão externa é afirmada.
+
+Na interface continuidade.html, confira entradas com vírgula decimal, soma das participações, invalidação de resultados após edição, impressão com premissas e resultados, e ausência de comunicações de rede. Teste também com teclado e leitor de tela.

@@ -82,3 +82,13 @@ não constituem validação por profissional externo.
 Ainda são necessários: revisão de sucessão por profissionais contábil/jurídico,
 calibração de risco em estudos reais, teste de impressão e acessibilidade
 em navegadores e avaliação com usuários. Consulte review-protocol.md.
+
+## Interface local no navegador
+
+Abra continuidade.html pelo painel agrofinanceiro. As participações são exibidas
+em percentual e convertidas em pontos-base com duas casas decimais. O cálculo
+patrimonial usa centavos inteiros (BigInt). O risco usa os mesmos ranks e semente
+do modelo Python, com somas compensadas. A impressão de cada cenário inclui
+premissas e resultados; alterações invalidam resultados anteriores. O HTML do
+projeto integrado continua disponível pelo comando project-report --html.
+Nenhum dado é enviado, persistido ou utilizado para criar um cadastro.
