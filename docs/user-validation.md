@@ -50,3 +50,21 @@ acessibilidade com tecnologia assistiva.
 11. Importar apenas referência fictícia com o contrato CONAB via agrobr e identificar unidade, UF, safra e data de publicação. Explicar por que uma produtividade estadual não prevê a produção da propriedade.
 
 O roteiro permanece sem participantes e sem resultados observados. Testar primeiro com dados fictícios, idealmente em pequenos grupos de produtores, técnicos e analistas. Solicitar autorização antes de registrar somente métricas agregadas; não solicitar dados pessoais, arquivos de propriedades reais ou documentos bancários.
+
+## Ficha de execução local (copiar, sem informações pessoais)
+
+| Tarefa | Concluída sem ajuda / com ajuda / não concluída | Resultado correto? | Dificuldade genérica |
+|---|---|---|---|
+| 1. Safra | | | |
+| 2. Terminação | | | |
+| 3. Leite | | | |
+| 4. Crédito sazonal | | | |
+| 5. Liquidez | | | |
+| 6. Erros e exportação | | | |
+| 7. Consolidação | | | |
+| 8. Salvar e reabrir | | | |
+| 9. Exercícios | | | |
+| 10. Relatório | | | |
+| 11. Referências | | | |
+
+Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](https://viniciusncorazza.github.io/agrofinbr/projeto.html). O exemplo tem quatro componentes no período 2026-01: duas atividades, duas fontes de crédito, saldo final R$ 614.000 e menor saldo −R$ 255.000 no mês 5, sem incluir outros desembolsos. O período 2027-01 inicia com R$ 200.000 e não tem fluxos. Na tarefa 10, o participante deve encontrar R$ 64.000 em dívidas nos 12 meses, identificar que os compromissos após o horizonte não constam no orçamento e explicar a diferença entre cobertura anual e falta mensal. Não use os dados fictícios como referência de mercado.

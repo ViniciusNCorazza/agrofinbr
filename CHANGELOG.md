@@ -6,6 +6,7 @@
 - Add CLI CSV composition commands and integration tests.
 - Add bounded versioned multi-period cash projects, exact component aggregation, consolidated credit-oriented reports, nominal period comparison and local CONAB survey CSV adapter following agrobr's documented schema.
 - Add project workspace with explicit component editing/import, local save/reopen, printable report, consolidated CSV, exact browser/Python parity and responsive integration checks.
+- Add empty-project creation, printed component breakdown, non-blocking possible duplicate warnings and a ready-to-use voluntary validation worksheet.
 - Connect crop and seasonal loan tools to cashflow with explicit local CSV exports, selective replacement preview/confirmation and end-to-end browser reconciliation.
 
 

@@ -431,6 +431,16 @@ async function main() {
     await fs.writeFile(badProjectPath,"[null,null,null]");
     await projectFile("#project-file",badProjectPath,"open-project");
     assert.match(await evalJS("document.getElementById('report-cards').textContent"),/200\.000,00/);
+
+    await editField("#period-select","2026-01");
+    await evalJS("document.getElementById('period-select').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.equal(await evalJS("document.querySelectorAll('#report-components tr').length"),4);
+    await cdp.send("Emulation.setEmulatedMedia",{media:"print"});
+    assert.equal(await evalJS("getComputedStyle(document.querySelector('.controls')).display"),"none");
+    assert.notEqual(await evalJS("getComputedStyle(document.getElementById('report-components')).display"),"none");
+    const printed=await cdp.send("Page.printToPDF",{printBackground:false,preferCSSPageSize:false});
+    assert.ok(printed.data.startsWith("JVBERi0"),"printable report is not PDF");
+    await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     console.log("Chromium project workflow: confirmed idempotent import, public-reference contract, JSON save/reopen, Python report and independent periods passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.

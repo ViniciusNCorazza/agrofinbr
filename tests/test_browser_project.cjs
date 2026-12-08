@@ -18,3 +18,8 @@ assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-act
 assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Project reference:",JSON.stringify({p,r},(_,v)=>typeof v==="bigint"?String(v):v));
 console.log("Project: bounded schema, exact aggregation, period independence, local reference contract, CSP and replacement passed.");
+
+const duplicate=JSON.parse(JSON.stringify(p));const copy=JSON.parse(JSON.stringify(duplicate[1][0][5][0]));copy[0]="safra_duplicada";duplicate[1][0][5].push(copy);
+assert.match(ctx.module.exports.componentWarnings(analyze(duplicate)[0].components)[0],/Fluxos idênticos/);
+const general=JSON.parse(JSON.stringify(p));general[1][0][5][0][1]="general";
+assert.match(ctx.module.exports.componentWarnings(analyze(general)[0].components)[0],/Orçamento geral/);
