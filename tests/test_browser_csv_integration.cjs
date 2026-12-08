@@ -350,9 +350,10 @@ async function main() {
         const local=pathToFileURL(path.join(__dirname,"../docs",name)).href;
         await cdp.send("Page.navigate",{url:local});
         await waitFor(()=>evalJS("location.href==="+JSON.stringify(local)+" && document.readyState==='complete'"),"responsive page "+name);
-        const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
-        assert.equal(audit.width,width,name+" viewport");
-        assert.ok(audit.scroll<=width+2,name+" page overflow "+audit.scroll+" > "+width);
+        const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {viewport:window.innerWidth,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
+        assert.equal(audit.viewport,width,name+" viewport");
+        assert.ok(audit.width>0&&audit.width<=width,name+" client width");
+        assert.ok(audit.scroll<=audit.width+2,name+" page overflow "+audit.scroll+" > "+audit.width);
         assert.deepEqual(audit.duplicateIds,[],name+" duplicate IDs");
         assert.deepEqual(audit.unlabelled,[],name+" controls without labels");
         if(width===360)for(const href of audit.links){
