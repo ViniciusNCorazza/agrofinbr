@@ -15,6 +15,9 @@ on:
       - 'docs/safra.html'
       - 'tests/test_browser_crop.cjs'
       - 'src/agrofinbr/crop.py'
+      - 'src/agrofinbr/practical.py'
+      - 'src/agrofinbr/seasonal_credit.py'
+      - 'scripts/check_practical_parity.py'
       - 'scripts/check_crop_parity.py'
       - 'tests/test_browser_planning.cjs'
       - 'src/agrofinbr/planning.py'
@@ -58,6 +61,9 @@ on:
       - 'docs/safra.html'
       - 'tests/test_browser_crop.cjs'
       - 'src/agrofinbr/crop.py'
+      - 'src/agrofinbr/practical.py'
+      - 'src/agrofinbr/seasonal_credit.py'
+      - 'scripts/check_practical_parity.py'
       - 'scripts/check_crop_parity.py'
       - 'tests/test_browser_planning.cjs'
       - 'src/agrofinbr/planning.py'
@@ -122,5 +128,6 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_machinery_parity.py
       - run: PYTHONPATH=src python scripts/check_planning_parity.py
       - run: PYTHONPATH=src python scripts/check_crop_parity.py
+      - run: PYTHONPATH=src python scripts/check_practical_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs

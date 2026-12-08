@@ -32,3 +32,11 @@ assert.ok(html.includes("form-action 'none'"));
 assert.ok(html.includes("base-uri 'none'"));
 assert.ok(!/script-src[^;]*unsafe-inline/.test(html));
 assert.ok(html.includes('name="referrer" content="no-referrer"'));
+
+const gain=beefCalc({...b,initialYield:50});
+near(gain.nonpurchase,149300);near(gain.liveGain,14850);near(gain.carcassGain,663.3);near(gain.costCarcassGain,149300/663.3);
+assert.equal(beefCalc(b).costCarcassGain,null);
+assert.equal(beefCalc({...b,gain:0,initialYield:55}).costLiveGain,null);
+const detail=context.module.exports.dairyDetail({days:30,cows:50,produced:30000,sold:29000,price:2.5,otherRevenue:2000,feed:30000,labor:6000,health:2000,reproduction:1000,energy:2000,other:4000,dep:7000,management:5000,opportunity:4000});
+near(detail.coe,45000);near(detail.cot,57000);near(detail.ct,61000);near(detail.economicProfit,13500);near(detail.costProduced,61000/30000);near(detail.costSold,61000/29000);near(detail.ctBreakEven,59000/29000);
+console.log("Practical livestock reference:",JSON.stringify({gain,detail}));

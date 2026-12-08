@@ -64,3 +64,12 @@ agrofinbr seasonal-credit 120000 10 12 12 3
 A biblioteca usa Decimal. Para indicadores de balanço, veja
 [propriedade integrada](whole-farm.md); conceitos de liquidez e solvência
 são úteis, mas não utilizamos faixas de crédito estrangeiras nem score.
+
+## Interfaces no navegador
+
+- [Pecuária](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html): terminação com ganho de carcaça opcional e dois orçamentos de leite independentes, rápido e detalhado.
+- [Crédito sazonal](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal): cronograma e CSV local.
+- [Máquinas](https://viniciusncorazza.github.io/agrofinbr/maquinas.html): preço por hectare convertido usando capacidade de campo efetiva; atualização ao editar a capacidade.
+- [Propriedade](https://viniciusncorazza.github.io/agrofinbr/propriedade.html): explicação de balanço sem score.
+
+O painel separa o acesso prático do avançado. As páginas usam ponto flutuante para apresentação e cálculo; Python usa Decimal. Os modos de orçamento não compartilham valores. A CI verifica fórmulas, paridade e interações. Ainda é necessário validar as interfaces com usuários reais.

@@ -40,3 +40,15 @@ assert.match(investmentCsv([x,x]),/Projeto A;0;-1000;-1000;-1000;-1000/);
 assert.match(investmentCsv([x,x]),/Projeto B;2;605;500/);
 assert.match(financingCsv([sac,price]),/SAC;1;12000;1000;120;1120;11000/);
 assert.ok(financingCsv([sac,price]).includes("PRICE;12;"));
+
+const {seasonalCredit,seasonalCsv}=context.module.exports;
+const seasonal=seasonalCredit(120000,10,12,12,3),monthly=seasonalCredit(120000,10,12,12,3,"monthly");
+near(seasonal.total_paid,144000);
+assert.deepEqual(Array.from(seasonal.payments,x=>x.month),[12,24,36]);
+for(const [j,p] of [52000,48000,44000].entries())near(seasonal.payments[j].payment,p);
+assert.equal(monthly.payments.length,14);assert.ok(monthly.total_interest<seasonal.total_interest);
+assert.equal(seasonalCredit(1000,0,6,6,3).total_paid,1000);
+assert.throws(()=>seasonalCredit(100,10,1,2,1));
+assert.throws(()=>seasonalCredit(100,10,1,12,120));
+assert.match(seasonalCsv(seasonal),/12;12;120000;/);
+console.log("Seasonal credit reference:",JSON.stringify({seasonal,monthly}));

@@ -14,3 +14,6 @@ assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-act
 assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Machinery: cost comparison, field capacity, crossings, capacity limits and CSP passed.");
 console.log("Machinery reference:",JSON.stringify({r,f}));
+
+assert.ok(Math.abs(ctx.module.exports.quoteEquivalent(140,1.8)-252)<1e-10);
+assert.throws(()=>ctx.module.exports.quoteEquivalent(140,0));

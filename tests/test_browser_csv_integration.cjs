@@ -314,6 +314,34 @@ async function main() {
     await evalJS("document.getElementById('financing').requestSubmit();true");
     assert.equal(await evalJS("document.getElementById('financing-result').querySelectorAll('button').length"),1);
     console.log("Chromium decision workflows: plain-language cash and risk summaries, stale result removal and recalculation passed.");
+    // Seasonal repayment uses annual effective rates and configurable timing.
+    assert.match(await evalJS("document.getElementById('seasonal-result').textContent"),/144\.000,00/);
+    await editField("#seasonal-grace","monthly");
+    assert.equal(await evalJS("document.getElementById('seasonal-result').textContent"),"");
+    await evalJS("document.getElementById('seasonal').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#seasonal-result table').length"),2);
+    assert.equal(await evalJS("document.querySelectorAll('#seasonal-result table')[1].querySelectorAll('tbody tr').length"),14);
+    await evalJS("document.getElementById('seasonal').reset();true");
+    await waitFor(()=>evalJS("document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"seasonal reset");
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/pecuaria.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('milkdetail-results') && document.querySelectorAll('#milkdetail-results .metric').length===14"),"detailed dairy initialization");
+    assert.match(await evalJS("document.getElementById('milkdetail-results').textContent"),/13\.500,00/);
+    await editField("#beef-initialYield","50");
+    assert.match(await evalJS("document.getElementById('beef-results').textContent"),/663,30/);
+    await editField("#milkdetail-feed","31000");
+    assert.match(await evalJS("document.getElementById('milkdetail-results').textContent"),/12\.500,00/);
+    assert.match(await evalJS("document.getElementById('milk-results').textContent"),/17\.500,00/);
+    await editField("#milkdetail-sold","31000");
+    assert.equal(await evalJS("document.getElementById('milkdetail-results').textContent"),"");
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('machine-summary') && document.querySelectorAll('#machine-summary .metric').length===4"),"machine quote initialization");
+    await editField("#quote-basis","ha");
+    assert.match(await evalJS("document.getElementById('machine-status').textContent"),/252,00/);
+    assert.match(await evalJS("document.getElementById('machine-summary').textContent"),/128\.000,00/);
+    await editField("#efficiency","50");
+    assert.match(await evalJS("document.getElementById('machine-status').textContent"),/168,00/);
+    console.log("Chromium practical workflows: seasonal grace, detailed dairy independence, gain denominator and hectare quote conversion passed.");
+
 
 
 

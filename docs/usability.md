@@ -52,3 +52,5 @@ Implementação: navegação do painel por perguntas práticas; fluxo de safra c
 A revisão adicional torna explícitos o primeiro mês negativo, o recurso adicional para saldo não negativo e a falta para a reserva no fluxo de caixa. No risco, destaca frequência simulada de resultados negativos, resultado médio e média dos piores 5%. Resultados e exportações antigos são removidos ao editar premissas de liquidez, risco e investimento/financiamento; o usuário recalcula explicitamente. A pecuária distingue as bases de custo e orienta a classificação de despesas, sem ainda acrescentar indicadores de arroba produzida. O financiamento continua mensal e sem carência, sazonalidade ou CET completo.
 
 A 0.14.0 desenvolve os [indicadores práticos e crédito sazonal](practical.md). O [protocolo de validação](user-validation.md) define tarefas e resultados esperados para futuros testes voluntários; não foram recrutados participantes.
+
+A 0.14.0 organiza a navegação por níveis prático/avançado, introduz orçamento leiteiro detalhado, ganho de terminação, crédito sazonal, conversão por hectare e interpretação patrimonial. O teste com usuários externos ainda é uma tarefa proposta.
