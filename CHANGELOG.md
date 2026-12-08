@@ -2,6 +2,8 @@
 
 ## 0.16.0 (development)
 
+- Expand the public noncommercial Conab historical snapshot to 550 observations across 19 separate series from 30 validated weekly bulletins; keep original overlapping values, explicit gaps, per-report attribution, and a source link for each built-in series' latest observation. Add local DERAL/IPCA viewer and dated market context; no live B3 feed or automatic market-data publication.
+
 - Reorganize dashboard around individual activities and custom farm projects; add product-specific navigation, selected V2 components and empty-budget warnings with browser checks.
 
 - Add normalized market CSV, DERAL local workbook conversion, explicit SIDRA IPCA acquisition, exact B3 ticker/unit checks, same-day maturity comparison, local incremental imports, seasonality, real-price display and long-history pagination. No automated B3 public-hub collection or bulk market redistribution.

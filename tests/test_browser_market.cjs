@@ -1,8 +1,15 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
-const {summarize,parse,freshness,windowed,SNAPSHOT,CATALOG}=ctx.module.exports;
+const {summarize,parse,freshness,windowed,SNAPSHOT,REPORTS,CATALOG}=ctx.module.exports;
 const data=summarize(SNAPSHOT,"2026-12-08"),boi=data.find(x=>x.product==="boi");
-assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,4);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,3);assert.equal(data.length,15);
+assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,30);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,5);assert.equal(data.length,19);
+assert.equal(data.reduce((sum,s)=>sum+s.observations,0),550);
+assert.equal(REPORTS.length,30);assert.equal(REPORTS.reduce((sum,r)=>sum+r[3],0),550);
+assert.equal(new Set(REPORTS.map(r=>r[0])).size,30);
+for(const s of data)for(const point of s.points)assert.ok(REPORTS.some(r=>r[0]===point.date));
+assert.equal(boi.first_date,"2026-02-06");assert.equal(boi.points[0].value,294.81);
+assert.equal(data.find(x=>x.product==="trigo"&&x.market==="PR").observations,30);
+assert.equal(data.find(x=>x.product==="leite").observations,27);
 assert.ok(Object.keys(CATALOG).length>=25);
 assert.throws(()=>parse('{"foo":1}',"2026-12-08"));
 const invalid=JSON.parse(JSON.stringify(SNAPSHOT));invalid[1][0][6].push(["2026-12-09","1"]);assert.throws(()=>summarize(invalid,"2026-12-08"));

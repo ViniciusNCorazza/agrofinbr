@@ -22,7 +22,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; amostra histórica Conab, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; recorte histórico Conab com 550 observações de 30 boletins, gráficos, estatísticas, análise editorial de ciclos e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 ## Hedge agropecuário e comercialização
 
@@ -266,3 +266,5 @@ Consulte também [validação e publicação do pacote](docs/publishing.md).
 Mercado histórico (desenvolvimento): importação local normalizada CSV/JSON de Conab e B3, conversão opcional de planilha DERAL, ajustes por ticker, IPCA SIDRA e sazonalidade descritiva. Veja [metodologia](docs/market.md). Não há feed automático B3 ou dados de hoje garantidos.
 
 [Atividades produtivas](https://viniciusncorazza.github.io/agrofinbr/atividades.html) e [Minha fazenda](https://viniciusncorazza.github.io/agrofinbr/projeto.html#farm-builder) (em desenvolvimento): escolha o produto ou crie uma estrutura de caixa, preenchendo valores antes de interpretar resultados.
+
+Histórico local (em revisão): consulte [o guia de geração de um HTML com DERAL e IPCA](docs/market.md). A revisão de boletins Conab não publica automaticamente candidatos; B3 continua dependente de acesso autorizado.

@@ -597,13 +597,18 @@ async function main() {
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"market initial sample");
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
-    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),4);
+    assert.match(await evalJS("document.getElementById('coverage').textContent"),/30 observações/);
+    assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('quote-source').hidden"),false);
+    assert.match(await evalJS("document.getElementById('quote-source-link').href"),/desempenho_de_mercado40-2\.pdf$/);
+    assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),30);
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.getElementById('missing').hidden"),false);
     assert.equal(await evalJS("document.getElementById('price-report').hidden"),true);
     await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
-    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),2);
+    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),27);
     // Activity-specific entry and a selected farm structure.
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo"});
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
