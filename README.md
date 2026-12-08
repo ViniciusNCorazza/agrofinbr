@@ -20,6 +20,10 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 python -m pip install .
 ```
 
+## Proteção, alimentação e benchmarks
+
+Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Métodos e limites](docs/decision.md).
+
 ## Projetos integrados de caixa e relatório
 
 Salve períodos, atividades, financiamentos, demais desembolsos e

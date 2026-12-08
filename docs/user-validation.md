@@ -70,3 +70,8 @@ O roteiro permanece sem participantes e sem resultados observados. Testar primei
 Para facilitar o teste, a pessoa facilitadora pode abrir o [projeto fictício](https://viniciusncorazza.github.io/agrofinbr/projeto.html). O exemplo tem quatro componentes no período 2026-01: duas atividades, duas fontes de crédito, saldo final R$ 614.000 e menor saldo −R$ 255.000 no mês 5, sem incluir outros desembolsos. O período 2027-01 inicia com R$ 200.000 e não tem fluxos. Na tarefa 10, o participante deve encontrar R$ 64.000 em dívidas nos 12 meses, identificar que os compromissos após o horizonte não constam no orçamento e explicar a diferença entre cobertura anual e falta mensal. Não use os dados fictícios como referência de mercado.
 
 12. Informe R$ 92.000 de pagamentos após o horizonte de um crédito fictício, deixe outro desconhecido e confirme que o relatório mostra soma conhecida parcial, sem alterar o saldo dos 12 meses. Abra arquivo V1 e confira que ausência é desconhecida; declare zero apenas se não houver pagamentos posteriores previstos.
+
+13. Importar cronograma fictício de três pagamentos anuais em dois períodos; conferir R$52 mil e R$48 mil no caixa de cada período e R$44 mil posteriores ao segundo. Reimportar e conferir ausência de duplicação.
+14. Comparar seguro hipotético com evento coberto e excluído, identificar prêmio e limites. Diferenciar proteção terminal de liquidez para ajustes diários.
+15. Conferir dieta informada: 20 kg naturais a 30% MS e 5 kg a 90% MS = 10,5 kg MS; explicar por que o resultado não é prescrição nutricional.
+16. Comparar rendimento/valor da produção com mesma unidade e período, sem confundir referência regional com preço atual ou lucro.

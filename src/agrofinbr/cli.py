@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json
 
 
 def main(argv=None):
@@ -157,6 +157,18 @@ def main(argv=None):
         conab_fetch.add_argument(key)
     conab_fetch.add_argument("survey",type=int)
     conab_fetch.add_argument("--csv",action="store_true")
+    dated = sub.add_parser("dated-credit", help="Complete dated seasonal payment CSV")
+    dated.add_argument("principal")
+    dated.add_argument("annual_effective_rate_pct")
+    for key in ("first_principal_month","interval_months","principal_installments"):
+        dated.add_argument(key,type=int)
+    dated.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
+    dated.add_argument("--release-start",required=True)
+    dated.add_argument("--disbursement",choices=("include","exclude"),required=True)
+    apply = sub.add_parser("apply-debt-schedule", help="Replace a credit code across contiguous project periods")
+    apply.add_argument("project")
+    apply.add_argument("schedule")
+    apply.add_argument("code")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -272,6 +284,15 @@ def main(argv=None):
                 sys.stdout.write(conab_reference_csv((r,)))
                 return 0
             result = asdict(r)
+        elif args.command == "dated-credit":
+            r=seasonal_credit(args.principal,args.annual_effective_rate_pct,args.first_principal_month,
+                              args.interval_months,args.principal_installments,grace_interest=args.grace_interest)
+            sys.stdout.write(seasonal_schedule_csv(r,args.release_start,include_disbursement=args.disbursement=="include"))
+            return 0
+        elif args.command == "apply-debt-schedule":
+            sys.stdout.write(project_json(apply_debt_schedule(read_project(args.project),args.code,
+                                                               read_debt_schedule(args.schedule))))
+            return 0
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

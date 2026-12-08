@@ -64,3 +64,5 @@ A 0.12.0 inicia [otimização de recursos e uso econômico da terra](planning.md
 A interface de planejamento usa um método geométrico exato independente do simplex para dois cultivos e três recursos, além de comparação de dois cenários de remuneração da terra. Próximos pontos de qualidade: confrontar instâncias maiores com solucionador externo independente, validar unidades e premissas com usuários e revisar acessibilidade em outros navegadores.
 
 A 0.13.0 prioriza tarefas reais do usuário: [revisão heurística](usability.md) e [orçamento de safra](crop-season.md). Não equivale a teste com produtores. Priorizar compreensão e integração dos módulos antes de novos modelos.
+
+Novos modelos de decisão e cronogramas datados: [metodologia](decision.md), [projeto](project.md). Validação técnica externa, dados comparáveis de custos e formulação nutricional por profissionais permanecem abertas.

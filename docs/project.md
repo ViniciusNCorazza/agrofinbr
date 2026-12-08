@@ -109,3 +109,12 @@ A evolução V2 preserva leitura de V1: o arquivo antigo tem três campos por co
 A interface informa o primeiro mês de insuficiência de caixa e quantos meses terminam negativos, separadamente por cenário. O total conhecido após o horizonte aparece com indicação dos componentes sem informação. O navegador mantém centavos exatos mesmo em valores grandes, arredondando somente a exibição. Edições pendentes bloqueiam exportações e troca de projeto/período; aplique ou descarte. Os controles de premissas e componentes são editados separadamente para não perder rascunhos ao confirmar outro formulário. A impressão pelo atalho do navegador ainda pode mostrar o relatório confirmado, mas a advertência permanece visível.
 
 A matriz de regressão compara também 64 projetos sintéticos gerados com semente fixa, nas versões V1 e V2, além de um cenário extremo próximo ao limite de R$ 1 trilhão por lançamento mensal. Não há dados reais nesses testes. Os montantes pós-horizonte são conferidos separadamente.
+
+## Cronograma completo de dívidas
+
+```bash
+agrofinbr dated-credit 120000 10 12 12 3 --release-start 2026-01 --disbursement include > cronograma.csv
+agrofinbr apply-debt-schedule projeto.json cronograma.csv credito_1 > atualizado.json
+```
+
+O CSV tem cabeçalho `mes,servico_divida,financiamentos_aportes`, meses AAAA-MM consecutivos (até 600), números com ponto e duas casas. O primeiro mês relativo coincide com o mês de liberação. A importação substitui um código de crédito em todos os exercícios existentes, que precisam ser consecutivos e não sobrepostos. Não cria períodos, transporta caixa, sobrescreve atividades ou admite liberação futura fora do horizonte. As parcelas posteriores são somadas em cada período como compromissos futuros, sem dupla contagem no caixa. Preserve o cronograma completo separado; o projeto armazena componentes e totais posteriores, não contratos. O arredondamento individual das parcelas pode diferir do ajuste final contratual. Confira os vencimentos reais.
