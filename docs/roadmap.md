@@ -58,3 +58,5 @@ A versão 0.11.0 reúne consolidação de atividades e diagnóstico financeiro e
 A mesma versão inclui [máquinas agrícolas](machinery.md), inspirada nas referências de Iowa State, com capacidade operacional, custos anuais equivalentes e horas de igualdade. Próximas etapas: ampliar análise de arrendamento e planejamento com restrições de recursos.
 
 A interface de máquinas inclui avisos de capacidade, cruzamento de custos e detalhamento, com validação numérica e interação Chromium. Continua sendo um modelo estático de custos anuais, não otimização de frota ou simulação de janelas climáticas.
+
+A 0.12.0 inicia [otimização de recursos e uso econômico da terra](planning.md), com simplex racional e certificado, até oito atividades e recursos, sem variáveis inteiras, rotação, risco conjunto ou previsão de preços. O comparador de pagamentos não classifica contratos segundo a legislação brasileira.

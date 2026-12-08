@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.11.0 em desenvolvimento; última versão publicada no PyPI: 0.10.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.12.0 em desenvolvimento; última versão publicada no PyPI: 0.11.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.10.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.10.0/):
+Requer Python 3.10 ou superior. A versão 0.11.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.11.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -99,6 +99,13 @@ rentabilidade anual. Importação JSON local, sem score ou aprovação de crédi
 Capacidade de campo em ha/h, depreciação, custo de capital e operação por
 hora, comparação de custos próprios e contratados e horas de igualdade.
 [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) · [Metodologia e comandos](docs/machinery.md).
+
+## Planejamento de recursos e uso da terra (0.12.0 em desenvolvimento)
+
+Otimização linear contínua de até oito atividades e oito recursos, com
+certificado exato de otimalidade e déficits de mínimos inviáveis. Compare
+pagamentos econômicos pela terra em reais, unidades de produto e participação
+na receita, sem inferir validade de contratos. [Métodos e comandos](docs/planning.md).
 
 ## Painel agrofinanceiro
 

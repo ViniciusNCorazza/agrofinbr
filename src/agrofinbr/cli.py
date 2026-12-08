@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan
 
 
 def main(argv=None):
@@ -109,6 +109,13 @@ def main(argv=None):
         machinery.add_argument("--"+key,default="0")
     machinery.add_argument("--custom-cost-per-hour",required=True)
     machinery.add_argument("--maximum-own-hours")
+    land = sub.add_parser("land-payments", help="Compare economic land-use payments")
+    for key in ("area_ha","yield_per_ha","unit_price","nonland_cost_per_ha"):
+        land.add_argument(key)
+    land.add_argument("--target-per-ha",default="0")
+    land.add_argument("--offer",action="append",nargs=3,default=[],metavar=("CODE","KIND","AMOUNT"))
+    plan = sub.add_parser("optimize-plan", help="Certified small continuous resource allocation")
+    plan.add_argument("path",help="Local UTF-8 JSON file")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -187,6 +194,12 @@ def main(argv=None):
             inputs = {k:v for k,v in vars(args).items() if k!="command"}
             result = asdict(field_capacity(**inputs) if args.command=="field-capacity"
                             else compare_machinery(**inputs))
+        elif args.command == "land-payments":
+            result = asdict(compare_land_payments(args.area_ha,args.yield_per_ha,args.unit_price,
+                            args.nonland_cost_per_ha,target_per_ha=args.target_per_ha,
+                            offers=[LandPayment(*v) for v in args.offer]))
+        elif args.command == "optimize-plan":
+            result = asdict(read_farm_plan(args.path))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

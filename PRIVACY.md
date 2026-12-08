@@ -27,3 +27,5 @@ Os indicadores regionais consultam somente códigos públicos de território, pr
 O painel agrofinanceiro permite selecionar um JSON regional local. O arquivo é limitado a 128 KiB, validado em memória e não enviado; a interface não verifica a autenticidade da origem nem persiste o relatório ou os valores da comparação. A demonstração contém apenas dados públicos agregados.
 
 A consolidação e o diagnóstico financeiro (0.11.0) aceitam JSON local de até 128 KiB com campos fixos. As rotinas não enviam dados à rede, rejeitam chaves duplicadas e não repetem o caminho do arquivo nas mensagens de leitura. Use códigos genéricos e mantenha relatórios de propriedades reais privados.
+
+O otimizador de recursos (0.12.0) lê JSON local de até 128 KiB, com campos fixos e códigos genéricos. As comparações de uso da terra e otimização não consultam serviços externos nem enviam premissas.

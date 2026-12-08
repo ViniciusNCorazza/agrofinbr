@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.11.0 (development)
+## 0.12.0 (development)
+
+- Add exact continuous farm resource allocation for bounded small linear programs, primal/dual certificates and explicit minimum-plan shortfalls.
+- Add economic land-use payment comparison, target residual and break-even yields.
+- Add local CLI input, independent geometric optimization tests and documented limits.
+
+## 0.11.0 (published 2026-12-08)
 
 - Add whole-farm enterprise consolidation, internal transfer elimination and exact cent allocation of common costs.
 - Add balance-sheet, liquidity, solvency and income-based return metrics with explicit denominator handling.

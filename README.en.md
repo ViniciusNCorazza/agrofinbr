@@ -4,7 +4,7 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
-Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.10.0/):
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.11.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -94,6 +94,13 @@ Metric field capacity, annual ownership and operating costs, equivalent
 custom-hire costs, and equal-cost hours with optional capacity limit.
 Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/maquinas.html) or see [methodology and CLI](docs/machinery.md).
 
+## Resource allocation and land-use payments (0.12.0 development)
+
+Small continuous linear programs with exact primal/dual certificates,
+minimum-plan shortfalls and finite activity bounds. Compare economic
+land payments in cash, product-unit equivalents and gross revenue shares.
+See [methodology](docs/planning.md).
+
 ## Integrated browser dashboard
 
 [Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
@@ -114,4 +121,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.10.0 was published to PyPI on 2026-12-08. Version 0.11.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.11.0 was published to PyPI on 2026-12-08. Version 0.12.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
