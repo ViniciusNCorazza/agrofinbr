@@ -266,3 +266,5 @@ Consulte também [validação e publicação do pacote](docs/publishing.md).
 Mercado histórico (desenvolvimento): importação local normalizada CSV/JSON de Conab e B3, conversão opcional de planilha DERAL, ajustes por ticker, IPCA SIDRA e sazonalidade descritiva. Veja [metodologia](docs/market.md). Não há feed automático B3 ou dados de hoje garantidos.
 
 [Atividades produtivas](https://viniciusncorazza.github.io/agrofinbr/atividades.html) e [Minha fazenda](https://viniciusncorazza.github.io/agrofinbr/projeto.html#farm-builder) (em desenvolvimento): escolha o produto ou crie uma estrutura de caixa, preenchendo valores antes de interpretar resultados.
+
+Histórico local (em revisão): consulte [o guia de geração de um HTML com DERAL e IPCA](docs/market.md). A revisão de boletins Conab não publica automaticamente candidatos; B3 continua dependente de acesso autorizado.

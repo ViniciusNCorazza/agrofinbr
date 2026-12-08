@@ -4,6 +4,9 @@ on:
     paths:
       - 'src/agrofinbr/market_history.py'
       - 'scripts/inspect_deral_history.py'
+      - 'scripts/build_market_offline.py'
+      - 'tests/test_market_offline.py'
+      - 'docs/mercado.html'
       - '.github/workflows/inspect-deral-history.yml'
   workflow_dispatch:
 permissions:

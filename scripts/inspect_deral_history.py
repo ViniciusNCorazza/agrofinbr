@@ -34,6 +34,26 @@ def main():
     ipca=download_ipca()
     assert len(ipca[1])>300
     print("SIDRA verified:",len(ipca[1]),"months",ipca[1][0][0],ipca[1][-1][0])
+    from build_market_offline import render_local_market, ROOT
+    html=render_local_market((ROOT/"docs/mercado.html").read_text(encoding="utf-8"),data,ipca)
+    # Validate the generated local file in the browser without saving or publishing data.
+    import shutil
+    import subprocess
+    chrome=next((p for name in ("google-chrome","chromium","chromium-browser") if (p:=shutil.which(name))),None)
+    if not chrome:
+        raise ValueError("Chromium unavailable for real local viewer validation.")
+    with tempfile.TemporaryDirectory() as tmp:
+        file=Path(tmp)/"mercado-local.html"
+        file.write_text(html,encoding="utf-8")
+        result=subprocess.run([chrome,"--headless=new","--disable-gpu","--no-sandbox",
+                               "--disable-background-networking","--disable-dev-shm-usage",
+                               "--user-data-dir="+str(Path(tmp)/"profile"),"--dump-dom",file.as_uri()],
+                               check=True,capture_output=True,text=True,timeout=35)
+        assert 'id="offline-banner" hidden' not in result.stdout
+        assert str(sum(r.observations for r in reports))+" observações DERAL" in result.stdout
+        assert "histórico convertido localmente" in result.stdout
+        assert "Refused to execute inline script" not in result.stderr
+        print("DERAL + IPCA self-contained local browser viewer verified.")
 
 if __name__=="__main__":
     main()

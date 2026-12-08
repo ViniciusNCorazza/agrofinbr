@@ -131,3 +131,35 @@ A página Atividades oferece atalhos para cada série por fragmento de URL valid
 O comando explícito market-deral baixa o XLS oficial uma vez, converte em memória/arquivo temporário e emite JSON local; não publica o conteúdo nem mantém coleta em segundo plano. Gráficos da sazonalidade e das curvas futuras são complementados pelas tabelas. Eixo da curva futura é categórico, separado por família e moeda.
 
 As seis primeiras séries passaram em teste com 2.201 observações e o IPCA oficial retornou 388 meses (1994-07 a 2026-10). A ampliação de sete abas depende da confirmação dos testes de aquisição; nenhuma série de café ou algodão foi mapeada quando espécie/forma de produto era ambígua. As tabelas históricas não são cotações atuais.
+
+
+## Revisão adicional dos boletins e visualizador local
+
+A Conab permite reprodução de preços com atribuição e proíbe comercializar
+as informações. A rotina de revisão scripts/conab_bulletins.py consulta uma
+lista limitada de resumos semanais oficiais de 2026, identifica a tabela
+de preço recebido, confere datas, colunas e unidades e exige referências
+conhecidas. Não automatiza o portal de consulta de quatro semanas, não
+consulta B3 e não publica automaticamente os candidatos. Conferência da
+aquisição e revisão dos resultados são necessárias antes de substituir a
+amostra pública. Fonte: https://consultaprecosdemercado.conab.gov.br/.
+
+A atualização editorial de 01/12/2026 usa [boletim oficial Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-23-11-a-29-11-26/desempenho-de-mercado)
+como contexto separado dos ciclos estruturais e dos preços observados.
+Relatos de mercado não são convertidos em cotações quando a unidade,
+praça ou metodologia não está clara.
+
+Para gerar uma única página local contendo todas as séries DERAL verificadas
+e o IPCA oficial, obtenha o repositório, abra o terminal na raiz e execute:
+
+    python -m pip install -e .
+    python -m pip install xlrd==2.0.2
+    python scripts/build_market_offline.py --confirm-local-use
+
+Abra mercado-local.html no navegador. A página incorpora os dados
+validados, habilita sazonalidade e correção pelo IPCA, não depende de servidor
+nem precisa importar arquivos separados. A geração requer internet; a
+visualização posterior não. O comando recusa sobrescrever arquivos e
+não envia dados da propriedade. Não versione nem redistribua o HTML gerado
+sem verificar termos; código aberto não altera direitos de dados de terceiros.
+A base pública continua separada. B3 exige acesso autorizado.

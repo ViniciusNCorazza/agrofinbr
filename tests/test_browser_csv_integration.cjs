@@ -597,6 +597,9 @@ async function main() {
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"market initial sample");
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
+    assert.match(await evalJS("document.getElementById('coverage').textContent"),/4 observações/);
+    assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),4);
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.getElementById('missing').hidden"),false);
