@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv
 
 
 def main(argv=None):
@@ -21,6 +21,9 @@ def main(argv=None):
     loan.add_argument("principal")
     loan.add_argument("monthly_rate_pct")
     loan.add_argument("months", type=int)
+    credit = sub.add_parser("credit-year", help="Annual directed rural credit to individuals (BCB)")
+    credit.add_argument("year", type=int)
+    credit.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -29,6 +32,12 @@ def main(argv=None):
             result = [asdict(x) for x in sidra(args.path)]
         elif args.command == "budget":
             result = asdict(farm_budget(args.quantity, args.price, args.variable_cost_per_unit, args.fixed_cost))
+        elif args.command == "credit-year":
+            report = rural_credit_year(args.year)
+            if args.csv:
+                sys.stdout.write(credit_csv(report))
+                return 0
+            result = asdict(report)
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

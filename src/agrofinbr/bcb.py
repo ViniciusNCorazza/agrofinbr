@@ -5,7 +5,13 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 from .http import get_json, DataSourceError
 
-SERIES = {"selic_meta": (432, "% a.a."), "ipca": (433, "% a.m."), "usd_brl": (1, "BRL/USD")}
+SERIES = {
+    "selic_meta": (432, "% a.a."),
+    "ipca": (433, "% a.m."),
+    "usd_brl": (1, "BRL/USD"),
+    "rural_credit_pf_originations": (20701, "BRL million"),
+    "rural_credit_pf_balance": (20609, "BRL million"),
+}
 
 @dataclass(frozen=True)
 class Observation:

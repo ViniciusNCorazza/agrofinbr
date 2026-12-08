@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Add source-documented BCB rural credit originations and portfolio balance for individuals.
+- Add complete-year report and CSV export with explicit units.
+- Add offline tests of monthly validation and aggregation, plus separate live API checks.
+- Fix Python 3.10 SIDRA test mocking.
+
 ## 0.1.0 (initial development version)
 
 - Banco Central SGS client with bounded date windows.

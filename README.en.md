@@ -25,6 +25,14 @@ The SGS client supports series identifiers, inclusive date ranges and bounded qu
 
 Source references: [BCB](https://dadosabertos.bcb.gov.br/), [IBGE SIDRA](https://sidra.ibge.gov.br/), [PAM table 1612](https://sidra.ibge.gov.br/tabela/1612). MIT applies to software only; source data retains its own terms. Cite original sources when using data.
 
+## Rural credit
+
+```bash
+agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
+```
+
+Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
+
 ## Development
 
 ```bash
@@ -32,4 +40,4 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-The v0.1.0 release is experimental; unit tests mock API responses. Live connectivity must be validated independently. See the Portuguese README for full examples and limitations.
+The v0.2.0 release is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.

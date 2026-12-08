@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.1.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.2.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
 
@@ -44,6 +44,14 @@ print(compound_return(x.value for x in ipca))
 
 Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BRL por USD). Outros códigos SGS positivos também são aceitos; sua unidade será `None` se não estiver no catálogo interno. Datas são inclusivas e as consultas são divididas em janelas de até dez anos-calendário. Ausências não são preenchidas automaticamente. Valores são `Decimal`.
 
+## Crédito rural
+
+```bash
+agrofinbr credit-year 2024 --csv > credito_2024.csv
+```
+
+O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma anual das concessões e o saldo de dezembro, em milhões de reais nominais. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
+
 ## IBGE (SIDRA)
 
 ```python
@@ -83,4 +91,4 @@ python -m unittest discover -s tests -v
 python examples/farm_scenario.py
 ```
 
-Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A primeira versão não inclui cache, gráficos, previsão, dados de crédito rural ou séries de preços de commodities. A integração em rede deve ser validada antes de uso em produção. Sugestões e contribuições são bem-vindas.
+Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A versão atual não inclui cache, gráficos, previsão ou séries de preços de commodities. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
