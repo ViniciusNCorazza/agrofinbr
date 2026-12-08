@@ -1,0 +1,39 @@
+"""Read-only, explicit source checks; do not publish any price dataset."""
+import tempfile
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
+from agrofinbr import read_deral_history, summarize_market, download_ipca
+
+URL="https://www.agricultura.pr.gov.br/system/files/publico/Precos/sh95recebido.xls"
+MAX_BYTES=20*1024*1024
+
+def main():
+    with urlopen(Request(URL,headers={"User-Agent":"AgroFinBR public workbook verification"}),timeout=30) as response:
+        endpoint=urlparse(response.geturl())
+        if endpoint.scheme!="https" or endpoint.hostname!="www.agricultura.pr.gov.br":
+            raise ValueError("Unexpected redirect.")
+        raw=response.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES or not raw.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        raise ValueError("Unexpected XLS response.")
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)/"historico.xls"
+        path.write_bytes(raw)
+        import xlrd
+        book=xlrd.open_workbook(str(path),on_demand=True)
+        for sheet in book.sheets():
+            if sheet.nrows>=8 and sheet.ncols>=14 and str(sheet.cell_value(7,1)).strip().upper()=="ANO":
+                print("DERAL layout:",repr(sheet.name),repr(str(sheet.cell_value(5,3))[:100]),repr([str(sheet.cell_value(5,c))[:60] for c in range(11,min(sheet.ncols,15))]))
+        book.release_resources()
+        data=read_deral_history(path)
+        reports=summarize_market(data)
+        assert len(reports)==13
+        for r in reports:
+            assert r.observations>=12
+            print("DERAL verified:",r.product,r.market,r.unit,r.observations,r.first_date,r.latest_date)
+    ipca=download_ipca()
+    assert len(ipca[1])>300
+    print("SIDRA verified:",len(ipca[1]),"months",ipca[1][0][0],ipca[1][-1][0])
+
+if __name__=="__main__":
+    main()

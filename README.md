@@ -262,3 +262,7 @@ python examples/farm_scenario.py
 Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A versão atual não inclui cache, previsão ou séries de preços de commodities. O relatório de cenários é um HTML estático. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
 
 Consulte também [validação e publicação do pacote](docs/publishing.md).
+
+Mercado histórico (desenvolvimento): importação local normalizada CSV/JSON de Conab e B3, conversão opcional de planilha DERAL, ajustes por ticker, IPCA SIDRA e sazonalidade descritiva. Veja [metodologia](docs/market.md). Não há feed automático B3 ou dados de hoje garantidos.
+
+[Atividades produtivas](https://viniciusncorazza.github.io/agrofinbr/atividades.html) e [Minha fazenda](https://viniciusncorazza.github.io/agrofinbr/projeto.html#farm-builder) (em desenvolvimento): escolha o produto ou crie uma estrutura de caixa, preenchendo valores antes de interpretar resultados.
