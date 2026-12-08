@@ -42,3 +42,11 @@ A CI também inclui comparação numérica Python/JavaScript do risco e um smoke
 A versão 0.8.0 estabelece um contrato de orçamento CSV com importação local e uma verificação em Chromium de importação válida, rejeição de fórmulas e download local. Ainda não cobre importação XLSX, acessibilidade completa ou todos os navegadores.
 
 A interface de painel agrega navegação, amostra pública regional, importação local de JSON e comparação descritiva de produtividade. Não há sincronização de orçamentos entre calculadoras, atualização automática de indicadores ou decisão de crédito.
+
+## Pesquisa de referências e sequência de entregas
+
+Consulte [benchmark qualitativo e prioridades](benchmark.md) (08/12/2026).
+Priorizar custos COE/COT/CT, orçamento parcial, consolidação de atividades e
+indicadores de balanço antes de ampliar a quantidade de calculadoras. Integrar
+fontes externas apenas com contratos, unidades e licenças validados. As próximas
+entregas ainda não estão implementadas nesta revisão.
