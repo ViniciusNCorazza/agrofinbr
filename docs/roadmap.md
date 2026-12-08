@@ -92,3 +92,5 @@ Interface: painel com dois percursos, diretório por atividade e assistente de e
 Cobertura histórica: revisão limitada de resumos oficiais Conab com validação de referências e unidades, sem publicação automática dos candidatos. Visualizador DERAL+IPCA gerado localmente em um único HTML, sem alterar o feed público. Atualização de contexto de mercado de 01/12/2026 separada das cotações e do ciclo biológico. A coleta pública completa permanece pendente.
 
 A revisão de 08/12/2026 aprovou 550 preços de 30 boletins (19 séries físicas, fevereiro a outubro). Recorte incorporado à página de mercado com proveniência e lacunas explícitas. Restam dez boletins incompatíveis e ampliação para anos anteriores e publicações mais recentes; a B3 ainda depende de fornecimento autorizado.
+
+0.17 em desenvolvimento: 9702 preços adicionais estaduais via Painel Commodities, relações de troca por data e evidência trimestral IBGE de 1997–2026. Mantidas quarentenas para divergências/unidades, atribuição dupla e fontes distintas. Solicitar exportação integral Conab e acesso autorizado B3; continuar testes externos e melhorar navegação.

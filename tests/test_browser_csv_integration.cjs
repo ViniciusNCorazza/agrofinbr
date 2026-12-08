@@ -595,7 +595,12 @@ async function main() {
     await evalJS("document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('hedge-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/36\.960,00/);
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
-    await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"market initial sample");
+    await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market initialized with expanded data");
+    assert.match(await evalJS("document.getElementById('meta').textContent"),/Painel Commodities/);
+    assert.match(await evalJS("document.getElementById('cattle-metrics').textContent"),/2026-Q2/);
+    await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
+    await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
+    assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
     assert.match(await evalJS("document.getElementById('coverage').textContent"),/30 observações/);
     assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);

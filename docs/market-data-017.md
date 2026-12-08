@@ -59,3 +59,7 @@ voluntary and anonymized; don't claim adoption until measured.
 
 The 0.16.0 main branch has passed six workflows. The 0.17 work remains
 unreleased until the new checks and source reviews are complete.
+
+## Source acquisition outcome
+
+The five source-review jobs passed: 9,808 rows of 15 candidate CSVs; 803 eggs records held separately. 106 rows excluded from the public secondary subset owing to discrepancies. 9702 retained, with source metadata and direct CSV links. 118 quarterly IBGE records normalized. All observations in approved series are retained; the review cannot assert full national history or validate series without overlapping official observations. B3 access and full Conab export remain outstanding. Public noncommercial viewer only; no licensed feed or claim of current-day trading prices.
