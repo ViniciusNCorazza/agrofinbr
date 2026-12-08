@@ -6,6 +6,7 @@
 - Support Brazilian and dot-decimal formats with exact fixed-schema and numeric validation.
 - Add CLI budget-template and liquidity analysis with JSON/CSV reports.
 - Add privacy-preserving validation errors and regression tests.
+- Add local browser file selection, explicit import, template and edited budget exports, without uploading values.
 
 ## 0.7.0 (development)
 

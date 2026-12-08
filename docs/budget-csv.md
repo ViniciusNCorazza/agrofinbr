@@ -1,5 +1,7 @@
 # Importação local de orçamento rural (0.8.0)
 
+[Abrir o simulador de liquidez](https://viniciusncorazza.github.io/agrofinbr/liquidez.html).
+
 O formato CSV conecta planilhas existentes à análise de liquidez. Não é um
 importador genérico de Excel, extratos bancários ou arquivos de clientes.
 Não exige acesso a contas ou serviços de nuvem.

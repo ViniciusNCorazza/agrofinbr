@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-62Gf6PBWtpDZfDgCFGPD4CFzriFW+wwDVzdy36vvOZw='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bRDD2vOjmdt/veGz3Ht2mF08IonRS+i4h3vvW/d3D3o='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:26px 20px 46px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.muted,footer{color:var(--muted);font-size:.9rem}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{font:inherit;border:1px solid #91a99a;border-radius:7px;padding:8px;width:100%;background:white;color:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}thead{background:#edf3ed}th:first-child{text-align:left}#month-inputs input{min-width:110px;max-width:170px}button{background:var(--accent);color:white;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.error{color:var(--loss);font-weight:600;min-height:1.5em}.chartrow{display:grid;grid-template-columns:40px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}.bar{position:absolute;top:2px;bottom:2px;background:#236b45;border-radius:2px}.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}.value{font-size:.8rem;display:block;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{gap:6px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
 </style></head><body><main>
 <nav aria-label="Ferramentas"><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a> · <a href="risco.html">Risco Monte Carlo</a></nav>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Liquidez sazonal e capacidade de pagamento</h1><p>Descubra quando a atividade pode precisar de caixa, mesmo se o resultado anual for suficiente para cobrir a dívida. Compare os cenários base e de estresse sem enviar os valores digitados a um servidor.</p></header>
 <noscript><p>Ative JavaScript local para usar o simulador.</p></noscript>
+<section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Importar ou salvar orçamento (CSV)</h2><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Somente os 12 meses são substituídos; caixa inicial, reserva e choques continuam como estão. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
 <form class="panel" id="budget"><h2>1. Premissas e orçamento de 12 meses</h2><p class="muted">Valores em reais, regime de caixa. O mês 1 pode ser qualquer mês do ano. Informe somente valores não negativos. O exemplo inicial é fictício.</p>
 <div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input type="number" id="opening" min="0" max="1000000000000" step="any" required value="3000"></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input type="number" id="reserve" min="0" max="1000000000000" step="any" required value="1000"></div><div class="field"><label for="receiptShock">Choque de recebimentos (%)</label><input type="number" id="receiptShock" min="-100" max="1000" step="any" required value="-20"></div><div class="field"><label for="costShock">Choque de custos operacionais (%)</label><input type="number" id="costShock" min="-100" max="1000" step="any" required value="15"></div></div>
 <div class="scroll"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
@@ -43,11 +44,46 @@ function toCsv(results){
  const num=v=>v.toFixed(2).replace(".",",");
  return "\uFEFF"+head+"\r\n"+results.flatMap((r,i)=>r.rows.map(m=>[i?"Estresse":"Base",m.month,...[m.opening,m.receipts,m.operating,m.taxes,m.capital,m.debt,m.funding,m.before,m.net,m.closing,m.shortfall].map(num)].join(";"))).join("\r\n")+"\r\n";
 }
+const budgetColumns=["mes","recebimentos","despesas_operacionais","impostos_retiradas","investimentos","servico_divida","financiamentos_aportes"];
+const budgetMaxBytes=32768;
+function csvCell(s){s=s.replace(/^[ \t]+|[ \t]+$/g,"");if(s.length>=2&&s.startsWith('"')&&s.endsWith('"'))s=s.slice(1,-1).replace(/^[ \t]+|[ \t]+$/g,"");return s;}
+function splitCells(s,d){return s.split(d).map(csvCell);}
+function csvAmount(s,d){
+ const mark=d===";"&&s.includes(",")?",":".";
+ const pattern=mark===","?/^[0-9]{1,13}(?:,[0-9]{1,2})?$/:/^[0-9]{1,13}(?:\.[0-9]{1,2})?$/;
+ if(!pattern.test(s))throw new RangeError("Valor numérico inválido.");
+ return bound(Number(s.replace(",",".")));
+}
+function parseBudgetCsv(text){
+ if(typeof text!=="string"||text.length>budgetMaxBytes||new TextEncoder().encode(text).length>budgetMaxBytes)throw new RangeError("CSV UTF-8 de até 32 KiB.");
+ text=text.replace(/^\uFEFF/,"").replace(/\r\n/g,"\n");
+ if(/[\r\x00]/.test(text))throw new RangeError("Quebra de linha ou caractere inválido.");
+ const lines=text.split("\n");if(lines.at(-1)==="")lines.pop();
+ if(lines.length!==13)throw new RangeError("O arquivo precisa de um cabeçalho e exatamente 12 linhas mensais.");
+ const d=[";",","].find(x=>JSON.stringify(splitCells(lines[0],x))===JSON.stringify(budgetColumns));
+ if(!d)throw new RangeError("Cabeçalho inesperado. Baixe o modelo de orçamento.");
+ return lines.slice(1).map((line,i)=>{
+  const cells=splitCells(line,d);
+  if(cells.length!==7||cells[0]!==String(i+1))throw new RangeError("Mês "+(i+1)+": confira o número de colunas e a ordem.");
+  try{return Object.fromEntries(fields.map((k,j)=>[k,csvAmount(cells[j+1],d)]));}
+  catch(e){throw new RangeError("Mês "+(i+1)+": informe valores não negativos, com até duas casas decimais e sem separador de milhares.");}
+ });
+}
+function budgetCsv(months,d=";"){
+ if(![";",","].includes(d)||!Array.isArray(months)||months.length!==12)throw new RangeError("Formato de orçamento inválido.");
+ const rows=months.map((m,i)=>[i+1,...fields.map(k=>{
+  const v=bound(m[k]),text=v.toFixed(2);
+  if(Number(text)!==v)throw new RangeError("Os valores do orçamento devem ter até duas casas decimais.");
+  return d===";"?text.replace(".",","):text;
+ })].join(d));
+ return "\uFEFF"+[budgetColumns.join(d),...rows].join("\r\n")+"\r\n";
+}
+function budgetTemplate(){return budgetCsv(Array.from({length:12},(_,i)=>({receipts:i===5?24000:0,operating:1000,taxes:0,capital:0,debt:500,funding:0})));}
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
  const names=["Recebimentos","Custos operacionais","Impostos e retiradas","Investimentos pagos","Dívidas (principal + juros)","Financiamentos e aportes"];
- const inputs=[];let result=null;
+ const inputs=[];let result=null,revision=0,importing=false;
  for(let i=1;i<=12;i++){
   const row=el("tr"),title=el("th",i);title.scope="row";row.append(title);
   const defaults=[i===6?24000:0,1000,0,0,500,0];
@@ -70,10 +106,34 @@ if(typeof document!=="undefined"){
   }catch(e){get("error").textContent=e.message;}
  }
  get("budget").addEventListener("submit",e=>{e.preventDefault();render();});
- get("budget").addEventListener("reset",()=>setTimeout(render,0));
- get("budget").addEventListener("input",()=>{result=null;get("download").disabled=true;get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
- get("download").addEventListener("click",()=>{if(!result)return;const url=URL.createObjectURL(new Blob([toCsv(result)],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="agrofinbr-liquidez.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ get("budget").addEventListener("reset",()=>{revision++;setTimeout(render,0);});
+ get("budget").addEventListener("input",()=>{revision++;result=null;get("download").disabled=true;get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
+ function saveCsv(text,name){const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ get("download").addEventListener("click",()=>{if(result)saveCsv(toCsv(result),"agrofinbr-liquidez.csv");});
+ get("template-budget").addEventListener("click",()=>saveCsv(budgetTemplate(),"agrofinbr-modelo-orcamento.csv"));
+ get("save-budget").addEventListener("click",()=>{
+  try{const data=inputs.map(m=>Object.fromEntries(fields.map(k=>[k,csvAmount(m[k].value,",")])));
+   saveCsv(budgetCsv(data),"agrofinbr-orcamento.csv");get("import-status").textContent="Orçamento preparado para salvar localmente.";
+  }catch(e){get("import-status").textContent="Confira os valores mensais: o orçamento exige números não negativos com até duas casas decimais.";}
+ });
+ get("import-budget").addEventListener("click",async()=>{
+  if(importing)return;
+  const file=get("budget-file").files[0];
+  if(!file){get("import-status").textContent="Selecione um arquivo CSV.";return;}
+  if(file.size>budgetMaxBytes){get("import-status").textContent="O arquivo excede 32 KiB.";return;}
+  const started=revision;importing=true;get("import-budget").disabled=true;get("budget-file").disabled=true;
+  try{
+   let contents;
+   try{contents=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());}
+   catch(e){throw new RangeError("Não foi possível ler um CSV UTF-8 válido.");}
+   const data=parseBudgetCsv(contents);
+   if(started!==revision)throw new RangeError("O orçamento foi editado durante a leitura. Importe novamente para confirmar a substituição.");
+   data.forEach((m,i)=>fields.forEach(k=>{inputs[i][k].value=String(m[k]);}));
+   revision++;render();get("import-status").textContent="Orçamento de 12 meses importado. Confira os totais e os cenários.";
+  }catch(e){get("import-status").textContent=e instanceof RangeError?e.message:"Não foi possível importar o arquivo.";}
+  finally{importing=false;get("import-budget").disabled=false;get("budget-file").disabled=false;get("budget-file").value="";}
+ });
  render();
 }
-if(typeof module!=="undefined")module.exports={calc,stress,toCsv};
+if(typeof module!=="undefined")module.exports={calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate};
 </script></body></html>

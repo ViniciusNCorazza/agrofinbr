@@ -89,7 +89,10 @@ def parse_budget_csv(text: str) -> tuple[CashMonth, ...]:
 def read_budget_csv(path) -> tuple[CashMonth, ...]:
     """Read only the explicitly supplied local file, with a bounded read."""
     try:
-        with Path(path).open("rb") as file:
+        selected = Path(path)
+        if not selected.is_file():
+            raise ValueError("Expected a regular file.")
+        with selected.open("rb") as file:
             data = file.read(MAX_CSV_BYTES + 1)
     except (OSError, TypeError, ValueError):
         raise ValueError("Unable to read the selected local budget CSV.") from None
@@ -103,6 +106,8 @@ def read_budget_csv(path) -> tuple[CashMonth, ...]:
 
 
 def _format_amount(value, delimiter):
+    if value == 0:
+        value = Decimal(0)
     text = format(value, ".2f")
     if value > MAX_CSV_AMOUNT or value != Decimal(text):
         raise ValueError("CSV inputs must be at most 1e12 and exact to two decimal places.")

@@ -113,3 +113,6 @@ class BudgetIOTests(unittest.TestCase):
                 self.assertEqual(main(args), 1)
             self.assertEqual(out.getvalue(), "")
             self.assertNotIn(str(p), err.getvalue())
+
+    def test_negative_zero_is_canonical(self):
+        self.assertEqual(parse_budget_csv(budget_csv([CashMonth(D("-0"), 0)] * 12))[0].receipts, 0)

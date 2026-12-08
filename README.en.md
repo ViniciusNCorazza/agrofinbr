@@ -73,7 +73,7 @@ Try the [Portuguese browser simulator](https://viniciusncorazza.github.io/agrofi
 Import a fixed-schema UTF-8 monthly budget locally. Validation rejects extra
 columns, missing or out-of-order months, formulas, negative values and
 ambiguous numeric formats. Export the input template or analyze the base
-and stress scenarios via the CLI. See [CSV contract](docs/budget-csv.md).
+and stress scenarios via the CLI or the [local browser simulator](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). See [CSV contract](docs/budget-csv.md).
 
 ## Development
 

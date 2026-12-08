@@ -78,7 +78,7 @@ Não utiliza previsões, scores ou probabilidades calibradas automaticamente.
 Importe os 12 meses de uma planilha em CSV UTF-8, valide as categorias e gere
 relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
 O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
-valores ambíguos. Consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
+valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) ou consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
 
 ## Calculadora interativa no navegador
 

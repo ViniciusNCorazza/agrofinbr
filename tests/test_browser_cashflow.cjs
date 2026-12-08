@@ -1,8 +1,8 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/liquidez.html"),"utf8");
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-const context={module:{exports:{}}};vm.runInNewContext(script,context);
-const {calc,stress,toCsv}=context.module.exports;
+const context={module:{exports:{}},TextEncoder};vm.runInNewContext(script,context);
+const {calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate}=context.module.exports;
 const months=Array.from({length:12},(_,i)=>({receipts:i===5?24000:0,operating:1000,taxes:0,capital:0,debt:500,funding:0}));
 const [b,s]=stress(months,3000,1000,-20,15);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,a+" != "+b);
@@ -24,3 +24,24 @@ assert.ok(html.includes('name="referrer" content="no-referrer"'));
 assert.ok(!/<script[^>]+src=/i.test(html));
 assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Seasonal cash liquidity: reference cases, validation, CSV and CSP checks passed.");
+
+const template=budgetTemplate(),parsed=parseBudgetCsv(template);
+assert.equal(budgetCsv(parsed),template);
+assert.equal(JSON.stringify(parsed),JSON.stringify(months));
+assert.equal(JSON.stringify(parseBudgetCsv(budgetCsv(parsed,","))),JSON.stringify(months));
+const decimal=template.replace("1;0,00;1000,00","1;12,34;0,01");
+near(parseBudgetCsv(decimal)[0].receipts,12.34);
+near(parseBudgetCsv(decimal)[0].operating,.01);
+near(parseBudgetCsv(decimal.replace("12,34","12.34"))[0].receipts,12.34);
+const quoted=template.replace(/^\uFEFF/,"").trim().split(/\r?\n/).map(line=>line.split(";").map(x=>'"'+x+'"').join(";")).join("\n");
+assert.equal(JSON.stringify(parseBudgetCsv(quoted)),JSON.stringify(months));
+for(const invalid of ["=1+1","-1","1e3","NaN","1.000,00","1000000000001","0,001","", "R$ 100", "nome privado"]){
+ assert.throws(()=>parseBudgetCsv(template.replace("1;0,00;","1;"+invalid+";")),/Mês 1/);
+}
+assert.throws(()=>parseBudgetCsv(template.replace("recebimentos","nome_cliente")),/Cabeçalho/);
+assert.throws(()=>parseBudgetCsv(template.replace("\r\n2;","\r\n1;")),/Mês 2/);
+assert.throws(()=>parseBudgetCsv(template+"13;0;0;0;0;0;0"));
+assert.throws(()=>parseBudgetCsv("x".repeat(32769)));
+assert.throws(()=>budgetCsv(months.map(m=>({...m,receipts:.001}))));
+near(stress(parsed,3000,1000,-20,15)[0].closing,9000);
+console.log("Local budget CSV: two dialects, roundtrip, invalid cells, strict schema and no formula evaluation passed.");
