@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<style>
+:root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #91b7a1;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
+</style></head><body><main>
+<nav class="nav" aria-label="Ferramentas"><a href="index.html">Agricultura e cenários</a><a href="#corte">Pecuária de corte</a><a href="#leite">Pecuária leiteira</a></nav>
+<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Indicadores econômicos da pecuária</h1><p>Simule um lote de terminação ou um período de produção de leite. Os exemplos iniciais são fictícios. A página funciona sem servidor de cálculos e não transmite nem armazena as informações digitadas.</p></header>
+<noscript><p>Ative JavaScript local para executar os cálculos.</p></noscript>
+<section class="panel" id="corte"><h2>Pecuária de corte · Terminação</h2><p class="muted">Informe pesos vivos, rendimento de carcaça, preços e custos. O preço de venda é por arroba de 15 kg de carcaça.</p><form id="beef"><div id="beef-fields" class="fields"></div><div class="actions"><button type="submit">Calcular lote</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="beef-error" role="alert"></p></form><div id="beef-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">Se não informar animal-dias, todos os animais alojados são cobrados durante o ciclo inteiro. Animais não vendidos não geram receita residual. Inclua os custos pertinentes sem dupla contagem. Deduções de venda são uma premissa informada, não um cálculo de tributos.</p></section>
+<section class="panel" id="leite"><h2>Pecuária leiteira · Resultado do período</h2><p class="muted">Informe os totais de produção, venda, receitas e custos do mesmo período. A média de vacas em lactação pode ser fracionária.</p><form id="milk"><div id="milk-fields" class="fields"></div><div class="actions"><button type="submit">Calcular período</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="milk-error" role="alert"></p></form><div id="milk-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">O custo por litro considera litros vendidos; a produtividade considera litros produzidos. O preço de equilíbrio desconta outras receitas da atividade. Não são consideradas compras de leite ou variações de estoque.</p></section>
+<footer class="muted"><p>Simulações simplificadas e didáticas; não são preços atuais, recomendações nutricionais ou previsões. O resultado considera somente os valores informados e não equivale necessariamente ao lucro líquido. A página usa ponto flutuante; a biblioteca Python usa Decimal. “—” indica divisão indefinida.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/livestock.md">Metodologia e referências</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p></footer>
+</main><script>
+"use strict";
+function bounded(v,min=0,max=1e12){if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw new RangeError("Confira valores e limites dos campos.");return v;}
+function whole(v,min=0){bounded(v,min,1e7);if(!Number.isSafeInteger(v))throw new RangeError("Quantidade de animais e dias deve ser inteira.");return v;}
+function beefCalc(x){
+ const n=whole(x.placed,1),s=whole(x.sold),d=whole(x.days,1);if(s>n)throw new RangeError("Cabeças vendidas não podem superar as alojadas.");
+ const exposure=x.exposure===null?n*d:bounded(x.exposure,s*d,n*d);if(!Number.isSafeInteger(exposure))throw new RangeError("Animal-dias deve ser inteiro.");
+ const initial=bounded(x.initial,0.000001),gain=bounded(x.gain),yieldPct=bounded(x.yieldPct,0.000001,100);
+ const weight=initial+gain*d,carcass=weight*yieldPct/100,arrobas=carcass*s/15;
+ const buy=bounded(x.buy)*n,feed=bounded(x.feed)*exposure,other=bounded(x.other)*exposure+bounded(x.fixed),cost=buy+feed+other;
+ const gross=arrobas*bounded(x.price),deduction=bounded(x.deduction,0,100)/100,net=gross*(1-deduction),result=net-cost;
+ return {weight,carcass,arrobas,exposure,loss:(n-s)/n*100,feed,cost,gross,net,result,perHead:result/n,margin:net?result/net*100:null,costArroba:arrobas?cost/arrobas:null,breakEven:arrobas&&deduction<1?cost/(arrobas*(1-deduction)):null};
+}
+function milkCalc(x){
+ const d=whole(x.days,1),cows=bounded(x.cows),produced=bounded(x.produced),sold=bounded(x.sold);
+ if(sold>produced)throw new RangeError("Litros vendidos não podem superar litros produzidos.");
+ if(produced>0&&!cows)throw new RangeError("Informe uma média positiva de vacas em lactação.");
+ const milkRevenue=sold*bounded(x.price),otherRevenue=bounded(x.otherRevenue),revenue=milkRevenue+otherRevenue,feed=bounded(x.feed),cost=feed+bounded(x.other)+bounded(x.fixed),result=revenue-cost;
+ return {perCow:cows?produced/(cows*d):null,marketed:produced?sold/produced*100:null,soldPerDay:sold/d,milkRevenue,revenue,cost,result,margin:revenue?result/revenue*100:null,costLiter:sold?cost/sold:null,feedLiter:sold?feed/sold:null,resultLiter:sold?result/sold:null,breakEven:sold?Math.max(0,cost-otherRevenue)/sold:null};
+}
+const beefFields=[
+ ["placed","Animais alojados",100,1,"1"],["sold","Animais vendidos",99,0,"1"],["days","Dias do ciclo",100,1,"1"],
+ ["initial","Peso vivo inicial (kg/cab.)",360,0.000001,"any"],["gain","Ganho médio diário (kg/cab.)",1.5,0,"any"],["yieldPct","Rendimento de carcaça (%)",55,0.000001,"any",100],
+ ["buy","Aquisição (R$/cab. alojada)",3000],["feed","Alimentação (R$/animal-dia)",12],["other","Outros custos (R$/animal-dia)",2],["fixed","Demais custos do lote (R$)",10000],
+ ["price","Preço bruto (R$/@ carcaça)",280],["deduction","Deduções de venda (%)",1,0,"any",100],["exposure","Animal-dias (opcional)",9950,0,"1"]];
+const milkFields=[
+ ["days","Dias do período",30,1,"1"],["cows","Média de vacas em lactação",50],["produced","Leite produzido (L)",30000],["sold","Leite vendido (L)",29000],
+ ["price","Preço do leite (R$/L)",2.5],["feed","Alimentação total (R$)",30000],["other","Outros custos totais (R$)",12000],["fixed","Custos fixos (R$)",15000],["otherRevenue","Outras receitas da atividade (R$)",2000]];
+const beefMetrics=[["weight","Peso vivo final (kg/cab.)","n"],["carcass","Carcaça (kg/cab.)","n"],["arrobas","Arrobas vendidas","n"],["loss","Cabeças não vendidas (%)","pct"],["feed","Custo de alimentação","money"],["cost","Custo total","money"],["gross","Receita bruta","money"],["net","Receita após deduções","money"],["result","Resultado operacional","money"],["perHead","Resultado/cab. alojada","money"],["margin","Margem sobre receita líquida","pct"],["costArroba","Custo/@ vendida","money"],["breakEven","Preço bruto de equilíbrio/@","money"]];
+const milkMetrics=[["perCow","Produção (L/vaca/dia)","n"],["marketed","Leite comercializado","pct"],["soldPerDay","Litros vendidos/dia","n"],["milkRevenue","Receita do leite","money"],["revenue","Receita total","money"],["cost","Custo total","money"],["result","Resultado operacional","money"],["margin","Margem sobre receita total","pct"],["costLiter","Custo/L vendido","money"],["feedLiter","Alimentação/L vendido","money"],["resultLiter","Resultado/L vendido","money"],["breakEven","Preço de equilíbrio/L","money"]];
+if(typeof document!=="undefined"){
+ const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}),number=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+ const get=id=>document.getElementById(id);
+ function setup(id,fields,calc,metrics){
+  const form=get(id),inputs={};
+  for(const [key,label,example,min=0,step="any",max=1e12] of fields){
+   const wrapper=el("div",undefined,"field"),lab=el("label",label),input=el("input");
+   input.id=id+"-"+key;lab.htmlFor=input.id;input.type="number";input.min=String(min);input.max=String(max);input.step=step;input.defaultValue=String(example);input.required=key!=="exposure";inputs[key]=input;wrapper.append(lab,input);get(id+"-fields").append(wrapper);
+  }
+  function render(){
+   const target=get(id+"-results");target.replaceChildren();
+   try{
+    if(!form.checkValidity())throw new RangeError("Confira os campos destacados.");
+    const x=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,k==="exposure"&&e.value===""?null:e.valueAsNumber]));
+    const r=calc(x);
+    for(const [key,label,type] of metrics){const value=r[key],formatted=value===null?"—":type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value!==null&&value<0?"negative":""));target.append(cell);}
+    get(id+"-error").textContent="";
+   }catch(e){get(id+"-error").textContent=e.message;}
+  }
+  form.addEventListener("submit",e=>{e.preventDefault();render();});
+  form.addEventListener("input",render);
+  form.addEventListener("reset",()=>setTimeout(render,0));
+  render();
+ }
+ setup("beef",beefFields,beefCalc,beefMetrics);
+ setup("milk",milkFields,milkCalc,milkMetrics);
+}
+if(typeof module!=="undefined")module.exports={beefCalc,milkCalc};
+</script></body></html>
