@@ -4,6 +4,7 @@
 
 - Add practical crop-season budgets per hectare and marketed unit, layered economic costs, break-even thresholds and fixed-hectare cost stress analysis.
 - Document task-oriented usability review and outstanding user validation.
+- Clarify cash shortfall timing and amount, simulated downside frequencies, livestock cost denominators and investment concepts; invalidate stale outputs/exports in cashflow, risk and financing forms.
 - Add guided local crop browser calculator with independent quick/detailed cost modes, explicit units, exact rational comparisons, Portuguese decimal input, practical dashboard navigation, parity and Chromium interaction tests.
 
 

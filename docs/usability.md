@@ -48,3 +48,5 @@ nomes, valores financeiros privados ou credenciais. Não alegar adoção,
 superioridade ou validação profissional antes de evidência independente.
 
 Implementação: navegação do painel por perguntas práticas; fluxo de safra com COE total ou por sete grupos, interpretação das camadas, custo unitário e equilíbrio, vírgula decimal, cenário de estresse, CSV e encaminhamento para fluxo de caixa. Ainda é necessário testar com usuários reais e aprofundar os demais módulos.
+
+A revisão adicional torna explícitos o primeiro mês negativo, o recurso adicional para saldo não negativo e a falta para a reserva no fluxo de caixa. No risco, destaca frequência simulada de resultados negativos, resultado médio e média dos piores 5%. Resultados e exportações antigos são removidos ao editar premissas de liquidez, risco e investimento/financiamento; o usuário recalcula explicitamente. A pecuária distingue as bases de custo e orienta a classificação de despesas, sem ainda acrescentar indicadores de arroba produzida. O financiamento continua mensal e sem carência, sazonalidade ou CET completo.

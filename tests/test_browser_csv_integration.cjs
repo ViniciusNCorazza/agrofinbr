@@ -288,6 +288,33 @@ async function main() {
     assert.match(cropCsv,/base;sc;100;60;150;CT;6500;650000;/);
     assert.match(cropCsv,/estresse;sc;100;48;135;CT;7000;700000;/);
     console.log("Chromium crop interaction: independent cost modes, comma decimal, invalid input, reset and local CSV export passed.");
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('cash-answer') && document.querySelectorAll('#cash-answer p').length===3"),"plain-language cash answer");
+    assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/primeiro saldo negativo no mês 3/);
+    assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/4\.500,00/);
+    await editField("#opening","50000");
+    assert.equal(await evalJS("document.querySelectorAll('#summary tr').length"),0);
+    assert.equal(await evalJS("document.getElementById('download').disabled"),true);
+    assert.equal(await evalJS("document.getElementById('cash-answer').textContent"),"");
+    await evalJS("document.getElementById('budget').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/nenhum saldo negativo/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/risco.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('risk-answer') && document.querySelectorAll('#risk-answer p').length===3"),"plain-language risk answer");
+    assert.match(await evalJS("document.getElementById('risk-answer').textContent"),/simulações tiveram resultado operacional negativo/);
+    await editField("#samples","100");
+    assert.equal(await evalJS("document.getElementById('risk-answer').textContent"),"");
+    assert.equal(await evalJS("document.getElementById('download').disabled"),true);
+    await evalJS("document.getElementById('model').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('status').textContent"),/100 simulações/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('financing-result') && document.getElementById('financing-result').querySelectorAll('button').length===1"),"financing initial export");
+    await editField("#principal","200000");
+    assert.equal(await evalJS("document.getElementById('financing-result').querySelectorAll('button').length"),0);
+    assert.match(await evalJS("document.getElementById('financing-error').textContent"),/Premissas alteradas/);
+    await evalJS("document.getElementById('financing').requestSubmit();true");
+    assert.equal(await evalJS("document.getElementById('financing-result').querySelectorAll('button').length"),1);
+    console.log("Chromium decision workflows: plain-language cash and risk summaries, stale result removal and recalculation passed.");
+
 
 
 
