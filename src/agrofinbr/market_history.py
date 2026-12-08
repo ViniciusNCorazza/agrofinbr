@@ -145,6 +145,31 @@ def read_deral_history(path):
     return data
 
 
+DERAL_URL = "https://www.agricultura.pr.gov.br/system/files/publico/Precos/sh95recebido.xls"
+
+
+def download_deral():
+    """Download the official historical workbook once, convert locally.
+
+    No caching, upload, public redistribution or continuous collection.
+    Check source terms; file content never travels to another service.
+    """
+    from pathlib import Path
+    import tempfile
+    request=Request(DERAL_URL,headers={"User-Agent":"AgroFinBR public workbook conversion"})
+    with urlopen(request,timeout=30) as response:
+        endpoint=urlparse(response.geturl())
+        if endpoint.scheme!="https" or endpoint.hostname!="www.agricultura.pr.gov.br":
+            raise ValueError("Unexpected DERAL redirect.")
+        raw=response.read(20*1024*1024+1)
+    if len(raw)>20*1024*1024 or not raw.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        raise ValueError("Unexpected XLS response.")
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)/"historico.xls"
+        path.write_bytes(raw)
+        return read_deral_history(path)
+
+
 def ipca_from_sidra(raw, *, as_of=None):
     """Normalize table 1737 variable 2266, Brazil, monthly index."""
     cutoff=_today() if as_of is None else _date(as_of)

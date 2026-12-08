@@ -5,7 +5,7 @@ import json
 import sys
 from .reporting import project_report_html
 from .market import CEPEA_PRODUCTS, fetch_cepea_market, market_json, read_market, summarize_market
-from .market_history import normalized_market_csv, read_deral_history, download_ipca
+from .market_history import normalized_market_csv, read_deral_history, download_ipca, download_deral
 from .project import _local_text
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
 from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json
@@ -157,6 +157,7 @@ def main(argv=None):
     csv_market.add_argument("path")
     deral = sub.add_parser("market-import-deral", help="Convert an official DERAL XLS obtained locally")
     deral.add_argument("path")
+    sub.add_parser("market-deral", help="Explicit local download and conversion of historical DERAL XLS")
     sub.add_parser("market-ipca", help="Explicit download of official national IPCA index from SIDRA")
     market = sub.add_parser("market-summary", help="Summarize a local market price series file")
     market.add_argument("path")
@@ -309,6 +310,9 @@ def main(argv=None):
             return 0
         elif args.command == "market-import-deral":
             sys.stdout.write(market_json(read_deral_history(args.path)))
+            return 0
+        elif args.command == "market-deral":
+            sys.stdout.write(market_json(download_deral()))
             return 0
         elif args.command == "market-ipca":
             sys.stdout.write(json.dumps(download_ipca(), ensure_ascii=True)+"\n")

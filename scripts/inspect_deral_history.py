@@ -19,6 +19,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/"historico.xls"
         path.write_bytes(raw)
+        import xlrd
+        book=xlrd.open_workbook(str(path),on_demand=True)
+        for sheet in book.sheets():
+            if sheet.nrows>=8 and sheet.ncols>=14 and str(sheet.cell_value(7,1)).strip().upper()=="ANO":
+                print("DERAL layout:",repr(sheet.name),repr(str(sheet.cell_value(5,3))[:100]),repr([str(sheet.cell_value(5,c))[:60] for c in range(11,min(sheet.ncols,15))]))
+        book.release_resources()
         data=read_deral_history(path)
         reports=summarize_market(data)
         assert len(reports)==6
