@@ -71,7 +71,7 @@ associação explícita entre preço e quantidade, resultados reproduzíveis por
 semente, percentis, frequência de prejuízo e comparação pareada de sistemas.
 Não utiliza previsões, scores ou probabilidades calibradas automaticamente.
 
-[Metodologia e limites](docs/risk.md) · [Exemplo Python](examples/risk_comparison.py) · [Critérios de qualidade e roadmap](docs/roadmap.md).
+[Simulador de risco online](https://viniciusncorazza.github.io/agrofinbr/risco.html) · [Metodologia e limites](docs/risk.md) · [Exemplo Python](examples/risk_comparison.py) · [Critérios de qualidade e roadmap](docs/roadmap.md).
 
 ## Calculadora interativa no navegador
 

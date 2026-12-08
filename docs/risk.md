@@ -6,6 +6,8 @@ são representados por distribuições triangulares (mínimo, moda, máximo).
 Os valores dos exemplos são fictícios, não cotações, estimativas agronômicas,
 recomendações ou uma distribuição calibrada para uma propriedade.
 
+[Simulador no navegador](https://viniciusncorazza.github.io/agrofinbr/risco.html): comparação dos dois sistemas e exportação CSV de premissas e indicadores, sem transmitir dados. Usa o mesmo algoritmo de sorteios e ordem de operações; pequenas diferenças numéricas são possíveis entre os ambientes.
+
 ## API e CLI
 
 ```python

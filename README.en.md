@@ -66,7 +66,7 @@ A twelve-month cash budget separates cash coverage of debt from monthly liquidit
 Bounded triangular inputs, explicit price/quantity rank coupling, reproducible
 simulation, downside frequency and quantiles, and paired system comparison.
 Results are conditional on assumed distributions, not empirical forecasts.
-See [methodology](docs/risk.md) and [quality roadmap](docs/roadmap.md).
+Try the [Portuguese browser simulator](https://viniciusncorazza.github.io/agrofinbr/risco.html) or see [methodology](docs/risk.md) and [quality roadmap](docs/roadmap.md).
 
 ## Development
 

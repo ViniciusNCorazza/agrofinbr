@@ -4,6 +4,7 @@
 
 - Add reproducible bounded Monte Carlo operating-budget risk, explicit rank coupling, quantiles, downside frequency and paired project comparison.
 - Add analytical, boundary and reproducibility tests, transparent methodology, CLI and example.
+- Add browser comparison, downloadable CSV of inputs and summaries, and CSP/analytical JavaScript checks.
 - Document comparison and quality roadmap without unsupported superiority claims.
 
 ## 0.6.0 (development)

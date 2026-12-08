@@ -6,6 +6,8 @@ on:
       - 'docs/pecuaria.html'
       - 'docs/investimentos.html'
       - 'docs/liquidez.html'
+      - 'docs/risco.html'
+      - 'tests/test_browser_risk.cjs'
       - 'tests/test_browser_cashflow.cjs'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
@@ -17,6 +19,8 @@ on:
       - 'docs/pecuaria.html'
       - 'docs/investimentos.html'
       - 'docs/liquidez.html'
+      - 'docs/risco.html'
+      - 'tests/test_browser_risk.cjs'
       - 'tests/test_browser_cashflow.cjs'
       - 'tests/test_browser_investment.cjs'
       - 'tests/test_browser_livestock.cjs'
@@ -41,3 +45,4 @@ jobs:
 
       - run: node tests/test_browser_investment.cjs
       - run: node tests/test_browser_cashflow.cjs
+      - run: node tests/test_browser_risk.cjs
