@@ -20,6 +20,8 @@ def equal(x,y):
 fields=("receipts","operating_costs","taxes_withdrawals","capital_spending","debt_service","financing_inflows")
 for a,b in zip(data["r"],r.periods):
     assert a["start"]==b.start
+    assert D(a["knownFuture"])/100==b.known_future_debt_service
+    assert tuple(a["unknownFuture"])==b.unknown_future_debt_components
     for mode in ("base","stress"):
         x,y=a[mode],getattr(b,mode)
         for k,field in (("opening","opening_cash"),("reserve","minimum_reserve"),("before","cash_before_debt"),

@@ -392,6 +392,15 @@ async function main() {
     await waitFor(()=>evalJS("!!document.getElementById('report-cards') && document.querySelectorAll('#report-cards .metric').length===4"),"project initial report");
     assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#components tr').length"),4);
+    assert.match(await evalJS("document.getElementById('future-summary').textContent"),/92\.000,00/);
+    assert.match(await evalJS("document.getElementById('future-summary').textContent"),/credito_2/);
+    await editField("#opening","999999");
+    assert.equal(await evalJS("document.getElementById('save-project').disabled"),true);
+    assert.equal(await evalJS("document.getElementById('component-code').disabled"),true);
+    assert.equal(await evalJS("document.getElementById('draft-warning').hidden"),false);
+    await evalJS("document.getElementById('discard-drafts').click();true");
+    assert.equal(await evalJS("document.getElementById('opening').value"),"100000.00");
+    assert.equal(await evalJS("document.getElementById('save-project').disabled"),false);
     // Import the crop file into its existing code and confirm replacement.
     await editField("#component-code","safra_1");
     const projectFile=async (selector,filename,button)=>{
@@ -415,6 +424,8 @@ async function main() {
     const projectPath=path.join(downloads,"agrofinbr-projeto.json");
     const savedProject=await waitFor(async()=>{try{return await fs.readFile(projectPath,"utf8");}catch(e){return null;}},"project JSON download");
     assert.equal(JSON.parse(savedProject)[2].length,1);
+    assert.equal(JSON.parse(savedProject)[0],"agrofinbr-project-v2");
+    assert.equal(JSON.parse(savedProject)[1][0][5].find(x=>x[0]==="credito_1")[3],"92000.00");
     const projectPython=spawnSync("python",["-m","agrofinbr","project-report",projectPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
     assert.equal(projectPython.status,0);
     assert.equal(Number(JSON.parse(projectPython.stdout).periods[0].base.closing_cash),614000);

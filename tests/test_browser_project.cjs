@@ -23,3 +23,19 @@ const duplicate=JSON.parse(JSON.stringify(p));const copy=JSON.parse(JSON.stringi
 assert.match(ctx.module.exports.componentWarnings(analyze(duplicate)[0].components)[0],/Fluxos idênticos/);
 const general=JSON.parse(JSON.stringify(p));general[1][0][5][0][1]="general";
 assert.match(ctx.module.exports.componentWarnings(analyze(general)[0].components)[0],/Orçamento geral/);
+
+const {upgrade,formatMicro}=ctx.module.exports;
+assert.equal(r[0].knownFuture,9200000n);
+assert.deepEqual(Array.from(r[0].unknownFuture),["credito_2"]);
+const legacy=JSON.parse(JSON.stringify(p));legacy[0]="agrofinbr-project-v1";for(const period of legacy[1])for(const part of period[5])part.pop();
+assert.equal(analyze(legacy)[0].knownFuture,0n);
+assert.deepEqual(Array.from(analyze(upgrade(legacy))[0].unknownFuture),["credito_1","credito_2"]);
+const tails=JSON.parse(JSON.stringify(p));tails[1][0][5][3][3]="0.00";
+assert.equal(analyze(tails)[0].unknownFuture.length,0);
+assert.equal(analyze(tails)[0].base.closing,r[0].base.closing);
+for(const bad of ["1.00\n","1.00\r","-1.00","1000000000001.00",null,false]){
+ const test=JSON.parse(JSON.stringify(p));test[1][0][5][1][3]=bad;assert.throws(()=>analyze(test));
+}
+assert.equal(formatMicro(132999999999998680000n),"R$ 132.999.999.999.998,68");
+assert.equal(formatMicro(-5000n),"-R$ 0,01");
+assert.equal(formatMicro(-4999n),"R$ 0,00");
