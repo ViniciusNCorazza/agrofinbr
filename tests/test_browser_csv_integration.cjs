@@ -501,9 +501,51 @@ async function main() {
     await evalJS("document.getElementById('product').dispatchEvent(new Event('change',{bubbles:true}));true");
     assert.equal(await evalJS("document.getElementById('value-section').hidden"),true);
     console.log("Chromium regional value comparison: selected source, units and stale-result invalidation passed.");
+    // Continuity: interact with real controls and ensure stale results cannot print.
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/continuidade.html")).href});
+    await waitFor(()=>evalJS("document.querySelectorAll('#succ-metrics .metric').length===6 && document.querySelectorAll('#port-metrics .metric').length===9"),"continuity initialization");
+    assert.match(await evalJS("document.getElementById('succ-metrics').textContent"),/445\.000,00/);
+    await editField("#liquid","200000,00");
+    assert.equal(await evalJS("document.getElementById('succ-metrics').textContent"),"");
+    assert.equal(await evalJS("document.getElementById('succ-print').disabled"),true);
+    await evalJS("document.getElementById('succ-form').requestSubmit();true");
+    // Equity rises 100,000, cash settlement rises 50,000, available cash rises 100,000.
+    assert.match(await evalJS("document.getElementById('succ-metrics').textContent"),/395\.000,00/);
+    await editField("#due","300000");
+    await evalJS("document.getElementById('succ-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('succ-status').textContent"),/passivo total/);
+    assert.equal(await evalJS("document.getElementById('succ-print').disabled"),true);
+    await editField("#due","100000");
+    await evalJS("document.getElementById('add-share').click();true");
+    assert.equal(await evalJS("document.getElementById('shares').children.length"),3);
+    await evalJS("document.getElementById('remove-share').click();document.getElementById('succ-form').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#succ-table tbody tr').length"),2);
+    await evalJS("document.getElementById('add-activity').click();true");
+    assert.equal(await evalJS("document.getElementById('activities').children.length"),3);
+    assert.equal(await evalJS("document.getElementById('port-print').disabled"),true);
+    await evalJS("document.getElementById('port-form').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#port-table tbody tr').length"),3);
+    await evalJS("document.getElementById('remove-activity').click();true");
+    await editField("#samples","99");
+    await evalJS("document.getElementById('port-form').requestSubmit();true");
+    assert.equal(await evalJS("document.getElementById('port-print').disabled"),true);
+    await editField("#samples","1000");
+    await evalJS("document.getElementById('port-form').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#port-table tbody tr').length"),2);
+    // Verify the selected print section includes premises and results, and can produce a PDF.
+    await cdp.send("Emulation.setEmulatedMedia",{media:"print"});
+    await evalJS("document.body.dataset.print='succ';true");
+    assert.equal(await evalJS("getComputedStyle(document.getElementById('portfolio')).display"),"none");
+    assert.notEqual(await evalJS("getComputedStyle(document.getElementById('patrimony')).display"),"none");
+    assert.notEqual(await evalJS("getComputedStyle(document.getElementById('succ-metrics')).display"),"none");
+    const continuityPrinted=await cdp.send("Page.printToPDF",{printBackground:false});
+    assert.ok(continuityPrinted.data.startsWith("JVBERi0"),"continuity printable report is not PDF");
+    await evalJS("delete document.body.dataset.print;true");
+    await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
+    console.log("Chromium continuity and portfolio: comma-decimal input, invalidation, limits, activity editing, reconciliation and print passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){
