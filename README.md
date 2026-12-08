@@ -1,0 +1,86 @@
+# AgroFinBR
+
+**Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
+
+Biblioteca experimental (v0.1.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+
+[English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
+
+## Instalação
+
+Requer Python 3.10 ou superior. Na pasta do repositório:
+
+```bash
+python -m pip install .
+```
+
+## Exemplo: orçamento de uma atividade agrícola
+
+```python
+from agrofinbr import farm_budget, loan_payment, productivity
+
+# Exemplo hipotético: 1.000 sacas, preço e custo variável por saca.
+b = farm_budget(quantity=1000, price=120, variable_cost_per_unit=75, fixed_cost=20000)
+print(b.revenue)            # 120000
+print(b.operating_result)   # 25000
+print(b.break_even_price)   # 95
+print(round(b.margin_pct, 2)) # 20.83
+print(round(loan_payment(10000, 1, 12), 2)) # 888.49
+print(productivity(60000, 10)) # 6000 kg/ha
+```
+
+O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
+
+## Banco Central (SGS)
+
+```python
+from agrofinbr import sgs, compound_return
+
+ipca = sgs('ipca', '2024-01-01', '2024-12-31')
+# Confirme que a série contém todos os meses antes de acumular.
+assert len(ipca) == 12
+print(compound_return(x.value for x in ipca))
+```
+
+Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BRL por USD). Outros códigos SGS positivos também são aceitos; sua unidade será `None` se não estiver no catálogo interno. Datas são inclusivas e as consultas são divididas em janelas de até dez anos-calendário. Ausências não são preenchidas automaticamente. Valores são `Decimal`.
+
+## IBGE (SIDRA)
+
+```python
+from agrofinbr import sidra
+
+# PAM, lavouras temporárias, Brasil, ano de referência 2024.
+rows = sidra('t/1612/n1/all/v/all/p/2024/c81/all')
+for row in rows[:5]:
+    print(row.fields, row.value, row.unit)
+```
+
+A consulta aceita caminhos da API SIDRA, preserva dimensões, rótulos, unidades e o valor bruto. Marcadores não numéricos permanecem como `None`, inclusive sinais convencionais de ausência, sigilo ou zero não numérico. Consulte os metadados antes de selecionar, somar ou comparar dados: produtos diferentes podem ter unidades diferentes. Não há conversão automática de tonelada, kg ou saca.
+
+## Terminal
+
+```bash
+agrofinbr budget 1000 120 75 20000
+agrofinbr loan 10000 1 12
+agrofinbr sgs selic_meta 2024-01-01 2024-01-31
+agrofinbr sidra t/1612/n1/all/v/all/p/2024/c81/all
+```
+
+JSON é emitido na saída padrão; números decimais e datas são strings para evitar perda de precisão. Erros são enviados à saída de erro com código de retorno não zero.
+
+## Fontes e licenças dos dados
+
+- [Banco Central: Portal de Dados Abertos](https://dadosabertos.bcb.gov.br/) e [SGS](https://www3.bcb.gov.br/sgspub/). A série de meta Selic e outras séries do catálogo têm licenças próprias, como ODbL. Verifique a ficha de cada série.
+- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM, tabela 1612](https://sidra.ibge.gov.br/tabela/1612).
+
+A licença MIT se aplica ao código desta biblioteca, não altera os termos e direitos das fontes consultadas. Cite a instituição, tabela/série, data da consulta e ano de referência ao reutilizar dados. As fontes podem revisar valores, mudar códigos ou ficar temporariamente indisponíveis.
+
+## Desenvolvimento e estado atual
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python examples/farm_scenario.py
+```
+
+Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A primeira versão não inclui cache, gráficos, previsão, dados de crédito rural ou séries de preços de commodities. A integração em rede deve ser validada antes de uso em produção. Sugestões e contribuições são bem-vindas.

@@ -1,0 +1,35 @@
+# AgroFinBR
+
+Experimental Python library for Brazilian public economic and agricultural data and reproducible farm-finance calculations. Python 3.10+, no runtime dependencies or API keys. [Portuguese documentation](README.md).
+
+## Quick start
+
+```bash
+python -m pip install .
+```
+
+```python
+from agrofinbr import sgs, sidra, farm_budget, loan_payment
+
+# Hypothetical scenario with consistent quantity and currency units.
+b = farm_budget(1000, 120, 75, 20000)
+print(b.operating_result)  # 25000
+print(b.break_even_price)  # 95
+print(round(loan_payment(10000, 1, 12), 2))  # 888.49
+
+rates = sgs('selic_meta', '2024-01-01', '2024-01-31')
+rows = sidra('t/1612/n1/all/v/all/p/2024/c81/all')
+```
+
+The SGS client supports series identifiers, inclusive date ranges and bounded queries. The SIDRA client preserves raw values, dimensions and source units; missing markers are not silently interpreted as zero. Confirm all units and source metadata before comparing data. The budget and fixed-payment loan calculations are illustrative and exclude unentered costs and loan fees. The software is not investment advice.
+
+Source references: [BCB](https://dadosabertos.bcb.gov.br/), [IBGE SIDRA](https://sidra.ibge.gov.br/), [PAM table 1612](https://sidra.ibge.gov.br/tabela/1612). MIT applies to software only; source data retains its own terms. Cite original sources when using data.
+
+## Development
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+```
+
+The v0.1.0 release is experimental; unit tests mock API responses. Live connectivity must be validated independently. See the Portuguese README for full examples and limitations.
