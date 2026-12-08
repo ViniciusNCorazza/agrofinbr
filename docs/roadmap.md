@@ -68,3 +68,5 @@ A 0.13.0 prioriza tarefas reais do usuário: [revisão heurística](usability.md
 Novos modelos de decisão e cronogramas datados: [metodologia](decision.md), [projeto](project.md). Validação técnica externa, dados comparáveis de custos e formulação nutricional por profissionais permanecem abertas.
 
 A 0.16.0 acrescenta a interface de decisão e a comparação direta de razões econômicas com o painel IBGE. [Roteiro de revisão independente](review-protocol.md); não houve ainda revisão profissional externa.
+
+A versão 0.16.0 em desenvolvimento amplia [decisões integradas](integrated-differentials.md): risco conjunto com choques comuns explícitos, liquidez de sucessão patrimonial hipotética e relatório HTML estático exportável. As verificações matemáticas não equivalem a revisão externa; permanecem pendentes calibração de riscos, análise jurídica, teste de impressão/acessibilidade e validação com usuários.

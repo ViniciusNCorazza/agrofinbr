@@ -31,6 +31,14 @@ referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
 [Formato e comandos](docs/project.md). A consulta opcional `agrobr-fetch-conab` usa agrobr instalado separadamente, apenas quando invocada.
 
+## Risco conjunto e continuidade patrimonial
+
+Simule resultados de atividades simultâneas sob choques comuns explicitamente
+definidos e analise o caixa necessário para uma divisão econômica hipotética
+do patrimônio rural. O relatório de projetos também pode ser exportado em HTML
+local e imprimível. [Métodos e exemplos](docs/integrated-differentials.md).
+Sem inferir direitos hereditários, impostos, correlação calibrada ou aprovação de crédito.
+
 ## Integração local: safra, crédito e caixa
 
 Transforme recebimentos e pagamentos explicitamente datados em CSV de

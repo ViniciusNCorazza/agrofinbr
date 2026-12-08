@@ -2,6 +2,11 @@
 
 ## 0.16.0 (development)
 
+- Add multi-activity operating-result risk with explicit shared ranks, common costs deducted once, reproducibility and analytic reference cases.
+- Add illustrative patrimonial settlement liquidity, exact-cent allocations and explicit debt, expense and reserve assumptions.
+- Add static local printable project HTML export and optional risk/continuity sections in the Python API, with escaping and reference tests.
+- Add a manually certified three-resource optimization reference; external professional validation remains outstanding.
+
 - Add local decision calculator interface and dated debt preview/confirmation workflow with cross-language and Chromium tests.
 - Compare farm production value ratios directly to the selected IBGE reference, preserving source, year, unit and missing values.
 - Document reproducible independent review tasks and remaining validation limits.

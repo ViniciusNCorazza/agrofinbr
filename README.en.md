@@ -148,3 +148,10 @@ The library is experimental; unit tests mock API responses. A separate public-da
 Version 0.15.0 was published to PyPI on 2026-12-08. Version 0.16.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
 
 See [decision model methodology](docs/decision.md) for illustrative insurance, terminal price protection, user-provided feed budgets and comparable benchmarks; dated debt schedules are described in [project integration](docs/project.md).
+
+## Integrated farm decision models (development)
+
+Joint operating-result risk with explicit common-shock weights, illustrative
+patrimonial settlement liquidity, and a local printable project report.
+See [methodology and examples](docs/integrated-differentials.md). These are
+not calibrated risk forecasts or legal inheritance calculations.
