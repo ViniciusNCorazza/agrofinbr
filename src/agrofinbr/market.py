@@ -51,10 +51,32 @@ CATALOG = {
     "algodao_caroco": "Algodão em caroço",
     "laranja_generica": "Laranja (destino não informado)",
     "ovos": "Ovos de galinha (unidade declarada pela fonte)",
+    "amendoim": "Amendoim em casca",
+    "cafe_beneficiado": "Café beneficiado pelo produtor (tipo não informado)",
+    "cafe_coco": "Café em coco (kg/renda, unidade da fonte)",
+    "aveia": "Aveia",
+    "centeio": "Centeio",
+    "batata_lisa": "Batata lisa",
+    "beterraba": "Beterraba",
+    "cebola": "Cebola",
+    "cenoura": "Cenoura",
+    "chuchu": "Chuchu",
+    "couve_flor": "Couve-flor",
+    "repolho": "Repolho",
+    "tomate": "Tomate",
+    "abacate": "Abacate",
+    "banana_nanica": "Banana nanica/caturra",
+    "erva_mate": "Erva-mate verde",
+    "fumo_estufa": "Fumo estufa",
+    "fumo_galpao": "Fumo galpão",
+    "casulo_primeira": "Casulo de primeira",
+    "ovo_grande": "Ovo grande (30 dúzias)",
+    "ovo_medio": "Ovo médio (30 dúzias)",
+    "vaca_em_pe": "Vaca em pé (unidade da fonte)",
     "outro": "Outro produto (série local)"
 }
 CEPEA_PRODUCTS = frozenset(["boi","bezerro","leite","milho","soja","soja_parana","cafe","cafe_robusta","algodao","arroz","trigo","acucar","acucar_refinado","etanol_hidratado","etanol_anidro","suino","frango_congelado","frango_resfriado","laranja_industria","laranja_in_natura"])
-UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb"])
+UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb","BRL/25kg","BRL/kg_renda","BRL/23kg","BRL/20kg","BRL/22kg","BRL/dz","BRL/28kg","BRL/30dz","BRL/50kg"])
 FREQUENCIES = frozenset(("daily", "weekly", "monthly", "annual", "irregular"))
 KINDS = frozenset(("producer", "physical_indicator", "wholesale", "retail", "local", "future_settlement"))
 SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "deral", "conab_painel", "local"))

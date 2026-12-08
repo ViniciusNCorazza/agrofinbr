@@ -618,6 +618,9 @@ async function main() {
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo"});
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
+    assert.equal(await evalJS("document.getElementById('crop-progress-link').hidden"),false);
+    assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,4%/);
+    assert.equal(await evalJS("document.getElementById('crop-progress-bar').value"),98.4);
     await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder"});
     await waitFor(()=>evalJS("document.getElementById('farm-count')?.textContent.includes('3 componente')"),"farm builder initialized");
     await evalJS("window.confirm=()=>true;document.getElementById('farm-build').click();true");
