@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget
 
 
 def main(argv=None):
@@ -28,6 +28,21 @@ def main(argv=None):
     for x in ("quantity", "price", "variable_cost_per_unit", "fixed_cost"):
         stress.add_argument(x)
     stress.add_argument("--html", action="store_true", help="Write a self-contained HTML report")
+    beef = sub.add_parser("feedlot", help="Single-cycle cattle finishing budget")
+    for x in ("heads_placed", "heads_sold", "days"):
+        beef.add_argument(x, type=int)
+    for x in ("initial_weight_kg", "daily_gain_kg", "carcass_yield_pct",
+              "purchase_price_per_head", "feed_cost_per_head_day",
+              "other_cost_per_head_day", "other_lot_cost", "sale_price_per_arroba"):
+        beef.add_argument(x)
+    beef.add_argument("--sale-deduction-pct", default="0")
+    beef.add_argument("--animal-days", type=int)
+    dairy = sub.add_parser("dairy", help="Milk production and period budget")
+    dairy.add_argument("days", type=int)
+    for x in ("average_lactating_cows", "liters_produced", "liters_sold",
+              "milk_price_per_liter", "feed_cost", "other_cost", "fixed_cost"):
+        dairy.add_argument(x)
+    dairy.add_argument("--other-revenue", default="0")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -48,6 +63,9 @@ def main(argv=None):
                 sys.stdout.write(scenario_html(rows))
                 return 0
             result = [asdict(row) for row in rows]
+        elif args.command in ("feedlot", "dairy"):
+            inputs = {k: v for k, v in vars(args).items() if k != "command"}
+            result = asdict(feedlot_budget(**inputs) if args.command == "feedlot" else dairy_budget(**inputs))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (development)
+
+- Add deterministic cattle finishing lot and dairy period budgets, with explicit units and assumptions.
+- Add livestock command-line reports, reproducible examples, methodology and unit tests.
+
 ## 0.3.0
 
 - Add deterministic farm-budget sensitivity analysis with custom scenarios.

@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.4.0 em preparação; versão estável mais recente no PyPI: 0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
 
@@ -36,6 +36,14 @@ print(productivity(60000, 10)) # 6000 kg/ha
 ```
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
+
+## Pecuária de corte e leite (0.4.0 em preparação)
+
+O código-fonte inclui orçamento de confinamento (ganho médio diário, rendimento de carcaça, arrobas vendidas, custos e preço de equilíbrio) e indicadores de produção leiteira (litros/vaca/dia, custo por litro comercializado, resultado e preço de equilíbrio). Os modelos usam entradas explícitas, sem preços de mercado presumidos.
+
+[Metodologia, exemplos e limitações](docs/livestock.md) · [Exemplo executável](examples/livestock_budgets.py).
+
+Estas funções exigem a instalação a partir do código-fonte enquanto a 0.4.0 não estiver publicada no PyPI.
 
 ## Calculadora interativa no navegador
 

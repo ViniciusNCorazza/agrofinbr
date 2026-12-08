@@ -1,0 +1,60 @@
+# Pecuária de corte e leite — indicadores e orçamento
+
+Disponível no código-fonte da versão 0.4.0 em preparação. Os valores dos exemplos são **hipotéticos**, não cotações, metas de desempenho ou recomendações nutricionais. A API trabalha com Decimal e não exige internet.
+
+## Corte: terminação de um lote
+
+```python
+from agrofinbr import feedlot_budget
+
+b = feedlot_budget(
+    heads_placed=100, heads_sold=99, days=100,
+    initial_weight_kg=360, daily_gain_kg="1.5", carcass_yield_pct=55,
+    purchase_price_per_head=3000, feed_cost_per_head_day=12,
+    other_cost_per_head_day=2, other_lot_cost=10000,
+    sale_price_per_arroba=280, sale_deduction_pct=1,
+    animal_days=9950,
+)
+print(b.operating_result)  # 63880.36
+print(b.arrobas_sold)      # 1851.3
+```
+
+- Peso vivo final estimado = peso inicial + GMD × dias.
+- Peso de carcaça por animal vendido = peso vivo final × rendimento de carcaça (% / 100).
+- Arrobas vendidas = peso de carcaça × cabeças vendidas / 15 kg. Não confundir com arrobas de ganho em peso vivo.
+- Custos = aquisição de todas as cabeças + custos diários × animal-dias + demais custos do lote.
+- Receita líquida = arrobas vendidas × preço bruto × (1 − deduções percentuais / 100).
+- Resultado = receita líquida − custos informados.
+- Preço bruto de equilíbrio = custos / [arrobas vendidas × (1 − deduções percentuais / 100)], quando definido.
+
+A diferença entre animais alojados e vendidos é tratada como perda sem receita residual; não é necessariamente uma taxa de mortalidade observada. O modelo assume vendas ao final do mesmo ciclo e desempenho médio dos animais vendidos. Os animal-dias representam a soma dos dias de permanência de todos os animais; se omitidos, a estimativa conservadora cobra o ciclo inteiro de todos os animais alojados. Informe custos adicionais como transporte, juros ou depreciação quando pertinentes, sem dupla contagem. A dedução de venda é um percentual informado pelo usuário, não uma alíquota legal calculada automaticamente. O custo por arroba vendida inclui aquisição e demais custos informados; não representa custo da arroba incremental produzida.
+
+## Leite: orçamento de um período
+
+```python
+from agrofinbr import dairy_budget
+
+m = dairy_budget(
+    days=30, average_lactating_cows=50,
+    liters_produced=30000, liters_sold=29000, milk_price_per_liter="2.50",
+    feed_cost=30000, other_cost=12000, fixed_cost=15000, other_revenue=2000,
+)
+print(m.liters_produced_per_cow_day)  # 20
+print(m.operating_result)            # 17500.00
+```
+
+A produtividade divide litros produzidos pela média de vacas em lactação × dias. Receitas e custos são totais do período. O custo por litro vendido usa litros comercializados, não produzidos. A receita de outras atividades deve ser atribuível à atividade leiteira no mesmo período. O preço de equilíbrio do leite é o custo não coberto por outras receitas, dividido pelos litros vendidos, limitado inferiormente a zero. O modelo supõe ausência de variação de estoque de leite ou compras de leite de terceiros. Denominadores nulos retornam None (null em JSON).
+
+## Terminal
+
+```bash
+agrofinbr feedlot 100 99 100 360 1.5 55 3000 12 2 10000 280 --sale-deduction-pct 1 --animal-days 9950
+agrofinbr dairy 30 50 30000 29000 2.50 30000 12000 15000 --other-revenue 2000
+```
+
+## Referências conceituais
+
+- [Embrapa — Impacto da alimentação de bovinos de corte terminados em confinamento: variáveis médias e marginais](https://www.embrapa.br/busca-de-publicacoes/-/publicacao/1137333/impacto-da-alimentacao-de-bovinos-de-corte-terminados-em-confinamento-variaveis-medias-e-marginais) (2021).
+- [Embrapa — Indicadores de desempenho da propriedade leiteira](https://www.atermaisdigital.cnptia.embrapa.br/web/bovino-de-leite/indicadores-de-desempenho).
+
+Essas referências orientam a seleção de indicadores; a biblioteca implementa um modelo simplificado próprio, não uma metodologia oficial da Embrapa. O resultado considera apenas custos e receitas informados. Não equivale necessariamente a lucro líquido, não é previsão de desempenho biológico nem recomendação financeira. Valide premissas com profissionais e registros da atividade.

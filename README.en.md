@@ -49,6 +49,10 @@ agrofinbr stress 1000 120 75 20000 --html > scenarios.html
 
 The portable HTML report compares five illustrative farm scenarios using a common zero-centered operating-result chart and a table of assumptions. The report requires no internet connection. Custom shocks are available through the Python API; see [scenario documentation](docs/scenarios.md).
 
+## Livestock economics (0.4.0 development version)
+
+The source tree includes deterministic cattle finishing and dairy-period budgets. The feedlot model distinguishes live weight from carcass weight, includes actual animal-days and acquisition costs, and computes gross break-even selling price. The dairy model distinguishes produced and marketed milk and computes liters per lactating cow per day and costs per marketed liter. See [methodology and example](docs/livestock.md). Install from source for these new functions until 0.4.0 is published to PyPI.
+
 ## Development
 
 ```bash
