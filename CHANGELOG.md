@@ -2,6 +2,8 @@
 
 ## 0.16.0 (development)
 
+- Add normalized market CSV, DERAL local workbook conversion, explicit SIDRA IPCA acquisition, exact B3 ticker/unit checks, same-day maturity comparison, local incremental imports, seasonality, real-price display and long-history pagination. No automated B3 public-hub collection or bulk market redistribution.
+
 - Add dated market dashboard with source/unit/market/frequency separation, historical observations, range statistics, missing/stale labels and product-specific cycle notes; explicit optional local noncommercial CEPEA acquisition and parity tests. No live public feed or automatic cycle forecast.
 
 - Add BRL BGI/CCM hedge sizing from conservative open exposure, seller/buyer alternatives, terminal future and purchased option scenarios, price/result curves, conditional premium limits, basis, overhedge and cash stress checks; educational guides and browser parity tests.

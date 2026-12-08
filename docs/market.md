@@ -101,3 +101,27 @@ publicações de abates por categoria, rebanho, captação de leite, progresso
 regional, estoques e exportações. Sem classificação automática do ciclo até
 haver metodologia documentada e evidência suficiente. Sem recomendação de
 investimento ou uso de preços não confirmados em calculadoras.
+
+
+## Histórico ampliado e mercado futuro (em desenvolvimento)
+
+Conab é a referência física prioritária (consulta desde 2014, janela de quatro semanas por consulta, reprodução atribuída e não comercial). Não há API de coleta em massa verificada; não contornamos o limite da consulta. DERAL complementa a análise paranaense: seis abas de soja, milho, feijão preto/de cor e arroz irrigado/sequeiro do arquivo oficial de médias mensais 1995–2025. Baixe a planilha em https://www.agricultura.pr.gov.br/deral/precos e converta localmente:
+
+    python -m pip install xlrd==2.0.2
+    agrofinbr market-import-deral arquivo.xls > precos.json
+
+A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não presume que todo produto tem 31 anos. Não redistribuímos o arquivo original. A data de uma média mensal DERAL é o fim do mês. Preço zero/ausente não é observado. Dados de terceiros não integram licença MIT.
+
+Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 80 séries e 10 mil observações no conjunto carregado; divida por atividade.
+
+### B3
+
+Ajustes diários por ticker e vencimento: BGI (BRL/@), CCM (BRL/sc60kg), SJC (USD/sc60kg), SOY (USD/t), ICF (USD/sc60kg), CNL (BRL/sc60kg), ETH (BRL/m3). Use o código exato, por exemplo BGIF27, nunca um futuro contínuo sem metodologia. A curva mostra somente ajustes da mesma data; famílias, moedas e unidades distintas são identificadas separadamente. Não é previsão, preço à vista ou preço executável. B3 informa que o hub público veda coleta automatizada. Consulte https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/boletins-diarios/pesquisa-por-pregao/ e https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/ para acesso autorizado. Não há robô de coleta ou feed ao vivo; importação exige que o usuário possa usar os dados.
+
+### Histórico, inflação e sazonalidade
+
+Filtros de 10 e 20 anos apenas recortam observações reais; tabelas paginadas em 100 pontos. Linhas ligam observações próximas segundo frequência, sem completar lacunas. Para corrigir poder de compra, obtenha índices mensais da tabela SIDRA 1737, variável 2266:
+
+    agrofinbr market-ipca > ipca.json
+
+Importe JSON em Mercado. Preço real = preço nominal × índice do mês de referência / índice do mês da observação. Mês de referência: último índice importado. Somente BRL, após julho de 1994; meses sem índice omitidos. Valor em destaque continua nominal. Não extrapola IPCA. Sazonalidade: média de cada mês dividida pela média simples dos 12 meses daquele ano ×100, depois média entre anos igualmente ponderados. Exclui anos sem 12 meses observados; meses podem ter amostras incompletas. Não é previsão nem comprova ciclo. Fonte: https://sidra.ibge.gov.br/tabela/1737. A aquisição real do IPCA e a conversão DERAL devem ser verificadas na CI.

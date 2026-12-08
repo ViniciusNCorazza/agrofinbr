@@ -10,3 +10,20 @@ assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update
 assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 const keys=["product","market","unit","kind","frequency","source","observations","first_date","latest_date","latest","previous","change_pct","minimum","maximum","mean","age_days"];
 console.log("Market parity: "+JSON.stringify([SNAPSHOT,data.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
+
+const {parseCSV,mergeSeries,seasonality,parseIPCA,futuresCurve}=ctx.module.exports;
+const header="product;market;unit;kind;frequency;source;date;price\n",row="boi;BGIF27;BRL/@;future_settlement;daily;b3;2026-12-04;320,25\n";
+const f1=parseCSV(header+row,"2026-12-08");
+const f2=parseCSV(header+row.replace("BGIF27","BGIG27").replace("320,25","325"),"2026-12-08");
+const merged=mergeSeries(f1,f2,"2026-12-08");
+assert.equal(futuresCurve(merged,"boi","2026-12-04").length,2);
+assert.equal(futuresCurve(merged,"boi","2026-12-04")[0].expiry,"2027-01");
+assert.equal(futuresCurve(merged,"boi","2026-12-03").length,0);
+assert.throws(()=>parseCSV(header+row.replace("BRL/@","USD/t"),"2026-12-08"));
+assert.throws(()=>mergeSeries(f1,parseCSV(header+row.replace("320,25","321"),"2026-12-08"),"2026-12-08"));
+const pts=[2020,2021].flatMap(y=>Array.from({length:12},(_,i)=>({date:y+"-"+String(i+1).padStart(2,"0")+"-01",value:(i+1)*(y===2020?1:3)})));
+assert.equal(seasonality(pts)[0].years,2);
+assert.ok(Math.abs(seasonality(pts)[0].index-100/6.5)<1e-10);
+assert.equal(parseIPCA('["agrofinbr-ipca-v1",[["2026-10","7000"]]]',"2026-12-08").size,1);
+assert.throws(()=>parseIPCA('["agrofinbr-ipca-v1",[["2026-12","7000"]]]',"2026-12-08"));
+console.log("History: B3 maturity separation, CSV import, merge conflicts, seasonal index and IPCA validation passed.");

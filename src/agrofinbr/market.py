@@ -48,10 +48,10 @@ CATALOG = {
     "outro": "Outro produto (série local)"
 }
 CEPEA_PRODUCTS = frozenset(["boi","bezerro","leite","milho","soja","soja_parana","cafe","cafe_robusta","algodao","arroz","trigo","acucar","acucar_refinado","etanol_hidratado","etanol_anidro","suino","frango_congelado","frango_resfriado","laranja_industria","laranja_in_natura"])
-UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","USD/sc60kg","USD/t","USD/lb"])
+UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb"])
 FREQUENCIES = frozenset(("daily", "weekly", "monthly", "annual", "irregular"))
 KINDS = frozenset(("producer", "physical_indicator", "wholesale", "retail", "local", "future_settlement"))
-SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "local"))
+SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "deral", "local"))
 D = Decimal
 
 
@@ -150,6 +150,9 @@ def summarize_market(data, *, as_of=None):
                 raise ValueError("Future or duplicate observation date.")
             dates.add(d)
             values.append((d,_price(v)))
+        if source == "b3":
+            from .market_history import validate_b3_row
+            validate_b3_row(product,market,unit,kind,freq,source,points)
         values.sort()
         prices=[v for _,v in values]
         last=prices[-1]
