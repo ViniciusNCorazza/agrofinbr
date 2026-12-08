@@ -13,8 +13,8 @@ from .project import _local_text
 
 SCHEMA = "agrofinbr-market-v1"
 MAX_BYTES = 2 * 1024 * 1024
-MAX_SERIES = 80
-MAX_POINTS = 10000
+MAX_SERIES = 400
+MAX_POINTS = 30000
 CATALOG = {
     "boi": "Boi gordo",
     "bezerro": "Bezerro",
@@ -45,13 +45,19 @@ CATALOG = {
     "laranja_in_natura": "Laranja in natura",
     "farelo_soja": "Farelo de soja",
     "diesel": "Diesel",
+    "frango_vivo": "Frango vivo",
+    "feijao_generico": "Feijão (tipo não informado)",
+    "algodao_pluma": "Algodão em pluma",
+    "algodao_caroco": "Algodão em caroço",
+    "laranja_generica": "Laranja (destino não informado)",
+    "ovos": "Ovos de galinha (unidade declarada pela fonte)",
     "outro": "Outro produto (série local)"
 }
 CEPEA_PRODUCTS = frozenset(["boi","bezerro","leite","milho","soja","soja_parana","cafe","cafe_robusta","algodao","arroz","trigo","acucar","acucar_refinado","etanol_hidratado","etanol_anidro","suino","frango_congelado","frango_resfriado","laranja_industria","laranja_in_natura"])
 UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb"])
 FREQUENCIES = frozenset(("daily", "weekly", "monthly", "annual", "irregular"))
 KINDS = frozenset(("producer", "physical_indicator", "wholesale", "retail", "local", "future_settlement"))
-SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "deral", "local"))
+SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "deral", "conab_painel", "local"))
 D = Decimal
 
 
@@ -140,7 +146,7 @@ def summarize_market(data, *, as_of=None):
         seen.add(key)
         total+=len(_arr(points))
         if not points or total>MAX_POINTS:
-            raise ValueError("Use 1 to 10000 observations in total.")
+            raise ValueError("Use 1 to 30000 observations in total.")
         values=[]
         dates=set()
         for p in points:

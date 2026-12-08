@@ -5,6 +5,7 @@ to both the original source and the panel. CONAB prohibits sale of its data.
 This inspection does not use the CONAB interactive query or the B3 hub.
 All downloaded files are transient. No credentials or private data.
 """
+import argparse
 import csv
 import hashlib
 import io
@@ -41,22 +42,67 @@ def get(url, limit=2*1024*1024):
     return raw
 
 
+HEADERS={
+ "boi":("R$/arroba 15 kg","BRL/15kg"),"milho":("R$/saca 60 kg","BRL/sc60kg"),
+ "soja":("R$/saca 60 kg","BRL/sc60kg"),"leite":("R$/litro","BRL/L"),
+ "arroz":("R$/saca 50 kg","BRL/sc50kg"),"trigo":("R$/saca 60 kg","BRL/sc60kg"),
+ "mandioca":("R$/kg","BRL/kg"),"cana":("R$/kg","BRL/kg"),
+ "sorgo":("R$/saca 60 kg","BRL/sc60kg"),"suino":("R$/kg vivo","BRL/kg"),
+ "frango_vivo":("R$/kg vivo","BRL/kg"),"feijao_generico":("R$/saca 60 kg","BRL/sc60kg"),
+ "algodao_pluma":("R$/arroba 15 kg","BRL/15kg"),"algodao_caroco":("R$/arroba 15 kg","BRL/15kg"),
+ "laranja_generica":("R$/kg","BRL/kg"),"ovos":("R$/kg","BRL/kg")}
+UFS=set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split())
+
+def normalize_csv(product,raw,*,as_of=None):
+    from collections import defaultdict
+    from datetime import date
+    from agrofinbr import summarize_market
+    from agrofinbr.market import _price
+    header,unit=HEADERS[product]
+    rows=list(csv.reader(io.StringIO(raw.decode("utf-8-sig")),delimiter=";"))
+    if not 1<len(rows)<=30000 or rows[0]!=["uf","semana",header]:
+        raise ValueError("Unexpected price CSV header.")
+    groups=defaultdict(dict)
+    for row in rows[1:]:
+        if len(row)!=3:raise ValueError("Invalid CSV row.")
+        uf,day,v=row
+        if uf not in UFS or date.fromisoformat(day).weekday()!=0 or day in groups[uf]:
+            raise ValueError("Invalid state, week start or duplicate.")
+        v=v.replace(",",".");_price(v);groups[uf][day]=v
+    data=["agrofinbr-market-v1",[[product,uf,unit,"producer","weekly","conab_painel",[[d,v] for d,v in sorted(points.items())]] for uf,points in sorted(groups.items())]]
+    reports=summarize_market(data,as_of=as_of)
+    assert sum(s.observations for s in reports)==len(rows)-1
+    return data
+
+def crosscheck(data):
+    from pathlib import Path
+    from datetime import date,timedelta
+    from decimal import Decimal
+    from statistics import median
+    page=(Path(__file__).resolve().parents[1]/"docs/mercado.html").read_text(encoding="utf-8")
+    old=json.JSONDecoder().raw_decode(page.split("const SNAPSHOT=",1)[1])[0]
+    lookup={(r[0],r[1],r[2]):{d:Decimal(v) for d,v in r[6]} for r in old[1] if r[5]=="conab_siagro"}
+    deviations=[]
+    for r in data[1]:
+        matches=lookup.get(tuple(r[:3]),{})
+        for day,v in r[6]:
+            end=(date.fromisoformat(day)+timedelta(days=4)).isoformat()
+            if end in matches:deviations.append(abs(Decimal(v)/matches[end]-1)*100)
+    return {"overlaps":len(deviations),"median_abs_pct":float(median(deviations)) if deviations else None,"max_abs_pct":float(max(deviations)) if deviations else None}
+
 def main():
-    for product,name in FILES.items():
-        try:
-            raw=get(BASE+name)
-            rows=list(csv.reader(io.StringIO(raw.decode("utf-8-sig")),delimiter=";"))
-            if not rows or len(rows)>100000:
-                raise ValueError("Unexpected CSV dimensions.")
-            print("CSV_LAYOUT",json.dumps([product,name,len(rows)-1,rows[0],rows[1:4],rows[-3:],hashlib.sha256(raw).hexdigest()],ensure_ascii=False),flush=True)
-        except (OSError,ValueError,UnicodeError) as exc:
-            print("CSV_UNAVAILABLE",product,str(exc)[:160],flush=True)
-    raw=get(SIDRA)
-    rows=json.loads(raw)
-    if not isinstance(rows,list) or len(rows)<2:
-        raise ValueError("Unexpected SIDRA rows.")
-    print("SIDRA_LAYOUT",json.dumps([len(rows)-1,rows[0],rows[1:7],rows[-6:]],ensure_ascii=False),flush=True)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--group",choices=("a","b","c","d","cycle"),required=True)
+    args=p.parse_args();groups={"a":list(FILES)[:4],"b":list(FILES)[4:8],"c":list(FILES)[8:12],"d":list(FILES)[12:],"cycle":[]}
+    for product in groups[args.group]:
+        name=FILES[product];raw=get(BASE+name);data=normalize_csv(product,raw)
+        meta=[product,BASE+name,hashlib.sha256(raw).hexdigest(),sum(len(r[6]) for r in data[1]),crosscheck(data)]
+        print("CSV_REVIEW="+json.dumps(meta,separators=(",",":")),flush=True)
+        if product!="ovos":print("CSV_CANDIDATE="+json.dumps([meta,data],separators=(",",":")),flush=True)
+        else:print("CSV_QUARANTINE ovos: verify kg vs unit independently.",flush=True)
+    if args.group=="cycle":
+        from agrofinbr.market_intelligence import normalize_slaughter,slaughter_indicators
+        raw=get(SIDRA);data=normalize_slaughter(json.loads(raw));results=slaughter_indicators(data)
+        print("SIDRA_REVIEW",len(results),results[0].quarter,results[-1].quarter,results[-1],flush=True)
+        print("SIDRA_CANDIDATE="+json.dumps([SIDRA,hashlib.sha256(raw).hexdigest(),data],separators=(",",":")),flush=True)
 
-
-if __name__=="__main__":
-    main()
+if __name__=="__main__":main()
