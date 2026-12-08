@@ -29,3 +29,5 @@ O painel agrofinanceiro permite selecionar um JSON regional local. O arquivo é 
 A consolidação e o diagnóstico financeiro (0.11.0) aceitam JSON local de até 128 KiB com campos fixos. As rotinas não enviam dados à rede, rejeitam chaves duplicadas e não repetem o caminho do arquivo nas mensagens de leitura. Use códigos genéricos e mantenha relatórios de propriedades reais privados.
 
 O otimizador de recursos (0.12.0) lê JSON local de até 128 KiB, com campos fixos e códigos genéricos. As comparações de uso da terra e otimização não consultam serviços externos nem enviam premissas.
+
+O orçamento de safra (0.13.0) calcula premissas por hectare localmente. Não estima preços por geolocalização nem envia valores de produção e custos.

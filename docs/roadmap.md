@@ -62,3 +62,5 @@ A interface de máquinas inclui avisos de capacidade, cruzamento de custos e det
 A 0.12.0 inicia [otimização de recursos e uso econômico da terra](planning.md), com simplex racional e certificado, até oito atividades e recursos, sem variáveis inteiras, rotação, risco conjunto ou previsão de preços. O comparador de pagamentos não classifica contratos segundo a legislação brasileira.
 
 A interface de planejamento usa um método geométrico exato independente do simplex para dois cultivos e três recursos, além de comparação de dois cenários de remuneração da terra. Próximos pontos de qualidade: confrontar instâncias maiores com solucionador externo independente, validar unidades e premissas com usuários e revisar acessibilidade em outros navegadores.
+
+A 0.13.0 prioriza tarefas reais do usuário: [revisão heurística](usability.md) e [orçamento de safra](crop-season.md). Não equivale a teste com produtores. Priorizar compreensão e integração dos módulos antes de novos modelos.

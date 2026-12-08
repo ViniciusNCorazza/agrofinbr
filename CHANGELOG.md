@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.12.0 (development)
+## 0.13.0 (development)
+
+- Add practical crop-season budgets per hectare and marketed unit, layered economic costs, break-even thresholds and fixed-hectare cost stress analysis.
+- Document task-oriented usability review and outstanding user validation.
+
+
+## 0.12.0 (published 2026-12-08)
 
 - Add exact continuous farm resource allocation for bounded small linear programs, primal/dual certificates and explicit minimum-plan shortfalls.
 - Add economic land-use payment comparison, target residual and break-even yields.

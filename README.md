@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.12.0 em desenvolvimento; última versão publicada no PyPI: 0.11.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.13.0 em desenvolvimento; última versão publicada no PyPI: 0.12.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.11.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.11.0/):
+Requer Python 3.10 ou superior. A versão 0.12.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.12.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -19,6 +19,13 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 ```bash
 python -m pip install .
 ```
+
+## Orçamento de safra por hectare (0.13.0 em desenvolvimento)
+
+Produtividade comercializável, preço por unidade, custos por hectare,
+COE/COT/CT, ponto de equilíbrio e cenário de quebra de safra.
+[Metodologia e comandos](docs/crop-season.md). Consulte a
+[revisão de usabilidade e prioridades](docs/usability.md).
 
 ## Exemplo: orçamento de uma atividade agrícola
 

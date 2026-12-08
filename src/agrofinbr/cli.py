@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season
 
 
 def main(argv=None):
@@ -116,6 +116,12 @@ def main(argv=None):
     land.add_argument("--offer",action="append",nargs=3,default=[],metavar=("CODE","KIND","AMOUNT"))
     plan = sub.add_parser("optimize-plan", help="Certified small continuous resource allocation")
     plan.add_argument("path",help="Local UTF-8 JSON file")
+    crop = sub.add_parser("crop-season", help="Crop season budget per hectare and marketed unit")
+    for key in ("area_ha","sold_yield_per_ha","unit_price","coe_per_ha"):
+        crop.add_argument(key)
+    for key,default in (("cot-additions-per-ha","0"),("ct-additions-per-ha","0"),
+                        ("yield-change-pct","-20"),("price-change-pct","-10"),("coe-change-pct","10")):
+        crop.add_argument("--"+key,default=default)
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -200,6 +206,8 @@ def main(argv=None):
                             offers=[LandPayment(*v) for v in args.offer]))
         elif args.command == "optimize-plan":
             result = asdict(read_farm_plan(args.path))
+        elif args.command == "crop-season":
+            result = asdict(crop_season(**{k:v for k,v in vars(args).items() if k!="command"}))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

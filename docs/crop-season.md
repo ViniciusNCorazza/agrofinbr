@@ -1,0 +1,58 @@
+# Orçamento de safra por hectare
+
+A versão 0.13.0 em desenvolvimento oferece uma entrada de orçamento familiar
+para o produtor, em área, produtividade comercializável, preço e custos
+por hectare. A implementação é própria e segue conceitos públicos de
+[Campo Futuro](https://cnabrasil.org.br/projetos-e-programas/campo-futuro)
+e [Ag Decision Maker](https://www.extension.iastate.edu/AGDm/decisiontools.html).
+Não é ferramenta oficial ou certificada.
+
+A unidade de venda é escolhida pelo usuário: por exemplo, saca de 60 kg
+para grãos, kg ou tonelada. Use a mesma unidade no preço e na produtividade.
+Informe a produção esperada **para venda** por hectare, já excluindo perdas,
+consumo próprio e estoque não vendido. O modelo simplificado considera
+uma cultura, receita de venda de um único produto e um ciclo produtivo.
+
+- COE: despesas operacionais efetivas da safra. No modo detalhado web:
+  sementes/mudas, fertilizantes/corretivos, defensivos, operações e mão
+  de obra, logística/comercialização, terra arrendada paga e demais custos.
+  Inclua tributos, juros e outras despesas pertinentes uma única vez.
+- Acréscimo COT: depreciação e remuneração do gestor/trabalho familiar
+  ainda não incluídas no COE, atribuídas à safra.
+- Acréscimo CT: oportunidade dos recursos próprios, sem duplicar aluguel
+  ou remuneração de capital já contabilizados.
+
+Receita/ha = produtividade comercializável × preço. Os resultados para cada
+camada são calculados por hectare, por unidade vendida (custo) e no total
+da área. O custo por unidade é o preço de equilíbrio com a produção
+informada; produtividade de equilíbrio = custo/ha ÷ preço. Ambos mantêm
+o custo/ha constante. Valores indefinidos aparecem como travessão.
+O modelo não calcula despesas que variam automaticamente com a quantidade
+vendida: para elas, recalcule o custo/ha de cada cenário ou use o orçamento
+genérico. Em uma quebra de safra, despesas já assumidas não desaparecem
+automaticamente. Não confunda margem sobre COE com caixa disponível.
+
+Exemplo fictício: 100 ha, 60 sacas comercializáveis/ha, R$150/saca, COE
+R$5.000/ha, acréscimo COT R$500/ha, acréscimo CT R$1.000/ha.
+
+| Indicador | Base | Estresse (-20% produção, -10% preço, +10% COE) |
+|---|---:|---:|
+| Receita/ha | 9.000 | 6.480 |
+| CT/ha | 6.500 | 7.000 |
+| Lucro econômico total | 250.000 | -52.000 |
+| Produtividade de equilíbrio CT (sacas/ha) | 43,33 | 51,85 |
+| Preço de equilíbrio CT (R$/saca) | 108,33 | 145,83 |
+
+Os exemplos não são cotações de mercado ou estimativas regionais.
+A leitura das camadas apenas informa quais custos a receita cobre;
+não determina a continuidade da atividade ou aprovação de crédito.
+Não estima impostos, seguros, estoques, dívida ou preços automaticamente.
+Para planejamento de recebimentos e pagamentos, use liquidez sazonal.
+
+```bash
+agrofinbr crop-season 100 60 150 5000 --cot-additions-per-ha 500 --ct-additions-per-ha 1000
+```
+
+A API Python usa Decimal e aceita valores não negativos até 1e9, área
+positiva, choques entre -100% e 1000%. A interface tem os mesmos limites,
+usa ponto flutuante para apresentação e não envia entradas a serviços.
