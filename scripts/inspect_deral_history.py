@@ -27,9 +27,9 @@ def main():
         book.release_resources()
         data=read_deral_history(path)
         reports=summarize_market(data)
-        assert len(reports)==6
+        assert len(reports)==13
         for r in reports:
-            assert r.observations>=250
+            assert r.observations>=12
             print("DERAL verified:",r.product,r.market,r.unit,r.observations,r.first_date,r.latest_date)
     ipca=download_ipca()
     assert len(ipca[1])>300

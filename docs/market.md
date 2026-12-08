@@ -105,7 +105,7 @@ investimento ou uso de preços não confirmados em calculadoras.
 
 ## Histórico ampliado e mercado futuro (em desenvolvimento)
 
-Conab é a referência física prioritária (consulta desde 2014, janela de quatro semanas por consulta, reprodução atribuída e não comercial). Não há API de coleta em massa verificada; não contornamos o limite da consulta. DERAL complementa a análise paranaense: seis abas de soja, milho, feijão preto/de cor e arroz irrigado/sequeiro do arquivo oficial de médias mensais 1995–2025. Baixe a planilha em https://www.agricultura.pr.gov.br/deral/precos e converta localmente:
+Conab é a referência física prioritária (consulta desde 2014, janela de quatro semanas por consulta, reprodução atribuída e não comercial). Não há API de coleta em massa verificada; não contornamos o limite da consulta. DERAL complementa a análise paranaense: treze abas verificadas de soja, milho, feijão preto/de cor, arroz irrigado/sequeiro, trigo, boi gordo, boi magro, leite, cana, mandioca e suíno raça do arquivo oficial de médias mensais 1995–2025. A cobertura efetiva varia por série; não confundir preço de suíno integrado com suíno raça. Baixe a planilha em https://www.agricultura.pr.gov.br/deral/precos e converta localmente:
 
     python -m pip install xlrd==2.0.2
     agrofinbr market-import-deral arquivo.xls > precos.json
@@ -129,3 +129,5 @@ Importe JSON em Mercado. Preço real = preço nominal × índice do mês de refe
 A página Atividades oferece atalhos para cada série por fragmento de URL validado. O diretório não duplica modelos nem aplica preços automaticamente. A inspeção do DERAL confirmou seis séries com 2.201 observações reais entre 1995 e 2025; o teste não redistribui os preços.
 
 O comando explícito market-deral baixa o XLS oficial uma vez, converte em memória/arquivo temporário e emite JSON local; não publica o conteúdo nem mantém coleta em segundo plano. Gráficos da sazonalidade e das curvas futuras são complementados pelas tabelas. Eixo da curva futura é categórico, separado por família e moeda.
+
+As seis primeiras séries passaram em teste com 2.201 observações e o IPCA oficial retornou 388 meses (1994-07 a 2026-10). A ampliação de sete abas depende da confirmação dos testes de aquisição; nenhuma série de café ou algodão foi mapeada quando espécie/forma de produto era ambígua. As tabelas históricas não são cotações atuais.

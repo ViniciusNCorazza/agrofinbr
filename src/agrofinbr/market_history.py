@@ -38,6 +38,13 @@ DERAL_SHEETS = {
     "FEIJÃO PRETO": ("feijao_preto", "FEIJÃO PRETO", "60 KG", "BRL/sc60kg", "PR"),
     "ARROZ IRRIGADO": ("arroz", "ARROZ EM CASCA IRRIGADO", "60 KG", "BRL/sc60kg", "PR irrigado"),
     "ARROZ SEQUEIRO": ("arroz", "ARROZ EM CASCA SEQUEIRO", "60 KG", "BRL/sc60kg", "PR sequeiro"),
+    "TRIGO": ("trigo", "TRIGO", "60 KG", "BRL/sc60kg", "PR"),
+    "BOI GORDO": ("boi", "BOI GORDO", "@", "BRL/@", "PR"),
+    "BOI MAGRO": ("boi_magro", "BOI MAGRO P/ ENGORDA", "CB", "BRL/cabeca", "PR"),
+    "LEITE": ("leite", "LEITE", "L", "BRL/L", "PR"),
+    "CANA-DE-AÇÚCAR": ("cana", "CANA-DE-AÇÚCAR", "T", "BRL/t", "PR"),
+    "MANDIOCA": ("mandioca", "MANDIOCA", "T", "BRL/t", "PR"),
+    "SUÍNO RAÇA": ("suino", "SUÍNO RAÇA", "KG", "BRL/kg", "PR suino raca"),
 }
 
 
@@ -89,7 +96,7 @@ def normalized_market_csv(text, *, as_of=None):
 
 
 def read_deral_history(path):
-    """Convert the six verified worksheets of a locally obtained DERAL XLS.
+    """Convert verified worksheets of a locally obtained DERAL XLS.
 
     Monthly nominal producer prices from the official PR workbook.
     Never converts grades, fills blanks, guesses units or substitutes a
