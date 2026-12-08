@@ -86,7 +86,7 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/c
 
 Consolidate enterprises, eliminate internal transfers and allocate shared costs
 with exact cent reconciliation. Annual balance-sheet and income-based ratios,
-local JSON interchange, no lending score. See [methodology](docs/whole-farm.md).
+local JSON interchange, no lending score. Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) or see [methodology](docs/whole-farm.md).
 
 ## Integrated browser dashboard
 

@@ -1,0 +1,125 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/zQAynmykayqVBiUaBqCm/zZ7tv3mNLi8qtLsw/mREM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgroFinBR | Propriedade integrada</title><style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:28px 20px 44px}nav{display:flex;gap:15px;flex-wrap:wrap}a{color:var(--accent)}h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15;margin:12px 0}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:600;font-size:.9rem}input{font:inherit;width:100%;padding:8px;border:1px solid #91a99a;border-radius:7px;color:inherit;background:white}table input{min-width:110px}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 13px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}th:first-child{text-align:left}thead{background:#edf3ed}.muted,footer{color:var(--muted);font-size:.9rem}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.2rem;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}td,th{white-space:normal;font-size:10px;padding:4px}}
+</style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="custos.html">Custos econômicos</a><a href="liquidez.html">Liquidez sazonal</a><a href="investimentos.html">Investimentos</a></nav><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Propriedade integrada e diagnóstico financeiro</h1><p>Consolide atividades rurais e examine a estrutura patrimonial. As duas análises são independentes; não há conversão automática de lucro econômico em resultado contábil. Exemplos fictícios. Dados processados localmente.</p></header>
+<section class="panel"><h2>1. Orçamento de múltiplas atividades</h2><p>Use valores do mesmo período em reais, sem separador de milhares, com até duas casas decimais. Informe custos diretos sem transferências internas ou custos compartilhados. Use códigos genéricos, sem nomes pessoais.</p><form id="farm-form"><div class="scroll"><table><thead><tr><th>Código</th><th>Receita externa</th><th>COE direto</th><th>Acréscimo COT</th><th>Acréscimo CT</th><th>Peso</th><th>Ação</th></tr></thead><tbody id="activities"></tbody></table></div><div class="actions"><button type="button" id="add-activity" class="secondary">Adicionar atividade</button></div><h3>Transferências internas consumidas no período</h3><p class="muted">Exemplo: grãos destinados à alimentação do rebanho. A transferência gera receita e custo gerenciais nas atividades, mas não é receita externa. Não use para estoques finais ou imobilização.</p><div class="scroll"><table><thead><tr><th>Origem</th><th>Destino</th><th>Valor</th><th>Ação</th></tr></thead><tbody id="transfers"></tbody></table></div><div class="actions"><button type="button" id="add-transfer" class="secondary">Adicionar transferência</button></div><h3>Custos comuns (informados uma vez)</h3><div class="fields"><div class="field"><label for="shared-coe">COE compartilhado</label><input type="text" id="shared-coe" inputmode="decimal" maxlength="40" autocomplete="off" value="25000"></div><div class="field"><label for="shared-cot_additions">Acréscimo COT compartilhado</label><input type="text" id="shared-cot_additions" inputmode="decimal" maxlength="40" autocomplete="off" value="15000"></div><div class="field"><label for="shared-ct_additions">Acréscimo CT compartilhado</label><input type="text" id="shared-ct_additions" inputmode="decimal" maxlength="40" autocomplete="off" value="10000"></div></div><p class="muted">Os três níveis usam o mesmo peso de rateio escolhido para cada atividade. Não é uma estimativa automática de causalidade dos custos.</p><div class="actions"><button type="submit">Consolidar</button><button type="button" class="secondary" id="farm-reset">Restaurar exemplo</button><button type="button" class="secondary" id="farm-export" disabled>Salvar entradas JSON</button></div></form><p id="farm-status" class="muted note" role="status"></p><div id="farm-summary" class="metrics" aria-live="polite"></div><h3>Resultado por atividade (inclui transferências)</h3><div class="scroll"><table><thead><tr><th>Atividade</th><th>Receita gerencial</th><th>Receita interna</th><th>Insumo interno</th><th>Rateio CT</th><th>COE</th><th>COT</th><th>CT</th><th>Lucro econômico</th></tr></thead><tbody id="activity-results"></tbody></table></div></section>
+<section class="panel"><h2>2. Balanço e rentabilidade anual</h2><p>Informe balanços da mesma entidade, moeda e base de avaliação, no início e no fim do exercício. Resultado por competência após juros, antes de imposto de renda e sem ganhos não realizados. Informe trabalho não remunerado somente se ainda não deduzido.</p><form id="diag-form"><h3>Início do exercício</h3><div class="fields"><div class="field"><label for="opening-current_assets">Ativo circulante</label><input type="text" id="opening-current_assets" inputmode="decimal" maxlength="40" autocomplete="off" value="200000"></div><div class="field"><label for="opening-noncurrent_assets">Ativo não circulante</label><input type="text" id="opening-noncurrent_assets" inputmode="decimal" maxlength="40" autocomplete="off" value="800000"></div><div class="field"><label for="opening-current_liabilities">Passivo circulante</label><input type="text" id="opening-current_liabilities" inputmode="decimal" maxlength="40" autocomplete="off" value="100000"></div><div class="field"><label for="opening-noncurrent_liabilities">Passivo não circulante</label><input type="text" id="opening-noncurrent_liabilities" inputmode="decimal" maxlength="40" autocomplete="off" value="400000"></div></div><h3>Fim do exercício</h3><div class="fields"><div class="field"><label for="closing-current_assets">Ativo circulante</label><input type="text" id="closing-current_assets" inputmode="decimal" maxlength="40" autocomplete="off" value="300000"></div><div class="field"><label for="closing-noncurrent_assets">Ativo não circulante</label><input type="text" id="closing-noncurrent_assets" inputmode="decimal" maxlength="40" autocomplete="off" value="900000"></div><div class="field"><label for="closing-current_liabilities">Passivo circulante</label><input type="text" id="closing-current_liabilities" inputmode="decimal" maxlength="40" autocomplete="off" value="150000"></div><div class="field"><label for="closing-noncurrent_liabilities">Passivo não circulante</label><input type="text" id="closing-noncurrent_liabilities" inputmode="decimal" maxlength="40" autocomplete="off" value="350000"></div></div><h3>Resultado anual</h3><div class="fields"><div class="field"><label for="gross_revenue">Receita bruta</label><input type="text" id="gross_revenue" inputmode="decimal" maxlength="40" autocomplete="off" value="550000"></div><div class="field"><label for="net_farm_income">Resultado rural por competência (pode ser negativo)</label><input type="text" id="net_farm_income" inputmode="decimal" maxlength="40" autocomplete="off" value="100000"></div><div class="field"><label for="interest_expense">Juros já deduzidos do resultado</label><input type="text" id="interest_expense" inputmode="decimal" maxlength="40" autocomplete="off" value="30000"></div><div class="field"><label for="unpaid_labor_management">Trabalho/gestão não remunerados</label><input type="text" id="unpaid_labor_management" inputmode="decimal" maxlength="40" autocomplete="off" value="20000"></div></div><div class="actions"><button type="submit">Calcular indicadores</button><button type="button" class="secondary" id="diag-reset">Restaurar exemplo</button><button type="button" class="secondary" id="diag-export" disabled>Salvar entradas JSON</button></div></form><p id="diag-status" class="muted note" role="status"></p><div id="diag-summary" class="metrics" aria-live="polite"></div><h3>Posição patrimonial</h3><div class="scroll"><table><thead><tr><th>Indicador</th><th>Início</th><th>Fim</th></tr></thead><tbody id="balance-results"></tbody></table></div></section>
+<noscript><p>Ative JavaScript local para utilizar as análises.</p></noscript><footer><p>Centavos calculados exatamente por BigInt no navegador e Decimal em Python; razões web usam ponto flutuante. Arquivos JSON são entradas para o terminal, não demonstrações contábeis auditadas. Não envie dados reais ao repositório. A ferramenta não faz avaliação de ativos, tributação ou aprovação de crédito.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/whole-farm.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer></main><script>
+"use strict";
+const LAYERS=["coe","cot_additions","ct_additions"],BALANCE=["current_assets","noncurrent_assets","current_liabilities","noncurrent_liabilities"];
+const LIMIT=100000000000000000n;
+function cents(value,signed=false){
+ if(typeof value!=="string"||!/^-?[0-9]{1,16}(?:[.,][0-9]{1,2})?$/.test(value))throw new RangeError("Informe valores monetários com até duas casas decimais, sem separador de milhares.");
+ const negative=value.startsWith("-"),[a,b=""]=value.replace(/^-/,"").split(/[.,]/);
+ const n=(BigInt(a)*100n+BigInt(b.padEnd(2,"0")))*(negative?-1n:1n);
+ if(n>LIMIT||n< -LIMIT||(!signed&&n<0n))throw new RangeError("Valor monetário fora do limite permitido.");
+ return n;
+}
+function decimal(n){const v=n<0n?-n:n;return (n<0n?"-":"")+(v/100n).toString()+"."+(v%100n).toString().padStart(2,"0");}
+function code(s){if(typeof s!=="string"||!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(s))throw new RangeError("Use códigos genéricos de até 32 caracteres: letras, dígitos, hífen ou sublinhado; comece por letra.");return s;}
+function weight(w){if(typeof w!=="number"||!Number.isInteger(w)||w<0||w>1e9)throw new RangeError("Peso inteiro de 0 a 1 bilhão.");return BigInt(w);}
+const sum=xs=>xs.reduce((a,b)=>a+b,0n);
+function allocate(amount,weights){
+ if(amount===0n)return weights.map(()=>0n);
+ const total=sum(weights);
+ if(total===0n)throw new RangeError("Custos comuns positivos exigem peso total positivo.");
+ const parts=weights.map((w,i)=>({i,q:amount*w/total,r:amount*w%total}));
+ let left=amount-sum(parts.map(x=>x.q));
+ for(const p of [...parts].sort((a,b)=>a.r===b.r?a.i-b.i:a.r>b.r?-1:1)){if(left===0n)break;p.q++;left--;}
+ return parts.map(x=>x.q);
+}
+function cost(x){return Object.fromEntries(LAYERS.map(k=>[k,cents(x[k]??"0")]));}
+function consolidate(data){
+ if(!Array.isArray(data.activities)||data.activities.length<1||data.activities.length>100||!Array.isArray(data.transfers)||data.transfers.length>1000)throw new RangeError("Use de 1 a 100 atividades e até 1.000 transferências.");
+ const rows=data.activities.map(a=>({code:code(a.code),external_revenue:cents(a.external_revenue),direct_costs:cost(a.direct_costs),w:weight(a.allocation_weight)}));
+ const incoming=new Map(),outgoing=new Map();
+ for(const a of rows){if(incoming.has(a.code))throw new RangeError("Códigos de atividade precisam ser únicos.");incoming.set(a.code,0n);outgoing.set(a.code,0n);}
+ const pairs=new Set();
+ for(const t of data.transfers){
+  const supplier=code(t.supplier),recipient=code(t.recipient),v=cents(t.value),pair=supplier+":"+recipient;
+  if(supplier===recipient||!incoming.has(supplier)||!incoming.has(recipient)||pairs.has(pair))throw new RangeError("Confira códigos das transferências e agregue pares repetidos.");
+  pairs.add(pair);outgoing.set(supplier,outgoing.get(supplier)+v);incoming.set(recipient,incoming.get(recipient)+v);
+ }
+ const shared=cost(data.shared_costs),weights=rows.map(a=>a.w);
+ const alloc=Object.fromEntries(LAYERS.map(k=>[k,allocate(shared[k],weights)]));
+ const activities=rows.map((a,i)=>{
+  const revenue=a.external_revenue+outgoing.get(a.code),coe=a.direct_costs.coe+incoming.get(a.code)+alloc.coe[i],cot=coe+a.direct_costs.cot_additions+alloc.cot_additions[i],ct=cot+a.direct_costs.ct_additions+alloc.ct_additions[i];
+  return {code:a.code,external_revenue:a.external_revenue,internal_revenue:outgoing.get(a.code),internal_input_cost:incoming.get(a.code),allocated_coe:alloc.coe[i],allocated_cot_additions:alloc.cot_additions[i],allocated_ct_additions:alloc.ct_additions[i],revenue,coe,cot,ct,gross_margin:revenue-coe,net_margin:revenue-cot,economic_profit:revenue-ct};
+ });
+ const external_revenue=sum(rows.map(a=>a.external_revenue)),eliminated_internal_transfers=sum([...incoming.values()]);
+ const coe=shared.coe+sum(rows.map(a=>a.direct_costs.coe)),cot=coe+shared.cot_additions+sum(rows.map(a=>a.direct_costs.cot_additions)),ct=cot+shared.ct_additions+sum(rows.map(a=>a.direct_costs.ct_additions));
+ return {external_revenue,eliminated_internal_transfers,coe,cot,ct,gross_margin:external_revenue-coe,net_margin:external_revenue-cot,economic_profit:external_revenue-ct,activities};
+}
+function ratio(a,b,scale=1){return b>0n?Number(a)/Number(b)*scale:null;}
+function position(input){
+ const s=Object.fromEntries(BALANCE.map(k=>[k,cents(input[k])]));
+ const assets=s.current_assets+s.noncurrent_assets,liabilities=s.current_liabilities+s.noncurrent_liabilities,equity=assets-liabilities,working_capital=s.current_assets-s.current_liabilities;
+ return {assets,liabilities,equity,working_capital,current_ratio:ratio(s.current_assets,s.current_liabilities),debt_to_assets_pct:ratio(liabilities,assets,100),equity_to_assets_pct:ratio(equity,assets,100),debt_to_equity_pct:ratio(liabilities,equity,100)};
+}
+function diagnose(data){
+ const opening=position(data.opening),closing=position(data.closing),revenue=cents(data.gross_revenue),income=cents(data.net_farm_income,true),interest=cents(data.interest_expense),labor=cents(data.unpaid_labor_management);
+ const assetSum=opening.assets+closing.assets,equitySum=opening.equity+closing.equity,return_to_equity=income-labor,return_to_assets=return_to_equity+interest;
+ return {opening,closing,return_to_equity,return_to_assets,return_on_assets_pct:ratio(return_to_assets,assetSum,200),return_on_equity_pct:opening.equity>0n&&closing.equity>0n?ratio(return_to_equity,equitySum,200):null,operating_profit_margin_pct:ratio(return_to_assets,revenue,100),net_farm_income_margin_pct:ratio(income,revenue,100),asset_turnover:ratio(revenue,assetSum,2),working_capital_to_revenue_pct:ratio(closing.working_capital,revenue,100)};
+}
+const farmExample={activities:[{code:"graos",external_revenue:"240000",direct_costs:{coe:"120000",cot_additions:"20000",ct_additions:"10000"},allocation_weight:2},{code:"leite",external_revenue:"300000",direct_costs:{coe:"180000",cot_additions:"30000",ct_additions:"20000"},allocation_weight:3}],transfers:[{supplier:"graos",recipient:"leite",value:"40000"}],shared_costs:{coe:"25000",cot_additions:"15000",ct_additions:"10000"}};
+const diagnosisExample={opening:{current_assets:"200000",noncurrent_assets:"800000",current_liabilities:"100000",noncurrent_liabilities:"400000"},closing:{current_assets:"300000",noncurrent_assets:"900000",current_liabilities:"150000",noncurrent_liabilities:"350000"},gross_revenue:"550000",net_farm_income:"100000",interest_expense:"30000",unpaid_labor_management:"20000"};
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id),el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;};
+ const integer=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:0}),number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+ const money=n=>{const v=n<0n?-n:n;return (n<0n?"-":"")+"R$ "+integer.format(v/100n)+","+(v%100n).toString().padStart(2,"0");};
+ const pct=x=>x===null?"—":number.format(x)+"%";const scalar=x=>x===null?"—":number.format(x)+"x";
+ let activityRows=[],transferRows=[],farmData=null,diagData=null;
+ function cardRows(target,pairs){target.replaceChildren();for(const [label,value] of pairs){const card=el("div",undefined,"metric");card.append(el("span",label,"muted"),el("strong",value));target.append(card);}}
+ function input(value,label,max=40){const x=el("input");x.type="text";x.value=value;x.maxLength=max;x.setAttribute("aria-label",label);x.autocomplete="off";return x;}
+ function addActivity(a={code:"",external_revenue:"0",direct_costs:{coe:"0",cot_additions:"0",ct_additions:"0"},allocation_weight:1}){
+  if(activityRows.length>=100)return;
+  const row=el("tr"),cells=[input(a.code,"Código da atividade",32),input(a.external_revenue,"Receita externa"),...LAYERS.map(k=>input(a.direct_costs[k],k)),input(String(a.allocation_weight),"Peso de rateio",10)];
+  cells.slice(1).forEach(x=>x.inputMode="decimal");
+  for(const x of cells){const cell=el("td");cell.append(x);row.append(cell);}
+  const remove=el("button","Remover","secondary");remove.type="button";remove.addEventListener("click",()=>{activityRows=activityRows.filter(x=>x.row!==row);row.remove();renderFarm();});
+  const last=el("td");last.append(remove);row.append(last);get("activities").append(row);activityRows.push({row,cells});renderFarm();
+ }
+ function addTransfer(t={supplier:"",recipient:"",value:"0"}){
+  if(transferRows.length>=1000)return;
+  const row=el("tr"),cells=[input(t.supplier,"Código de origem",32),input(t.recipient,"Código de destino",32),input(t.value,"Valor da transferência")];cells[2].inputMode="decimal";
+  for(const x of cells){const cell=el("td");cell.append(x);row.append(cell);}
+  const remove=el("button","Remover","secondary");remove.type="button";remove.addEventListener("click",()=>{transferRows=transferRows.filter(x=>x.row!==row);row.remove();renderFarm();});
+  const last=el("td");last.append(remove);row.append(last);get("transfers").append(row);transferRows.push({row,cells});renderFarm();
+ }
+ function readFarm(){
+  const val=(x,signed=false)=>decimal(cents(x.value,signed));
+  return {activities:activityRows.map(({cells:x})=>({code:x[0].value,external_revenue:val(x[1]),direct_costs:Object.fromEntries(LAYERS.map((k,i)=>[k,val(x[i+2])])),allocation_weight:/^[0-9]{1,10}$/.test(x[5].value)?Number(x[5].value):NaN})),
+   transfers:transferRows.map(({cells:x})=>({supplier:x[0].value,recipient:x[1].value,value:val(x[2])})),shared_costs:Object.fromEntries(LAYERS.map(k=>[k,val(get("shared-"+k))]))};
+ }
+ function renderFarm(){
+  farmData=null;get("farm-export").disabled=true;get("farm-summary").replaceChildren();get("activity-results").replaceChildren();
+  try{
+   const data=readFarm(),r=consolidate(data);
+   cardRows(get("farm-summary"),[["Receita externa",money(r.external_revenue)],["Transferências eliminadas",money(r.eliminated_internal_transfers)],["COE consolidado",money(r.coe)],["COT consolidado",money(r.cot)],["CT consolidado",money(r.ct)],["Lucro econômico",money(r.economic_profit)]]);
+   for(const a of r.activities){const row=el("tr"),th=el("th",a.code);th.scope="row";row.append(th,...[a.revenue,a.internal_revenue,a.internal_input_cost,a.allocated_coe+a.allocated_cot_additions+a.allocated_ct_additions,a.coe,a.cot,a.ct,a.economic_profit].map(v=>el("td",money(v))));get("activity-results").append(row);}
+   get("farm-status").textContent="Custos compartilhados rateados por peso, com centavos reconciliados. Transferências canceladas na consolidação.";farmData=data;get("farm-export").disabled=false;
+  }catch(e){get("farm-status").textContent=e instanceof RangeError?e.message:"Confira as entradas do orçamento.";}
+ }
+ function restoreFarm(){activityRows=[];transferRows=[];get("activities").replaceChildren();get("transfers").replaceChildren();for(const k of LAYERS)get("shared-"+k).value=farmExample.shared_costs[k];farmExample.activities.forEach(addActivity);farmExample.transfers.forEach(addTransfer);renderFarm();}
+ function readDiag(){
+  const read=id=>decimal(cents(get(id).value,id==="net_farm_income"));
+  return {...Object.fromEntries(["opening","closing"].map(p=>[p,Object.fromEntries(BALANCE.map(k=>[k,read(p+"-"+k)]))])),...Object.fromEntries(["gross_revenue","net_farm_income","interest_expense","unpaid_labor_management"].map(k=>[k,read(k)]))};
+ }
+ function renderDiag(){
+  diagData=null;get("diag-export").disabled=true;get("diag-summary").replaceChildren();get("balance-results").replaceChildren();
+  try{
+   const data=readDiag(),r=diagnose(data);
+   cardRows(get("diag-summary"),[["ROA por renda",pct(r.return_on_assets_pct)],["ROE por renda",pct(r.return_on_equity_pct)],["Margem operacional",pct(r.operating_profit_margin_pct)],["Margem do resultado rural",pct(r.net_farm_income_margin_pct)],["Giro do ativo",scalar(r.asset_turnover)],["Capital de giro/receita",pct(r.working_capital_to_revenue_pct)]]);
+   const fields=[["Ativos","assets",money],["Passivos","liabilities",money],["Patrimônio","equity",money],["Capital de giro","working_capital",money],["Liquidez corrente","current_ratio",scalar],["Passivos/ativos","debt_to_assets_pct",pct],["Patrimônio/ativos","equity_to_assets_pct",pct],["Passivos/patrimônio","debt_to_equity_pct",pct]];
+   for(const [label,key,fmt] of fields){const row=el("tr"),th=el("th",label);th.scope="row";row.append(th,el("td",fmt(r.opening[key])),el("td",fmt(r.closing[key])));get("balance-results").append(row);}
+   get("diag-status").textContent="Indicadores descritivos de renda anual; — significa cálculo indefinido. Não há classificação de crédito.";diagData=data;get("diag-export").disabled=false;
+  }catch(e){get("diag-status").textContent=e instanceof RangeError?e.message:"Confira as entradas financeiras.";}
+ }
+ function save(data,name){if(!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json;charset=utf-8"}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ for(const [id,fn] of [["farm-form",renderFarm],["diag-form",renderDiag]]){const form=get(id);form.addEventListener("submit",e=>{e.preventDefault();fn();});form.addEventListener("input",fn);}
+ get("add-activity").addEventListener("click",()=>addActivity());get("add-transfer").addEventListener("click",()=>addTransfer());get("farm-reset").addEventListener("click",restoreFarm);
+ get("diag-reset").addEventListener("click",()=>{for(const p of ["opening","closing"])for(const k of BALANCE)get(p+"-"+k).value=diagnosisExample[p][k];for(const k of ["gross_revenue","net_farm_income","interest_expense","unpaid_labor_management"])get(k).value=diagnosisExample[k];renderDiag();});
+ get("farm-export").addEventListener("click",()=>save(farmData,"agrofinbr-propriedade.json"));get("diag-export").addEventListener("click",()=>save(diagData,"agrofinbr-balanco.json"));
+ restoreFarm();renderDiag();
+}
+if(typeof module!=="undefined")module.exports={cents,decimal,allocate,consolidate,diagnose,farmExample,diagnosisExample};
+</script></body></html>

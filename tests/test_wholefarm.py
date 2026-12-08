@@ -63,3 +63,24 @@ class WholeFarmTests(unittest.TestCase):
     def test_iterable_limit(self):
         with self.assertRaises(ValueError):
             consolidate_farm(Activity("a"+str(i),0,CostLayers(0)) for i in range(101))
+
+    def test_seeded_reconciliation_many_cases(self):
+        from random import Random
+        rng = Random(42)
+        for i in range(150):
+            n = rng.randint(2, 20)
+            money = lambda: D(rng.randint(0, 1000000)) / 100
+            rows = [Activity("a"+str(j), money(), CostLayers(money(), money(), money()),
+                             rng.randint(1, 20)) for j in range(n)]
+            transfers = [InternalTransfer(rows[j].code, rows[j+1].code, money())
+                         for j in range(n-1)]
+            shared = CostLayers(money(), money(), money())
+            r = consolidate_farm(rows, transfers=transfers, shared_costs=shared)
+            self.assertEqual(sum(x.allocated_coe for x in r.activities),shared.coe)
+            self.assertEqual(sum(x.allocated_cot_additions for x in r.activities),shared.cot_additions)
+            self.assertEqual(sum(x.allocated_ct_additions for x in r.activities),shared.ct_additions)
+            self.assertEqual(sum(x.revenue for x in r.activities)-r.eliminated_internal_transfers,r.external_revenue)
+            for field in ("coe","cot","ct"):
+                self.assertEqual(sum(getattr(x,field) for x in r.activities)-r.eliminated_internal_transfers,getattr(r,field))
+            for field in ("gross_margin","net_margin","economic_profit"):
+                self.assertEqual(sum(getattr(x,field) for x in r.activities),getattr(r,field))

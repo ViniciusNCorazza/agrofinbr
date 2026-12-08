@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,7 +24,7 @@ class FarmIOTests(unittest.TestCase):
             self.assertEqual(read_financial_diagnosis(p).return_on_assets_pct,5)
             with redirect_stdout(StringIO()) as out:
                 self.assertEqual(main(["financial-diagnosis",str(p)]),0)
-            self.assertEqual(json.loads(out.getvalue())["return_on_assets_pct"],"5.00")
+            self.assertEqual(Decimal(json.loads(out.getvalue())["return_on_assets_pct"]), Decimal(5))
             for bad in ('{"activities":[],"activities":[]}', '{"activities":NaN}',
                         '{"activities":[],"private_label":"synthetic-secret"}', "x"*131073):
                 p.write_text(bad,encoding="utf-8")

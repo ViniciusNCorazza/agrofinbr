@@ -92,7 +92,7 @@ preços ou aprovar crédito. [Calculadora no navegador](https://viniciusncorazza
 Consolide atividades, elimine transferências internas, rateie custos comuns
 com reconciliação exata de centavos e calcule indicadores de balanço e
 rentabilidade anual. Importação JSON local, sem score ou aprovação de crédito.
-[Metodologia e exemplos](docs/whole-farm.md).
+[Simulador no navegador](https://viniciusncorazza.github.io/agrofinbr/propriedade.html) · [Metodologia e exemplos](docs/whole-farm.md).
 
 ## Painel agrofinanceiro
 

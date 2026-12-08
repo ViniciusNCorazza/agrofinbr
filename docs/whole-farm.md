@@ -90,3 +90,7 @@ até 1e15 em magnitude. Os códigos de atividades devem ser genéricos,
 curtos e não identificadores pessoais. Os relatórios JSON preservam Decimal
 como strings. Somente arquivos explicitamente selecionados são lidos.
 Nenhum dado é enviado à rede. Mantenha arquivos reais e resultados privados.
+
+## Interface web
+
+[Abrir propriedade integrada](https://viniciusncorazza.github.io/agrofinbr/propriedade.html). A página oferece edição das atividades e transferências, rateio de custos e análise patrimonial separada. Os valores em centavos usam BigInt; razões usam ponto flutuante. O botão de exportação salva entradas JSON aceitas pelos comandos Python, sem enviar dados à rede. A interface não importa JSON nesta versão; os dois orçamentos permanecem independentes. O usuário escolhe o critério de rateio e confere as entradas. A CI compara os resultados com Python e verifica renderização inicial em Chromium.

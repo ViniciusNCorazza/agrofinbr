@@ -9,6 +9,12 @@ on:
       - 'docs/risco.html'
       - 'docs/painel.html'
       - 'docs/custos.html'
+      - 'docs/propriedade.html'
+      - 'tests/test_browser_wholefarm.cjs'
+      - 'src/agrofinbr/wholefarm.py'
+      - 'src/agrofinbr/diagnosis.py'
+      - 'src/agrofinbr/farm_io.py'
+      - 'scripts/check_wholefarm_parity.py'
       - 'tests/test_browser_economics.cjs'
       - 'src/agrofinbr/economics.py'
       - 'scripts/check_economics_parity.py'
@@ -33,6 +39,12 @@ on:
       - 'docs/risco.html'
       - 'docs/painel.html'
       - 'docs/custos.html'
+      - 'docs/propriedade.html'
+      - 'tests/test_browser_wholefarm.cjs'
+      - 'src/agrofinbr/wholefarm.py'
+      - 'src/agrofinbr/diagnosis.py'
+      - 'src/agrofinbr/farm_io.py'
+      - 'scripts/check_wholefarm_parity.py'
       - 'tests/test_browser_economics.cjs'
       - 'src/agrofinbr/economics.py'
       - 'scripts/check_economics_parity.py'
@@ -62,6 +74,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - run: node tests/test_browser_wholefarm.cjs
       - run: node tests/test_browser_economics.cjs
       - run: node tests/test_browser_dashboard.cjs
       - run: node tests/test_browser_demo.cjs
@@ -76,5 +89,6 @@ jobs:
           python-version: '3.12'
       - run: PYTHONPATH=src python scripts/check_risk_parity.py
       - run: PYTHONPATH=src python scripts/check_economics_parity.py
+      - run: PYTHONPATH=src python scripts/check_wholefarm_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs
