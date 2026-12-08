@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Add deterministic farm-budget sensitivity analysis with custom scenarios.
+- Add self-contained accessible HTML report and CLI export.
+- Add scenario tests, examples, methodology and distribution documentation.
+
 ## 0.2.0
 
 - Add source-documented BCB rural credit originations and portfolio balance for individuals.

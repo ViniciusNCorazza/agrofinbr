@@ -7,7 +7,7 @@ class DataSourceError(RuntimeError):
     """An official service returned an error or an unexpected payload."""
 
 def get_json(url: str, timeout: float = 30):
-    request = Request(url, headers={"Accept": "application/json", "User-Agent": "agrofinbr/0.2.0"})
+    request = Request(url, headers={"Accept": "application/json", "User-Agent": "agrofinbr/0.3.0"})
     try:
         with urlopen(request, timeout=timeout) as response:
             payload = response.read(20_000_001)

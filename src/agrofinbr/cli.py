@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html
 
 
 def main(argv=None):
@@ -24,6 +24,10 @@ def main(argv=None):
     credit = sub.add_parser("credit-year", help="Annual directed rural credit to individuals (BCB)")
     credit.add_argument("year", type=int)
     credit.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
+    stress = sub.add_parser("stress", help="Illustrative farm budget stress scenarios")
+    for x in ("quantity", "price", "variable_cost_per_unit", "fixed_cost"):
+        stress.add_argument(x)
+    stress.add_argument("--html", action="store_true", help="Write a self-contained HTML report")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -38,6 +42,12 @@ def main(argv=None):
                 sys.stdout.write(credit_csv(report))
                 return 0
             result = asdict(report)
+        elif args.command == "stress":
+            rows = stress_test(args.quantity, args.price, args.variable_cost_per_unit, args.fixed_cost)
+            if args.html:
+                sys.stdout.write(scenario_html(rows))
+                return 0
+            result = [asdict(row) for row in rows]
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

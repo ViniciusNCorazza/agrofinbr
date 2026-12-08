@@ -33,6 +33,14 @@ agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
 
 Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
 
+## Farm budget stress tests
+
+```bash
+agrofinbr stress 1000 120 75 20000 --html > scenarios.html
+```
+
+The portable HTML report compares five illustrative farm scenarios using a common zero-centered operating-result chart and a table of assumptions. The report requires no internet connection. Custom shocks are available through the Python API; see [scenario documentation](docs/scenarios.md).
+
 ## Development
 
 ```bash
@@ -40,4 +48,6 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 ```
 
-The v0.2.0 release is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
+The v0.3.0 release is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
+
+This package is not published to PyPI yet. See [distribution validation](docs/publishing.md).

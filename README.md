@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.2.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.3.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. Na pasta do repositório:
+Requer Python 3.10 ou superior. Instalação pelo código-fonte (ainda não publicado no PyPI). Na pasta do repositório:
 
 ```bash
 python -m pip install .
@@ -30,6 +30,14 @@ print(productivity(60000, 10)) # 6000 kg/ha
 ```
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
+
+## Cenários de risco e relatório HTML
+
+```bash
+agrofinbr stress 1000 120 75 20000 --html > cenarios.html
+```
+
+Abra o relatório no navegador para comparar a receita, o resultado operacional, a margem e o ponto de equilíbrio em cinco cenários hipotéticos, com gráfico de escala comum. Funciona sem conexão de rede. Consulte [premissas e cenários personalizados](docs/scenarios.md).
 
 ## Banco Central (SGS)
 
@@ -91,4 +99,6 @@ python -m unittest discover -s tests -v
 python examples/farm_scenario.py
 ```
 
-Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A versão atual não inclui cache, gráficos, previsão ou séries de preços de commodities. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
+Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A versão atual não inclui cache, previsão ou séries de preços de commodities. O relatório de cenários é um HTML estático. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
+
+Consulte também [validação e publicação do pacote](docs/publishing.md).

@@ -6,5 +6,7 @@ from .http import DataSourceError
 
 from .credit import RuralCreditMonth, RuralCreditYear, rural_credit_year, credit_csv
 
-__version__ = "0.2.0"
-__all__ = ["sgs", "SERIES", "Observation", "sidra", "SidraRow", "farm_budget", "loan_payment", "real_return", "compound_return", "productivity", "FarmBudget", "DataSourceError", "RuralCreditMonth", "RuralCreditYear", "rural_credit_year", "credit_csv"]
+from .scenarios import Scenario, ScenarioResult, DEFAULT_SCENARIOS, stress_test, scenario_html
+
+__version__ = "0.3.0"
+__all__ = ["sgs", "SERIES", "Observation", "sidra", "SidraRow", "farm_budget", "loan_payment", "real_return", "compound_return", "productivity", "FarmBudget", "DataSourceError", "RuralCreditMonth", "RuralCreditYear", "rural_credit_year", "credit_csv", "Scenario", "ScenarioResult", "DEFAULT_SCENARIOS", "stress_test", "scenario_html"]
