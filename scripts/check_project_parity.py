@@ -1,0 +1,40 @@
+"""Compare exact browser micro-BRL cashflows to Python Decimal reports."""
+from decimal import Decimal as D
+from pathlib import Path
+import json
+import math
+import subprocess
+from agrofinbr import analyze_project
+
+root=Path(__file__).resolve().parents[1]
+p=subprocess.run(["node",str(root/"tests/test_browser_project.cjs")],cwd=root,
+                 capture_output=True,text=True,check=True,timeout=30)
+prefix="Project reference: "
+data=json.loads(next(x[len(prefix):] for x in p.stdout.splitlines() if x.startswith(prefix)))
+r=analyze_project(data["p"])
+count=0
+def equal(x,y):
+    global count
+    assert D(x)/1000000==y,(x,y)
+    count+=1
+fields=("receipts","operating_costs","taxes_withdrawals","capital_spending","debt_service","financing_inflows")
+for a,b in zip(data["r"],r.periods):
+    assert a["start"]==b.start
+    for mode in ("base","stress"):
+        x,y=a[mode],getattr(b,mode)
+        for k,field in (("opening","opening_cash"),("reserve","minimum_reserve"),("before","cash_before_debt"),
+                        ("closing","closing_cash"),("min","minimum_cash"),("reserveGap","maximum_reserve_shortfall")):
+            equal(x[k],getattr(y,field))
+        assert x["minMonth"]==y.minimum_cash_month
+        equal(x["gap"],max(D(0),-y.minimum_cash))
+        if y.coverage_ratio is None:
+            assert x["coverage"] is None
+        else:
+            assert math.isclose(x["coverage"],float(y.coverage_ratio),rel_tol=1e-12)
+        for v,k in zip(x["totals"],fields): equal(v,getattr(y,k))
+        for m,n in zip(x["months"],y.rows):
+            assert m["month"]==n.month
+            equal(m["net"],n.net_cash_flow)
+            equal(m["close"],n.closing_cash)
+            for v,k in zip(m["amounts"],fields): equal(v,getattr(n,k))
+print(f"Python/JavaScript project parity: {count} exact monetary fields agree.")

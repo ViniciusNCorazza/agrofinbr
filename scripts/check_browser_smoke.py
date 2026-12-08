@@ -35,6 +35,7 @@ class VisibleText(HTMLParser):
 
 
 PAGES = {
+    "projeto.html": ("Projeto integrado de caixa", "614.000,00", "255.000,00", "2027-01"),
     "safra.html": ("Minha safra vai dar resultado?", "250.000,00", "52.000,00", "108,33"),
     "planejamento.html": ("Planejamento de recursos e uso da terra", "87.428,57", "2.500,00", "612000/7"),
     "maquinas.html": ("Máquinas agrícolas: custo e capacidade", "R$ 123.400,00", "R$ 127.000,00", "464 h"),

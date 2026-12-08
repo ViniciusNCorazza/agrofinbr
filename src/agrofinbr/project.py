@@ -75,7 +75,7 @@ class ConabReference:
 
 def _reference(row):
     source, product, season, uf, productivity, survey, publication = _arr(row,7)
-    if source!="conab" or uf not in UFS:
+    if source!="conab" or not isinstance(uf,str) or uf not in UFS:
         raise ValueError("Only CONAB state survey references are supported.")
     _code(product)
     _pattern(season,r"(?:19[0-9]{2}|20[0-9]{2}|21[0-9]{2})/[0-9]{2}")

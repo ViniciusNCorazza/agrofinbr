@@ -80,3 +80,7 @@ propriedade. Dados podem ser revisados; guarde proveniência e consulte
 a publicação original. CEPEA não foi incluído por suas condições de uso
 comercial. Testes de contrato usam dados sintéticos; não foi efetuada
 uma consulta real via agrobr nesta etapa.
+
+## Interface e relatório imprimível
+
+[Abrir projeto integrado](https://viniciusncorazza.github.io/agrofinbr/projeto.html). Permite inserir componentes manualmente ou ler os CSVs existentes, conferir, substituir por código, excluir, comparar até seis exercícios, salvar/reabrir o JSON e baixar o consolidado. A impressão usa somente os dados confirmados, mostra o exercício selecionado, comparação e referências. O navegador calcula os fluxos em unidades inteiras de 1/1.000.000 BRL, preservando centavos e choques de duas casas percentuais; razões e apresentação usam conversão numérica. O relatório PDF é gerado pelo diálogo de impressão do navegador, não pelo servidor. A CI testa a restauração e a paridade monetária com Python. O arquivo não salva rascunhos não confirmados.

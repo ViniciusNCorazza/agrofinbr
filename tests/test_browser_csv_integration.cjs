@@ -387,9 +387,54 @@ async function main() {
     const expectedPython=spawnSync("python",["-c","from agrofinbr import cash_liquidity,read_budget_csv; import sys; r=cash_liquidity(read_budget_csv(sys.argv[1]),100000); print(r.closing_cash,r.minimum_cash)",mergedPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
     assert.equal(expectedPython.status,0);assert.match(expectedPython.stdout,/568000(?:\.00)? -280000(?:\.00)?/);
     console.log("Chromium integrated cash: crop and seasonal credit exports, preview, idempotent replacement, wrong-scope rejection and Python reconciliation passed.");
+
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('report-cards') && document.querySelectorAll('#report-cards .metric').length===4"),"project initial report");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
+    assert.equal(await evalJS("document.querySelectorAll('#components tr').length"),4);
+    // Import the crop file into its existing code and confirm replacement.
+    await editField("#component-code","safra_1");
+    const projectFile=async (selector,filename,button)=>{
+      const root=await cdp.send("DOM.getDocument");
+      const node=await cdp.send("DOM.querySelector",{nodeId:root.root.nodeId,selector});
+      assert.ok(node.nodeId);
+      await cdp.send("DOM.setFileInputFiles",{nodeId:node.nodeId,files:[filename]});
+      await evalJS("document.getElementById("+JSON.stringify(button)+").click();true");
+      await waitFor(()=>evalJS("!document.getElementById("+JSON.stringify(button)+").disabled"),"project local file read");
+    };
+    await projectFile("#component-file",cropCashPath,"read-component");
+    assert.match(await evalJS("document.getElementById('editor-warning').textContent"),/substituído/);
+    await evalJS("document.getElementById('component-form').requestSubmit();true");
+    assert.equal(await evalJS("document.querySelectorAll('#components tr').length"),4);
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
+    const refPath=path.join(dir,"synthetic-conab.csv");
+    await fs.writeFile(refPath,"fonte,produto,safra,uf,produtividade,levantamento,data_publicacao\nconab,soja,2025/26,MG,3600.5,12,2026-09-01\n");
+    await projectFile("#reference-file",refPath,"open-reference");
+    assert.match(await evalJS("document.getElementById('reference-rows').textContent"),/3\.600,5/);
+    await evalJS("document.getElementById('save-project').click();true");
+    const projectPath=path.join(downloads,"agrofinbr-projeto.json");
+    const savedProject=await waitFor(async()=>{try{return await fs.readFile(projectPath,"utf8");}catch(e){return null;}},"project JSON download");
+    assert.equal(JSON.parse(savedProject)[2].length,1);
+    const projectPython=spawnSync("python",["-m","agrofinbr","project-report",projectPath],{encoding:"utf8",env:{...process.env,PYTHONPATH:path.resolve(__dirname,"../src")},timeout:15000});
+    assert.equal(projectPython.status,0);
+    assert.equal(Number(JSON.parse(projectPython.stdout).periods[0].base.closing_cash),614000);
+    await editField("#opening","200000");
+    await evalJS("document.getElementById('params').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/714\.000,00/);
+    await projectFile("#project-file",projectPath,"open-project");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
+    await editField("#period-select","2027-01");
+    await evalJS("document.getElementById('period-select').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/200\.000,00/);
+    assert.equal(await evalJS("document.querySelectorAll('#compare-periods tr').length"),2);
+    const badProjectPath=path.join(dir,"synthetic-invalid-project.json");
+    await fs.writeFile(badProjectPath,"[null,null,null]");
+    await projectFile("#project-file",badProjectPath,"open-project");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/200\.000,00/);
+    console.log("Chromium project workflow: confirmed idempotent import, public-reference contract, JSON save/reopen, Python report and independent periods passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){
