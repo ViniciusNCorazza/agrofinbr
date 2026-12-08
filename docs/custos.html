@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RVZe/HAEqMrYFIynYw/QEHjdymcgf7t7J9eTfcfXjyk='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="COE, COT, CT, depreciação e orçamento parcial agropecuário."><title>AgroFinBR | Custos econômicos</title><style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 20px 44px}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px}a{color:var(--accent)}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input{width:100%;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white;font:inherit}button{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:9px 14px;cursor:pointer}button.secondary{background:white;color:var(--accent)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.muted,footer{font-size:.9rem;color:var(--muted)}.metric{border:1px solid var(--line);border-radius:9px;padding:12px}.metric strong{font-size:1.2rem;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.note{border-left:3px solid var(--accent);padding-left:12px}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.actions{display:none}.panel{break-inside:avoid}}
+</style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a><a href="liquidez.html">Liquidez</a><a href="risco.html">Risco</a></nav>
+<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Custos econômicos da atividade rural</h1><p>Separe desembolsos operacionais, depreciação, remuneração do gestor e custos de oportunidade. Os valores iniciais são fictícios; os cálculos são locais.</p></header>
+<section class="panel"><h2>1. COE, COT e CT</h2><p>Use valores em reais da mesma atividade e período. Inclua cada custo apenas uma vez; o custo de oportunidade é dos recursos próprios, não dos já remunerados por juros ou arrendamento.</p><form id="economic-form"><div class="fields"><div class="field"><label for="revenue">Receita bruta</label><input id="revenue" type="number" min="0" max="1000000000000" step="any" value="100000" required></div><div class="field"><label for="operating_expenses">Despesas operacionais</label><input id="operating_expenses" type="number" min="0" max="1000000000000" step="any" value="70000" required></div><div class="field"><label for="administrative_expenses">Despesas administrativas</label><input id="administrative_expenses" type="number" min="0" max="1000000000000" step="any" value="0" required></div><div class="field"><label for="working_capital_interest">Juros pagos do capital de giro</label><input id="working_capital_interest" type="number" min="0" max="1000000000000" step="any" value="0" required></div><div class="field"><label for="depreciation">Depreciação atribuída ao período</label><input id="depreciation" type="number" min="0" max="1000000000000" step="any" value="18000" required></div><div class="field"><label for="management_remuneration">Remuneração do gestor ainda não incluída no COE</label><input id="management_remuneration" type="number" min="0" max="1000000000000" step="any" value="12000" required></div><div class="field"><label for="own_fixed_capital_opportunity">Oportunidade do capital fixo próprio</label><input id="own_fixed_capital_opportunity" type="number" min="0" max="1000000000000" step="any" value="18000" required></div><div class="field"><label for="own_working_capital_opportunity">Oportunidade do giro próprio</label><input id="own_working_capital_opportunity" type="number" min="0" max="1000000000000" step="any" value="0" required></div><div class="field"><label for="land_opportunity">Oportunidade da terra própria</label><input id="land_opportunity" type="number" min="0" max="1000000000000" step="any" value="10000" required></div><div class="field"><label for="quantity">Quantidade em unidade homogênea (opcional)</label><input id="quantity" type="number" min="0" max="1000000000000" step="any" value="10000" autocomplete="off"></div></div><div class="actions"><button type="submit">Calcular custos</button><button type="reset" class="secondary">Restaurar exemplo</button></div></form><div id="economic-result" class="metrics" aria-live="polite"></div><p id="economic-status" class="muted note" role="status"></p><p class="muted">Margem bruta não equivale a fluxo de caixa. Não há compras de ativos, amortização de principal, estoques, impostos ou financiamento implícito. A quantidade é opcional; omita em atividades com produtos não comparáveis.</p></section>
+<div class="pair"><section class="panel"><h2>2. Depreciação linear</h2><form id="dep-form"><div class="fields"><div class="field"><label for="asset">Valor depreciável de aquisição (R$)</label><input id="asset" type="number" min="0" max="1000000000000" step="any" value="200000" required></div><div class="field"><label for="residual">Valor residual (R$)</label><input id="residual" type="number" min="0" max="1000000000000" step="any" value="20000" required></div><div class="field"><label for="life">Vida útil (anos)</label><input id="life" type="number" min="0" max="1000000000000" step="any" value="10" required></div><div class="field"><label for="dep-period">Período (anos)</label><input id="dep-period" type="number" min="0" max="1000000000000" step="any" value="1" required></div></div><div class="actions"><button type="submit">Calcular depreciação</button><button type="reset" class="secondary">Restaurar</button></div></form><p id="dep-result" role="status"></p><p class="muted">Para bens usados, utilize base e vida remanescentes. Não se aplica à terra nem à depreciação fiscal.</p></section>
+<section class="panel"><h2>3. Custo de oportunidade</h2><form id="capital-form"><div class="fields"><div class="field"><label for="capital">Capital próprio médio (R$)</label><input id="capital" type="number" min="0" max="1000000000000" step="any" value="300000" required></div><div class="field"><label for="rate">Taxa anual alternativa (%)</label><input id="rate" type="number" min="0" max="1000000000000" step="any" value="6" required></div><div class="field"><label for="capital-period">Período (anos)</label><input id="capital-period" type="number" min="0" max="1000000000000" step="any" value="1" required></div></div><div class="actions"><button type="submit">Calcular remuneração</button><button type="reset" class="secondary">Restaurar</button></div></form><p id="capital-result" role="status"></p><p class="muted">Proporcionalidade simples. A taxa é uma hipótese escolhida, não cotação nem recomendação. Não duplique capital financiado ou terra contabilizada separadamente.</p></section></div>
+<section class="panel"><h2>4. Orçamento parcial</h2><p>Compare uma mudança com a situação atual. Inclua somente diferenças, com a mesma base econômica e período.</p><form id="partial-form"><div class="fields"><div class="field"><label for="added">Receitas adicionais (R$)</label><input id="added" type="number" min="0" max="1000000000000" step="any" value="20000" required></div><div class="field"><label for="reduced">Custos evitados (R$)</label><input id="reduced" type="number" min="0" max="1000000000000" step="any" value="10000" required></div><div class="field"><label for="additional">Custos adicionais (R$)</label><input id="additional" type="number" min="0" max="1000000000000" step="any" value="18000" required></div><div class="field"><label for="lost">Receitas perdidas (R$)</label><input id="lost" type="number" min="0" max="1000000000000" step="any" value="5000" required></div></div><div class="actions"><button type="submit">Calcular mudança</button><button type="reset" class="secondary">Restaurar</button></div></form><div id="partial-result" class="metrics" aria-live="polite"></div><p id="partial-status" class="muted" role="status"></p><p class="muted">Para investimentos plurianuais, complemente com fluxos descontados. A ferramenta não decide a adoção da alternativa.</p></section>
+<noscript><p>Ative JavaScript local para utilizar os cálculos.</p></noscript>
+<footer><p>Implementação própria inspirada em metodologias públicas da CNA/Senar e Iowa State University. Não é ferramenta oficial nem certificada. O site usa ponto flutuante; a API usa Decimal. Não há envio nem armazenamento persistente dos valores pelo código.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/economics.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer></main><script>
+"use strict";
+const keys=["revenue","operating_expenses","administrative_expenses","working_capital_interest","depreciation","management_remuneration","own_fixed_capital_opportunity","own_working_capital_opportunity","land_opportunity"];
+function amount(x){if(typeof x!=="number"||!Number.isFinite(x)||x<0||x>1e12||(x!==0&&x<1e-12))throw new RangeError("Informe valores não negativos de até 1 trilhão.");return x===0?0:x;}
+function dep(value,residual,life,period=1){
+ [value,residual,life,period].forEach(amount);
+ if(residual>value||life<=0||period<=0||period>life)throw new RangeError("Residual não pode superar o valor do bem; período deve ser positivo e não superar a vida útil.");
+ return (value-residual)*period/life;
+}
+function capital(value,rate,period=1){
+ [value,rate,period].forEach(amount);
+ if(rate>1000||period<=0||period>100)throw new RangeError("Taxa até 1.000%; período maior que zero e até 100 anos.");
+ return value*rate*period/100;
+}
+function economics(x){
+ const v=Object.fromEntries(keys.map(k=>[k,amount(x[k])]));
+ const q=x.quantity===null?null:amount(x.quantity);
+ const coe=v.operating_expenses+v.administrative_expenses+v.working_capital_interest;
+ const cot=coe+v.depreciation+v.management_remuneration;
+ const ct=cot+v.own_fixed_capital_opportunity+v.own_working_capital_opportunity+v.land_opportunity;
+ return {...v,coe,cot,ct,gross_margin:v.revenue-coe,net_margin:v.revenue-cot,
+ economic_profit:v.revenue-ct,economic_margin_pct:v.revenue?(v.revenue-ct)/v.revenue*100:null,
+ quantity:q,coe_per_unit:q?coe/q:null,cot_per_unit:q?cot/q:null,ct_per_unit:q?ct/q:null};
+}
+function partial(added_revenue,reduced_costs,added_costs,lost_revenue){
+ [added_revenue,reduced_costs,added_costs,lost_revenue].forEach(amount);
+ const benefits=added_revenue+reduced_costs,burdens=added_costs+lost_revenue;
+ return {added_revenue,reduced_costs,added_costs,lost_revenue,benefits,burdens,incremental_result:benefits-burdens};
+}
+const example={revenue:100000,operating_expenses:70000,administrative_expenses:0,working_capital_interest:0,
+ depreciation:18000,management_remuneration:12000,own_fixed_capital_opportunity:18000,own_working_capital_opportunity:0,land_opportunity:10000,quantity:10000};
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id),el=(tag,t,cls)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;return e;};
+ const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+ const pct=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+ const fmt=v=>v===null?"—":money.format(v);
+ const val=id=>get(id).valueAsNumber;
+ function cards(target,rows){
+  target.replaceChildren();
+  for(const [label,value] of rows){const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",value));target.append(cell);}
+ }
+ function render(){
+  const box=get("economic-result");box.replaceChildren();
+  try{
+   const r=economics({...Object.fromEntries(keys.map(k=>[k,val(k)])),quantity:get("quantity").value===""?null:val("quantity")});
+   cards(box,[["COE",fmt(r.coe)],["COT",fmt(r.cot)],["CT",fmt(r.ct)],["Margem bruta",fmt(r.gross_margin)],["Margem líquida",fmt(r.net_margin)],["Lucro/prejuízo econômico",fmt(r.economic_profit)],["Margem econômica",r.economic_margin_pct===null?"—":pct.format(r.economic_margin_pct)+"%"],["COE/unidade",fmt(r.coe_per_unit)],["COT/unidade",fmt(r.cot_per_unit)],["CT/unidade",fmt(r.ct_per_unit)]]);
+   get("economic-status").textContent=r.economic_profit<0?"Receita inferior ao custo total informado. Revise premissas e alternativas; este diagnóstico não decide se a atividade deve continuar.":"Receita igual ou superior ao custo total informado. Não é previsão de caixa nem garantia de rentabilidade.";
+  }catch(e){get("economic-status").textContent=e.message;}
+ }
+ function renderDep(){
+  try{const r=dep(val("asset"),val("residual"),val("life"),val("dep-period"));get("dep-result").textContent=fmt(r)+" no período. Transfira manualmente a parcela pertinente para o orçamento.";return r;}
+  catch(e){get("dep-result").textContent=e.message;}
+ }
+ function renderCapital(){
+  try{const r=capital(val("capital"),val("rate"),val("capital-period"));get("capital-result").textContent=fmt(r)+" no período. Transfira manualmente a parcela pertinente para o orçamento.";return r;}
+  catch(e){get("capital-result").textContent=e.message;}
+ }
+ function renderPartial(){
+  const box=get("partial-result");box.replaceChildren();
+  try{const r=partial(val("added"),val("reduced"),val("additional"),val("lost"));cards(box,[["Benefícios",fmt(r.benefits)],["Custos e receitas perdidas",fmt(r.burdens)],["Resultado incremental",fmt(r.incremental_result)]]);get("partial-status").textContent="Comparação condicional à situação atual, no período informado.";}
+  catch(e){get("partial-status").textContent=e.message;}
+ }
+ for(const [id,fn] of [["economic-form",render],["dep-form",renderDep],["capital-form",renderCapital],["partial-form",renderPartial]]){
+  const f=get(id);f.addEventListener("submit",e=>{e.preventDefault();fn();});f.addEventListener("input",fn);f.addEventListener("reset",()=>setTimeout(fn,0));fn();
+ }
+}
+if(typeof module!=="undefined")module.exports={economics,partial,dep,capital,example};
+</script></body></html>

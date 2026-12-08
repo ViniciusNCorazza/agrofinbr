@@ -85,7 +85,7 @@ valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agr
 COE, COT, CT, margens, custos por unidade, depreciação linear, remuneração
 alternativa do capital próprio e análise incremental de mudanças.
 Implementação própria inspirada em referências públicas, sem estimar
-preços ou aprovar crédito. [Metodologia](docs/economics.md).
+preços ou aprovar crédito. [Calculadora no navegador](https://viniciusncorazza.github.io/agrofinbr/custos.html) · [Metodologia](docs/economics.md).
 
 ## Painel agrofinanceiro
 

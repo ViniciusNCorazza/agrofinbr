@@ -35,6 +35,7 @@ class VisibleText(HTMLParser):
 
 
 PAGES = {
+    "custos.html": ("Custos econômicos da atividade rural", "R$ 128.000,00", "R$ 28.000,00", "R$ 7.000,00"),
     "painel.html": ("Painel agrofinanceiro", "Soja — Minas Gerais", "7.740.542", "3.404,77"),
     "index.html": ("R$ 25.000,00", "R$ 8.400,00"),
     "pecuaria.html": ("R$ 63.880,36", "R$ 17.500,00"),

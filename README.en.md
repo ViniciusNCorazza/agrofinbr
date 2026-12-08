@@ -80,7 +80,7 @@ and stress scenarios via the CLI or the [local browser simulator](https://vinici
 Calculate effective operating, total operating and full economic costs,
 gross/net margins and economic profit; straight-line depreciation and
 explicit own-capital opportunity costs; incremental partial budgets.
-See [methodology and examples](docs/economics.md).
+Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/custos.html) or see [methodology and examples](docs/economics.md).
 
 ## Integrated browser dashboard
 

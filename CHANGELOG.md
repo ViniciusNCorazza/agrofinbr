@@ -5,6 +5,7 @@
 - Add COE/COT/CT economic cost layers, margins and per-unit costs.
 - Add straight-line depreciation, own-capital opportunity cost and partial budgets.
 - Add documented assumptions, CLI, synthetic examples and reconciliation tests.
+- Add local economic-cost browser calculator, Python/JavaScript reference parity and Chromium initial-render check.
 
 ## 0.9.0 (development)
 
