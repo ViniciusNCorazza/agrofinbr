@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk
 
 
 def main(argv=None):
@@ -53,6 +53,12 @@ def main(argv=None):
     financing.add_argument("months", type=int)
     financing.add_argument("--method", choices=("PRICE", "SAC"), default="PRICE")
     financing.add_argument("--csv", action="store_true", help="Export monthly installments")
+    risk = sub.add_parser("risk", help="Monte Carlo single-activity operating result")
+    for field in ("quantity", "price", "variable-cost", "fixed-cost"):
+        risk.add_argument("--" + field, nargs=3, required=True, metavar=("LOW", "MODE", "HIGH"))
+    risk.add_argument("--coupling", default="0")
+    risk.add_argument("--samples", type=int, default=10000)
+    risk.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -88,6 +94,11 @@ def main(argv=None):
                 sys.stdout.write(financing_csv(report))
                 return 0
             result = asdict(report)
+        elif args.command == "risk":
+            inputs = RiskAssumptions(Triangular(*args.quantity), Triangular(*args.price),
+                                     Triangular(*args.variable_cost), Triangular(*args.fixed_cost),
+                                     args.coupling)
+            result = asdict(simulate_risk(inputs, samples=args.samples, seed=args.seed))
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

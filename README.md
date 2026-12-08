@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.6.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.7.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
@@ -63,6 +63,15 @@ O site permite exportar fluxos e cronogramas comparativos em CSV. No código-fon
 Orçamento mensal de caixa rural, cobertura simplificada do serviço da dívida, necessidade de reserva e cenários determinísticos de estresse. Separa fluxos operacionais de novas entradas de financiamento. Não atribui score ou aprova crédito.
 
 [Simulador de liquidez sazonal](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) · [Metodologia e exemplo calculado](docs/cashflow.md) · [Exemplo Python](examples/seasonal_credit.py).
+
+## Risco probabilístico e comparação de sistemas (0.7.0 em desenvolvimento)
+
+Simulação de Monte Carlo de orçamento rural com distribuições triangulares,
+associação explícita entre preço e quantidade, resultados reproduzíveis por
+semente, percentis, frequência de prejuízo e comparação pareada de sistemas.
+Não utiliza previsões, scores ou probabilidades calibradas automaticamente.
+
+[Metodologia e limites](docs/risk.md) · [Exemplo Python](examples/risk_comparison.py) · [Critérios de qualidade e roadmap](docs/roadmap.md).
 
 ## Calculadora interativa no navegador
 

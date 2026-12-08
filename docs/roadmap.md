@@ -1,0 +1,39 @@
+# Qualidade e posicionamento do AgroFinBR
+
+Objetivo: uma camada de análise agrofinanceira brasileira de código aberto,
+reproduzível, com hipóteses auditáveis e acesso local no navegador e Python.
+Não competir pelo número de fontes de dados nem afirmar superioridade sem
+evidências. O projeto está em fase experimental.
+
+## Projetos complementares e referências
+
+| Projeto | Força reconhecida | Prioridade para o AgroFinBR |
+|---|---|---|
+| [agrobr](https://agrobr.dev/) | Dados agrícolas e econômicos brasileiros | Interoperar com dados tabulares públicos sem duplicar toda a infraestrutura |
+| [NumPy Financial](https://pypi.org/project/numpy-financial/) | Cálculos financeiros consolidados | Validar fórmulas contra casos conhecidos, explicitar unidades e convenções |
+| [FARMSIM](https://blackland.tamu.edu/models/farmsim/) | Simulação estocástica de sistemas produtivos | Análise de orçamento e risco simples, transparente, sem alegar equivalência |
+| [Embrapa](https://www.embrapa.br/) | Metodologias agropecuárias e instrumentos de gestão | Documentar hipóteses zootécnicas e solicitar revisão especializada |
+
+Esta comparação qualitativa não é um benchmark de desempenho, cobertura,
+precisão ou adoção. Não há superioridade geral demonstrada.
+
+## Critérios para evoluir
+
+1. Precisão: casos analíticos, limites, reconciliação contábil e paridade
+   entre implementações. Testes de referência independentes e revisão externa.
+2. Utilidade: tarefas reais de estudantes, analistas e produtores;
+   documentação de unidades, exemplos reproduzíveis e feedback público.
+3. Privacidade: processamento local, proteção da distribuição, políticas
+   claras, sem dados pessoais nem coleta de métricas individuais.
+4. Manutenção: CI, compatibilidade Python, versões sem quebra injustificada,
+   documentação, segurança de dependências e releases verificadas.
+5. Integração: dados públicos com proveniência, validação de unidade,
+   período, região e licenças; sem inventar séries ou dados.
+6. Adoção: contribuições, issues e citações legítimas, nunca atividade
+   artificial para inflar métricas.
+
+Próximas tarefas: importar orçamentos tabulares locais com validação e
+tratamento de erros; estabelecer testes de integração em navegador real;
+comparar resultados com referências independentes; buscar revisão
+metodológica e experiência de usuários. Evitar confundir número de testes
+com maturidade ou relevância comprovada.
