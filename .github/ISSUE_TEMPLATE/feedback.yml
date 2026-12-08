@@ -1,0 +1,21 @@
+name: Feedback de uso ou proposta de melhoria
+description: Conte como você testou ou gostaria de utilizar a biblioteca.
+title: "[Feedback]: "
+body:
+  - type: markdown
+    attributes:
+      value: A participação é voluntária. Não envie dados pessoais, credenciais ou informações confidenciais. Exemplos sintéticos são suficientes.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Caso de uso
+      description: Qual problema você deseja resolver? Você chegou a testar o projeto?
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: O que funcionou, o que faltou e sugestões
+      description: Informe passos de reprodução se aplicável.
+    validations:
+      required: true

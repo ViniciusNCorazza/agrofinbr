@@ -1,0 +1,27 @@
+name: Relatar um problema
+description: Informe um erro reproduzível com dados públicos ou fictícios.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Não envie credenciais, documentos pessoais, planilhas de clientes nem dados confidenciais. Use exemplos mínimos e fictícios.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do AgroFinBR e Python
+      placeholder: "0.3.0 / Python 3.12"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Passos para reproduzir
+      description: Inclua o comando ou trecho mínimo de código, sem dados privados.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado e resultado observado
+    validations:
+      required: true

@@ -31,6 +31,10 @@ print(productivity(60000, 10)) # 6000 kg/ha
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
 
+## Demonstração rápida
+
+Veja um [exemplo calculado completo, com cinco cenários fictícios](docs/demo.md), sem precisar instalar a biblioteca. Feedback de uso e contribuições são bem-vindos.
+
 ## Cenários de risco e relatório HTML
 
 ```bash
