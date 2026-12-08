@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.9.0 em desenvolvimento; última versão publicada no PyPI: 0.8.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.10.0 em desenvolvimento; última versão publicada no PyPI: 0.8.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
@@ -79,6 +79,13 @@ Importe os 12 meses de uma planilha em CSV UTF-8, valide as categorias e gere
 relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
 O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
 valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) ou consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
+
+## Custos econômicos e orçamento parcial (0.10.0 em desenvolvimento)
+
+COE, COT, CT, margens, custos por unidade, depreciação linear, remuneração
+alternativa do capital próprio e análise incremental de mudanças.
+Implementação própria inspirada em referências públicas, sem estimar
+preços ou aprovar crédito. [Metodologia](docs/economics.md).
 
 ## Painel agrofinanceiro
 

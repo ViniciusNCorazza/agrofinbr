@@ -50,3 +50,5 @@ Priorizar custos COE/COT/CT, orçamento parcial, consolidação de atividades e
 indicadores de balanço antes de ampliar a quantidade de calculadoras. Integrar
 fontes externas apenas com contratos, unidades e licenças validados. As próximas
 entregas ainda não estão implementadas nesta revisão.
+
+A versão 0.10.0 em desenvolvimento inicia os custos econômicos COE/COT/CT e orçamento parcial com metodologia documentada em [custos econômicos](economics.md). Consolidação de atividades e balanço patrimonial continuam pendentes.

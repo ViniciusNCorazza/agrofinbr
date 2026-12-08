@@ -75,6 +75,13 @@ columns, missing or out-of-order months, formulas, negative values and
 ambiguous numeric formats. Export the input template or analyze the base
 and stress scenarios via the CLI or the [local browser simulator](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). See [CSV contract](docs/budget-csv.md).
 
+## Economic cost layers and partial budgeting (0.10.0 development)
+
+Calculate effective operating, total operating and full economic costs,
+gross/net margins and economic profit; straight-line depreciation and
+explicit own-capital opportunity costs; incremental partial budgets.
+See [methodology and examples](docs/economics.md).
+
 ## Integrated browser dashboard
 
 [Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
@@ -95,4 +102,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.8.0 was published to PyPI on 2026-12-08. Version 0.9.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.8.0 was published to PyPI on 2026-12-08. Version 0.10.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

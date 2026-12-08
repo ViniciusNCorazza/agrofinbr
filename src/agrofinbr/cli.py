@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost
 
 
 def main(argv=None):
@@ -74,6 +74,25 @@ def main(argv=None):
     regional_format = regional.add_mutually_exclusive_group()
     regional_format.add_argument("--csv", action="store_true", help="Export comparative indicators as CSV")
     regional_format.add_argument("--html", action="store_true", help="Export a static local HTML report")
+    economics = sub.add_parser("economics", help="COE, COT, CT and economic margins")
+    economics.add_argument("revenue")
+    economics.add_argument("operating_expenses")
+    for key in ("administrative-expenses", "working-capital-interest", "depreciation",
+                "management-remuneration", "own-fixed-capital-opportunity",
+                "own-working-capital-opportunity", "land-opportunity"):
+        economics.add_argument("--" + key, default="0")
+    economics.add_argument("--quantity")
+    partial = sub.add_parser("partial-budget", help="Incremental result of a proposed change")
+    for key in ("added_revenue", "reduced_costs", "added_costs", "lost_revenue"):
+        partial.add_argument(key)
+    depreciation = sub.add_parser("depreciation", help="Straight-line economic depreciation")
+    for key in ("acquisition_value", "residual_value", "useful_life_years"):
+        depreciation.add_argument(key)
+    depreciation.add_argument("--period-years", default="1")
+    capital = sub.add_parser("capital-cost", help="Simple prorated own capital opportunity cost")
+    capital.add_argument("average_own_capital")
+    capital.add_argument("annual_rate_pct")
+    capital.add_argument("--period-years", default="1")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -134,6 +153,16 @@ def main(argv=None):
                 sys.stdout.write(regional_html(report))
                 return 0
             result = asdict(report)
+        elif args.command in ("economics", "partial-budget", "depreciation", "capital-cost"):
+            inputs = {k: v for k, v in vars(args).items() if k != "command"}
+            if args.command == "economics":
+                result = asdict(economic_budget(**inputs))
+            elif args.command == "partial-budget":
+                result = asdict(partial_budget(**inputs))
+            elif args.command == "depreciation":
+                result = {"depreciation": straight_line_depreciation(**inputs)}
+            else:
+                result = {"opportunity_cost": capital_opportunity_cost(**inputs)}
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

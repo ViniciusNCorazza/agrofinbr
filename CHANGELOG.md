@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (development)
+
+- Add COE/COT/CT economic cost layers, margins and per-unit costs.
+- Add straight-line depreciation, own-capital opportunity cost and partial budgets.
+- Add documented assumptions, CLI, synthetic examples and reconciliation tests.
+
 ## 0.9.0 (development)
 
 - Add typed annual regional IBGE benchmarks for soybean, corn, cattle and milk.
