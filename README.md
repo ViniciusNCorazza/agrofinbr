@@ -31,6 +31,10 @@ print(productivity(60000, 10)) # 6000 kg/ha
 
 O resultado operacional considera apenas os custos informados. Não equivale necessariamente a lucro líquido. A prestação usa o sistema Price com taxa mensal percentual constante; não inclui CET, IOF, tarifas, seguro ou carência. Utilize uma única unidade de quantidade e uma única moeda por cenário.
 
+## Calculadora interativa no navegador
+
+[Baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
+
 ## Demonstração rápida
 
 Veja um [exemplo calculado completo, com cinco cenários fictícios](docs/demo.md), sem precisar instalar a biblioteca. Feedback de uso e contribuições são bem-vindos.

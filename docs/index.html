@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Calculadora agrofinanceira gratuita e offline. Simule custos, produtividade, margens e cenários de risco.">
+<title>AgroFinBR | Calculadora de orçamento rural</title>
+<style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--paper:#fff;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f2;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}main{max-width:1100px;margin:auto;padding:32px 20px 48px}header{margin-bottom:22px}h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:4px 0;line-height:1.15}h2{font-size:1.15rem;margin:0 0 14px}p{margin:0 0 12px}a{color:var(--accent)}.muted{color:var(--muted);font-size:.9rem}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:16px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:600;font-size:.9rem}input{border:1px solid #9bad9d;padding:10px;font:inherit;border-radius:8px;width:100%;color:inherit;background:white}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #8cae96;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}button{border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.metric{border:1px solid var(--line);border-radius:10px;padding:12px}.metric strong{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.chartrow{display:grid;grid-template-columns:145px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.chartrow strong{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.track{height:20px;background:#edf3ed;position:relative;border-radius:4px}.zero{position:absolute;left:50%;height:100%;border-left:1px solid #82958a}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.negative{color:var(--loss)}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}caption{text-align:left;padding-bottom:8px}.error{color:var(--loss);font-weight:600;margin-top:12px;min-height:1.5em}footer{font-size:.88rem;color:var(--muted);margin:24px 0}
+@media(max-width:540px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:96px 1fr 100px;font-size:.78rem}}@media print{body{background:white}main{padding:0}.actions{display:none}.panel{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Calculadora de orçamento rural</h1><p>Compare o resultado operacional e a sensibilidade de uma atividade agrícola a mudanças de preço, custos e produção.</p><p class="muted">Os dados iniciais são fictícios. Todos os cálculos ocorrem no navegador; não há envio de dados, armazenamento, anúncios ou rastreamento por esta página.</p></header>
+<form class="panel" id="budget">
+<h2>1. Premissas da atividade</h2>
+<p class="muted">Use uma única unidade de quantidade (kg, sacas, cabeças etc.) e valores em reais.</p>
+<div class="fields">
+<div class="field"><label for="quantity">Quantidade produzida</label><input id="quantity" type="number" required min="0" max="1000000000" step="any" value="1000"></div>
+<div class="field"><label for="price">Preço por unidade (R$)</label><input id="price" type="number" required min="0" max="1000000000" step="any" value="120"></div>
+<div class="field"><label for="variable">Custo variável por unidade (R$)</label><input id="variable" type="number" required min="0" max="1000000000" step="any" value="75"></div>
+<div class="field"><label for="fixed">Custo fixo total (R$)</label><input id="fixed" type="number" required min="0" max="1000000000" step="any" value="20000"></div>
+</div>
+<h2 style="margin-top:22px">2. Cenário personalizado</h2>
+<p class="muted">Mudanças percentuais relativas às premissas iniciais. Não são previsões do mercado.</p>
+<div class="fields">
+<div class="field"><label for="qshock">Produção (%)</label><input id="qshock" type="number" required min="-100" max="1000" step="any" value="-20"></div>
+<div class="field"><label for="pshock">Preço (%)</label><input id="pshock" type="number" required min="-100" max="1000" step="any" value="-15"></div>
+<div class="field"><label for="vshock">Custo variável (%)</label><input id="vshock" type="number" required min="-100" max="1000" step="any" value="15"></div>
+<div class="field"><label for="fshock">Custo fixo (%)</label><input id="fshock" type="number" required min="-100" max="1000" step="any" value="5"></div>
+</div>
+<div class="actions"><button type="submit">Calcular cenários</button><button type="reset" class="secondary">Restaurar exemplo</button></div>
+<p id="error" class="error" role="alert"></p>
+</form>
+<noscript><p>Esta calculadora precisa de JavaScript local ativado. Nenhum serviço externo é necessário.</p></noscript>
+<section class="panel" aria-labelledby="base-title"><h2 id="base-title">3. Resultado base</h2><div id="metrics" class="metrics" aria-live="polite"></div></section>
+<section class="panel"><h2>4. Comparação de cenários</h2><p class="muted">Resultado operacional (R$). O eixo central é zero; perdas à esquerda, ganhos à direita.</p><div id="chart"></div><div class="scroll"><table><caption>Resultados de hipóteses independentes sobre a mesma base</caption><thead><tr><th scope="col">Cenário</th><th scope="col">Receita</th><th scope="col">Custo total</th><th scope="col">Resultado</th><th scope="col">Margem (%)</th><th scope="col">Equilíbrio/un.</th><th scope="col">Diferença da base</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar CSV (planilha)</button></div></section>
+<footer><p>Resultado operacional = quantidade × (preço − custo variável unitário) − custo fixo. Margem = resultado / receita × 100. Preço de equilíbrio = custo total / quantidade. Valores indefinidos aparecem como “—”.</p><p>Esta demonstração usa números de ponto flutuante e arredonda a apresentação; a biblioteca Python utiliza Decimal. Não inclui impostos, dívidas ou outros custos não informados. Não substitui avaliação profissional.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código-fonte e documentação</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p></footer>
+</main>
+<script>
+"use strict";
+function bounded(x,min,max){
+  if(typeof x!=="number" || !Number.isFinite(x) || x<min || x>max)throw new RangeError("Valor fora do intervalo permitido.");
+  return x;
+}
+function budget(q,p,v,f){
+  const revenue=q*p,cost=f+q*v,result=revenue-cost;
+  return {quantity:q,price:p,variable:v,fixed:f,revenue,cost,result,margin:revenue?result/revenue*100:null,breakEven:q?cost/q:null};
+}
+const scenarios=[
+ ["Base",[0,0,0,0]],
+ ["Preço menor",[0,-15,0,0]],
+ ["Custos maiores",[0,0,15,0]],
+ ["Choque combinado",[-20,-15,15,5]],
+ ["Cenário favorável",[10,10,-5,0]]
+];
+function calculate(inputs,custom){
+ if(!Array.isArray(inputs)||inputs.length!==4||!Array.isArray(custom)||custom.length!==4)throw new TypeError("Quatro premissas e quatro variações são necessárias.");
+ const initial=inputs.map(x=>bounded(x,0,1e9));
+ const shock=custom.map(x=>bounded(x,-100,1000));
+ const base=budget(...initial);
+ return [...scenarios,["Personalizado",shock]].map(([name,changes])=>{
+  const vals=initial.map((x,i)=>x*(1+changes[i]/100));
+  const b=budget(...vals);
+  return {name,...b,difference:b.result-base.result};
+ });
+}
+const cash=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+const numeric=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function display(v,money=true){return v===null?"—":(money?cash:numeric).format(v);}
+function csv(rows){
+ const head="cenario;quantidade;preco_unitario_brl;custo_variavel_unitario_brl;custo_fixo_brl;receita_brl;custo_total_brl;resultado_brl;margem_pct;equilibrio_unitario_brl;diferenca_base_brl";
+ const dec=x=>x===null?"":x.toFixed(2).replace(".",",");
+ return "\uFEFF"+head+"\r\n"+rows.map(r=>[r.name,...[r.quantity,r.price,r.variable,r.fixed,r.revenue,r.cost,r.result,r.margin,r.breakEven,r.difference].map(dec)].join(";")).join("\r\n")+"\r\n";
+}
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id);
+ const form=get("budget"),dl=get("download");
+ let current=[];
+ function element(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+ function render(){
+  try{
+   if(!form.checkValidity())throw new RangeError("Confira os campos: valores não negativos e variações entre -100% e 1000%.");
+   current=calculate(["quantity","price","variable","fixed"].map(id=>get(id).valueAsNumber),["qshock","pshock","vshock","fshock"].map(id=>get(id).valueAsNumber));
+   const base=current[0],metrics=get("metrics"),chart=get("chart"),rows=get("rows");
+   metrics.replaceChildren();chart.replaceChildren();rows.replaceChildren();
+   for(const [label,value] of [["Receita",display(base.revenue)],["Custo total",display(base.cost)],["Resultado",display(base.result)],["Margem",base.margin===null?"—":display(base.margin,false)+"%"],["Preço de equilíbrio",display(base.breakEven)]]){
+    const m=element("div",undefined,"metric");m.append(element("span",label,"muted"),element("strong",value));metrics.append(m);
+   }
+   const max=Math.max(1,...current.map(r=>Math.abs(r.result)));
+   for(const r of current){
+    const row=element("div",undefined,"chartrow"),track=element("div",undefined,"track"),zero=element("div",undefined,"zero"),bar=element("div",undefined,"bar"+(r.result<0?" loss":""));
+    const width=Math.abs(r.result)/max*50;
+    bar.style.left=(r.result<0?50-width:50)+"%";bar.style.width=width+"%";
+    track.setAttribute("aria-hidden","true");track.append(zero,bar);
+    row.append(element("span",r.name),track,element("strong",display(r.result),r.result<0?"negative":""));chart.append(row);
+    const tr=element("tr"),th=element("th",r.name);th.scope="row";tr.append(th);
+    for(const [val,money] of [[r.revenue,true],[r.cost,true],[r.result,true],[r.margin,false],[r.breakEven,true],[r.difference,true]])tr.append(element("td",display(val,money)));
+    rows.append(tr);
+   }
+   get("error").textContent="";dl.disabled=false;
+  }catch(e){get("error").textContent=e.message;dl.disabled=true;current=[];get("metrics").replaceChildren();get("chart").replaceChildren();get("rows").replaceChildren();}
+ }
+ form.addEventListener("submit",e=>{e.preventDefault();render();});
+ form.addEventListener("input",render);
+ form.addEventListener("reset",()=>setTimeout(render,0));
+ dl.addEventListener("click",()=>{if(!current.length)return;const url=URL.createObjectURL(new Blob([csv(current)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="agrofinbr-cenarios.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ render();
+}
+if(typeof module!=="undefined")module.exports={calculate,csv,budget};
+</script>
+</body></html>

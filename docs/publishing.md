@@ -9,3 +9,15 @@ python -m twine check --strict dist/*
 ```
 
 A distribuição ainda não foi publicada no PyPI. Antes de publicar, confira a disponibilidade do nome, revise o conteúdo do wheel e do pacote-fonte, configure uma conta com 2FA e [Trusted Publishing](https://docs.pypi.org/trusted-publishers/). Não armazene tokens no código-fonte. Uma publicação futura requer autorização explícita e um workflow dedicado.
+
+## Configuração manual pelo responsável pelo projeto
+
+O arquivo `.github/workflows/publish-to-pypi.yml` prepara uma publicação manual via identidade temporária OIDC. Não roda por push e não requer token do PyPI no GitHub.
+
+1. Verifique que o nome agrofinbr está disponível no PyPI. Crie ou acesse sua conta e ative 2FA.
+2. Em GitHub Settings > Environments, crie o ambiente `pypi` e restrinja a implantação à branch `main`. Configure aprovação manual quando disponível.
+3. Em [Pending publishers](https://pypi.org/manage/account/publishing/), registre o nome do projeto `agrofinbr`, owner `ViniciusNCorazza`, repository `agrofinbr`, workflow `publish-to-pypi.yml` e environment `pypi`.
+4. Revise o código e a distribuição. Somente quando desejar publicar a versão atual, abra Actions > Publish to PyPI (manual) > Run workflow, escolha main e digite PUBLICAR. Aprove a execução do ambiente se solicitado.
+5. Após sucesso, confira o projeto e a versão no PyPI. Não anuncie a publicação antes de verificá-la.
+
+Referência: [documentação oficial de novos projetos por OIDC](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/). A configuração pendente não reserva o nome.
