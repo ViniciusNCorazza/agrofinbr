@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html
 
 
 def main(argv=None):
@@ -71,6 +71,9 @@ def main(argv=None):
     regional.add_argument("product", choices=REGIONAL_PRODUCTS)
     regional.add_argument("geography_code")
     regional.add_argument("year", type=int)
+    regional_format = regional.add_mutually_exclusive_group()
+    regional_format.add_argument("--csv", action="store_true", help="Export comparative indicators as CSV")
+    regional_format.add_argument("--html", action="store_true", help="Export a static local HTML report")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -123,7 +126,14 @@ def main(argv=None):
                 return 0
             result = {name: asdict(report) for name, report in reports.items()}
         elif args.command == "regional":
-            result = asdict(regional_benchmark(args.product, args.geography_code, args.year))
+            report = regional_benchmark(args.product, args.geography_code, args.year)
+            if args.csv:
+                sys.stdout.write(regional_csv(report))
+                return 0
+            if args.html:
+                sys.stdout.write(regional_html(report))
+                return 0
+            result = asdict(report)
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

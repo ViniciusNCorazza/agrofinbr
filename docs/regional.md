@@ -63,3 +63,24 @@ O cliente valida dimensões, unidades, duplicatas e completude. Se o IBGE
 alterar o formato ou faltar uma linha, gera erro em vez de preencher números
 artificialmente. As únicas informações enviadas são parâmetros públicos
 de consulta e dados técnicos normais de conexão. Nenhum orçamento é enviado.
+
+## Relatórios locais
+
+```bash
+agrofinbr regional soybean 31 2024 --csv > indicadores.csv
+agrofinbr regional milk 31 2024 --html > relatorio.html
+```
+
+As funções `regional_csv(report)` e `regional_html(report)` também podem
+ser usadas diretamente em Python. O CSV contém território, fonte, período,
+unidade e indicadores comparados; textos potencialmente interpretáveis como
+fórmulas são neutralizados. O HTML inclui as observações originais e a consulta,
+é autossuficiente, não executa scripts e pode ser impresso pelo navegador.
+O arquivo é salvo apenas se o usuário redirecionar ou escrever o resultado.
+Para Excel, a exportação usa vírgula como delimitador e ponto decimal; escolha
+a configuração correspondente ao importar. Para preservar UTF-8 em terminais
+com outras codificações, salve explicitamente em UTF-8.
+
+A CI usa consultas públicas de 2024 e 2023, valida os quatro produtos em Minas
+Gerais e testa uma consulta municipal de leite. Essa seleção não valida
+todos os municípios, anos ou revisões futuras.

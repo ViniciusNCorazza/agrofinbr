@@ -3,6 +3,9 @@
 Only public geographic codes and periods are sent to IBGE. Missing markers
 remain missing; money is nominal BRL. Derived unit values are not quotations.
 """
+import csv
+from io import StringIO
+from html import escape
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 import re
@@ -135,7 +138,7 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         key = (int(period), metric)
         if key in observations:
             raise DataSourceError("Duplicate regional observation.")
-        if row.value is not None and (not row.value.is_finite() or row.value < 0):
+        if row.value is not None and (not row.value.is_finite() or not 0 <= row.value <= D('1e24')):
             raise DataSourceError("Invalid regional observation.")
         names.add(name)
         with localcontext() as ctx:
@@ -167,3 +170,90 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     return RegionalReport(product, geography_code, next(iter(names)), level, *years,
                           table, "https://apisidra.ibge.gov.br/values/" + path,
                           tuple(observations[k] for k in sorted(observations)), indicators)
+
+
+def _csv_text(value: str) -> str:
+    # A provider's text is not executable spreadsheet content. Keep labels
+    # available, but neutralize formula prefixes and control characters.
+    value = str(value).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    if value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
+def regional_csv(report: RegionalReport) -> str:
+    """Export annual comparisons with fixed columns, decimal dots and provenance."""
+    output = StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(("product", "geography_code", "geography_name", "source_table",
+                     "source_url", "metric", "unit", "previous_year", "previous_value",
+                     "current_year", "current_value", "change_pct"))
+    for item in report.indicators:
+        writer.writerow((_csv_text(report.product), _csv_text(report.geography_code),
+                         _csv_text(report.geography_name), report.source_table,
+                         _csv_text(report.source_url), _csv_text(item.metric), _csv_text(item.unit),
+                         report.previous_year, item.previous_value,
+                         report.current_year, item.current_value, item.change_pct))
+    return output.getvalue()
+
+
+_LABELS = {
+    "harvested_area_ha": "Área colhida",
+    "production_tonnes": "Quantidade produzida",
+    "production_value_brl": "Valor nominal da produção",
+    "yield_kg_per_ha": "Rendimento derivado",
+    "implied_value_brl_per_tonne": "Valor implícito por tonelada",
+    "production_value_brl_per_ha": "Valor da produção por hectare",
+    "herd_heads": "Efetivo bovino",
+    "production_litres": "Produção de leite",
+    "implied_value_brl_per_litre": "Valor implícito por litro",
+}
+_PRODUCTS = {"soybean":"Soja", "corn":"Milho", "cattle":"Bovinos", "milk":"Leite"}
+
+
+def _display(value):
+    if value is None:
+        return "—"
+    # Format only ordinary, bounded output; preserve exact values in CSV/JSON.
+    if not isinstance(value, D) or not value.is_finite():
+        raise ValueError("Expected a finite Decimal indicator.")
+    if abs(value) > D("1e30"):
+        return format(value, ".4E")
+    return f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+
+
+def regional_html(report: RegionalReport) -> str:
+    """Self-contained static HTML with escaped source text and no network resources."""
+    title = escape(_PRODUCTS.get(report.product, report.product))
+    name = escape(report.geography_name)
+    rows = []
+    for item in report.indicators:
+        label = escape(_LABELS.get(item.metric, item.metric))
+        unit = escape(item.unit)
+        rows.append(f'<tr><th scope="row">{label}</th><td>{unit}</td>'
+                    f'<td>{_display(item.previous_value)}</td><td>{_display(item.current_value)}</td>'
+                    f'<td>{_display(item.change_pct)}</td></tr>')
+    source_rows = []
+    for item in report.observations:
+        source_rows.append(f'<tr><td>{item.year}</td><th scope="row">{escape(item.metric)}</th>'
+                           f'<td>{escape(item.variable_code)}</td><td>{escape(item.raw_value)}</td>'
+                           f'<td>{escape(item.source_unit)}</td></tr>')
+    return f'''<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgroFinBR | {title} — {name}</title>
+<style>
+*{{box-sizing:border-box}}body{{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}}main{{max-width:1050px;margin:auto;padding:28px 20px}}h1{{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;margin:8px 0}}h2{{font-size:1.25rem}}p{{margin:8px 0 14px}}section{{background:white;border:1px solid #dbe4dc;border-radius:12px;padding:18px;margin:16px 0}}.muted{{color:#52665a;font-size:.9rem}}.scroll{{overflow-x:auto}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}th,td{{padding:10px;border-bottom:1px solid #dbe4dc;text-align:right;white-space:nowrap}}th:first-child{{text-align:left}}thead{{background:#edf3ed}}code{{overflow-wrap:anywhere;white-space:normal}}@media print{{body{{background:white}}main{{padding:0}}section{{border:none;break-inside:avoid}}.scroll{{overflow:visible}}th,td{{white-space:normal;font-size:10px;padding:5px}}}}
+</style></head><body><main>
+<header><p class="muted">AgroFinBR · Relatório regional · Fonte: IBGE / SIDRA</p>
+<h1>{title} — {name}</h1><p>Comparação anual: {report.previous_year} e {report.current_year} · Código territorial: {escape(report.geography_code)}</p></header>
+<section><h2>Indicadores econômicos e produtivos</h2><div class="scroll"><table>
+<thead><tr><th scope="col">Indicador</th><th scope="col">Unidade</th><th scope="col">{report.previous_year}</th><th scope="col">{report.current_year}</th><th scope="col">Variação (%)</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></div>
+<p class="muted">Valores monetários nominais. A variação é indefinida quando o ano anterior é zero ou uma observação está ausente. "—" indica valor não disponível ou cálculo indefinido. Valores implícitos são razões entre agregados anuais, não cotações de mercado, lucro ou custo.</p></section>
+<section><h2>Observações originais e proveniência</h2><p>Tabela SIDRA {report.source_table}. Consulta reproduzível:</p><p><code>{escape(report.source_url)}</code></p>
+<div class="scroll"><table><thead><tr><th scope="col">Ano</th><th scope="col">Métrica</th><th scope="col">Variável</th><th scope="col">Valor original</th><th scope="col">Unidade original</th></tr></thead>
+<tbody>{''.join(source_rows)}</tbody></table></div><p class="muted">Dados sujeitos a revisão pelo IBGE. O HTML arredonda os indicadores para apresentação; JSON e CSV preservam a precisão do cálculo. Nenhum script ou recurso remoto é usado.</p></section>
+</main></body></html>
+'''

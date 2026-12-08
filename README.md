@@ -85,7 +85,7 @@ valores ambíguos. [Importe no navegador](https://viniciusncorazza.github.io/agr
 Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
-de mercado em tempo real. [Metodologia e exemplo](docs/regional.md).
+de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).
 
 ## Calculadora interativa no navegador
 

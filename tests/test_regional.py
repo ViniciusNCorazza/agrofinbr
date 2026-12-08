@@ -1,11 +1,13 @@
+import csv
 import json
+from dataclasses import replace
 import unittest
 from contextlib import redirect_stdout
 from decimal import Decimal as D
 from io import StringIO
 from unittest.mock import patch
 
-from agrofinbr import regional_benchmark, SidraRow, DataSourceError
+from agrofinbr import regional_benchmark, SidraRow, DataSourceError, regional_csv, regional_html
 from agrofinbr.cli import main
 
 
@@ -98,3 +100,44 @@ class RegionalTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(main(["regional","soybean","31","2024"]),0)
         self.assertEqual(json.loads(out.getvalue())["source_table"],1612)
+
+    @patch("agrofinbr.regional.sidra", return_value=crops())
+    def test_report_exports(self, source):
+        r = regional_benchmark("soybean", "31", 2024)
+        rows = list(csv.DictReader(StringIO(regional_csv(r))))
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(rows[0]["geography_name"], "Minas Gerais")
+        self.assertEqual(rows[0]["source_table"], "1612")
+        self.assertEqual(rows[1]["current_value"], "420")
+        self.assertIn("/p/2023,2024/", rows[0]["source_url"])
+        html = regional_html(r)
+        self.assertIn("3.500,00", html)
+        self.assertIn("Mil Reais", html)
+        self.assertIn("Mil Reais", html)
+        self.assertIn("script-src 'none'", html)
+        self.assertNotIn("<script", html)
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["regional","soybean","31","2024","--csv"]),0)
+        self.assertEqual(out.getvalue(), regional_csv(r))
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(["regional","soybean","31","2024","--html"]),0)
+        self.assertEqual(out.getvalue(), html)
+
+    @patch("agrofinbr.regional.sidra", return_value=crops())
+    def test_source_strings_cannot_inject_markup_or_formulas(self, source):
+        r = regional_benchmark("soybean","31",2024)
+        suspicious = '=SUM(1,2)<img src=x onerror=alert(1)>'
+        obs = replace(r.observations[0], raw_value="<script>alert(1)</script>")
+        modified = replace(r, geography_name=suspicious, observations=(obs, *r.observations[1:]))
+        html = regional_html(modified)
+        self.assertNotIn("<img", html)
+        self.assertNotIn("<script", html)
+        self.assertIn("&lt;script&gt;", html)
+        rows = list(csv.DictReader(StringIO(regional_csv(modified))))
+        self.assertEqual(rows[0]["geography_name"], "'" + suspicious)
+
+    @patch("agrofinbr.regional.sidra")
+    def test_excessive_source_number_rejected(self, source):
+        source.return_value = [row("216",2023,"1e100000","Hectares")] + crops()[1:]
+        with self.assertRaises(DataSourceError):
+            regional_benchmark("soybean","31",2024)

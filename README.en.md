@@ -79,7 +79,7 @@ and stress scenarios via the CLI or the [local browser simulator](https://vinici
 
 Annual soybean, corn, cattle and milk indicators from official IBGE SIDRA,
 with validated geography, dimensions, units, prior-year comparison and
-derived yield or implied production unit values. These are not market quotes.
+derived yield or implied production unit values, with local CSV and static HTML reports. These are not market quotes.
 See [regional methodology](docs/regional.md).
 
 ## Development
