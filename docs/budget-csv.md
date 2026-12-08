@@ -72,3 +72,5 @@ Nenhum arquivo pessoal é usado. Para editar em Excel, selecione CSV UTF-8
 (com ponto e vírgula quando configurado no padrão brasileiro). Em terminais
 que redirecionam texto em outra codificação, salve explicitamente em UTF-8
 ou prefira o modelo baixado no navegador.
+
+A 0.15.0 acrescenta componentes de safra e crédito e substituição de grupos de colunas, sem alterar o cabeçalho existente. Veja [integração](integration.md).

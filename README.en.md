@@ -4,7 +4,7 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
-Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.13.0/):
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.14.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -40,6 +40,12 @@ agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
 ```
 
 Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
+
+## Local cash budget integration (0.15.0 development)
+
+Explicit cash timing, seasonal debt-service components and idempotent
+column-group replacement through the strict local CSV budget format.
+See [workflow](docs/integration.md).
 
 ## Crop season budget
 
@@ -133,4 +139,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.13.0 was published to PyPI on 2026-12-08. Version 0.14.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.14.0 was published to PyPI on 2026-12-08. Version 0.15.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

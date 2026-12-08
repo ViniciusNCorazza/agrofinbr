@@ -56,3 +56,5 @@ A 0.14.0 desenvolve os [indicadores práticos e crédito sazonal](practical.md).
 A 0.14.0 organiza a navegação por níveis prático/avançado, introduz orçamento leiteiro detalhado, ganho de terminação, crédito sazonal, conversão por hectare e interpretação patrimonial. O teste com usuários externos ainda é uma tarefa proposta.
 
 A CI verifica também larguras de viewport de 360 e 768 pixels em Chromium, IDs únicos, rótulos dos controles e links internos. Este é um teste automatizado de layout básico, não uma auditoria WCAG ou teste em aparelho físico.
+
+A 0.15.0 conecta safra, crédito e caixa com componentes CSV locais, separação explícita entre custos econômicos e pagamentos, escolha de liberação, e substituição de grupos completos. A validação com usuários ainda é proposta.

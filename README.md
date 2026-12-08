@@ -2,13 +2,13 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.14.0 em desenvolvimento; última versão publicada no PyPI: 0.13.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.15.0 em desenvolvimento; última versão publicada no PyPI: 0.14.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.13.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.13.0/):
+Requer Python 3.10 ou superior. A versão 0.14.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.14.0/):
 
 ```bash
 python -m pip install agrofinbr
@@ -19,6 +19,12 @@ Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 ```bash
 python -m pip install .
 ```
+
+## Integração local: safra, crédito e caixa (0.15.0 em desenvolvimento)
+
+Transforme recebimentos e pagamentos explicitamente datados em CSV de
+12 meses. Importe apenas colunas de safra ou crédito, sem somá-las duas
+vezes. [Método e fluxo de trabalho](docs/integration.md).
 
 ## Orçamento de safra por hectare
 

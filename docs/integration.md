@@ -1,0 +1,65 @@
+# Integração local de safra, financiamento e fluxo de caixa
+
+A 0.15.0 permite montar um orçamento de caixa sem copiar dezenas de células.
+Nenhuma página recebe dados automaticamente. O usuário salva e importa
+arquivos locais no formato [CSV de orçamento](budget-csv.md).
+
+## 1. Safra: converter estimativas em pagamentos e recebimentos
+
+Receita econômica não é automaticamente recebimento; COE não é
+automaticamente pagamento. Informe somente o total efetivamente previsto
+para receber e o total operacional previsto para pagar dentro dos 12 meses.
+Exclua juros e principal já incluídos em dívida, investimentos, retiradas
+e impostos lançados em outras colunas. Não inclua depreciação, trabalho
+próprio não remunerado ou oportunidade. A primeira versão recebe em um
+mês e distribui pagamentos igualmente entre dois meses inclusivos;
+os centavos restantes são alocados aos primeiros meses. Ajuste a tabela
+depois para datas e valores reais, múltiplas receitas e custos irregulares.
+
+## 2. Crédito sazonal
+
+Liberação no início do mês escolhido (1 a 12); o primeiro mês relativo
+do cronograma corresponde ao fim desse mesmo mês. Escolha explicitamente
+se o principal entra como financiamento/aporte; exclua quando já estiver
+no caixa inicial ou em outro lançamento. Não é ferramenta de
+reamortização de dívida antiga. Cada pagamento calculado é arredondado
+a centavos (HALF_UP em Python, ponto flutuante no navegador). Confira
+parcelas reais, encargos e datas; o cronograma não é CET ou contrato.
+Pagamentos posteriores ao mês 12 são informados e não entram no CSV.
+Não interprete o saldo de caixa como quitação do empréstimo.
+
+## 3. Importar e substituir, nunca somar automaticamente
+
+Os componentes são CSVs completos com zeros nas colunas fora de seu escopo.
+No fluxo de caixa, escolha orçamento inteiro para começar um orçamento
+novo (apaga os valores do exemplo). Ou substitua somente os dois campos
+de safra (recebimentos e despesas operacionais) ou os dois de crédito
+(serviço da dívida e financiamentos/aportes). Valores nas outras colunas
+do componente precisam ser zero. Revise os totais e confirme a substituição.
+Não há agregação de diversas atividades ou contratos: cada grupo
+representa seu total de 12 meses. Se houver outros lançamentos no mesmo
+grupo, consolide-os manualmente antes de substituir. Reimportar um
+componente não duplica o valor. Caixa inicial, reserva e choques são
+independentes do arquivo; confira-os. Use o mesmo mês de referência
+nas duas ferramentas. Choques da liquidez são aplicados ao orçamento
+resultante; não combine estresses sem intenção.
+
+## Exemplo fictício
+
+Receita de R$ 900.000 no mês 6, pagamentos operacionais de R$ 500.000
+nos meses 1 a 5, financiamento de R$ 120.000 liberado no início do mês 1,
+taxa efetiva anual de 10% e três amortizações anuais. Primeiro pagamento
+de R$ 52.000 no mês 12; outros R$ 92.000 vencem após o horizonte.
+Com caixa inicial de R$ 100.000, sem outros fluxos, o menor saldo é
+-R$ 280.000 no mês 5 e o final é R$ 568.000. A margem econômica e
+a necessidade temporária de caixa são conceitos distintos.
+
+```bash
+agrofinbr crop-cash 900000 500000 6 1 5 > safra.csv
+agrofinbr credit-cash 120000 10 12 12 3 --release-month 1 --disbursement include > credito.csv
+agrofinbr merge-budget safra.csv credito.csv credit > integrado.csv
+```
+
+Os CSVs de entrada preservam centavos, cabeçalhos fixos e apenas números.
+Nenhuma transmissão de orçamentos pelo código. Os arquivos permanecem
+privados sob responsabilidade do usuário; não os publique no GitHub.

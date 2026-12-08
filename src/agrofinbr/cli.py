@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns
 
 
 def main(argv=None):
@@ -128,6 +128,23 @@ def main(argv=None):
     for key in ("first_principal_month","interval_months","principal_installments"):
         seasonal.add_argument(key,type=int)
     seasonal.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
+    crop_cash = sub.add_parser("crop-cash", help="Explicitly timed crop receipts and operating payments CSV")
+    for key in ("receipts","operating_payments"):
+        crop_cash.add_argument(key)
+    for key in ("receipt_month","first_cost_month","last_cost_month"):
+        crop_cash.add_argument(key,type=int)
+    credit_cash = sub.add_parser("credit-cash", help="Seasonal loan cash columns CSV")
+    credit_cash.add_argument("principal")
+    credit_cash.add_argument("annual_effective_rate_pct")
+    for key in ("first_principal_month","interval_months","principal_installments"):
+        credit_cash.add_argument(key,type=int)
+    credit_cash.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
+    credit_cash.add_argument("--release-month",type=int,required=True)
+    credit_cash.add_argument("--disbursement",choices=("include","exclude"),required=True)
+    merge = sub.add_parser("merge-budget", help="Replace crop or credit columns, never add")
+    merge.add_argument("base")
+    merge.add_argument("component")
+    merge.add_argument("scope",choices=("crop","credit"))
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -216,6 +233,20 @@ def main(argv=None):
             result = asdict(crop_season(**{k:v for k,v in vars(args).items() if k!="command"}))
         elif args.command == "seasonal-credit":
             result = asdict(seasonal_credit(**{k:v for k,v in vars(args).items() if k!="command"}))
+        elif args.command == "crop-cash":
+            sys.stdout.write(budget_csv(crop_cash_budget(**{k:v for k,v in vars(args).items() if k!="command"})))
+            return 0
+        elif args.command == "credit-cash":
+            r=seasonal_credit(args.principal,args.annual_effective_rate_pct,args.first_principal_month,
+                              args.interval_months,args.principal_installments,grace_interest=args.grace_interest)
+            component=credit_cash_budget(r,release_month=args.release_month,include_disbursement=args.disbursement=="include")
+            print(f"Payments after horizon: {component.payments_after_horizon}; total BRL {component.debt_service_after_horizon}",file=sys.stderr)
+            sys.stdout.write(budget_csv(component.months))
+            return 0
+        elif args.command == "merge-budget":
+            sys.stdout.write(budget_csv(replace_budget_columns(read_budget_csv(args.base),
+                                                               read_budget_csv(args.component),args.scope)))
+            return 0
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:
