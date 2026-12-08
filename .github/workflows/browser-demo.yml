@@ -9,6 +9,11 @@ on:
       - 'docs/risco.html'
       - 'docs/painel.html'
       - 'docs/projeto.html'
+      - 'docs/decisoes.html'
+      - 'src/agrofinbr/decision.py'
+      - 'src/agrofinbr/debt_schedule.py'
+      - 'tests/test_browser_decision.cjs'
+      - 'scripts/check_decision_parity.py'
       - 'src/agrofinbr/project.py'
       - 'tests/test_browser_project.cjs'
       - 'scripts/check_project_parity.py'
@@ -60,6 +65,11 @@ on:
       - 'docs/risco.html'
       - 'docs/painel.html'
       - 'docs/projeto.html'
+      - 'docs/decisoes.html'
+      - 'src/agrofinbr/decision.py'
+      - 'src/agrofinbr/debt_schedule.py'
+      - 'tests/test_browser_decision.cjs'
+      - 'scripts/check_decision_parity.py'
       - 'src/agrofinbr/project.py'
       - 'tests/test_browser_project.cjs'
       - 'scripts/check_project_parity.py'
@@ -116,6 +126,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - run: node tests/test_browser_decision.cjs
       - run: node tests/test_browser_project.cjs
       - run: node tests/test_browser_crop.cjs
       - run: node tests/test_browser_planning.cjs
@@ -141,5 +152,6 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_crop_parity.py
       - run: PYTHONPATH=src python scripts/check_practical_parity.py
       - run: PYTHONPATH=src python scripts/check_project_parity.py
+      - run: PYTHONPATH=src python scripts/check_decision_parity.py
       - run: python scripts/check_browser_smoke.py
       - run: node tests/test_browser_csv_integration.cjs

@@ -2,6 +2,7 @@
 
 ## 0.15.0 (development)
 
+- Add local decision calculator interface and dated debt preview/confirmation workflow with cross-language and Chromium tests.
 - Add complete dated seasonal debt schedule export and idempotent multi-period credit replacement with explicit later payments.
 - Add illustrative yield insurance, terminal price protection, feed mass/cost budget and comparable regional metrics with documented assumptions and regression tests.
 

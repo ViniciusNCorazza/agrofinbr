@@ -66,3 +66,5 @@ classificação automática de desempenho.
 Testes de referência verificam limites, eventos não cobertos, sobreproteção,
 perdas de alimento, denominadores zero e unidades. Não representam
 validação profissional, pesquisa de mercado ou auditoria independente.
+
+[Interface de decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html): aceita vírgula ou ponto decimal, insumos múltiplos e campos independentes. A CI compara os resultados com Python e testa as interações do navegador. Os resultados não são automaticamente lançados no caixa; confirme os fluxos e datas para evitar dupla contagem.

@@ -63,3 +63,13 @@ for(let i=0;i<64;i++){
 const extreme=JSON.parse(JSON.stringify(legacy));extreme[1]=[["2026-12","1000000000000.00","0.01","1000.00","-100.00",[["fluxo","general",Array.from({length:12},()=>["999999999999.99","0.01","0.00","0.00","0.00","0.00"])]]]];
 cases.push({p:extreme,r:analyze(extreme)});
 console.log("Project cases:",JSON.stringify(cases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+const {applyDebt}=ctx.module.exports;
+const schedule="mes,servico_divida,financiamentos_aportes\n"+Array.from({length:36},(_,i)=>[String(2026+Math.floor(i/12))+"-"+String(i%12+1).padStart(2,"0"),({11:"52000.00",23:"48000.00",35:"44000.00"})[i]||"0.00",i===0?"120000.00":"0.00"].join(",")).join("\n")+"\n";
+const applied=applyDebt(p,"credito_1",schedule),integrated=analyze(applied);
+assert.equal(integrated[0].base.closing,614000000000n);
+assert.equal(integrated[1].base.totals[4],48000000000n);
+assert.equal(integrated[1].knownFuture,4400000n);
+assert.equal(JSON.stringify(applyDebt(applied,"credito_1",schedule)),JSON.stringify(applied));
+assert.throws(()=>applyDebt(p,"safra_1",schedule));
+const overlapping=JSON.parse(JSON.stringify(p));overlapping[1][1][0]="2026-12";assert.throws(()=>applyDebt(overlapping,"credito_1",schedule));

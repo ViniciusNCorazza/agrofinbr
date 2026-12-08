@@ -453,9 +453,40 @@ async function main() {
     assert.ok(printed.data.startsWith("JVBERi0"),"printable report is not PDF");
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     console.log("Chromium project workflow: confirmed idempotent import, public-reference contract, JSON save/reopen, Python report and independent periods passed.");
+    // Use the actual date export from the browser loan calculator.
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('release-date') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"dated schedule initialization");
+    await editField("#disbursement","include");
+    await evalJS("document.getElementById('seasonal').requestSubmit();true");
+    await evalJS("[...document.querySelectorAll('#seasonal-result button')].find(x=>x.textContent.includes('cronograma completo datado')).click();true");
+    const datedPath=path.join(downloads,"agrofinbr-cronograma-datado.csv");
+    const datedText=await waitFor(async()=>{try{return await fs.readFile(datedPath,"utf8");}catch(e){return null;}},"dated schedule download");
+    assert.match(datedText,/2028-12,44000\.00,0\.00/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('debt-code') && document.querySelectorAll('#report-cards .metric').length===4"),"dated project");
+    await projectFile("#debt-file",datedPath,"read-debt");
+    assert.match(await evalJS("document.getElementById('debt-preview').textContent"),/44\.000,00/);
+    assert.equal(await evalJS("document.getElementById('apply-debt').disabled"),false);
+    await evalJS("document.getElementById('apply-debt').click();true");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
+    await editField("#period-select","2027-01");
+    await evalJS("document.getElementById('period-select').dispatchEvent(new Event('change',{bubbles:true}));true");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/152\.000,00/);
+    assert.match(await evalJS("document.getElementById('future-summary').textContent"),/44\.000,00/);
+    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/decisoes.html")).href});
+    await waitFor(()=>evalJS("!!document.getElementById('feed-results') && document.querySelectorAll('#feed-results .metric').length===8"),"decision initial results");
+    assert.match(await evalJS("document.getElementById('feed-results').textContent"),/48\.750,00/);
+    await editField("#ins-covered","no");
+    await evalJS("document.getElementById('ins-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('ins-results').textContent"),/220\.000,00/);
+    await editField("#animal-days","6000");
+    assert.equal(await evalJS("document.getElementById('feed-results').textContent"),"");
+    await evalJS("document.getElementById('feed-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('feed-results').textContent"),/97\.500,00/);
+    console.log("Chromium dated schedule and decision workflows passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
-    const docPages=["projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const docPages=["decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [360,768]){
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
       for(const name of docPages){

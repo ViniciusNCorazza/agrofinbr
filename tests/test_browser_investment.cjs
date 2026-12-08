@@ -59,3 +59,10 @@ assert.equal(cash.rows[11].debt,5200000n);
 assert.equal(cash.count,2);assert.equal(cash.later,9200000n);
 assert.equal(context.module.exports.creditCash(seasonal,1,"exclude").rows[0].funding,0n);
 assert.throws(()=>context.module.exports.creditCash(seasonal,1,""));
+
+const dated=context.module.exports.datedSchedule(seasonal,"2026-01","include");
+assert.match(dated,/2026-01,0\.00,120000\.00/);
+assert.match(dated,/2026-12,52000\.00,0\.00/);
+assert.match(dated,/2027-12,48000\.00,0\.00/);
+assert.match(dated,/2028-12,44000\.00,0\.00/);
+assert.equal(dated.trim().split("\n").length,37);

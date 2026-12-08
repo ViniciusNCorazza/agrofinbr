@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
+const html=fs.readFileSync(path.join(__dirname,"../docs/decisoes.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}}};vm.runInNewContext(script,ctx);
+const {insurance,protection,feed,benchmark,examples}=ctx.module.exports;
+const ins=insurance(examples.insurance),hedge=protection(examples.protection),ration=feed(examples.feed,3000,60000),bench=benchmark("yield_kg_per_ha",3600,3000);
+assert.equal(ins.protected_result,-20000);assert.equal(ins.indemnity,200000);
+assert.equal(insurance({...examples.insurance,covered:false}).indemnity,0);
+assert.equal(hedge.futures_result,89000);assert.equal(hedge.put_result,14500);assert.equal(hedge.exceeds_actual_sales,true);
+assert.equal(ration.total_feed_cost,48750);assert.equal(ration.dry_matter_kg_per_head_day,10.5);
+assert.equal(bench.difference_pct,20);
+assert.equal(benchmark("yield_kg_per_ha",0,null).absolute_difference,null);
+assert.throws(()=>feed([[1,90,10,1,100]],1,0));assert.throws(()=>insurance({...examples.insurance,coverage:101}));
+assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
+assert.ok(html.includes("connect-src 'none'"));assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+console.log("Decision reference:",JSON.stringify({ins,hedge,ration,bench}));
