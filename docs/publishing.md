@@ -8,9 +8,9 @@ python -m build
 python -m twine check --strict dist/*
 ```
 
-A distribuição ainda não foi publicada no PyPI. Antes de publicar, confira a disponibilidade do nome, revise o conteúdo do wheel e do pacote-fonte, configure uma conta com 2FA e [Trusted Publishing](https://docs.pypi.org/trusted-publishers/). Não armazene tokens no código-fonte. Uma publicação futura requer autorização explícita e um workflow dedicado.
+A versão inicial publicada no PyPI foi a [0.3.0](https://pypi.org/project/agrofinbr/0.3.0/), em 2026-12-08. O [registro da publicação](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48138795282) confirma o envio de wheel e pacote-fonte. Para futuras versões, revise a distribuição, incremente a versão e mantenha o uso de [Trusted Publishing](https://docs.pypi.org/trusted-publishers/). Não armazene tokens no código-fonte. Uma nova publicação requer autorização explícita.
 
-## Configuração manual pelo responsável pelo projeto
+## Configuração manual pelo responsável pelo projeto (referência para novos projetos)
 
 O arquivo `.github/workflows/publish-to-pypi.yml` prepara uma publicação manual via identidade temporária OIDC. Não roda por push e não requer token do PyPI no GitHub.
 

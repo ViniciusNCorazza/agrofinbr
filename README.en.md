@@ -4,6 +4,14 @@ Experimental Python library for Brazilian public economic and agricultural data 
 
 ## Quick start
 
+Install the published package from [PyPI](https://pypi.org/project/agrofinbr/0.3.0/):
+
+```bash
+python -m pip install agrofinbr
+```
+
+Alternatively, from the repository directory:
+
 ```bash
 python -m pip install .
 ```
@@ -50,4 +58,4 @@ python -m unittest discover -s tests -v
 
 The v0.3.0 release is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-This package is not published to PyPI yet. See [distribution validation](docs/publishing.md).
+Version 0.3.0 was published to PyPI on 2026-12-08. See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

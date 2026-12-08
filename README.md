@@ -8,7 +8,13 @@ Biblioteca experimental (v0.3.0) para estudantes, pesquisadores, analistas e des
 
 ## Instalação
 
-Requer Python 3.10 ou superior. Instalação pelo código-fonte (ainda não publicado no PyPI). Na pasta do repositório:
+Requer Python 3.10 ou superior. A versão 0.3.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.3.0/):
+
+```bash
+python -m pip install agrofinbr
+```
+
+Para desenvolvimento a partir do código-fonte, na pasta do repositório:
 
 ```bash
 python -m pip install .
@@ -33,7 +39,7 @@ O resultado operacional considera apenas os custos informados. Não equivale nec
 
 ## Calculadora interativa no navegador
 
-[Baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
+[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
 
 ## Demonstração rápida
 
