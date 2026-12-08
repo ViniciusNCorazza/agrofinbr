@@ -32,8 +32,7 @@ precisão ou adoção. Não há superioridade geral demonstrada.
 6. Adoção: contribuições, issues e citações legítimas, nunca atividade
    artificial para inflar métricas.
 
-Próximas tarefas: importar orçamentos tabulares locais com validação e
-tratamento de erros; ampliar os testes em navegador real para interações e acessibilidade;
+Próximas tarefas: ampliar a importação de orçamentos tabulares além do contrato CSV fixo; ampliar os testes em navegador real para interações e acessibilidade;
 comparar resultados com referências independentes; buscar revisão
 metodológica e experiência de usuários. Evitar confundir número de testes
 com maturidade ou relevância comprovada.

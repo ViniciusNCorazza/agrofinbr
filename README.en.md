@@ -68,6 +68,13 @@ simulation, downside frequency and quantiles, and paired system comparison.
 Results are conditional on assumed distributions, not empirical forecasts.
 Try the [Portuguese browser simulator](https://viniciusncorazza.github.io/agrofinbr/risco.html) or see [methodology](docs/risk.md) and [quality roadmap](docs/roadmap.md).
 
+## Local budget CSV interchange (0.8.0 development version)
+
+Import a fixed-schema UTF-8 monthly budget locally. Validation rejects extra
+columns, missing or out-of-order months, formulas, negative values and
+ambiguous numeric formats. Export the input template or analyze the base
+and stress scenarios via the CLI. See [CSV contract](docs/budget-csv.md).
+
 ## Development
 
 ```bash
@@ -77,4 +84,4 @@ python -m unittest discover -s tests -v
 
 The library is experimental; unit tests mock API responses. A separate public-data integration workflow checks live BCB and IBGE access. See the Portuguese README for full examples and limitations.
 
-Version 0.5.0 was published to PyPI on 2026-12-08. Version 0.7.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.
+Version 0.5.0 was published to PyPI on 2026-12-08. Version 0.8.0 is under development. See [security](SECURITY.md) and [privacy](PRIVACY.md). See [distribution validation](docs/publishing.md). Try the [browser calculator](https://viniciusncorazza.github.io/agrofinbr/) without installing Python.

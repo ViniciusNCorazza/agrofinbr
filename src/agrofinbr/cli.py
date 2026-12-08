@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv
 
 
 def main(argv=None):
@@ -59,6 +59,14 @@ def main(argv=None):
     risk.add_argument("--coupling", default="0")
     risk.add_argument("--samples", type=int, default=10000)
     risk.add_argument("--seed", type=int, default=42)
+    sub.add_parser("budget-template", help="Write fictional monthly input CSV template")
+    liquidity = sub.add_parser("liquidity", help="Analyze a local 12-month budget CSV")
+    liquidity.add_argument("path", help="Local UTF-8 CSV file")
+    liquidity.add_argument("--opening-cash", default="0")
+    liquidity.add_argument("--reserve", default="0")
+    liquidity.add_argument("--receipts-shock", default="-20")
+    liquidity.add_argument("--cost-shock", default="15")
+    liquidity.add_argument("--csv", action="store_true", help="Write both monthly scenario reports")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -99,6 +107,17 @@ def main(argv=None):
                                      Triangular(*args.variable_cost), Triangular(*args.fixed_cost),
                                      args.coupling)
             result = asdict(simulate_risk(inputs, samples=args.samples, seed=args.seed))
+        elif args.command == "budget-template":
+            sys.stdout.write(budget_template_csv())
+            return 0
+        elif args.command == "liquidity":
+            reports = liquidity_stress(read_budget_csv(args.path), args.opening_cash,
+                                       args.reserve, receipts_change_pct=args.receipts_shock,
+                                       operating_costs_change_pct=args.cost_shock)
+            if args.csv:
+                sys.stdout.write(liquidity_csv(reports))
+                return 0
+            result = {name: asdict(report) for name, report in reports.items()}
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

@@ -2,7 +2,7 @@
 
 **Dados públicos brasileiros e cálculos agrofinanceiros em Python.**
 
-Biblioteca experimental (v0.7.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
+Biblioteca experimental (v0.8.0 em desenvolvimento; última versão publicada no PyPI: 0.5.0) para estudantes, pesquisadores, analistas e desenvolvedores que precisam combinar indicadores econômicos e cenários de produção rural. Não exige chaves de API nem dependências externas. Não é um serviço de dados em tempo real nem uma ferramenta de recomendação financeira.
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
@@ -72,6 +72,13 @@ semente, percentis, frequência de prejuízo e comparação pareada de sistemas.
 Não utiliza previsões, scores ou probabilidades calibradas automaticamente.
 
 [Simulador de risco online](https://viniciusncorazza.github.io/agrofinbr/risco.html) · [Metodologia e limites](docs/risk.md) · [Exemplo Python](examples/risk_comparison.py) · [Critérios de qualidade e roadmap](docs/roadmap.md).
+
+## Importação local de orçamento CSV (0.8.0 em desenvolvimento)
+
+Importe os 12 meses de uma planilha em CSV UTF-8, valide as categorias e gere
+relatórios de liquidez e estresse, sem enviar arquivos a um servidor.
+O formato fixo rejeita fórmulas, campos ausentes, meses fora de ordem e
+valores ambíguos. Consulte [modelo, comandos e contrato CSV](docs/budget-csv.md).
 
 ## Calculadora interativa no navegador
 

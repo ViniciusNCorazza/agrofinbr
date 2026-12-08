@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 (development)
+
+- Add bounded local CSV import and template export for seasonal cash budgets.
+- Support Brazilian and dot-decimal formats with exact fixed-schema and numeric validation.
+- Add CLI budget-template and liquidity analysis with JSON/CSV reports.
+- Add privacy-preserving validation errors and regression tests.
+
 ## 0.7.0 (development)
 
 - Add reproducible bounded Monte Carlo operating-budget risk, explicit rank coupling, quantiles, downside frequency and paired project comparison.

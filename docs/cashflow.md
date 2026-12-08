@@ -7,6 +7,8 @@ parecer de crédito, nem regra de concessão de um banco.
 
 [Simulador online de liquidez e capacidade de pagamento](https://viniciusncorazza.github.io/agrofinbr/liquidez.html). A interface web usa ponto flutuante, exporta CSV localmente e bloqueia conexões e envio de formulários. Não use registros confidenciais em exemplos compartilhados.
 
+A versão 0.8.0 acrescenta [importação local de orçamento CSV](budget-csv.md), incluindo modelo e contrato de campos.
+
 ## Exemplo hipotético
 
 ```python
