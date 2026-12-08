@@ -54,7 +54,7 @@ agrofinbr investment 12 -100000 28000 30000 32000 34000 36000
 agrofinbr financing 12000 1 12 --method SAC
 ```
 
-[Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível no código-fonte; o PyPI continua na 0.3.0 até nova publicação.
+[Simuladores de investimento e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) · [Metodologia e limitações](docs/investment.md) · [Exemplo de comparação](examples/investment_comparison.py). Disponível no código-fonte; o PyPI continua na 0.3.0 até nova publicação.
 
 ## Calculadora interativa no navegador
 

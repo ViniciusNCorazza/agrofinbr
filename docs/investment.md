@@ -2,6 +2,8 @@
 
 Módulo em desenvolvimento (0.5.0). Todos os exemplos são fictícios, em reais. A biblioteca calcula indicadores a partir das premissas informadas; não prevê preços, desempenho, taxas de financiamento ou rentabilidade futura.
 
+[Calculadora de investimentos e financiamento no navegador](https://viniciusncorazza.github.io/agrofinbr/investimentos.html). O exemplo web utiliza ponto flutuante, permite até 120 períodos na comparação e não envia dados. O Python usa Decimal e admite até 600 períodos.
+
 ## Fluxo de caixa e comparação
 
 ```python

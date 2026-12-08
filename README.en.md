@@ -55,7 +55,7 @@ The source tree includes deterministic cattle finishing and dairy-period budgets
 
 ## Investment appraisal and financing (0.5.0 development version)
 
-Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. See [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Install from source until a newer package is published.
+Evaluate periodic cash flows, NPV, conventional IRR, simple and discounted payback; compare same-horizon projects; generate fixed-rate PRICE or SAC schedules. Nonconventional IRR is intentionally not returned. No fees or contractual terms are inferred. Try the [Portuguese browser demo](https://viniciusncorazza.github.io/agrofinbr/investimentos.html) or see [methodology](docs/investment.md) and [comparison example](examples/investment_comparison.py). Install from source until a newer package is published.
 
 ## Development
 

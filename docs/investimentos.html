@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
+:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--paper:#fff;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}main{max-width:1080px;margin:auto;padding:28px 20px 48px}h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.9rem}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,textarea,select{width:100%;border:1px solid #91a99a;border-radius:8px;padding:10px;font:inherit;color:inherit;background:white}textarea{resize:vertical;min-height:160px}button{border:1px solid var(--accent);background:var(--accent);color:white;padding:10px 15px;font:inherit;font-weight:600;border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:white}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 8px}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #90b49d;outline-offset:3px}.error{color:var(--loss);min-height:1.5em;font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}caption{text-align:left;font-weight:600;margin-bottom:6px}.negative{color:var(--loss)}details{margin-top:14px}summary{font-weight:600;cursor:pointer}.chartrow{display:grid;grid-template-columns:85px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.track{position:relative;height:22px;background:#edf3ed;border-radius:4px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #90a096}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.chartrow strong{text-align:right;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:12px}footer{font-size:.88rem;color:var(--muted);margin-top:20px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:70px 1fr 100px;font-size:.8rem}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:9px;padding:4px}}
+</style></head><body><main>
+<nav aria-label="Ferramentas"><a href="index.html">Agricultura e cenários</a><a href="pecuaria.html">Pecuária de corte e leite</a></nav>
+<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Viabilidade econômica e financiamento</h1><p>Compare investimentos com fluxos de caixa periódicos e simule financiamentos de taxa fixa. Os exemplos são hipotéticos. As informações digitadas permanecem no navegador; esta página não envia nem armazena os dados.</p></header>
+<noscript><p>Ative JavaScript local para calcular os indicadores.</p></noscript>
+<section class="panel"><h2>1. Comparação de investimentos</h2><form id="investment"><p class="muted">Um valor por linha, sem separador de milhar. A primeira linha é o fluxo no instante zero, normalmente negativo; as demais são valores líquidos ao fim de cada período. Use mesma moeda, data-base e quantidade de períodos. Até 120 períodos no navegador.</p>
+<div class="fields"><div class="field"><label for="discount">Taxa de desconto (% por período)</label><input id="discount" type="number" min="-99" max="10000" step="any" required value="12"></div><div class="field"><label for="period">Periodicidade (apenas rótulo)</label><select id="period"><option value="anos">Anual</option><option value="meses">Mensal</option><option value="períodos">Outra periodicidade regular</option></select></div></div>
+<div class="fields" style="margin-top:14px"><div class="field"><label for="flowsA">Fluxos do projeto A (R$)</label><textarea id="flowsA" required spellcheck="false">-100000
+28000
+30000
+32000
+34000
+36000</textarea></div><div class="field"><label for="flowsB">Fluxos do projeto B (R$)</label><textarea id="flowsB" required spellcheck="false">-100000
+22000
+28000
+35000
+40000
+45000</textarea></div></div>
+<div class="actions"><button type="submit">Comparar projetos</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="investment-error" role="alert"></p></form>
+<div id="investment-result" aria-live="polite"></div>
+<p class="muted note">VPL considera o valor do dinheiro no tempo. TIR é calculada apenas para desembolso inicial negativo seguido de entradas não negativas, evitando uma raiz arbitrária em fluxos não convencionais. Payback representa a primeira recuperação, com interpolação dentro do período; perdas posteriores podem revertê-la. Não há decisão automática de investimento.</p></section>
+<section class="panel"><h2>2. Financiamento: comparação SAC e Price</h2><form id="financing"><div class="fields"><div class="field"><label for="principal">Valor financiado (R$)</label><input id="principal" type="number" min="0.01" max="1000000000000" step="any" value="60000" required></div><div class="field"><label for="rate">Taxa efetiva mensal (%)</label><input id="rate" type="number" min="0" max="100" step="any" value="1" required></div><div class="field"><label for="months">Prazo (meses)</label><input id="months" type="number" min="1" max="600" step="1" value="24" required></div></div><div class="actions"><button type="submit">Comparar financiamentos</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="financing-error" role="alert"></p></form><div id="financing-result" aria-live="polite"></div><p class="muted note">Parcelas mensais, taxa fixa, primeira parcela após um mês. Não inclui CET, IOF, tarifas, seguros, carência, indexação ou crédito subsidiado. Arredondamento apenas para exibição.</p></section>
+<footer><p>Modelos simplificados: não são propostas de crédito nem previsões de retorno. A demonstração utiliza ponto flutuante, enquanto a biblioteca Python usa Decimal. “—” representa indicador indefinido ou não calculado.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/investment.md">Metodologia e código</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Feedback sem dados pessoais</a></p></footer>
+</main><script>
+"use strict";
+function bounded(x,min,max){if(typeof x!=="number"||!Number.isFinite(x)||x<min||x>max)throw new RangeError("Confira valores e limites.");return x;}
+function parseFlows(text){
+ const lines=text.trim().split(/\r?\n/);
+ if(lines.length<2||lines.length>121)throw new RangeError("Informe o fluxo inicial e de 1 a 120 períodos.");
+ return lines.map(line=>{const s=line.trim();if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s))throw new RangeError("Use um número por linha, sem separador de milhar.");return bounded(Number(s.replace(",",".")),-1e12,1e12);});
+}
+function polynomial(flows,q){let v=0;for(let i=flows.length-1;i>=0;i--)v=v*q+flows[i];return v;}
+function irr(flows){
+ if(flows[0]>=0)return {value:null,status:"Sem desembolso inicial"};
+ if(flows.slice(1).some(v=>v<0))return {value:null,status:"Fluxo não convencional"};
+ if(!flows.slice(1).some(v=>v>0))return {value:null,status:"Sem entradas positivas"};
+ let lo=0,hi=1;
+ if(polynomial(flows,1)===0)return {value:0,status:"Calculada"};
+ for(let i=0;polynomial(flows,hi)<0;i++){if(i===512)return {value:null,status:"Fora da faixa numérica"};hi*=2;}
+ for(let i=0;i<180;i++){const mid=(lo+hi)/2;if(polynomial(flows,mid)<0)lo=mid;else hi=mid;}
+ const value=(1/((lo+hi)/2)-1)*100;
+ return Number.isFinite(value)?{value,status:"Calculada"}:{value:null,status:"Fora da faixa numérica"};
+}
+function payback(values){
+ if(values[0]>=0)return null;
+ let cum=values[0];
+ for(let i=1;i<values.length;i++){const next=cum+values[i];const tol=1e-12*Math.max(Math.abs(cum),Math.abs(values[i]));
+  if(cum<0&&values[i]>0&&next>=-tol)return i-1+Math.min(1,-cum/values[i]);cum=next;}
+ return null;
+}
+function investment(flows,discount){
+ if(!Array.isArray(flows)||flows.length<2||flows.length>121)throw new RangeError("Informe de 1 a 120 períodos após o inicial.");
+ flows.forEach(v=>bounded(v,-1e12,1e12));const q=1/(1+bounded(discount,-99,10000)/100);
+ let cum=0,dcum=0,power=1;
+ const rows=flows.map((flow,t)=>{const present=flow*power;power*=q;cum+=flow;dcum+=present;return {t,flow,present,cum,dcum};});
+ if(rows.some(row=>!Number.isFinite(row.dcum)))throw new RangeError("Resultado fora da faixa numérica.");
+ const internal=irr(flows);return {npv:dcum,irr:internal.value,irrStatus:internal.status,payback:payback(flows),discountedPayback:payback(rows.map(r=>r.present)),total:cum,rows};
+}
+function compare(a,b,discount){if(a.length!==b.length)throw new RangeError("Os projetos devem ter o mesmo número de períodos.");return [investment(a,discount),investment(b,discount)];}
+function financing(principal,rate,months,method){
+ const p=bounded(principal,0.01,1e12),r=bounded(rate,0,100)/100,n=bounded(months,1,600);
+ if(!Number.isInteger(n)||!["SAC","PRICE"].includes(method))throw new RangeError("Prazo inteiro e método SAC ou PRICE são necessários.");
+ const q=1/(1+r);const weights=Array.from({length:n},(_,i)=>method==="PRICE"?q**(n-1-i):1);
+ const sum=weights.reduce((a,b)=>a+b,0),amort=weights.map(w=>p*w/sum),bal=Array(n+1).fill(0);
+ for(let i=n-1;i>=0;i--)bal[i]=bal[i+1]+amort[i];bal[0]=p;
+ const rows=amort.map((a,i)=>{const interest=bal[i]*r;return {month:i+1,opening:bal[i],amort:a,interest,payment:a+interest,closing:bal[i+1]};});
+ const interest=rows.reduce((a,b)=>a+b.interest,0);return {method,total:p+interest,interest,rows};
+}
+if(typeof document!=="undefined"){
+ const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x;};
+ const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}),number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+ const fmt=(v,type="money")=>v===null?"—":type==="money"?money.format(v):number.format(v)+(type==="pct"?"%":"");
+ function table(title,heads,rows){
+  const wrap=el("div",undefined,"scroll"),t=el("table"),thead=el("thead"),tr=el("tr"),tbody=el("tbody");
+  t.append(el("caption",title));for(const h of heads){const th=el("th",h);th.scope="col";tr.append(th);}thead.append(tr);
+  for(const row of rows){const rr=el("tr");row.forEach((v,i)=>{const cell=el(i===0?"th":"td",v);if(i===0)cell.scope="row";rr.append(cell);});tbody.append(rr);}
+  t.append(thead,tbody);wrap.append(t);return wrap;
+ }
+ function expandable(title,content){const d=el("details");d.append(el("summary",title),content);return d;}
+ function renderInvestment(){
+  const target=get("investment-result");target.replaceChildren();
+  try{const results=compare(parseFlows(get("flowsA").value),parseFlows(get("flowsB").value),get("discount").valueAsNumber),unit=get("period").value;
+   const scale=Math.max(1,...results.map(r=>Math.abs(r.npv)));
+   target.append(el("h2","VPL dos projetos"));
+   results.forEach((r,i)=>{const row=el("div",undefined,"chartrow"),track=el("div",undefined,"track"),bar=el("div",undefined,"bar"+(r.npv<0?" loss":""));const w=Math.abs(r.npv)/scale*50;bar.style.width=w+"%";bar.style.left=(r.npv<0?50-w:50)+"%";track.setAttribute("aria-hidden","true");track.append(el("div",undefined,"zero"),bar);row.append(el("span","Projeto "+(i===0?"A":"B")),track,el("strong",fmt(r.npv),r.npv<0?"negative":""));target.append(row);});
+   target.append(table("Indicadores",["Indicador","Projeto A","Projeto B"],[
+    ["VPL",...results.map(r=>fmt(r.npv))],["TIR (% por período)",...results.map(r=>fmt(r.irr,"pct"))],["Status da TIR",...results.map(r=>r.irrStatus)],["Payback simples ("+unit+")",...results.map(r=>fmt(r.payback,"number"))],["Payback descontado ("+unit+")",...results.map(r=>fmt(r.discountedPayback,"number"))],["Saldo final não descontado",...results.map(r=>fmt(r.total))]]));
+   results.forEach((r,i)=>target.append(expandable("Fluxo detalhado — projeto "+(i===0?"A":"B"),table("Fluxos",["Período","Fluxo","Valor presente","Acumulado","Acum. descontado"],r.rows.map(x=>[x.t,fmt(x.flow),fmt(x.present),fmt(x.cum),fmt(x.dcum)])))));
+   get("investment-error").textContent="";
+  }catch(e){get("investment-error").textContent=e.message;}
+ }
+ function renderFinancing(){
+  const target=get("financing-result");target.replaceChildren();
+  try{const p=get("principal").valueAsNumber,r=get("rate").valueAsNumber,n=get("months").valueAsNumber;const results=["SAC","PRICE"].map(m=>financing(p,r,n,m));
+   target.append(table("Resumo",["Indicador","SAC","Price"],[["Primeira parcela",...results.map(x=>fmt(x.rows[0].payment))],["Última parcela",...results.map(x=>fmt(x.rows.at(-1).payment))],["Juros totais",...results.map(x=>fmt(x.interest))],["Total pago",...results.map(x=>fmt(x.total))]]));
+   results.forEach(r=>target.append(expandable("Cronograma "+r.method,table("Parcelas",["Mês","Saldo inicial","Amortização","Juros","Parcela","Saldo final"],r.rows.map(x=>[x.month,fmt(x.opening),fmt(x.amort),fmt(x.interest),fmt(x.payment),fmt(x.closing)])))));
+   get("financing-error").textContent="";
+  }catch(e){get("financing-error").textContent=e.message;}
+ }
+ for(const [id,render] of [["investment",renderInvestment],["financing",renderFinancing]]){const f=get(id);f.addEventListener("submit",e=>{e.preventDefault();render();});f.addEventListener("reset",()=>setTimeout(render,0));render();}
+}
+if(typeof module!=="undefined")module.exports={parseFlows,investment,compare,financing};
+</script></body></html>
