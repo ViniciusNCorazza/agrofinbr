@@ -19,10 +19,60 @@ MAX_FOLDERS=32
 MAX_PAGES=20
 MAX_ARCHIVES=200
 
+# The livestock parent is an empty listing on the current portal. These
+# four actual category pages were independently verified on gov.br.
+LIVESTOCK_LISTINGS=(
+    ("pecuarios/avicultura-de-corte","pecuarios/avicultura-de-corte/avicultura-de-corte"),
+    ("pecuarios/bovinocultura-de-leite","pecuarios/bovinocultura-de-leite/bovinocultura-de-leite"),
+    ("pecuarios/caprinocultura-e-ovinocultura-de-corte","pecuarios/caprinocultura-e-ovinocultura-de-corte"),
+    ("pecuarios/suinocultura","pecuarios/suinocultura/suinocultura"),
+)
+
+
+def listed_archives(folder,listing):
+    """Use only actual official links; paginate the ten-item category lists."""
+    prefix=urlparse(BASE+folder).path.rstrip("/")+"/"
+    found={}
+    for offset in range(0,200,10):
+        page=BASE+listing+("?b_start:int="+str(offset) if offset else "")
+        parser=Links()
+        parser.feed(get(page,MAX_HTML).decode("utf-8"))
+        entries={}
+        for href,label in parser.links:
+            target=urljoin(page,href)
+            u=urlparse(target)
+            path=unquote(u.path).rstrip("/")
+            if (u.scheme!="https" or u.netloc!="www.gov.br" or u.query or u.fragment
+                    or not path.startswith(prefix) or ".." in path.split("/")):
+                continue
+            suffix=path[len(prefix):]
+            if suffix.endswith("/view") and suffix.count("/")==1:
+                entries[target.rstrip("/")]=label
+            elif "/" not in suffix and re.search(r"\.xlsx?$",suffix,re.I):
+                entries[target.rstrip("/")+"/view"]=label
+        new=set(entries)-set(found)
+        if not new:
+            break
+        for key in sorted(new):
+            checked(key)
+            found[key]=entries[key]
+    else:
+        raise ValueError("Category pagination limit reached: "+listing)
+    if not found:
+        raise ValueError("Category returned no archive links: "+listing)
+    print("CATEGORY_LISTING",listing,len(found),flush=True)
+    return found
+
+
 
 def discover(root):
     if root not in ROOTS:
         raise ValueError("Unknown archive root")
+    if root=="pecuarios":
+        result={}
+        for folder,listing in LIVESTOCK_LISTINGS:
+            result.update(listed_archives(folder,listing))
+        return sorted(result.items())
     root_url=BASE+root
     todo=deque([root_url])
     visited=set()
@@ -77,6 +127,8 @@ def discover(root):
                 raise ValueError("Archive limit reached; audit incomplete")
         else:
             raise ValueError("Pagination limit reached; audit incomplete")
+    if root=="agricolas":
+        archives.update(listed_archives("agricolas/milho","agricolas/milho"))
     if not archives:
         raise ValueError("No official archives discovered")
     return sorted(archives.items())
