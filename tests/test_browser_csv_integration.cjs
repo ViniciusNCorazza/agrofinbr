@@ -703,6 +703,34 @@ async function main() {
       console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow. Local navigation median "+Math.round(loadTimes[Math.floor(loadTimes.length/2)])+" ms; maximum "+Math.round(loadTimes.at(-1))+" ms (runner-specific; includes CDP).");
     }
     await cdp.send("Emulation.clearDeviceMetricsOverride");
+    // Actual Tab key events on representative modules, not synthetic focus().
+    // Check visible focus targets and body text contrast; not a full WCAG audit.
+    for(const name of ["safra.html","pecuaria.html","investimentos.html","liquidez.html","mercado.html"]){
+      await navigate(pathToFileURL(path.join(__dirname,"../docs",name)).href);
+      const audit=await evalJS(`(()=>{
+        const luminance=rgb=>{
+          const parts=rgb.match(/[\\d.]+/g).slice(0,3).map(Number).map(x=>x/255);
+          const linear=parts.map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
+          return linear[0]*0.2126+linear[1]*0.7152+linear[2]*0.0722;
+        };
+        const s=getComputedStyle(document.body),a=luminance(s.color),b=luminance(s.backgroundColor);
+        return {contrast:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05),lang:document.documentElement.lang};
+      })()`);
+      assert.ok(audit.contrast>=4.5,name+" body text contrast "+audit.contrast);
+      assert.ok(audit.lang.startsWith("pt"),name+" document language");
+      const visited=new Set();
+      for(let i=0;i<4;i++){
+        await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
+        await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
+        const focused=await evalJS(`(()=>{const e=document.activeElement,r=e.getBoundingClientRect(),s=getComputedStyle(e);
+          return {tag:e.tagName,visible:r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none",key:e.id||e.getAttribute("href")||e.textContent.trim().slice(0,80),focusVisible:e.matches(":focus-visible")};
+        })()`);
+        assert.ok(focused.visible&&focused.focusVisible&&focused.tag!=="BODY",name+" invalid keyboard focus");
+        visited.add(focused.tag+":"+focused.key);
+      }
+      assert.ok(visited.size>=3,name+" repeated keyboard focus");
+      console.log("Keyboard and body contrast "+name+": "+audit.contrast.toFixed(2)+":1, four Tab steps passed.");
+    }
 
 
 

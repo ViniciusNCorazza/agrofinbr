@@ -60,6 +60,7 @@ def main():
         ("project_parse_validate_6x16x12", lambda: parse_project_json(project_text)),
         ("project_analysis_6x16x12", lambda: analyze_project(project)),
         ("portfolio_20x10000", lambda: simulate_portfolio_risk(activities,samples=10000,seed=42)),
+        ("portfolio_20x50000", lambda: simulate_portfolio_risk(activities,samples=50000,seed=42)),
         ("seasonal_credit_600_month_horizon", lambda: seasonal_credit(100000,12,60,12,46)),
     ]
     print(json.dumps({"python":platform.python_version(),"platform":platform.platform(),

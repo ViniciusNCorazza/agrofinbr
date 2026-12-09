@@ -32,3 +32,10 @@ As verificações visuais, benchmarks medidos, contratos reais e validações ex
 - As medições de navegação são locais ao runner e incluem o protocolo CDP. O benchmark sintético de Python registra tempo e pico de alocações rastreadas separadamente, sem limites arbitrários nem alegação de ganho.
 
 A validação da taxa sazonal é independente do piso monetário do principal, em alinhamento com a interface (taxas finitas de 0 a 100%). A primeira CI desta rodada identificou a rejeição anterior de taxas muito pequenas; o teste foi preservado e a validação corrigida.
+
+## Terceira rodada: integridade e cargas máximas
+
+- Exportações monetárias do crédito em JavaScript convertem a representação decimal de Number em centavos BigInt com HALF_UP; os valores derivados ainda usam ponto flutuante. A soma de parcelas arredondadas pode diferir do total não arredondado; não ajustar contratos automaticamente.
+- CSV de mercado rejeita caracteres de controle/separadores de linha não previstos e Unicode inválido. JSON de fontes públicas rejeita chaves duplicadas; SGS valida tipos e IPCA rejeita meses repetidos mesmo quando sem índice.
+- Revisão histórica compara produto, mercado, unidade, nível, frequência e semana compatíveis; registra divergências por série e ocorrências acima de 5%, apenas como sinal de revisão. Fontes que compartilham CONAB não são independentes.
+- Benchmark inclui 20 atividades × 50 mil amostras. Testes de teclado e contraste básico de texto do corpo são automatizados em cinco páginas; não substituem avaliação de todos os elementos, leitores de tela ou testes físicos.

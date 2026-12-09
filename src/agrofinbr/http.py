@@ -43,6 +43,15 @@ def _reject_constant(value):
     raise ValueError("Non-finite JSON value.")
 
 
+def _unique_pairs(pairs):
+    out = {}
+    for key, value in pairs:
+        if key in out:
+            raise ValueError("Duplicate JSON key.")
+        out[key] = value
+    return out
+
+
 def get_json(url: str, timeout: float = 30):
     """Fetch bounded JSON without following redirects or exposing raw errors."""
     _validate_url(url)
@@ -58,7 +67,7 @@ def get_json(url: str, timeout: float = 30):
             payload = response.read(MAX_RESPONSE_BYTES + 1)
         if len(payload) > MAX_RESPONSE_BYTES:
             raise DataSourceError("Response too large; request a smaller period or area.")
-        return json.loads(payload, parse_constant=_reject_constant)
+        return json.loads(payload, parse_constant=_reject_constant, object_pairs_hook=_unique_pairs)
     except HTTPError as exc:
         raise DataSourceError(f"Official source HTTP {exc.code}; check your query or retry later.") from None
     except (URLError, TimeoutError, OSError, ValueError, RecursionError):
