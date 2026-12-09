@@ -757,7 +757,7 @@ async function main() {
           const actual=await evalJS(`(()=>{
             const g=id=>document.getElementById(id);
             g('series').value=${JSON.stringify(key)};g('series').dispatchEvent(new Event('change'));
-            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim()))};
+            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong'),...g('price-profile-metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim())),profileHidden:g('price-profile-panel').hidden,profileCount:g('price-profile-metrics').querySelectorAll('strong').length,profileNote:g('price-profile-note').textContent};
           })()`);
           assert.equal(actual.hidden,false,key+" missing price report");
           assert.deepEqual(actual.counts,[expected.count,expected.count],key+" full historical chart");
@@ -766,6 +766,12 @@ async function main() {
           assert.ok(actual.meta.includes(expected.date.split("-").reverse().join("/")),key+" quoted date");
           assert.equal(actual.dots,actual.season?0:12,key+" seasonal chart");
           assert.equal(actual.empty,false,key+" empty metric");
+          assert.equal(actual.profileHidden,expected.count<2,key+" price profile visibility");
+          if(expected.count<2)assert.equal(actual.profileCount,0,key+" stale profile");
+          else{
+            assert.ok(actual.profileCount>=6&&actual.profileCount<=8,key+" price profile cards");
+            assert.ok(actual.profileNote.includes(expected.date.split("-").reverse().join("/")),key+" profile date");
+          }
           auditedSeries++;
         }
       }
