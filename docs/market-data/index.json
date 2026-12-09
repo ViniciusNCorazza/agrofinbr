@@ -1,0 +1,568 @@
+{
+  "schema": "agrofinbr-cepea-archive-v1",
+  "retrieved": "2026-12-08",
+  "license": "CC BY-NC 4.0",
+  "files": [
+    {
+      "file": "market-data/cepea-boi-gordo-1.json",
+      "source": "https://cepea.org.br/br/indicador/series/boi-gordo.aspx?id=1",
+      "sha256": "a555fae08cb320c273a00e8904ce5bd55eb1e817f96a63a85e465504736e98cd",
+      "title": "Boi Gordo - Média a Prazo Estado de São Paulo",
+      "product": "boi",
+      "sourceRows": 7309,
+      "missing": 29,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "boi",
+            "SP a prazo",
+            "BRL/@",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7280,
+          "first": "1997-07-23",
+          "last": "2026-12-08",
+          "latest": "402.1"
+        },
+        {
+          "key": [
+            "boi",
+            "SP a prazo",
+            "USD/@",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7309,
+          "first": "1997-07-23",
+          "last": "2026-12-08",
+          "latest": "69.48"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-boi-gordo-2.json",
+      "source": "https://cepea.org.br/br/indicador/series/boi-gordo.aspx?id=2",
+      "sha256": "f7b7815b951d050ba461fe736b0ee6a168b8eefd16e18251e31b6a2404b2d8cc",
+      "title": "INDICADOR DO BOI GORDO CEPEA/ESALQ",
+      "product": "boi",
+      "sourceRows": 7309,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "boi",
+            "SP a vista",
+            "BRL/@",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7309,
+          "first": "1997-07-23",
+          "last": "2026-12-08",
+          "latest": "397.45"
+        },
+        {
+          "key": [
+            "boi",
+            "SP a vista",
+            "USD/@",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7309,
+          "first": "1997-07-23",
+          "last": "2026-12-08",
+          "latest": "69.48"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-acucar-53.json",
+      "source": "https://cepea.org.br/br/indicador/series/acucar.aspx?id=53",
+      "sha256": "e9ad8d670f6aaad9bcb1676abf738cd642488d77d07aceeb1db0c37c0a28c23e",
+      "title": "INDICADOR DO AÇÚCAR CRISTAL BRANCO CEPEA/ESALQ - SÃO PAULO",
+      "product": "acucar",
+      "sourceRows": 5845,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "acucar",
+            "SP mercado interno",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5845,
+          "first": "2003-05-20",
+          "last": "2026-12-08",
+          "latest": "134.4"
+        },
+        {
+          "key": [
+            "acucar",
+            "SP mercado interno",
+            "USD/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5845,
+          "first": "2003-05-20",
+          "last": "2026-12-08",
+          "latest": "23.49"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-acucar-308.json",
+      "source": "https://cepea.org.br/br/indicador/series/acucar.aspx?id=308",
+      "sha256": "b359f944b271f796a68c7d9168b0e47dcefcfbf635c76ad5a4f043ab24f25188",
+      "title": "Indicador Açúcar Cristal - Santos (FOB)",
+      "product": "acucar",
+      "sourceRows": 1728,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "acucar",
+            "Santos FOB",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1728,
+          "first": "2020-01-02",
+          "last": "2026-12-08",
+          "latest": "137.22"
+        },
+        {
+          "key": [
+            "acucar",
+            "Santos FOB",
+            "USD/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1728,
+          "first": "2020-01-02",
+          "last": "2026-12-08",
+          "latest": "23.77"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-algodao-54.json",
+      "source": "https://cepea.org.br/br/indicador/series/algodao.aspx?id=54",
+      "sha256": "45fe4bc3d15676ca926a04600fd742adf587ff894a6bc1749db01b3a77917f98",
+      "title": "Indicador do Algodão em Pluma CEPEA/ESALQ - Prazo de 8 dias",
+      "product": "algodao_pluma",
+      "sourceRows": 7586,
+      "missing": 2,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "algodao_pluma",
+            "SP prazo 8 dias",
+            "cBRL/lb",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7586,
+          "first": "1996-06-28",
+          "last": "2026-12-08",
+          "latest": "453.55"
+        },
+        {
+          "key": [
+            "algodao_pluma",
+            "SP prazo 8 dias",
+            "cUSD/lb",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7584,
+          "first": "1996-06-28",
+          "last": "2026-12-08",
+          "latest": "79.28"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-arroz-91.json",
+      "source": "https://cepea.org.br/br/indicador/series/arroz.aspx?id=91",
+      "sha256": "51ab67417aafee5b05ac0c78cc34c3ed8e3aaa43dd40a988409f92c54e20fa0d",
+      "title": "INDICADOR DO ARROZ EM CASCA CEPEA/IRGA-RS (58% DE GRÃOS INTEIROS)",
+      "product": "arroz",
+      "sourceRows": 5346,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "arroz",
+            "RS 58% inteiros",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5346,
+          "first": "2005-06-30",
+          "last": "2026-12-08",
+          "latest": "81.02"
+        },
+        {
+          "key": [
+            "arroz",
+            "RS 58% inteiros",
+            "USD/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5346,
+          "first": "2005-06-30",
+          "last": "2026-12-08",
+          "latest": "14.16"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-arroz-126.json",
+      "source": "https://cepea.org.br/br/indicador/series/arroz.aspx?id=126",
+      "sha256": "4a5cd2cfe397fe087fab0505f059c19649dc76f23b2fe9862266c31c228a8b45",
+      "title": "MÉDIA DO ARROZ EM CASCA 59% A 62% DE GRÃOS INTEIROS CEPEA/IRGA-RS",
+      "product": "arroz",
+      "sourceRows": 2967,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "arroz",
+            "RS 59 a 62% inteiros",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 2967,
+          "first": "2015-01-02",
+          "last": "2026-12-08",
+          "latest": "81.88"
+        },
+        {
+          "key": [
+            "arroz",
+            "RS 59 a 62% inteiros",
+            "USD/sc50kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 2967,
+          "first": "2015-01-02",
+          "last": "2026-12-08",
+          "latest": "14.31"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-bezerro-8.json",
+      "source": "https://cepea.org.br/br/indicador/series/bezerro.aspx?id=8",
+      "sha256": "a13add15da324681fe7c74c8d556ec7a3329c8cde99b6e2fff44af898fa7a7f9",
+      "title": "INDICADOR DO BEZERRO CEPEA/ESALQ - MATO GROSSO DO SUL",
+      "product": "bezerro",
+      "sourceRows": 6676,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "bezerro",
+            "MS",
+            "BRL/cabeca",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 6676,
+          "first": "2000-02-21",
+          "last": "2026-12-08",
+          "latest": "3690.13"
+        },
+        {
+          "key": [
+            "bezerro",
+            "MS",
+            "USD/cabeca",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 6676,
+          "first": "2000-02-21",
+          "last": "2026-12-08",
+          "latest": "645.07"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-milho-77.json",
+      "source": "https://cepea.org.br/br/indicador/series/milho.aspx?id=77",
+      "sha256": "9a019840382da3cca5ae0787668e79cba4d56891faaaf223423b8e10ab1ea3d2",
+      "title": "INDICADOR DO MILHO ESALQ/BM&FBOVESPA",
+      "product": "milho",
+      "sourceRows": 5567,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "milho",
+            "Campinas SP",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5567,
+          "first": "2004-08-02",
+          "last": "2026-12-08",
+          "latest": "66.36"
+        },
+        {
+          "key": [
+            "milho",
+            "Campinas SP",
+            "USD/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5567,
+          "first": "2004-08-02",
+          "last": "2026-12-08",
+          "latest": "11.6"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-leite-leitep.json",
+      "source": "https://cepea.org.br/br/indicador/series/leite.aspx?id=leitep",
+      "sha256": "c03f29e030d1859bfc8da1728bdf63fdce1f73e10a4f900f9fe2b7c1ab8b8575",
+      "title": "INDICADOR DO PREÇO DO LEITE AO PRODUTOR (R$/LITRO)",
+      "product": "leite",
+      "sourceRows": 2805,
+      "missing": 36,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "leite",
+            "RS",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.45"
+        },
+        {
+          "key": [
+            "leite",
+            "PR",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.68"
+        },
+        {
+          "key": [
+            "leite",
+            "SP",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.73"
+        },
+        {
+          "key": [
+            "leite",
+            "MG",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.71"
+        },
+        {
+          "key": [
+            "leite",
+            "GO",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.66"
+        },
+        {
+          "key": [
+            "leite",
+            "BA",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 262,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.89"
+        },
+        {
+          "key": [
+            "leite",
+            "BRASIL",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 263,
+          "first": "2004-12-31",
+          "last": "2026-10-31",
+          "latest": "2.62"
+        },
+        {
+          "key": [
+            "leite",
+            "SC",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 256,
+          "first": "2005-07-31",
+          "last": "2026-10-31",
+          "latest": "2.56"
+        },
+        {
+          "key": [
+            "leite",
+            "MS",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 166,
+          "first": "2007-12-31",
+          "last": "2021-11-30",
+          "latest": "1.85"
+        },
+        {
+          "key": [
+            "leite",
+            "RJ",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 226,
+          "first": "2007-12-31",
+          "last": "2026-10-31",
+          "latest": "2.67"
+        },
+        {
+          "key": [
+            "leite",
+            "CE",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 100,
+          "first": "2012-04-30",
+          "last": "2020-07-31",
+          "latest": "1.52"
+        },
+        {
+          "key": [
+            "leite",
+            "ES",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 174,
+          "first": "2012-04-30",
+          "last": "2026-10-31",
+          "latest": "2.58"
+        },
+        {
+          "key": [
+            "leite",
+            "PE",
+            "BRL/L",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 7,
+          "first": "2019-04-30",
+          "last": "2019-11-30",
+          "latest": "1.42"
+        }
+      ]
+    }
+  ],
+  "review": [
+    {
+      "group": "leite",
+      "id": "leitec",
+      "reason": "Error: conflicting duplicate 2023-10-31 MG"
+    }
+  ]
+}
