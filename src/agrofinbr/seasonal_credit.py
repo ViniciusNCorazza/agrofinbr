@@ -7,6 +7,7 @@ months and one disbursement is assumed at month zero.
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from .economics import _amounts
+from .finance import _nonnegative
 
 D = Decimal
 
@@ -48,7 +49,10 @@ def seasonal_credit(principal, annual_effective_rate_pct, first_principal_month:
     No fees, insurance, IOF, indexation, rebates, default, daily accrual,
     or additional drawdowns. Values before rounding to currency cents.
     """
-    p,rate = _amounts(principal,annual_effective_rate_pct)
+    p, = _amounts(principal)
+    # A percentage is not a monetary amount; retain the monetary floor
+    # for principal only and accept finite nonnegative rates up to 100%.
+    rate, = _nonnegative(annual_effective_rate_pct)
     if not 0 < p <= D("1e12") or rate > 100:
         raise ValueError("Principal > 0 and <= 1e12; annual rate <= 100%.")
     for v,lo,hi in ((first_principal_month,1,60),(interval_months,1,12),
