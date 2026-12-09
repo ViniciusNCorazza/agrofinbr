@@ -132,3 +132,29 @@ for(const s of totalPublic){
  }
 }
 console.log("Chart regression: "+recuts+" complete-series/cutoff combinations match the reference seasonality, pagination and statistics.");
+
+const {priceProfile}=ctx.module.exports;
+const profiles=[];
+for(const s of totalPublic){
+ for(const days of [0,30,90,365,1825]){
+  const p=priceProfile(windowed(s,days));
+  assert.ok(p.observations>0&&p.observations<=s.observations);
+  assert.equal(p.latest_date,s.latest_date);
+  if(p.observations===1){
+   assert.equal(p.rank_pct,null);assert.equal(p.maximum_drawdown_pct,null);
+   assert.equal(p.observed_return_sd_pct,null);
+  }else{
+   assert.ok(p.rank_pct>0&&p.rank_pct<100);
+   assert.ok(p.p10<=p.median&&p.median<=p.p90);
+   assert.ok(p.maximum_drawdown_pct>=p.current_drawdown_pct&&p.maximum_drawdown_pct<100);
+  }
+  assert.equal(p.mean_last_12===null,p.observations<12);
+  assert.equal(p.observed_return_sd_pct===null,p.observed_return_count<2);
+  profiles.push([days,p]);
+ }
+}
+assert.equal(profiles.length,2085);
+const flat=priceProfile(parseCSV(header+["2026-01-01","2026-01-02","2026-01-03"].map(d=>"milho;MG;BRL/sc60kg;producer;daily;local;"+d+";100").join("\n")+"\n","2026-12-08")[0]);
+assert.equal(flat.rank_pct,50);assert.equal(flat.current_drawdown_pct,0);assert.equal(flat.maximum_drawdown_pct,0);assert.equal(flat.observed_return_sd_pct,0);
+console.log("Historical price profiles: "+profiles.length+" series/window combinations validated, including constant and singleton series.");
+if(process.env.AGROFINBR_PROFILE_PARITY==="1")console.log("Profile parity: "+JSON.stringify(profiles));
