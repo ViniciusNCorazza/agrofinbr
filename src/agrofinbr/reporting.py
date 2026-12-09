@@ -1,6 +1,7 @@
 """Static printable decision report, with no network calls or active content."""
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from html import escape
+from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .succession import SuccessionReport
@@ -9,11 +10,21 @@ from .succession import SuccessionReport
 def _money(value):
     if value is None:
         return "Não informado"
-    return "R$ " + format(value, ",.2f").translate(str.maketrans(",.", ".,"))
+    v = value if isinstance(value, Decimal) else Decimal(str(value))
+    if v == 0:
+        v = Decimal(0)
+    digits = format(abs(v), ",.2f").translate(str.maketrans(",.", ".,"))
+    return ("-R$ " if v < 0 and digits != "0,00" else "R$ ") + digits
 
 
 def _number(value):
-    return "Não aplicável" if value is None else format(value, ".4f").replace(".", ",")
+    if value is None:
+        return "Não aplicável"
+    v = value if isinstance(value, Decimal) else Decimal(str(value))
+    if v == 0:
+        v = Decimal(0)
+    out = format(v, ".4f").replace(".", ",")
+    return "0,0000" if out == "-0,0000" else out
 
 
 def _percent(value):
@@ -126,4 +137,194 @@ def project_report_html(report: ProjectReport, *, portfolio=None, succession=Non
                              for r in s.allocations)))
         parts.append("</section>")
     parts.append("<footer><p>Revise unidades, período, premissas e completude dos dados antes de qualquer decisão. Não compartilhe relatórios com dados privados sem autorização.</p></footer></body></html>")
+    return "\n".join(parts)
+
+
+_COVERAGE_LABELS = {
+    "below_coe": "Abaixo do COE",
+    "covers_coe_only": "Cobre apenas o COE",
+    "covers_cot_only": "Cobre apenas o COT",
+    "covers_ct": "Cobre o CT",
+}
+
+
+def integrated_crop_plan_html(plan: IntegratedCropCreditPlan) -> str:
+    """Render a standalone printable HTML report connecting crop season, credit, and 12-month liquidity."""
+    if not isinstance(plan, IntegratedCropCreditPlan):
+        raise ValueError("Expected IntegratedCropCreditPlan.")
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        b_season, s_season = plan.season.base, plan.season.stress
+        b_liq, s_liq = plan.base_liquidity, plan.stress_liquidity
+
+        all_closing = [r.closing_cash for r in b_liq.rows] + [r.closing_cash for r in s_liq.rows]
+        all_zero = all(v == 0 for v in all_closing)
+        scale = Decimal(1) if all_zero else max(abs(v) for v in all_closing)
+        scale_note = f"Escala comum: {_money(-scale)} a {_money(scale)}; zero no centro."
+        if all_zero:
+            scale_note += " Todos os saldos são zero."
+
+        def _bar_cell(val: Decimal, *, is_stress: bool) -> str:
+            width = float(abs(val) / scale * 50)
+            left = 50 - width if val < 0 else 50
+            cls = "bar loss" if val < 0 else ("bar stress" if is_stress else "bar")
+            return (
+                '<div class="barcell">'
+                f'<div class="track" aria-hidden="true"><div class="zero"></div>'
+                f'<div class="{cls}" style="left:{left:.6f}%;width:{width:.6f}%"></div></div>'
+                f'<span class="value">{escape(_money(val))}</span></div>'
+            )
+
+        chart_rows = [
+            f'<div class="chartrow"><span>Mês {b_row.month}</span>'
+            f'{_bar_cell(b_row.closing_cash, is_stress=False)}'
+            f'{_bar_cell(s_row.closing_cash, is_stress=True)}</div>'
+            for b_row, s_row in zip(b_liq.rows, s_liq.rows)
+        ]
+
+    def _opt_money(v):
+        return "Indefinido" if v is None else _money(v)
+
+    def _opt_num(v):
+        return "Indefinido" if v is None else _number(v)
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">',
+        '<title>AgroFinBR | Planejamento integrado de safra, crédito e caixa</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#526862;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1100px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.stress-sample{background:#64778f}.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:72px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}'
+        '.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.82rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{gap:6px;grid-template-columns:56px 1fr 1fr}}'
+        '@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        '<header><h1>Planejamento integrado de safra, crédito e liquidez</h1>'
+        '<p>AgroFinBR · relatório local experimental · separação estrita entre resultado econômico e caixa</p></header>',
+        '<p class="note">Lucro econômico, depreciação, trabalho próprio e custo de oportunidade (COT/CT) não são entradas ou saídas automáticas de caixa. '
+        'Apenas os percentuais declarados para o horizonte de 12 meses entram no orçamento financeiro.</p>',
+    ]
+
+    parts.append('<section><h2>1. Economia da safra (Base vs. Estresse)</h2><div class="scroll">')
+    parts.append(_table(
+        ("Indicador econômico", "Base", "Estresse"),
+        (
+            ("Área cultivada (ha)", _number(b_season.area_ha), _number(s_season.area_ha)),
+            ("Produção vendável (un/ha)", _number(b_season.sold_yield_per_ha), _number(s_season.sold_yield_per_ha)),
+            ("Preço por unidade vendida", _money(b_season.unit_price), _money(s_season.unit_price)),
+            ("Receita econômica total", _money(b_season.total_revenue), _money(s_season.total_revenue)),
+            ("COE por hectare", _money(b_season.layers[0].cost_per_ha), _money(s_season.layers[0].cost_per_ha)),
+            ("COE total", _money(b_season.layers[0].total_cost), _money(s_season.layers[0].total_cost)),
+            ("COT total", _money(b_season.layers[1].total_cost), _money(s_season.layers[1].total_cost)),
+            ("CT total", _money(b_season.layers[2].total_cost), _money(s_season.layers[2].total_cost)),
+            ("Resultado econômico (sobre CT)", _money(b_season.layers[2].margin_total), _money(s_season.layers[2].margin_total)),
+            ("Preço de equilíbrio CT (R$/un)", _opt_money(b_season.layers[2].cost_per_sold_unit), _opt_money(s_season.layers[2].cost_per_sold_unit)),
+            ("Produtividade de equilíbrio CT (un/ha)", _opt_num(b_season.layers[2].break_even_yield), _opt_num(s_season.layers[2].break_even_yield)),
+            ("Cobertura dos custos", _COVERAGE_LABELS.get(b_season.coverage, b_season.coverage), _COVERAGE_LABELS.get(s_season.coverage, s_season.coverage)),
+        ),
+    ))
+    parts.append(
+        '<p class="note">Variação do resultado econômico entre base e estresse: '
+        + escape(_money(plan.season.change_in_economic_result))
+        + '.</p></div></section>'
+    )
+
+    parts.append('<section><h2>2. Reconciliação econômico → caixa (12 meses)</h2><div class="scroll">')
+    parts.append(_table(
+        ("Componente", "Base", "Estresse"),
+        (
+            ("Receita alocada no horizonte (%)", _number(plan.receipt_horizon_pct) + "%", _number(plan.receipt_horizon_pct) + "%"),
+            ("Recebimentos da safra no caixa", _money(plan.base_cash_receipts), _money(plan.stress_cash_receipts)),
+            ("Receita diferida ou não recebida no horizonte", _money(plan.base_deferred_or_noncash_revenue), _money(plan.stress_deferred_or_noncash_revenue)),
+            ("COE alocado no horizonte (%)", _number(plan.operating_horizon_pct) + "%", _number(plan.operating_horizon_pct) + "%"),
+            ("Pagamentos operacionais da safra no caixa", _money(plan.base_cash_operating_payments), _money(plan.stress_cash_operating_payments)),
+            ("Parcela do COE fora do horizonte", _money(plan.base_excluded_coe), _money(plan.stress_excluded_coe)),
+            ("Acréscimos não caixa de COT e CT", _money(plan.base_noncash_cot_ct_additions), _money(plan.stress_noncash_cot_ct_additions)),
+        ),
+    ))
+    parts.append('</div></section>')
+
+    parts.append('<section><h2>3. Crédito sazonal</h2>')
+    if plan.credit_component is None:
+        parts.append('<p>Nenhum crédito sazonal incluído neste plano.</p>')
+    else:
+        cc = plan.credit_component
+        parts.append('<div class="scroll">' + _table(
+            ("Indicador contratual", "Valor"),
+            (
+                ("Desembolso incluído no fluxo de caixa", _money(cc.included_disbursement)),
+                ("Serviço da dívida no horizonte (12 meses)", _money(cc.debt_service_in_horizon)),
+                ("Parcelas após o mês 12", str(cc.payments_after_horizon)),
+                ("Serviço da dívida após o horizonte", _money(cc.debt_service_after_horizon)),
+            ),
+        ) + '</div>')
+        parts.append('<p class="note">Os fluxos contratuais permanecem fixos entre os cenários base e de estresse. Pagamentos posteriores ao mês 12 não são quitados pelo saldo do horizonte.</p>')
+    parts.append('</section>')
+
+    parts.append('<section><h2>4. Liquidez mensal de 12 meses</h2><div class="scroll">')
+    parts.append(_table(
+        ("Indicador de caixa", "Base", "Estresse"),
+        (
+            ("Caixa inicial", _money(b_liq.opening_cash), _money(s_liq.opening_cash)),
+            ("Reserva mínima declarada", _money(b_liq.minimum_reserve), _money(s_liq.minimum_reserve)),
+            ("Caixa antes da dívida", _money(b_liq.cash_before_debt), _money(s_liq.cash_before_debt)),
+            ("Caixa final (mês 12)", _money(b_liq.closing_cash), _money(s_liq.closing_cash)),
+            ("Menor saldo no período", _money(b_liq.minimum_cash), _money(s_liq.minimum_cash)),
+            ("Mês do menor saldo (0 = inicial)", str(b_liq.minimum_cash_month), str(s_liq.minimum_cash_month)),
+            ("Maior insuficiência frente à reserva", _money(b_liq.maximum_reserve_shortfall), _money(s_liq.maximum_reserve_shortfall)),
+            ("Caixa inicial mínimo para manter reserva", _money(b_liq.required_opening_cash), _money(s_liq.required_opening_cash)),
+            ("Cobertura simplificada da dívida", _number(b_liq.coverage_ratio), _number(s_liq.coverage_ratio)),
+        ),
+    ))
+    parts.append('</div><h3>Saldo de caixa ao fim de cada mês</h3>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda dos saldos">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Base positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample stress-sample" aria-hidden="true"></span>Estresse positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Negativo (ambos)</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append('<div class="chartrow"><span></span><strong>Base</strong><strong>Estresse</strong></div>')
+    parts.append(
+        '<div role="group" aria-label="Saldo de caixa mensal nos cenários base e estresse" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Detalhamento mensal</h3><div class="scroll">' + _table(
+        ("Mês", "Recebimentos base", "Operacional base", "Serviço da dívida", "Saldo base", "Saldo estresse", "Insuficiência estresse"),
+        (
+            (
+                str(b_row.month),
+                _money(b_row.receipts),
+                _money(b_row.operating_costs),
+                _money(b_row.debt_service),
+                _money(b_row.closing_cash),
+                _money(s_row.closing_cash),
+                _money(s_row.reserve_shortfall),
+            )
+            for b_row, s_row in zip(b_liq.rows, s_liq.rows)
+        ),
+    ) + '</div></section>')
+    parts.append('<footer><p>Simulação determinística com fins de análise. Confira preços, produtividade, prazos contratuais e tributos antes de qualquer decisão.</p></footer></body></html>')
     return "\n".join(parts)

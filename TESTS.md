@@ -149,6 +149,17 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: **275 arquivos rastreados verificados (aprovado)**.
 - **Não executado localmente:** `node --check`, suíte `.cjs` sob Node 22, execução CLI via subprocesso Node de `check_*_parity.py`, `test_browser_csv_integration.cjs` e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
 
+## Relatório HTML integrado e padronização `-R$` em `reporting.py` (Ciclo 7, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `36f0db8427cd0e6996ff73efd1004467951502a7` (PR #13):** **13/13 execuções `completed/success`** nos eventos `pull_request` e `push`, incluindo [Browser calculator checks PR (`48359766905`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48359766905) e [Browser calculator checks push (`48359751401`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48359751401) validando `test_browser_crop.cjs`, `check_crop_parity.py` e `check_core_parity.py` após o push.
+- **Escopo alterado (base `36f0db8`):** padronização `-R$` e guarda de `-0` em `_money`/`_number` ([reporting.py](src/agrofinbr/reporting.py)), adição de `integrated_crop_plan_html` ([reporting.py](src/agrofinbr/reporting.py), [__init__.py](src/agrofinbr/__init__.py)), flag `--html` em `integrated-crop-plan` ([cli.py](src/agrofinbr/cli.py)), atualização de [integration.md](docs/integration.md) e cobertura de testes em [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py).
+- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **320/320 testes aprovados** (inclui `test_reporting_negative_money_zero_guard_and_integrated_html` + regressão completa de `test_project.py` e `test_study.py`).
+  - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados**.
+  - `python scripts/check_privacy.py`: **275 arquivos rastreados verificados (aprovado)**.
+  - Renderização de amostra HTML de `integrated_crop_plan_html` no Google Chrome headless: confirmados `#chart-key`, `#chart-scale`, saldos `-R$` e zero violações de CSP.
+- **Não executado localmente:** workflow completo [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo HEAD (verificação de rotina após o push).
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

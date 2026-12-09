@@ -15,11 +15,13 @@ from agrofinbr import (
     budget_csv,
     crop_season,
     integrated_crop_credit_plan,
+    integrated_crop_plan_html,
     parse_budget_csv,
     scheduled_crop_cash_budget,
     seasonal_credit,
 )
 from agrofinbr.cli import main
+from agrofinbr.reporting import _money, _number
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -299,3 +301,65 @@ class IntegratedCropCreditTests(unittest.TestCase):
             ])
         self.assertEqual(code, 1)
         self.assertIn("seasonal credit", err.getvalue())
+
+    def test_reporting_negative_money_zero_guard_and_integrated_html(self):
+        self.assertEqual(_money(D("-25000")), "-R$ 25.000,00")
+        self.assertEqual(_money(D("-0")), "R$ 0,00")
+        self.assertEqual(_money(D("-0.001")), "R$ 0,00")
+        self.assertNotIn("R$ -", _money(D("-1.23")))
+        self.assertEqual(_number(D("-0.00001")), "0,0000")
+
+        season = crop_season(100, 60, 120, 4000, cot_additions_per_ha=500, ct_additions_per_ha=300)
+        loan = seasonal_credit(200000, 12, 12, 12, 2)
+        plan = integrated_crop_credit_plan(
+            season,
+            receipt_schedule={4: 40, 6: 30},
+            operating_payment_schedule={1: 50, 2: 30},
+            credit=loan,
+            release_month=1,
+            include_disbursement=True,
+            opening_cash=50000,
+            minimum_reserve=20000,
+        )
+        html = integrated_crop_plan_html(plan)
+        self.assertIn("default-src 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('aria-describedby="chart-key chart-scale"', html)
+        self.assertIn("-R$ ", html)
+        self.assertNotIn("R$ -", html)
+        self.assertIn("R$ 216.000,00", html)
+        self.assertIn("R$ 80.000,00", html)
+        self.assertIn("R$ 112.000,00", html)
+
+        no_credit_plan = integrated_crop_credit_plan(
+            crop_season(1, 0, 0, 0, yield_change_pct=0, price_change_pct=0, coe_change_pct=0),
+            receipt_schedule={6: 100},
+            operating_payment_schedule={1: 100},
+        )
+        zero_html = integrated_crop_plan_html(no_credit_plan)
+        self.assertIn("Nenhum crédito sazonal incluído neste plano.", zero_html)
+        self.assertIn("Escala comum: -R$ 1,00 a R$ 1,00; zero no centro. Todos os saldos são zero.", zero_html)
+
+        with self.assertRaises(ValueError):
+            integrated_crop_plan_html("invalid")
+
+        out = StringIO()
+        with redirect_stdout(out):
+            code = main([
+                "integrated-crop-plan", "100", "60", "120", "4000",
+                "--receipt-share", "6:100", "--operating-share", "1:100",
+                "--html",
+            ])
+        self.assertEqual(code, 0)
+        cli_html = out.getvalue()
+        self.assertTrue(cli_html.startswith("<!doctype html>"))
+        self.assertIn('id="chart-key"', cli_html)
+
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as cm:
+            main([
+                "integrated-crop-plan", "100", "60", "120", "4000",
+                "--receipt-share", "6:100", "--operating-share", "1:100",
+                "--csv", "base", "--html",
+            ])
+        self.assertEqual(cm.exception.code, 2)

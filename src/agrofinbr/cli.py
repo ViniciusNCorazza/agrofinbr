@@ -3,7 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from .reporting import project_report_html
+from .reporting import project_report_html, integrated_crop_plan_html
 from .market import CEPEA_PRODUCTS, fetch_cepea_market, market_json, read_market, summarize_market
 from .market_history import normalized_market_csv, read_deral_history, download_ipca, download_deral
 from .market_intelligence import trade_ratio
@@ -259,7 +259,9 @@ def main(argv=None):
     integrated.add_argument("--opening-cash", default="0")
     integrated.add_argument("--minimum-reserve", default="0")
     integrated.add_argument("--other-months", help="Local 12-month budget CSV with only taxes_withdrawals/capital_spending")
-    integrated.add_argument("--csv", choices=("base", "stress"), help="Export base or stress 12-month budget CSV")
+    integrated_fmt = integrated.add_mutually_exclusive_group()
+    integrated_fmt.add_argument("--csv", choices=("base", "stress"), help="Export base or stress 12-month budget CSV")
+    integrated_fmt.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -480,6 +482,9 @@ def main(argv=None):
             )
             if args.csv:
                 _write_utf8(budget_csv(plan.months_base if args.csv == "base" else plan.months_stress))
+                return 0
+            if args.html:
+                _write_utf8(integrated_crop_plan_html(plan))
                 return 0
             result = asdict(plan)
         else:
