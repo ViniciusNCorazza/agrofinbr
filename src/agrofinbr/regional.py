@@ -217,9 +217,12 @@ def _display(value):
     # Format only ordinary, bounded output; preserve exact values in CSV/JSON.
     if not isinstance(value, D) or not value.is_finite():
         raise ValueError("Expected a finite Decimal indicator.")
+    if value == 0:
+        value = D(0)
     if abs(value) > D("1e30"):
         return format(value, ".4E")
-    return f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+    out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+    return "0,00" if out == "-0,00" else out
 
 
 def regional_html(report: RegionalReport) -> str:

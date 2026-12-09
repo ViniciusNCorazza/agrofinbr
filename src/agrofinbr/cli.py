@@ -273,13 +273,13 @@ def main(argv=None):
         elif args.command == "credit-year":
             report = rural_credit_year(args.year)
             if args.csv:
-                sys.stdout.write(credit_csv(report))
+                _write_utf8(credit_csv(report))
                 return 0
             result = asdict(report)
         elif args.command == "stress":
             rows = stress_test(args.quantity, args.price, args.variable_cost_per_unit, args.fixed_cost)
             if args.html:
-                sys.stdout.write(scenario_html(rows))
+                _write_utf8(scenario_html(rows))
                 return 0
             result = [asdict(row) for row in rows]
         elif args.command in ("feedlot", "dairy"):
@@ -288,13 +288,13 @@ def main(argv=None):
         elif args.command == "investment":
             report = evaluate_investment(args.cash_flows, args.discount_rate_pct)
             if args.csv:
-                sys.stdout.write(investment_csv(report))
+                _write_utf8(investment_csv(report))
                 return 0
             result = asdict(report)
         elif args.command == "financing":
             report = financing_schedule(args.principal, args.monthly_rate_pct, args.months, args.method)
             if args.csv:
-                sys.stdout.write(financing_csv(report))
+                _write_utf8(financing_csv(report))
                 return 0
             result = asdict(report)
         elif args.command == "risk":
@@ -310,16 +310,16 @@ def main(argv=None):
                                        args.reserve, receipts_change_pct=args.receipts_shock,
                                        operating_costs_change_pct=args.cost_shock)
             if args.csv:
-                sys.stdout.write(liquidity_csv(reports))
+                _write_utf8(liquidity_csv(reports))
                 return 0
             result = {name: asdict(report) for name, report in reports.items()}
         elif args.command == "regional":
             report = regional_benchmark(args.product, args.geography_code, args.year)
             if args.csv:
-                sys.stdout.write(regional_csv(report))
+                _write_utf8(regional_csv(report))
                 return 0
             if args.html:
-                sys.stdout.write(regional_html(report))
+                _write_utf8(regional_html(report))
                 return 0
             result = asdict(report)
         elif args.command in ("economics", "partial-budget", "depreciation", "capital-cost"):
@@ -367,39 +367,39 @@ def main(argv=None):
         elif args.command == "project-report":
             report = analyze_project(read_project(args.path))
             if args.html:
-                sys.stdout.write(project_report_html(report))
+                _write_utf8(project_report_html(report))
                 return 0
             result = asdict(report)
         elif args.command == "market-import-csv":
-            sys.stdout.write(market_json(normalized_market_csv(_local_text(args.path, 2*1024*1024))))
+            _write_utf8(market_json(normalized_market_csv(_local_text(args.path, 2*1024*1024))))
             return 0
         elif args.command == "market-import-deral":
-            sys.stdout.write(market_json(read_deral_history(args.path)))
+            _write_utf8(market_json(read_deral_history(args.path)))
             return 0
         elif args.command == "market-deral":
-            sys.stdout.write(market_json(download_deral()))
+            _write_utf8(market_json(download_deral()))
             return 0
         elif args.command == "market-ipca":
-            sys.stdout.write(json.dumps(download_ipca(), ensure_ascii=True)+"\n")
+            _write_utf8(json.dumps(download_ipca(), ensure_ascii=True)+"\n")
             return 0
         elif args.command == "market-ratio":
             result = [{"date":d,"ratio":str(v)} for d,v in trade_ratio(read_market(args.path),args.numerator,args.denominator)]
         elif args.command == "market-summary":
             result = [asdict(r) for r in summarize_market(read_market(args.path))]
         elif args.command == "market-fetch-cepea":
-            sys.stdout.write(market_json(fetch_cepea_market(args.product,args.start,args.end,
+            _write_utf8(market_json(fetch_cepea_market(args.product,args.start,args.end,
                                                              praca=args.praca,noncommercial=args.noncommercial)))
             return 0
         elif args.command == "study-template":
-            sys.stdout.write(study_json(study_template()))
+            _write_utf8(study_json(study_template()))
             return 0
         elif args.command == "study-pack":
-            sys.stdout.write(study_json(pack_study(args.baseline,args.case)))
+            _write_utf8(study_json(pack_study(args.baseline,args.case)))
             return 0
         elif args.command == "study-report":
             report = analyze_study(read_study(args.path))
             if args.html:
-                sys.stdout.write(study_report_html(report,audience=args.audience))
+                _write_utf8(study_report_html(report,audience=args.audience))
                 return 0
             result = asdict(report)
         elif args.command == "project-budget":
@@ -410,16 +410,16 @@ def main(argv=None):
         elif args.command == "agrobr-fetch-conab":
             r = fetch_agrobr_conab(args.product,args.season,args.uf,args.survey)
             if args.csv:
-                sys.stdout.write(conab_reference_csv((r,)))
+                _write_utf8(conab_reference_csv((r,)))
                 return 0
             result = asdict(r)
         elif args.command == "dated-credit":
             r=seasonal_credit(args.principal,args.annual_effective_rate_pct,args.first_principal_month,
                               args.interval_months,args.principal_installments,grace_interest=args.grace_interest)
-            sys.stdout.write(seasonal_schedule_csv(r,args.release_start,include_disbursement=args.disbursement=="include"))
+            _write_utf8(seasonal_schedule_csv(r,args.release_start,include_disbursement=args.disbursement=="include"))
             return 0
         elif args.command == "apply-debt-schedule":
-            sys.stdout.write(project_json(apply_debt_schedule(read_project(args.project),args.code,
+            _write_utf8(project_json(apply_debt_schedule(read_project(args.project),args.code,
                                                                read_debt_schedule(args.schedule))))
             return 0
         elif args.command == "scheduled-crop-cash":
@@ -492,7 +492,7 @@ def main(argv=None):
     except (DataSourceError, ValueError, ArithmeticError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
-    print(json.dumps(result, ensure_ascii=False, indent=2, default=str))
+    _write_utf8(json.dumps(result, ensure_ascii=False, indent=2, default=str) + "\n")
     return 0
 
 if __name__ == "__main__":

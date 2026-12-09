@@ -152,13 +152,16 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
 ## Relatório HTML integrado e padronização `-R$` em `reporting.py` (Ciclo 7, 09/12/2026)
 
 - **CI confirmado no GitHub Actions para `36f0db8427cd0e6996ff73efd1004467951502a7` (PR #13):** **13/13 execuções `completed/success`** nos eventos `pull_request` e `push`, incluindo [Browser calculator checks PR (`48359766905`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48359766905) e [Browser calculator checks push (`48359751401`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48359751401) validando `test_browser_crop.cjs`, `check_crop_parity.py` e `check_core_parity.py` após o push.
-- **Escopo alterado (base `36f0db8`):** padronização `-R$` e guarda de `-0` em `_money`/`_number` ([reporting.py](src/agrofinbr/reporting.py)), adição de `integrated_crop_plan_html` ([reporting.py](src/agrofinbr/reporting.py), [__init__.py](src/agrofinbr/__init__.py)), flag `--html` em `integrated-crop-plan` ([cli.py](src/agrofinbr/cli.py)), atualização de [integration.md](docs/integration.md) e cobertura de testes em [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py).
-- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
-  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **320/320 testes aprovados** (inclui `test_reporting_negative_money_zero_guard_and_integrated_html` + regressão completa de `test_project.py` e `test_study.py`).
+- **Resultado parcial consultado em `8eacf794d5b2e36d55a060484cc7e52f2dbbec3e` (PR #13):** Unit tests (`48371204678`, `48371191321`), Privacy (`48371204679`, `48371191082`) e Build/package (`48371204950`) concluíram `success`; `Browser calculator checks` seguia `in_progress` antes do limite horário da API pública.
+
+## Blindagem de precisão `prec=6`, CLI UTF-8 no Windows e zero assinado (Ciclo 8, 09/12/2026)
+
+- **Escopo alterado (base `8eacf79`):** [credit.py](src/agrofinbr/credit.py) (`localcontext(prec=40)`), [regional.py](src/agrofinbr/regional.py) e [scenarios.py](src/agrofinbr/scenarios.py) (guarda de `"-0,00"`), [cli.py](src/agrofinbr/cli.py) (todas as saídas via `_write_utf8`), [test_cli.py](tests/test_cli.py) (`PYTHONUTF8=0`) e [test_math_oracles.py](tests/test_math_oracles.py) (17 módulos `Decimal` sob `prec=6` + zero assinado). Nenhuma página HTML foi alterada.
+- **Executado localmente após as alterações (Windows, Python 3.13.7, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **322/322 testes aprovados** (inclui `test_cli_utf8_subprocess_under_legacy_codepage` sob `PYTHONUTF8=0` e `test_all_public_decimal_modules_ambient_prec6_invariance_and_signed_zero_display`).
   - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados**.
   - `python scripts/check_privacy.py`: **275 arquivos rastreados verificados (aprovado)**.
-  - Renderização de amostra HTML de `integrated_crop_plan_html` no Google Chrome headless: confirmados `#chart-key`, `#chart-scale`, saldos `-R$` e zero violações de CSP.
-- **Não executado localmente:** workflow completo [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo HEAD (verificação de rotina após o push).
+- **Não executado localmente:** workflow completo [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo HEAD.
 
 ## Pendências e critérios
 

@@ -1,19 +1,25 @@
 """Independent exact-rational oracles, ambient-precision guards and edge tests."""
+from datetime import date
 from decimal import Decimal as D, localcontext
 from fractions import Fraction
 from pathlib import Path
 from random import Random
 import sys
 import unittest
+from unittest.mock import patch
 
 from agrofinbr import (
     Activity,
+    CashMonth,
     CostLayers,
     FeedIngredient,
     InternalTransfer,
     LandPayment,
+    Observation,
     Scenario,
     SuccessionShare,
+    capital_opportunity_cost,
+    cash_liquidity,
     compare_land_payments,
     compare_machinery,
     compare_metric,
@@ -28,15 +34,22 @@ from agrofinbr import (
     feedlot_budget,
     financing_schedule,
     hedge_scenario,
+    loan_payment,
     parse_debt_schedule,
+    partial_budget,
     price_protection,
     productivity,
+    real_return,
+    rural_credit_year,
     scenario_html,
     seasonal_credit,
+    straight_line_depreciation,
     stress_test,
     succession_scenario,
     yield_insurance,
 )
+from agrofinbr import regional as regional_mod
+from agrofinbr import scenarios as scenarios_mod
 
 
 def _frac_assert_close(testcase, actual, expected_fraction, rel_tol=D("1e-35")):
@@ -405,3 +418,40 @@ class MathOracleTests(unittest.TestCase):
         self.assertEqual(parity.verify_investment(inv_payload), 171)
         with self.assertRaises(AssertionError):
             parity.verify_investment({**inv_payload, "price": {**inv_payload["price"], "total": 0.0}})
+
+    def test_all_public_decimal_modules_ambient_prec6_invariance_and_signed_zero_display(self):
+        def _run_suite():
+            obs_o = [Observation(series=20701, date=date(2024, m, 1), value=D("12345.67"), unit="BRL million") for m in range(1, 13)]
+            obs_b = [Observation(series=20609, date=date(2024, m, 1), value=D("234567.89"), unit="BRL million") for m in range(1, 13)]
+            with patch("agrofinbr.credit.sgs", side_effect=[obs_o, obs_b]):
+                rc = rural_credit_year(2024)
+            return {
+                "rural_credit": rc.total_originations_brl_million,
+                "real_return": real_return("12.345678", "4.567891"),
+                "loan_payment": loan_payment("123456.78", "1.2345", 36),
+                "crop": crop_season("123.45", "61.23", "123.45", "4321.56").base.total_revenue,
+                "econ": economic_budget("123456.78", "76543.21", depreciation="1234.56").economic_profit,
+                "partial": partial_budget("12345.67", "2345.67", "3456.78", "456.78").incremental_result,
+                "dep": straight_line_depreciation("123456.78", "12345.67", 10),
+                "cap": capital_opportunity_cost("123456.78", "8.75"),
+                "inv": evaluate_investment([-123456.78, 54321.12, 65432.23, 76543.34], "9.5").net_present_value,
+                "fin": financing_schedule("123456.78", "1.25", 24, "PRICE").total_interest,
+                "seas": seasonal_credit("123456.78", "11.25", 12, 12, 3).total_interest,
+                "cash": cash_liquidity([CashMonth(D("12345.67"), D("9876.54")) for _ in range(12)], "54321.12").closing_cash,
+                "wf": consolidate_farm([Activity("A", "123456.78", CostLayers("76543.21"), 1)]).economic_profit,
+                "mach": compare_machinery("345678.90", "45678.90", 10, "8.5", 500, custom_cost_per_hour="312.45").ownership_annual_cost,
+                "land": compare_land_payments("123.45", "62.5", "124.50", "4321.12", offers=[LandPayment("c", "cash", "1234.56")]).available_for_land_per_ha,
+                "hedge": hedge_scenario("BGI", "sell", 3300, 2000, 3300, 100, -700000, 300, 270, -5, 290, 6, 150, 120, 4000, 20, 200000).futures_result,
+                "succ": succession_scenario("300000.01", "700000.02", "200000.03", debt_due_now=0, transfer_costs=0, shares=[SuccessionShare("A", 5000, 5000), SuccessionShare("B", 5000, 5000)]).net_equity_after_costs,
+            }
+
+        expected = _run_suite()
+        with localcontext() as ctx:
+            ctx.prec = 6
+            low_prec = _run_suite()
+        self.assertEqual(expected["rural_credit"], D("148148.04"))
+        self.assertEqual(expected, low_prec)
+
+        for zero_like in (D("-0"), D("-0.001")):
+            self.assertEqual(regional_mod._display(zero_like), "0,00")
+            self.assertEqual(scenarios_mod._display(zero_like), "0,00")

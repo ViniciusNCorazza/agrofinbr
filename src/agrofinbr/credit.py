@@ -6,7 +6,7 @@ credit operations. Originations are flows; portfolio balances are stocks.
 import csv
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from io import StringIO
 
 from .bcb import Observation, sgs
@@ -54,7 +54,10 @@ def rural_credit_year(year: int, *, timeout: float = 30) -> RuralCreditYear:
     flows = _monthly_values(sgs("rural_credit_pf_originations", start, end, timeout=timeout), year, 20701)
     stocks = _monthly_values(sgs("rural_credit_pf_balance", start, end, timeout=timeout), year, 20609)
     months = tuple(RuralCreditMonth(date(year, m, 1), flows[m], stocks[m]) for m in range(1, 13))
-    return RuralCreditYear(year, months, sum(flows.values(), Decimal(0)), stocks[12])
+    with localcontext() as ctx:
+        ctx.prec = 40
+        total_originations = sum(flows.values(), Decimal(0))
+    return RuralCreditYear(year, months, total_originations, stocks[12])
 
 
 def credit_csv(report: RuralCreditYear) -> str:

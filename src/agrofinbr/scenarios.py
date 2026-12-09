@@ -77,7 +77,10 @@ def stress_test(quantity, price, variable_cost_per_unit, fixed_cost,
 def _display(value: Decimal | None) -> str:
     if value is None:
         return "—"
-    return format(value, ",.2f").replace(",", "_").replace(".", ",").replace("_", ".")
+    if value == 0:
+        value = Decimal(0)
+    out = format(value, ",.2f").replace(",", "_").replace(".", ",").replace("_", ".")
+    return "0,00" if out == "-0,00" else out
 
 
 def scenario_html(rows: Iterable[ScenarioResult]) -> str:
