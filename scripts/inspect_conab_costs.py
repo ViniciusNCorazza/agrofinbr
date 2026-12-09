@@ -23,6 +23,12 @@ FILES = {
     "milho2": "agricolas/milho/milho_2a_safra_serie_historica_2005-2026.xls",
     "arabica": "agricolas/seriehistoricacustoscafearabica2003a2025.xls",
     "conilon": "agricolas/seriehistoricacustoscafeconilon2007a2025.xls",
+    "trigo": "agricolas/seriehistoricacustostrigo1998a2025.xls",
+    "sorgo": "agricolas/seriehistoricacustossorgo2013a2026.xls",
+    "aveia": "agricolas/serie-historica-custos-aveia-2012-a-2023.xls",
+    "cevada": "agricolas/serie-historica-custos-cevada-2012-a-2023.xls",
+    "canola": "agricolas/serie-historica-custos-canola-2010-a-2023.xls",
+    "girassol": "agricolas/serie-historica-custos-girassol-1a-e-2a-safras-2013-a-2024.xls",
     "frango": "pecuarios/avicultura-de-corte/serie-historica-custos-avicultura-de-corte-2023-a-2025-1",
 }
 MAX_FILE = 32 * 1024 * 1024
