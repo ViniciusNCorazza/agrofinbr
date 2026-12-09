@@ -699,7 +699,7 @@ async function main() {
     const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
     const server=require("node:http").createServer(async(req,res)=>{
       if(req.method!=="GET"||!allowed.has(req.url)){res.writeHead(404);res.end();return;}
-      try{const body=await fs.readFile(path.join(__dirname,"../docs",req.url.slice(1)));res.writeHead(200,{"Content-Type":req.url.endsWith(".json")?"application/json":"text/html; charset=utf-8"});res.end(body);}catch(e){res.writeHead(500);res.end();}
+      try{const body=await fs.readFile(path.join(__dirname,"../docs",req.url.slice(1)));res.writeHead(200,{"Content-Type":req.url.endsWith(".json")?"application/json":"text/html; charset=utf-8","Connection":"close"});res.end(body);}catch(e){res.writeHead(500);res.end();}
     });
     await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
     try{
@@ -730,11 +730,26 @@ async function main() {
       assert.equal(available,34);assert.equal(missing,29);
       console.log("Chromium catalog audit: "+products.length+" products; "+available+" with price data, "+missing+" without, "+seasonal+" default series with seasonal chart; no empty cards.");
       console.log("Chromium full official archives, source provenance and seasonality passed.");
-    }finally{await new Promise(resolve=>server.close(resolve));}
+    } finally {
+      // Chromium can retain speculative/keep-alive sockets after the last
+      // archive request. The local test server is disposable: stop accepting
+      // connections first, then close all remaining HTTP connections.
+      // Do not wait indefinitely for the browser to close its pool.
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error("Market test server shutdown timeout")), 5000);
+        server.close(error => {
+          clearTimeout(timer);
+          if (error) reject(error); else resolve();
+        });
+        server.closeAllConnections();
+      });
+    }
+    console.log("Chromium market test server closed; starting responsive layout checks.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
     for(const width of [320,360,390,768,1280]){
+      console.log("Starting responsive viewport "+width+"px.");
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:width<=390});
       const loadTimes=[];
       for(const name of docPages){
