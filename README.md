@@ -6,7 +6,7 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
-Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md).
+Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
 
 ## Instalação
 

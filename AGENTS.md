@@ -25,6 +25,9 @@ Escopo: todo o repositório. Complementa [CONTRIBUTING.md](CONTRIBUTING.md), [SE
 
 ## Contrato de continuidade (obrigatório)
 
+- Para PRs empilhados, registre o HEAD e a base reais de cada PR, a ordem de integração e os bloqueios, distinguindo branch, main e publicação. Não misture evidência de diferentes SHAs. Se o acesso não permitir executar um teste, indique `não executado`; consulte Actions quando disponível.
+- Mantenha o ponto de retomada compacto e acionável: estado mais recente primeiro, referência ao log/arquivo/teste falho, reprodução e próximo passo verificável. Mova evidências históricas para TESTS.md ou o relatório de domínio em vez de replicá-las no handoff. Use o checklist de PR em [.github/pull_request_template.md](.github/pull_request_template.md).
+
 Ao terminar uma etapa relevante, antes de commit/PR ou handoff, atualize **no mesmo conjunto de mudanças** o que foi afetado:
 
 | Arquivo | Responsabilidade |

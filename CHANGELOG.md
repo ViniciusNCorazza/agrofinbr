@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Consolidate the permanent continuity system already introduced in the stacked development PRs: link all seven documents from README, extend the checkout-only documentation guard, add a PR continuity checklist, and refresh the verified branch/CI state and next reproduction step. Record the latest Chromium bar-scale regression without claiming a fix or changing calculation/data/release behavior.
+
 - Restore the nonmatching cost-reference filter explicitly after the synthetic pagination scenario and require confirmation of the original two-row file before export checks. Add shared monetary scale, visual legends, sign/direction and invalid or stale chart handling to the budget, investment, cash and machinery bars; omit undefined budget metrics with an explanation. Test bar geometry against rendered values and zero/stale states in Chromium; preserve model code and data.
 
 - Confirm offline viewer repair with 300 unit tests, installed distribution, real DERAL/IPCA and synthetic Chromium output on a6dc2ea. Improve charts: distinguish comparable cost layers using actual shapes as well as color, expose every original point and cell in a bounded 50-row table, hide undefined cost cards with explanation, add matching market stroke legends and descriptions without changing market scripts, and hide stale risk panels until a valid simulation with an explicit shared scale. Add browser regression cases; preserve all original observations and models.

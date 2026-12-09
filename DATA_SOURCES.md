@@ -22,6 +22,8 @@ Foram consultados os logs dos 12 arquivos da execução 48295907233 e o leiaute 
 
 ## Procedimento para qualquer fonte nova/alterada
 
+A revisão de continuidade do HEAD 40d7814 em 09/12/2026 não acrescentou dados nem revalidou fontes externas; as contagens abaixo/acima continuam vinculadas aos respectivos runs. Não inferir alteração de cobertura, licença ou autorização a partir da aprovação de testes documentais.
+
 1. Registrar provedor, URL primária, data de coleta/publicação/referência, licença e uso permitido, versão/hash bruto, arquivo/aba/célula ou identificador, produto, praça, unidade, moeda, nível comercial, frequência, período, método e limitações.
 2. Inventariar integralmente o recorte autorizado, validar tipos, datas, valores, chaves e duplicatas, distinguir ausências e zeros legítimos; preservar originais e justificar cada exclusão/quarentena. Registrar hash normalizado separado do bruto, teste e contagem aceitos/rejeitados.
 3. Comparar somente observações com dimensões compatíveis; não interpolar preços ou converter unidade sem dado necessário e metodologia explícita. Diferenciar hipóteses, dados reais e resultados derivados. Omitir cards/gráficos sem evidência; explicitar lacuna.

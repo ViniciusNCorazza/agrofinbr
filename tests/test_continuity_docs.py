@@ -35,6 +35,6 @@ class ContinuityDocsTests(unittest.TestCase):
 
     def test_readme_entry_point(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for name in ("AGENTS.md", "HANDOFF.md", "PROJECT_STATE.md", "ROADMAP.md"):
+        for name in DOCS:
             with self.subTest(name=name):
                 self.assertIn(f"]({name})", readme)
