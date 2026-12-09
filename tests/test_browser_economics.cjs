@@ -75,3 +75,33 @@ if(process.argv[2]){
  assert.equal(report.index,original.audit.counts.index||0);
  console.log("Real local Conab report browser-model import: "+report.rows.length+" accepted references, "+report.review+" review worksheets.");
 }
+
+// A portable reference contains original price strings and source cells,
+// not user-entered area, sale price, cash or financing assumptions.
+const {portableCostReport,readSelectedCost}=ctx.module.exports;
+const exactFixture=costFixture();
+exactFixture.sheets[0].costs.total.brl_ha="5000.000";
+exactFixture.sheets[0].costs.total.brl_sc60kg="50.000";
+exactFixture.sheets[0].productivity_kg_ha="6000.000";
+exactFixture.sheets[0].unknown_private_field="do not export";
+const parsedExact=parseCostReport(JSON.stringify(exactFixture),"2026-12").rows[0];
+const single=portableCostReport(parsedExact);
+assert.equal(single.sheets[0].costs.total.brl_ha,"5000.000");
+assert.equal(single.sheets[0].productivity_kg_ha,"6000.000");
+assert.ok(!JSON.stringify(single).includes("unknown_private_field"));
+assert.equal(single.audit.worksheets,1);
+const serialized=JSON.stringify(single);
+const expected=JSON.stringify(readSelectedCost(serialized,"2026-12"));
+const shared=script.slice(script.indexOf("const COST_PRODUCTS="),script.indexOf("function costCohort(r){"));
+for(const page of ["safra.html","liquidez.html"]){
+ const src=fs.readFileSync(path.join(__dirname,"../docs",page),"utf8");
+ const sc=src.match(/<script>([\s\S]*?)<\/script>/)[1],c={module:{exports:{}}};
+ const copy=sc.split("/* BEGIN CONAB SELECTED REFERENCE MODEL */\n")[1].split("/* END CONAB SELECTED REFERENCE MODEL */")[0];
+ assert.equal(copy,shared,page+" selected reference parser drift");
+ vm.runInNewContext(sc,c);
+ assert.equal(JSON.stringify(c.module.exports.readSelectedCost(serialized,"2026-12")),expected,page);
+ assert.throws(()=>c.module.exports.readSelectedCost(JSON.stringify(exactFixture),"2026-12"));
+ assert.throws(()=>c.module.exports.readSelectedCost(serialized,"2023-12"));
+ assert.ok(src.includes("script-src 'sha256-"+crypto.createHash("sha256").update(sc,"utf8").digest("base64")+"'"));
+}
+console.log("Portable Conab reference roundtrip, original decimal strings, parser parity and private-field exclusion passed.");

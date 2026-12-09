@@ -276,10 +276,50 @@ async function main() {
     await evalJS("document.getElementById('ref-tech').value='inexistente';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
     assert.equal(await evalJS("document.getElementById('ref-detail').hidden"),true);
     assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),0);
+
+    // Reopen the original test file; save only the selected reference and
+    // import the exact download in both recipient pages.
+    await evalJS("document.getElementById('ref-files').value='';true");
+    await putReferenceFile("ref-files",refLocalPath);
+    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===0&&document.getElementById('ref-status').textContent.includes('referências aceitas')"),"reference import with previous filter");
+    await evalJS("document.getElementById('ref-tech').value='';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"reset technology filter");
+    await evalJS("document.querySelector('#ref-table tbody button').click();document.getElementById('ref-export-selected').click();true");
+    const selectedPath=path.join(downloads,"agrofinbr-referencia-custo.json");
+    const saved=await waitFor(async()=>{try{return JSON.parse(await fs.readFile(selectedPath,"utf8"));}catch(e){return null;}},"selected local reference download");
+    assert.equal(saved.audit.worksheets,1);assert.equal(saved.sheets[0].sheet,"test-2025");
+    assert.equal(saved.sheets[0].costs.total.brl_ha,"6000");
+    assert.ok(!Object.hasOwn(saved.sheets[0],"area"));
     await evalJS("document.getElementById('ref-clear').click();true");
     assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
     assert.equal(await evalJS("document.getElementById('ref-price').value"),"");
     console.log("Chromium Conab reference integration: local file validation, filters, chart, strict quote matching, explicit confirmation, scenarios and clearing passed.");
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/safra.html")).href);
+    await waitFor(()=>evalJS("!!document.getElementById('conab-transfer-file')"),"crop reference recipient");
+    const beforeCrop=await evalJS("JSON.stringify(['area','price','coe','cot','ct','yield'].map(id=>document.getElementById(id).value))");
+    await putReferenceFile("conab-transfer-file",selectedPath);
+    await waitFor(()=>evalJS("!document.getElementById('conab-transfer-data').hidden"),"crop selected reference imported");
+    assert.equal(await evalJS("document.querySelectorAll('#conab-transfer-metrics .metric').length"),7);
+    assert.equal(await evalJS("document.getElementById('conab-transfer-yield').disabled"),true);
+    assert.equal(await evalJS("JSON.stringify(['area','price','coe','cot','ct','yield'].map(id=>document.getElementById(id).value))"),beforeCrop);
+    await evalJS("document.getElementById('conab-transfer-confirm').click();document.getElementById('conab-transfer-yield').click();true");
+    assert.equal(await evalJS("document.getElementById('yield').value"),"100");
+    assert.deepEqual(JSON.parse(await evalJS("JSON.stringify(['area','price','coe','cot','ct'].map(id=>document.getElementById(id).value))")),JSON.parse(beforeCrop).slice(0,5));
+    await evalJS("document.getElementById('conab-transfer-clear').click();true");
+    assert.equal(await evalJS("document.getElementById('conab-transfer-data').hidden"),true);
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href);
+    await waitFor(()=>evalJS("!!document.getElementById('conab-transfer-file')&&document.querySelectorAll('#summary tr').length>0"),"liquidity reference recipient");
+    const beforeCash=await evalJS("JSON.stringify([document.getElementById('opening').value,document.getElementById('reserve').value,document.getElementById('summary').textContent])");
+    await putReferenceFile("conab-transfer-file",selectedPath);
+    await waitFor(()=>evalJS("!document.getElementById('conab-transfer-data').hidden"),"liquidity selected reference imported");
+    assert.equal(await evalJS("document.querySelectorAll('#conab-transfer-metrics .metric').length"),7);
+    assert.equal(await evalJS("JSON.stringify([document.getElementById('opening').value,document.getElementById('reserve').value,document.getElementById('summary').textContent])"),beforeCash);
+    await putReferenceFile("conab-transfer-file",badRefPath);
+    await waitFor(()=>evalJS("document.getElementById('conab-transfer-status').textContent.includes('rejeitada')"),"invalid selected reference rejected");
+    assert.equal(await evalJS("document.getElementById('conab-transfer-data').hidden"),true);
+    assert.equal(await evalJS("JSON.stringify([document.getElementById('opening').value,document.getElementById('reserve').value,document.getElementById('summary').textContent])"),beforeCash);
+    console.log("Chromium portable reference: exported exact original data, transferred confirmed productivity only, preserved cash assumptions and rejected invalid file.");
+
     }
 
 

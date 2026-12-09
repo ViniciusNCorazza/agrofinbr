@@ -126,6 +126,35 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(result["cultivation_stage"],"PRODUÇÃO")
         self.assertEqual(result["metadata_cells"]["cultivation_stage"],["A3"])
 
+    def test_legacy_year_resolves_only_against_declared_harvest(self):
+        for value,month in [("NOV/06","2006-11"),("23.02.06","2006-02"),("Nov-07","2007-11")]:
+            rows=legacy()
+            rows[6][2]=value
+            with self.subTest(value=value):
+                result=run(rows,"soja")
+                self.assertEqual(result["status"],"accepted_local")
+                self.assertEqual(result["reference_month"],month)
+                self.assertEqual(result["reference_year_context"],2006)
+        rows=legacy()
+        rows[6][2]="NOV/99"
+        self.assertEqual(run(rows,"soja")["reason"],"ambiguous_reference_year")
+        rows[6][2]="31.02.06"
+        self.assertEqual(run(rows,"soja")["reason"],"invalid_reference_date")
+
+    def test_identical_repeated_metadata_preserves_both_cells(self):
+        rows=legacy()
+        rows[3][1]=rows[3][0]
+        rows[4][1]=rows[4][0]
+        result=run(rows,"soja")
+        self.assertEqual(result["status"],"accepted_local")
+        self.assertEqual(result["metadata_cells"]["harvest_repeated"],["A4","B4"])
+        self.assertEqual(result["metadata_cells"]["location_repeated"],["A5","B5"])
+        rows[3][1]="SAFRA 2009/2010"
+        self.assertEqual(run(rows,"soja")["reason"],"ambiguous_harvest")
+        rows[3][1]=rows[3][0]
+        rows[4][1]="LOCAL: LONDRINA-PR"
+        self.assertEqual(run(rows,"soja")["reason"],"missing_location")
+
     def test_numeric_cost_and_consistency_rules(self):
         for value,reason in [("2023 a 2026","non_numeric_cost"),("5000","non_numeric_cost"),
                              (None,"ambiguous_cost_value"),(-1,"invalid_cost"),(4990,"inconsistent_unit_total")]:

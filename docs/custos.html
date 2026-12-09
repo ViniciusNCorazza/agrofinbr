@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gMpn7UHy27OBrEQscLz0UjtPwRcZadt2u9Tmita5ySM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="COE, COT, CT, depreciação e orçamento parcial agropecuário."><title>AgroFinBR | Custos econômicos</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JKlyq4+UxcUF4mdsnBo2IeQmZkasZ5WuzqzLTkQbQ7Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="COE, COT, CT, depreciação e orçamento parcial agropecuário."><title>AgroFinBR | Custos econômicos</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 20px 44px}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px}a{color:var(--accent)}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input{width:100%;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white;font:inherit}button{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:9px 14px;cursor:pointer}button.secondary{background:white;color:var(--accent)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.muted,footer{font-size:.9rem;color:var(--muted)}.metric{border:1px solid var(--line);border-radius:9px;padding:12px}.metric strong{font-size:1.2rem;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.note{border-left:3px solid var(--accent);padding-left:12px}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.actions{display:none}.panel{break-inside:avoid}}.scroll{overflow-x:auto}.scroll table{border-collapse:collapse;width:100%;font-size:.9rem}.scroll th,.scroll td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.scroll button{font-size:.85rem;white-space:nowrap}select{width:100%;min-width:0;padding:9px;border:1px solid #91a99a;border-radius:8px;background:white;color:inherit;font:inherit}select:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.ref-check{display:flex;align-items:center;gap:9px;margin:10px 0}.ref-check input{width:auto}.ref-legend{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}.ref-legend span{display:flex;align-items:center;gap:6px}.ref-dot{display:inline-block;width:10px;height:10px;border-radius:50%}.ref-dot.var{background:#2563eb}.ref-dot.op{background:#b45309}.ref-dot.tot{background:#236b45}#ref-chart{width:100%;height:auto}#ref-detail{margin-top:20px}#ref-meta{overflow-wrap:anywhere}#ref-explorer,#ref-detail{min-width:0;max-width:100%}.scroll table{min-width:620px}#ref-detail h3{margin-top:24px}#ref-price-result,#ref-scenario,#ref-credit{margin:12px 0}input[type=file]{max-width:100%;font-size:.9rem}button:disabled{opacity:.5;cursor:default}
 </style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a><a href="liquidez.html">Liquidez</a><a href="risco.html">Risco</a></nav>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Custos econômicos da atividade rural</h1><p>Separe desembolsos operacionais, depreciação, remuneração do gestor e custos de oportunidade. Os valores iniciais são fictícios; os cálculos são locais.</p></header>
@@ -20,7 +20,7 @@
 <div class="field"><label for="ref-from">Mês inicial</label><input id="ref-from" type="month"></div>
 <div class="field"><label for="ref-to">Mês final</label><input id="ref-to" type="month"></div></div>
 <p id="ref-count" class="muted" role="status"></p><div class="scroll" id="ref-table"></div><div class="actions"><button type="button" id="ref-prev" class="secondary">Anterior</button><button type="button" id="ref-next" class="secondary">Próxima</button></div>
-<div id="ref-detail" hidden><h3>Referência selecionada</h3><p id="ref-meta" class="note muted"></p><div class="metrics" id="ref-metrics"></div>
+<div id="ref-detail" hidden><h3>Referência selecionada</h3><p id="ref-meta" class="note muted"></p><div class="metrics" id="ref-metrics"></div><div class="actions"><button type="button" id="ref-export-selected" class="secondary">Salvar referência individual (JSON)</button><a href="safra.html#conab-transfer">Abrir Safra</a><a href="liquidez.html#conab-transfer">Abrir Liquidez</a></div><p class="muted">O arquivo contém somente a referência selecionada, para uso local; não inclui sua área, preço esperado, caixa ou dívida. Confira as condições de uso da fonte.</p>
 <div id="ref-history" hidden><h3>Evolução nominal · grupo comparável</h3><div class="field"><label for="ref-unit">Unidade do gráfico</label><select id="ref-unit"><option value="brl_ha">R$/ha</option><option value="brl_sc60kg">R$/saca de 60 kg</option></select></div><div class="ref-legend"><span><i class="ref-dot var"></i>Variável</span><span><i class="ref-dot op"></i>Operacional</span><span><i class="ref-dot tot"></i>Total</span></div><svg id="ref-chart" viewBox="0 0 640 260" role="img" aria-label="Custos de referência por mês"></svg><p id="ref-chart-note" class="muted"></p></div>
 <h3>Comparação com preço recebido pelo produtor</h3><p class="muted">Importe um JSON de mercado agrofinbr-market-v1 autorizado. A busca é restrita ao mesmo produto, município/UF, mês de referência, preço nominal em R$/saca de 60 kg e frequência mensal. Preços estaduais e de atacado não entram. O arquivo de mercado não comprova safra, qualidade ou estágio.</p><div class="field"><label for="ref-price-file">Arquivo local de preços</label><input id="ref-price-file" type="file" accept=".json,application/json"></div><p id="ref-price-status" class="muted" role="status"></p><div id="ref-price-match" hidden><div class="field"><label for="ref-price-select">Cotação compatível por metadados</label><select id="ref-price-select"></select></div><label class="ref-check"><input id="ref-price-confirm" type="checkbox"> Confirmei qualidade, safra e comercialização comparáveis.</label><div id="ref-price-result" class="metrics"></div><button type="button" id="ref-use-price" disabled>Usar preço no cenário</button></div>
 <h3>Planejamento de safra com custo de referência</h3><p class="muted">Cenário econômico condicional, não custo real da propriedade. A produtividade publicada é a referência escolhida; informe sua área e preço esperado. O custo por hectare não é recalculado automaticamente para outra produtividade.</p>
@@ -95,11 +95,31 @@ function parseCostReport(text,cutoff){
    costCheck(Math.abs(costs[layer].brl_ha/sacks-costs[layer].brl_sc60kg)<=tol+1e-8,"Custos incompatíveis com a produtividade.");
   }
   for(const u of COST_UNITS)costCheck(costs.variavel[u]<=costs.operacional[u]&&costs.operacional[u]<=costs.total[u]&&costs.total[u]>0);
-  out.push({key:a.sha256+"/"+sheet,sourceGroup:a.source,source,sha:a.sha256,sheet,municipality,uf,harvest,month,productivity,technical,crop,basis,report,stage,productivityBasis,costs});
+
+  // Copy only validated fields and exact original decimal strings. No
+  // household inputs, free-form unknown fields or computed prices travel.
+  const portable={sheet,status:"accepted_local",source_group:a.source,source_url:source,source_sha256:a.sha256,
+   municipality,uf,harvest,reference_month:month,productivity_kg_ha:r.productivity_kg_ha,technical_description:technical,crop_description:crop,calculation_basis:basis,report_type:report,cultivation_stage:stage,productivity_basis:productivityBasis,
+   costs:Object.fromEntries(COST_LAYERS.map(l=>[l,{brl_ha:r.costs[l].brl_ha,brl_sc60kg:r.costs[l].brl_sc60kg,cells:costs[l].cells}]))};
+  out.push({key:a.sha256+"/"+sheet,sourceGroup:a.source,source,sha:a.sha256,sheet,municipality,uf,harvest,month,productivity,technical,crop,basis,report,stage,productivityBasis,costs,portable});
  }
  for(const [k,v] of Object.entries(counts))costCheck((a.counts?.[k]??0)===v,"Contagem de abas inconsistente.");
  return {rows:out,review:counts.review,index:counts.index};
 }
+
+function portableCostReport(r){
+ costCheck(r&&r.portable);
+ return {audit:{source:r.sourceGroup,url:r.source,sha256:r.sha,worksheets:1,counts:{accepted_local:1,review:0,index:0},use:"local only; selected reference; original source not authenticated by browser"},sheets:[r.portable]};
+}
+function readSelectedCost(text,cutoff){
+ costCheck(typeof text==="string"&&text.length<=32768,"Referência individual acima de 32 KiB.");
+ const data=parseCostReport(text,cutoff);
+ costCheck(data.rows.length===1&&!data.review&&!data.index,"Importe uma referência individual exportada da página Custos.");
+ return data.rows[0];
+}
+function costRefToday(){return new Date(Date.now()-3*3600000).toISOString().slice(0,7);}
+function costRefCaption(r){return COST_PRODUCTS[r.sourceGroup]+" · "+r.municipality+"/"+r.uf+" · "+r.harvest+" · "+r.month+" · "+r.technical.join(" | ")+" · "+r.crop.join(" | ")+" · "+(r.stage??"Etapa não declarada")+" · "+r.sheet+" · SHA-256 "+r.sha+" · "+r.source;}
+
 function costCohort(r){
  // Keep the declared technical package, yield, commercial type and report
  // method fixed. Strip only the explicit calendar-year portion of harvest.
@@ -297,6 +317,13 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
    if(token!==loadToken)return;references=[...merged.values()];selectedRef=null;refPrices=[];matches=[];get("ref-price-file").value="";get("ref-detail").hidden=true;get("ref-explorer").hidden=!references.length;get("ref-status").textContent=refFmt(references.length)+" referências aceitas pelo normalizador no arquivo; "+refFmt(review)+" em revisão e "+refFmt(index)+" índices excluídos. A origem não foi autenticada pelo navegador.";refFilter();
   }catch(e){if(token===loadToken)get("ref-status").textContent="Importação rejeitada; seleção anterior preservada. "+e.message;}
  });
+ get("ref-export-selected").addEventListener("click",()=>{
+  if(!selectedRef)return;
+  const data=JSON.stringify(portableCostReport(selectedRef),null,2)+"\n";
+  readSelectedCost(data,costRefToday());
+  const url=URL.createObjectURL(new Blob([data],{type:"application/json"})),a=el("a");
+  a.href=url;a.download="agrofinbr-referencia-custo.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
  get("ref-clear").addEventListener("click",()=>{loadToken++;priceToken++;references=[];filtered=[];refPrices=[];matches=[];selectedRef=null;get("ref-files").value="";get("ref-price-file").value="";get("ref-explorer").hidden=true;get("ref-detail").hidden=true;get("ref-table").replaceChildren();get("ref-chart").replaceChildren();for(const id of ["ref-meta","ref-metrics","ref-price-result","ref-scenario","ref-credit"])get(id).replaceChildren();for(const id of ["ref-area","ref-price","ref-cfads","ref-debt"])get(id).value="";get("ref-status").textContent="Nenhuma referência importada.";});
  for(const id of ["ref-product","ref-uf","ref-city","ref-harvest","ref-tech","ref-min-yield","ref-max-yield","ref-from","ref-to"])get(id).addEventListener("input",refFilter);
  get("ref-prev").addEventListener("click",()=>{refPage--;renderRefTable();});get("ref-next").addEventListener("click",()=>{refPage++;renderRefTable();});get("ref-unit").addEventListener("change",renderRefChart);
@@ -306,5 +333,5 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
  for(const id of ["ref-area","ref-price"])get(id).addEventListener("input",showRefScenario);
  for(const id of ["ref-cfads","ref-debt"])get(id).addEventListener("input",showRefCredit);
 }
-if(typeof module!=="undefined")module.exports={economics,partial,dep,capital,example,parseCostReport,filterCosts,comparableCosts,readCostPrices,matchedCostPrices,referenceScenario,debtCoverage};
+if(typeof module!=="undefined")module.exports={economics,partial,dep,capital,example,parseCostReport,filterCosts,comparableCosts,readCostPrices,matchedCostPrices,referenceScenario,debtCoverage,portableCostReport,readSelectedCost};
 </script></body></html>
