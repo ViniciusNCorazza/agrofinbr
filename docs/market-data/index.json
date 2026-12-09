@@ -1340,6 +1340,1714 @@
           "latest": "9.23"
         }
       ]
+    },
+    {
+      "file": "market-data/cepea-mandioca-71.json",
+      "source": "https://cepea.org.br/br/indicador/series/mandioca.aspx?id=71",
+      "sha256": "2b047c6337dd9775beedebb1513c4ff43493e24ae6c0a52344f1aeaafa5b323b",
+      "title": "PREÇOS DA FÉCULA DE MANDIOCA",
+      "product": "mandioca_fecula",
+      "sourceRows": 1063,
+      "missing": 4356,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "mandioca_fecula",
+            "ESM a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1045,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3268.07"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "ESM a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1045,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3303.11"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "SOM a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1045,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3312.33"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "SOM a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1045,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3347.84"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "COP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1046,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3741.18"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "COP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1046,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3781.29"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "EOP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1044,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3178.81"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "EOP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1044,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3212.89"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "NOP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1048,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3308.79"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "NOP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1048,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3344.26"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "SOP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2004-10-01",
+          "last": "2004-10-01",
+          "latest": "1271.56"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "SOP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2004-10-01",
+          "last": "2004-10-01",
+          "latest": "1312.38"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "AIC a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 533,
+          "first": "2004-04-16",
+          "last": "2018-12-07",
+          "latest": "2328.37"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "AIC a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 533,
+          "first": "2004-04-16",
+          "last": "2018-12-07",
+          "latest": "2400"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "LSC a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 580,
+          "first": "2004-04-16",
+          "last": "2020-07-24",
+          "latest": "1930"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "LSC a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 580,
+          "first": "2004-04-16",
+          "last": "2020-07-24",
+          "latest": "1955.4"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "ASS a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1047,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3384.19"
+        },
+        {
+          "key": [
+            "mandioca_fecula",
+            "ASS a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1047,
+          "first": "2004-04-16",
+          "last": "2026-11-27",
+          "latest": "3420.47"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-mandioca-72.json",
+      "source": "https://cepea.org.br/br/indicador/series/mandioca.aspx?id=72",
+      "sha256": "b0931b9f5da2caf044f954bb94aa975d731abc41f19f0a2641d7e60fc9769d2d",
+      "title": "PREÇOS DA RAIZ DE MANDIOCA",
+      "product": "mandioca",
+      "sourceRows": 1025,
+      "missing": 3784,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "mandioca",
+            "ESM a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 976,
+          "first": "2005-01-07",
+          "last": "2026-11-27",
+          "latest": "593.85"
+        },
+        {
+          "key": [
+            "mandioca",
+            "ESM a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 976,
+          "first": "2005-01-07",
+          "last": "2026-11-27",
+          "latest": "594.91"
+        },
+        {
+          "key": [
+            "mandioca",
+            "SOM a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "561.64"
+        },
+        {
+          "key": [
+            "mandioca",
+            "SOM a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "562.63"
+        },
+        {
+          "key": [
+            "mandioca",
+            "COP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "633.89"
+        },
+        {
+          "key": [
+            "mandioca",
+            "COP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "635.02"
+        },
+        {
+          "key": [
+            "mandioca",
+            "EOP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 991,
+          "first": "2005-01-13",
+          "last": "2026-11-27",
+          "latest": "658"
+        },
+        {
+          "key": [
+            "mandioca",
+            "EOP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 991,
+          "first": "2005-01-13",
+          "last": "2026-11-27",
+          "latest": "659.17"
+        },
+        {
+          "key": [
+            "mandioca",
+            "NOP a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "620.36"
+        },
+        {
+          "key": [
+            "mandioca",
+            "NOP a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "621.47"
+        },
+        {
+          "key": [
+            "mandioca",
+            "AIC a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 121,
+          "first": "2005-04-01",
+          "last": "2018-07-20",
+          "latest": "446.84"
+        },
+        {
+          "key": [
+            "mandioca",
+            "AIC a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 121,
+          "first": "2005-04-01",
+          "last": "2018-07-20",
+          "latest": "449.01"
+        },
+        {
+          "key": [
+            "mandioca",
+            "LSC a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 164,
+          "first": "2005-04-01",
+          "last": "2026-08-07",
+          "latest": "455.64"
+        },
+        {
+          "key": [
+            "mandioca",
+            "LSC a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 164,
+          "first": "2005-04-01",
+          "last": "2026-08-07",
+          "latest": "456.47"
+        },
+        {
+          "key": [
+            "mandioca",
+            "ASS a vista",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "535.55"
+        },
+        {
+          "key": [
+            "mandioca",
+            "ASS a prazo",
+            "BRL/t",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1014,
+          "first": "2004-12-30",
+          "last": "2026-11-27",
+          "latest": "536.51"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-mandioca-87.json",
+      "source": "https://cepea.org.br/br/indicador/series/mandioca.aspx?id=87",
+      "sha256": "8e4a40cb1862b38351036823f4c9e7b9085daf0ecf6b89c9929e67045ac3fd9f",
+      "title": "PREÇOS DA FARINHA DE MANDIOCA SECA GROSSA - BRANCA/CRUA TIPO 1",
+      "product": "mandioca_farinha_grossa",
+      "sourceRows": 1127,
+      "missing": 4734,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "SOM a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 8,
+          "first": "2005-06-10",
+          "last": "2008-02-29",
+          "latest": "31.22"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "SOM a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 8,
+          "first": "2005-06-10",
+          "last": "2008-02-29",
+          "latest": "32"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "COP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1098,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "108.39"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "COP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1098,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "109.56"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "EOP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 5,
+          "first": "2005-04-08",
+          "last": "2007-12-07",
+          "latest": "25.05"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "EOP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 5,
+          "first": "2005-04-08",
+          "last": "2007-12-07",
+          "latest": "25.76"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "NOP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1097,
+          "first": "2005-03-04",
+          "last": "2026-11-27",
+          "latest": "109.34"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "NOP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1097,
+          "first": "2005-03-04",
+          "last": "2026-11-27",
+          "latest": "110.51"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "LSC a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1085,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "94.49"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "LSC a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1085,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "95.5"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "ASS a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1102,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "108.77"
+        },
+        {
+          "key": [
+            "mandioca_farinha_grossa",
+            "ASS a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1102,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "109.93"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-mandioca-90.json",
+      "source": "https://cepea.org.br/br/indicador/series/mandioca.aspx?id=90",
+      "sha256": "1bde3284c103a00dc30143e1d9b73de2019103fb96d3696a0a363c369706184f",
+      "title": "PREÇOS DA FARINHA DE MANDIOCA SECA FINA - BRANCA/CRUA TIPO 1",
+      "product": "mandioca_farinha_fina",
+      "sourceRows": 1127,
+      "missing": 7842,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "SOM a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 8,
+          "first": "2005-06-10",
+          "last": "2009-02-27",
+          "latest": "30.29"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "SOM a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 8,
+          "first": "2005-06-10",
+          "last": "2009-02-27",
+          "latest": "31.05"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "COP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1095,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "137.29"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "COP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1095,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "138.76"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "EOP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 3,
+          "first": "2005-05-06",
+          "last": "2005-05-20",
+          "latest": "22.24"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "EOP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 3,
+          "first": "2005-05-06",
+          "last": "2005-05-20",
+          "latest": "23"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "NOP a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1098,
+          "first": "2005-02-25",
+          "last": "2026-11-27",
+          "latest": "136.44"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "NOP a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1098,
+          "first": "2005-02-25",
+          "last": "2026-11-27",
+          "latest": "137.9"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "AIC a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 9,
+          "first": "2005-02-25",
+          "last": "2007-08-10",
+          "latest": "38.83"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "AIC a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 9,
+          "first": "2005-02-25",
+          "last": "2007-08-10",
+          "latest": "40"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "LSC a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 653,
+          "first": "2005-02-04",
+          "last": "2026-05-08",
+          "latest": "106.38"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "LSC a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 653,
+          "first": "2005-02-04",
+          "last": "2026-05-08",
+          "latest": "107.58"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "ASS a vista",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1102,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "136.68"
+        },
+        {
+          "key": [
+            "mandioca_farinha_fina",
+            "ASS a prazo",
+            "BRL/sc50kg",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1102,
+          "first": "2005-02-04",
+          "last": "2026-11-27",
+          "latest": "138.15"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-feijao-378.json",
+      "source": "https://cepea.org.br/br/indicador/series/feijao.aspx?id=378",
+      "sha256": "403288da1fb72f0bcffd7714c7910405f9f58382e56d59ae0d512604bc3a62e4",
+      "title": "Preços do Feijão-Preto Tipo 1 - CEPEA/CNA",
+      "product": "feijao_preto",
+      "sourceRows": 565,
+      "missing": 4307,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "feijao_preto",
+            "Centro Rio-grandense - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 9,
+          "first": "2025-06-05",
+          "last": "2026-05-05",
+          "latest": "176"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Curitiba - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 500,
+          "first": "2024-12-03",
+          "last": "2026-12-08",
+          "latest": "322.88"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Itapeva - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 330,
+          "first": "2024-11-27",
+          "last": "2026-12-08",
+          "latest": "347.96"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Leste de SC - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 86,
+          "first": "2025-01-28",
+          "last": "2026-11-17",
+          "latest": "251.84"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Leste Goiano - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 8,
+          "first": "2025-12-02",
+          "last": "2025-12-12",
+          "latest": "142.48"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Metade Sul do Paraná - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 565,
+          "first": "2024-09-02",
+          "last": "2026-12-08",
+          "latest": "310.84"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Nordeste Rio-grandense - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 110,
+          "first": "2025-04-03",
+          "last": "2026-01-16",
+          "latest": "158"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Noroeste do Paraná - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 184,
+          "first": "2024-12-02",
+          "last": "2026-12-08",
+          "latest": "320"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Noroeste do Rio Grande do Sul - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 33,
+          "first": "2025-09-18",
+          "last": "2026-11-16",
+          "latest": "307.5"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Oeste Catarinense - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 300,
+          "first": "2025-06-10",
+          "last": "2026-12-08",
+          "latest": "319.38"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "São Paulo - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 128,
+          "first": "2024-11-21",
+          "last": "2026-12-08",
+          "latest": "360"
+        },
+        {
+          "key": [
+            "feijao_preto",
+            "Sorriso - preto tipo 1",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 220,
+          "first": "2024-09-03",
+          "last": "2026-12-08",
+          "latest": "315"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-feijao-380.json",
+      "source": "https://cepea.org.br/br/indicador/series/feijao.aspx?id=380",
+      "sha256": "a81a73e22bc625f76a2ab0aa56eb50b07463e8114e53d214c0d52400e317e905",
+      "title": "Preços do Feijão-Carioca - peneira 12 e/ou notas 9 ou superior - CEPEA/CNA",
+      "product": "feijao_cores",
+      "sourceRows": 565,
+      "missing": 9489,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "feijao_cores",
+            "Barreiras - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 125,
+          "first": "2024-09-13",
+          "last": "2026-11-16",
+          "latest": "320"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Belo Horizonte - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 96,
+          "first": "2025-05-29",
+          "last": "2026-10-14",
+          "latest": "324.76"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Campinas - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 2,
+          "first": "2025-11-07",
+          "last": "2025-11-10",
+          "latest": "252"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Centro/Noroeste Goiano - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 261,
+          "first": "2024-10-14",
+          "last": "2026-12-08",
+          "latest": "349.55"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Curitiba - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 177,
+          "first": "2025-01-07",
+          "last": "2026-06-22",
+          "latest": "380.42"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Distrito Federal - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 54,
+          "first": "2025-07-29",
+          "last": "2026-10-13",
+          "latest": "304.55"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Itapeva - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 561,
+          "first": "2024-09-02",
+          "last": "2026-12-08",
+          "latest": "380.77"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Jequitinhonha/Vale - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2026-07-17",
+          "last": "2026-07-17",
+          "latest": "367.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Leste de SC - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 73,
+          "first": "2025-03-12",
+          "last": "2026-05-04",
+          "latest": "358"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Leste Goiano - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 488,
+          "first": "2024-09-02",
+          "last": "2026-12-08",
+          "latest": "339.25"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Metade Sul do Paraná - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 84,
+          "first": "2025-02-26",
+          "last": "2026-05-18",
+          "latest": "398.07"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Naviraí - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2025-11-11",
+          "last": "2025-11-11",
+          "latest": "215"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Nordeste Rio-grandense - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 18,
+          "first": "2025-03-12",
+          "last": "2026-04-30",
+          "latest": "340.96"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Noroeste de Minas - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 554,
+          "first": "2024-09-02",
+          "last": "2026-12-08",
+          "latest": "359.42"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Norte Goiano - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 35,
+          "first": "2025-02-26",
+          "last": "2026-06-15",
+          "latest": "348.75"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Presidente Prudente/Araçatuba - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2025-09-12",
+          "last": "2025-09-12",
+          "latest": "227.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Primavera do Leste - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5,
+          "first": "2025-09-24",
+          "last": "2025-09-30",
+          "latest": "232.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "S.José do Rio Preto/Rib.Preto - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 35,
+          "first": "2026-07-16",
+          "last": "2026-10-08",
+          "latest": "310.69"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "São Paulo - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 202,
+          "first": "2024-09-09",
+          "last": "2026-12-04",
+          "latest": "394"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sorriso - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 322,
+          "first": "2024-09-02",
+          "last": "2026-12-08",
+          "latest": "332.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sul Goiano - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 80,
+          "first": "2024-10-24",
+          "last": "2026-11-05",
+          "latest": "301.25"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sul/Sudoeste de Minas - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 91,
+          "first": "2025-05-28",
+          "last": "2026-12-08",
+          "latest": "362.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Triâng.Mineiro/Alto Paranaíba - carioca peneira 12 ou nota 9+",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 240,
+          "first": "2024-09-04",
+          "last": "2026-12-02",
+          "latest": "362.21"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-feijao-381.json",
+      "source": "https://cepea.org.br/br/indicador/series/feijao.aspx?id=381",
+      "sha256": "98a418493ed1c1616d108ad7da8919f38f90095153c3b382242235c4efdd9ff2",
+      "title": "Preços do Feijão-Carioca - Notas 8 e 8,5 - CEPEA/CNA",
+      "product": "feijao_cores",
+      "sourceRows": 563,
+      "missing": 6605,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "feijao_cores",
+            "Barreiras - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 326,
+          "first": "2024-10-03",
+          "last": "2026-12-08",
+          "latest": "359.29"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Belo Horizonte - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 162,
+          "first": "2024-09-06",
+          "last": "2026-12-02",
+          "latest": "343.24"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Campinas - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 1,
+          "first": "2026-07-22",
+          "last": "2026-07-22",
+          "latest": "300"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Centro/Noroeste Goiano - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 401,
+          "first": "2024-10-25",
+          "last": "2026-12-08",
+          "latest": "323.12"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Curitiba - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 340,
+          "first": "2024-12-12",
+          "last": "2026-08-03",
+          "latest": "255"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Distrito Federal - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 196,
+          "first": "2024-11-11",
+          "last": "2026-12-08",
+          "latest": "325.79"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Itapeva - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 516,
+          "first": "2024-10-30",
+          "last": "2026-12-08",
+          "latest": "350.47"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Leste de SC - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 23,
+          "first": "2025-02-20",
+          "last": "2026-05-08",
+          "latest": "362.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Leste Goiano - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 553,
+          "first": "2024-09-06",
+          "last": "2026-12-08",
+          "latest": "326.22"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Metade Sul do Paraná - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 371,
+          "first": "2024-11-08",
+          "last": "2026-08-05",
+          "latest": "238.33"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Nordeste Rio-grandense - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 57,
+          "first": "2025-03-26",
+          "last": "2026-05-04",
+          "latest": "320.65"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Noroeste de Minas - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 563,
+          "first": "2024-09-03",
+          "last": "2026-12-08",
+          "latest": "338.17"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Noroeste do Paraná - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 73,
+          "first": "2024-11-13",
+          "last": "2026-07-02",
+          "latest": "300"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Norte Goiano - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 39,
+          "first": "2025-02-19",
+          "last": "2026-03-30",
+          "latest": "300"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Oeste Catarinense - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 10,
+          "first": "2025-07-18",
+          "last": "2026-06-19",
+          "latest": "281.67"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "S.José do Rio Preto/Rib.Preto - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 30,
+          "first": "2026-07-21",
+          "last": "2026-11-13",
+          "latest": "307"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "São Paulo - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 213,
+          "first": "2024-09-18",
+          "last": "2026-12-08",
+          "latest": "362.5"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sorriso - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 514,
+          "first": "2024-09-11",
+          "last": "2026-12-08",
+          "latest": "315.24"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sul Goiano - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 285,
+          "first": "2024-09-17",
+          "last": "2026-11-11",
+          "latest": "285"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Sul/Sudoeste de Minas - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 51,
+          "first": "2025-06-25",
+          "last": "2026-08-05",
+          "latest": "242"
+        },
+        {
+          "key": [
+            "feijao_cores",
+            "Triâng.Mineiro/Alto Paranaíba - carioca notas 8 e 8.5",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 494,
+          "first": "2024-09-12",
+          "last": "2026-12-08",
+          "latest": "323.18"
+        }
+      ]
     }
   ],
   "review": [
