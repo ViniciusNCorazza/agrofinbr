@@ -219,6 +219,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
+    {
     // Synthetic references: never included in the source-data archive.
     const refSha="a".repeat(64),refUrl="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
     const refRow=(year,ha)=>({sheet:"test-"+year,status:"accepted_local",source_group:"milho1",source_url:refUrl,source_sha256:refSha,municipality:"Carira",uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:["Plantio direto"],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))});
@@ -259,6 +260,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
     assert.equal(await evalJS("document.getElementById('ref-price').value"),"");
     console.log("Chromium Conab reference integration: local file validation, filters, chart, strict quote matching, explicit confirmation, scenarios and clearing passed.");
+    }
 
 
     await navigate(pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href);
