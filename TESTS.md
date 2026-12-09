@@ -131,13 +131,18 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
 
 ## Auditoria completa de dados, hashes e interface em 09/12/2026 (Ciclo 4)
 
-- **Escopo alterado (base `5dd624d`):** [.gitattributes](.gitattributes) (`eol=lf` para `docs/market-data/*.json`), [comparar.html](docs/comparar.html), [continuidade.html](docs/continuidade.html), [safra.html](docs/safra.html), [pecuaria.html](docs/pecuaria.html), [decisoes.html](docs/decisoes.html), [mercado.html](docs/mercado.html), [test_data_and_site_integrity.py](tests/test_data_and_site_integrity.py) e [auditoria de 09/12](docs/auditoria-dados-e-qualidade-2026-12-09.md).
+- **CI confirmado no GitHub Actions para `7233821ac7dfac7835e9f8edf4541f8171a98b07` (PR #13):** **14/14 execuções `completed/success`** nos eventos `pull_request` e `push` (Unit tests 3.10–3.13, Browser calculator checks, Privacy and distribution safeguards, Build and validate distribution, Inspect and verify official historical data).
+- **Escopo alterado na base `5dd624d`:** [.gitattributes](.gitattributes) (`eol=lf` para `docs/market-data/*.json`), [comparar.html](docs/comparar.html), [continuidade.html](docs/continuidade.html), [safra.html](docs/safra.html), [pecuaria.html](docs/pecuaria.html), [decisoes.html](docs/decisoes.html), [mercado.html](docs/mercado.html), [test_data_and_site_integrity.py](tests/test_data_and_site_integrity.py) e [auditoria de 09/12](docs/auditoria-dados-e-qualidade-2026-12-09.md).
+
+## CLI R07 e cronograma multimês de safra no navegador (Ciclo 5, 09/12/2026)
+
+- **Escopo alterado (base `7233821`):** [cli.py](src/agrofinbr/cli.py) (`scheduled-crop-cash`, `integrated-crop-plan`), [safra.html](docs/safra.html) (`scheduledCropCash`, seletor simples/parcelado por mês e CSP SHA-256 recalculado), [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py), [test_browser_crop.cjs](tests/test_browser_crop.cjs), [check_crop_parity.py](scripts/check_crop_parity.py), [test_browser_csv_integration.cjs](tests/test_browser_csv_integration.cjs) e [integration.md](docs/integration.md).
 - **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
-  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **316/316 testes aprovados** (inclui `test_data_and_site_integrity.py` validando 31/31 `data_sha256` em bytes brutos, 417 séries / 309.212 observações, 0 duplicatas, IPCA/abate/progresso, 18 páginas HTML/CSP/links, contrato `build_market_offline` e sincronização `comparar.html`).
-  - Smoke Chrome headless nas **18/18 páginas**: aprovado sem erros de CSP; verificação de barras CSS nas 4 páginas (`index.html`, `investimentos.html`, `liquidez.html`, `maquinas.html`): aprovada.
-  - `python -m unittest discover -s tests -p "test_continuity_docs.py" -v`: **3/3 testes aprovados**.
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **318/318 testes aprovados** (inclui `test_cli_scheduled_crop_cash_and_subprocess_crlf` e `test_cli_integrated_crop_plan_json_csv_and_guards`, validando saída JSON, CSV UTF-8/CRLF sem `\r\r\n`, `--other-months` e rejeição de entradas inválidas).
+  - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados**.
   - `python scripts/check_privacy.py`: **274 arquivos rastreados verificados (aprovado)**.
-- **Não executado localmente:** `node --check`, suíte `.cjs` completa (`test_browser_csv_integration.cjs`, `sync_study_browser.cjs`), scripts `check_*_parity.py` e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
+  - Auditoria estática HTML/CSP/hashes/links (sem `node --check`) e smoke Chrome headless nas **18/18 páginas**: aprovados sem erros de CSP; validação DOM de `safra.html` no Chrome confirmando `cash-schedule-mode` e as 12 linhas de `#cash-custom-rows`.
+- **Não executado localmente:** `node --check`, `tests/test_browser_crop.cjs`, `scripts/check_crop_parity.py`, suíte `.cjs` completa (`test_browser_csv_integration.cjs`, `sync_study_browser.cjs`) e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
 
 ## Pendências e critérios
 

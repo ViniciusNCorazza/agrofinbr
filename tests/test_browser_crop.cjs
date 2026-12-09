@@ -24,7 +24,7 @@ assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|send
 console.log("Crop season: quick and detailed inputs, no double counting, downside, zero yield, exact coverage and CSP passed.");
 console.log("Crop reference:",JSON.stringify(r,(_,v)=>v&&typeof v==="object"&&"n" in v&&"d" in v?number(v):v));
 
-const {cropCash,cropCashCsv,referenceCents}=ctx.module.exports;
+const {cropCash,scheduledCropCash,cropCashCsv,referenceCents}=ctx.module.exports;
 const component=cropCash("1000,01","100.01",6,1,3);
 assert.deepEqual(Array.from(component.slice(0,3),x=>x.operating),[3334n,3334n,3333n]);
 assert.equal(component[5].receipts,100001n);
@@ -32,3 +32,22 @@ assert.match(cropCashCsv(component),/6;1000,01;0,00;0,00;0,00;0,00;0,00/);
 assert.equal(referenceCents(r.base.total_revenue),"900000.00");
 assert.throws(()=>cropCash("1.001","10",6,1,5));
 assert.throws(()=>cropCash("1","10",6,5,1));
+
+const zeroShares=()=>Array(12).fill("0");
+const rSched=zeroShares();rSched[5]="33,33";rSched[7]="33,33";rSched[9]="33,34";
+const cSched=zeroShares();cSched[0]="35";cSched[1]="25";cSched[3]="20";cSched[4]="20";
+const scheduled=scheduledCropCash("100.01","1000,01",rSched,cSched);
+assert.deepEqual([scheduled[5].receipts,scheduled[7].receipts,scheduled[9].receipts],[3333n,3333n,3335n]);
+assert.deepEqual([scheduled[0].operating,scheduled[1].operating,scheduled[3].operating,scheduled[4].operating],[35000n,25000n,20001n,20000n]);
+const tieR=zeroShares();tieR[3]="50";tieR[8]="50";
+const tieC=zeroShares();tieC[0]="100";
+const tie=scheduledCropCash("0.01","0.00",tieR,tieC);
+assert.equal(tie[3].receipts,1n);assert.equal(tie[8].receipts,0n);
+assert.match(cropCashCsv(scheduled),/10;33,35;0,00;0,00;0,00;0,00;0,00/);
+const fullMonth=Array.from({length:12},(_,i)=>i===0?"100":"0");
+for(const badShare of ["-1","100.000001","0.0000001","abc"]){
+ assert.throws(()=>scheduledCropCash("100","100",[badShare,...Array(11).fill("0")],fullMonth));
+}
+assert.throws(()=>scheduledCropCash("100","100",Array(12).fill("10"),fullMonth));
+assert.throws(()=>scheduledCropCash("100","100",["100"],fullMonth));
+console.log("Scheduled cash reference:",JSON.stringify(scheduled.map(x=>[x.receipts.toString(),x.operating.toString()])));

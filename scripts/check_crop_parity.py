@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import math
 import subprocess
-from agrofinbr import crop_season
+from agrofinbr import crop_season, scheduled_crop_cash_budget
 
 root=Path(__file__).resolve().parents[1]
 run=subprocess.run(["node",str(root/"tests/test_browser_crop.cjs")],cwd=root,
@@ -31,4 +31,11 @@ def check(a,b):
         assert a==b
         count+=1
 check(actual,expected)
+sched_prefix="Scheduled cash reference: "
+sched_actual=json.loads(next(s[len(sched_prefix):] for s in run.stdout.splitlines() if s.startswith(sched_prefix)))
+sched_expected=scheduled_crop_cash_budget("100.01","1000.01",receipt_schedule={6:"33.33",8:"33.33",10:"33.34"},operating_schedule={1:"35",2:"25",4:"20",5:"20"})
+assert len(sched_actual)==12==len(sched_expected)
+for js_pair,py_row in zip(sched_actual,sched_expected):
+    assert [int(js_pair[0]),int(js_pair[1])]==[int(py_row.receipts*100),int(py_row.operating_costs*100)]
+    count+=2
 print(f"Python/JavaScript crop budget parity: {count} fields agree.")

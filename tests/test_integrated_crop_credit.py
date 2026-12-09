@@ -1,5 +1,13 @@
 """Tests for multi-month crop scheduling and economic-to-cash integration."""
+from contextlib import redirect_stderr, redirect_stdout
 from decimal import Decimal as D, localcontext
+from io import StringIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from agrofinbr import (
@@ -11,6 +19,9 @@ from agrofinbr import (
     scheduled_crop_cash_budget,
     seasonal_credit,
 )
+from agrofinbr.cli import main
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class IntegratedCropCreditTests(unittest.TestCase):
@@ -159,3 +170,132 @@ class IntegratedCropCreditTests(unittest.TestCase):
         bad_other = tuple(CashMonth(1 if i == 0 else 0, 0) for i in range(12))
         with self.assertRaises(ValueError):
             integrated_crop_credit_plan(season, receipt_schedule={1: 100}, operating_payment_schedule={1: 100}, other_months=bad_other)
+
+    def test_cli_scheduled_crop_cash_and_subprocess_crlf(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            code = main([
+                "scheduled-crop-cash",
+                "1000.01",
+                "100.01",
+                "--receipt-share", "6:50",
+                "--receipt-share", "8:50",
+                "--operating-share", "1:33.33",
+                "--operating-share", "2:33.33",
+                "--operating-share", "3:33.34",
+            ])
+        self.assertEqual(code, 0)
+        parsed = parse_budget_csv(out.getvalue())
+        self.assertEqual(parsed[5].receipts, D("500.01"))
+        self.assertEqual(parsed[7].receipts, D("500.00"))
+        self.assertEqual([parsed[i].operating_costs for i in range(3)], [D("33.33"), D("33.33"), D("33.35")])
+
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        proc = subprocess.run(
+            [
+                sys.executable, "-m", "agrofinbr", "scheduled-crop-cash",
+                "1000.01", "100.01",
+                "--receipt-share", "6:50", "--receipt-share", "8:50",
+                "--operating-share", "1:33.33", "--operating-share", "2:33.33", "--operating-share", "3:33.34",
+            ],
+            cwd=ROOT,
+            env=env,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+        self.assertNotIn(b"\r\r\n", proc.stdout)
+        text = proc.stdout.decode("utf-8")
+        self.assertTrue(text.startswith("\ufeffmes;"))
+        self.assertEqual(parse_budget_csv(text), parsed)
+
+        for bad_args in (
+            ["scheduled-crop-cash", "100", "50", "--receipt-share", "6:50", "--receipt-share", "6:50", "--operating-share", "1:100"],
+            ["scheduled-crop-cash", "100", "50", "--receipt-share", "13:100", "--operating-share", "1:100"],
+            ["scheduled-crop-cash", "100", "50", "--receipt-share", "6:80", "--operating-share", "1:100"],
+            ["scheduled-crop-cash", "100", "50", "--receipt-share", "6", "--operating-share", "1:100"],
+        ):
+            err = StringIO()
+            with self.subTest(bad_args=bad_args), redirect_stderr(err):
+                self.assertEqual(main(bad_args), 1)
+                self.assertTrue(err.getvalue().strip())
+
+    def test_cli_integrated_crop_plan_json_csv_and_guards(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            code = main([
+                "integrated-crop-plan",
+                "100", "60", "120", "4000",
+                "--cot-additions-per-ha", "500",
+                "--ct-additions-per-ha", "300",
+                "--receipt-share", "4:40", "--receipt-share", "6:30",
+                "--operating-share", "1:50", "--operating-share", "2:30",
+                "--opening-cash", "10000", "--minimum-reserve", "5000",
+            ])
+        self.assertEqual(code, 0)
+        payload = json.loads(out.getvalue())
+        self.assertIsNone(payload["credit_component"])
+        self.assertEqual(payload["base_cash_receipts"], "504000.00")
+        self.assertEqual(payload["base_deferred_or_noncash_revenue"], "216000.00")
+        self.assertEqual(payload["base_noncash_cot_ct_additions"], "80000")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            other_path = Path(tmp) / "other.csv"
+            other_rows = tuple(
+                CashMonth(0, 0, taxes_withdrawals=D("2000.00"), capital_spending=D("1000.00"))
+                for _ in range(12)
+            )
+            other_path.write_bytes(budget_csv(other_rows).encode("utf-8"))
+
+            env = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+            for scenario in ("base", "stress"):
+                proc = subprocess.run(
+                    [
+                        sys.executable, "-m", "agrofinbr", "integrated-crop-plan",
+                        "100", "60", "120", "4000",
+                        "--yield-change-pct", "-25", "--price-change-pct", "-10", "--coe-change-pct", "15",
+                        "--receipt-share", "4:40", "--receipt-share", "6:30",
+                        "--operating-share", "1:50", "--operating-share", "2:30",
+                        "--credit-principal", "200000", "--credit-annual-rate-pct", "12",
+                        "--credit-first-principal-month", "12", "--credit-interval-months", "12",
+                        "--credit-principal-installments", "2", "--credit-release-month", "1",
+                        "--credit-disbursement", "include",
+                        "--other-months", str(other_path),
+                        "--csv", scenario,
+                    ],
+                    cwd=ROOT,
+                    env=env,
+                    capture_output=True,
+                    timeout=15,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+                self.assertNotIn(b"\r\r\n", proc.stdout)
+                rows = parse_budget_csv(proc.stdout.decode("utf-8"))
+                self.assertEqual(rows[0].financing_inflows, D("200000.00"))
+                self.assertEqual(rows[11].debt_service, D("124000.00"))
+                self.assertEqual(sum(r.taxes_withdrawals for r in rows), D("24000.00"))
+                expected_rev = D("504000.00") if scenario == "base" else D("340200.00")
+                self.assertEqual(sum(r.receipts for r in rows), expected_rev)
+
+            bad_other = Path(tmp) / "bad_other.csv"
+            bad_rows = tuple(CashMonth(D("1.00") if i == 0 else D("0.00"), D("0.00")) for i in range(12))
+            bad_other.write_bytes(budget_csv(bad_rows).encode("utf-8"))
+            err = StringIO()
+            with redirect_stderr(err):
+                code = main([
+                    "integrated-crop-plan", "100", "60", "120", "4000",
+                    "--receipt-share", "6:100", "--operating-share", "1:100",
+                    "--other-months", str(bad_other),
+                ])
+            self.assertEqual(code, 1)
+            self.assertIn("taxes_withdrawals", err.getvalue())
+
+        err = StringIO()
+        with redirect_stderr(err):
+            code = main([
+                "integrated-crop-plan", "100", "60", "120", "4000",
+                "--receipt-share", "6:100", "--operating-share", "1:100",
+                "--credit-principal", "10000",
+            ])
+        self.assertEqual(code, 1)
+        self.assertIn("seasonal credit", err.getvalue())

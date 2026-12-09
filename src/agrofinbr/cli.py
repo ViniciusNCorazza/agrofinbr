@@ -9,7 +9,30 @@ from .market_history import normalized_market_csv, read_deral_history, download_
 from .market_intelligence import trade_ratio
 from .project import _local_text
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json, scheduled_crop_cash_budget, integrated_crop_credit_plan
+
+
+def _parse_month_shares(entries, label: str) -> dict[int, str]:
+    if not entries:
+        raise ValueError(f"Provide at least one {label} entry as MONTH:PCT.")
+    shares: dict[int, str] = {}
+    for item in entries:
+        if ":" not in item:
+            raise ValueError(f"Invalid {label} entry {item!r}; use MONTH:PCT.")
+        month_raw, pct_raw = item.split(":", 1)
+        month_token = month_raw.strip()
+        if not (month_token.isascii() and month_token.isdigit()):
+            raise ValueError(f"Month must be an integer from 1 to 12 in {label}.")
+        month = int(month_token)
+        if not 1 <= month <= 12:
+            raise ValueError(f"Month must be an integer from 1 to 12 in {label}.")
+        if month in shares:
+            raise ValueError(f"Duplicate month {month} in {label}.")
+        pct = pct_raw.strip()
+        if not pct:
+            raise ValueError(f"Missing percentage in {label} for month {month}.")
+        shares[month] = pct
+    return shares
 
 
 def _write_utf8(text: str) -> None:
@@ -212,6 +235,31 @@ def main(argv=None):
     apply.add_argument("project")
     apply.add_argument("schedule")
     apply.add_argument("code")
+    sched_crop = sub.add_parser("scheduled-crop-cash", help="Explicitly scheduled multi-month crop cash CSV")
+    sched_crop.add_argument("receipts")
+    sched_crop.add_argument("operating_payments")
+    sched_crop.add_argument("--receipt-share", action="append", required=True, metavar="MONTH:PCT")
+    sched_crop.add_argument("--operating-share", action="append", required=True, metavar="MONTH:PCT")
+    integrated = sub.add_parser("integrated-crop-plan", help="Integrated crop season, seasonal credit, and 12-month liquidity")
+    for key in ("area_ha", "sold_yield_per_ha", "unit_price", "coe_per_ha"):
+        integrated.add_argument(key)
+    for key, default in (("cot-additions-per-ha", "0"), ("ct-additions-per-ha", "0"),
+                         ("yield-change-pct", "-20"), ("price-change-pct", "-10"), ("coe-change-pct", "10")):
+        integrated.add_argument("--" + key, default=default)
+    integrated.add_argument("--receipt-share", action="append", required=True, metavar="MONTH:PCT")
+    integrated.add_argument("--operating-share", action="append", required=True, metavar="MONTH:PCT")
+    integrated.add_argument("--credit-principal")
+    integrated.add_argument("--credit-annual-rate-pct")
+    integrated.add_argument("--credit-first-principal-month", type=int)
+    integrated.add_argument("--credit-interval-months", type=int)
+    integrated.add_argument("--credit-principal-installments", type=int)
+    integrated.add_argument("--credit-grace-interest", choices=("at_first_payment", "monthly"), default=None)
+    integrated.add_argument("--credit-release-month", type=int)
+    integrated.add_argument("--credit-disbursement", choices=("include", "exclude"))
+    integrated.add_argument("--opening-cash", default="0")
+    integrated.add_argument("--minimum-reserve", default="0")
+    integrated.add_argument("--other-months", help="Local 12-month budget CSV with only taxes_withdrawals/capital_spending")
+    integrated.add_argument("--csv", choices=("base", "stress"), help="Export base or stress 12-month budget CSV")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -372,6 +420,68 @@ def main(argv=None):
             sys.stdout.write(project_json(apply_debt_schedule(read_project(args.project),args.code,
                                                                read_debt_schedule(args.schedule))))
             return 0
+        elif args.command == "scheduled-crop-cash":
+            _write_utf8(budget_csv(scheduled_crop_cash_budget(
+                args.receipts,
+                args.operating_payments,
+                receipt_schedule=_parse_month_shares(args.receipt_share, "receipt share"),
+                operating_schedule=_parse_month_shares(args.operating_share, "operating share"),
+            )))
+            return 0
+        elif args.command == "integrated-crop-plan":
+            season = crop_season(
+                args.area_ha,
+                args.sold_yield_per_ha,
+                args.unit_price,
+                args.coe_per_ha,
+                cot_additions_per_ha=args.cot_additions_per_ha,
+                ct_additions_per_ha=args.ct_additions_per_ha,
+                yield_change_pct=args.yield_change_pct,
+                price_change_pct=args.price_change_pct,
+                coe_change_pct=args.coe_change_pct,
+            )
+            credit_required = (
+                args.credit_principal,
+                args.credit_annual_rate_pct,
+                args.credit_first_principal_month,
+                args.credit_interval_months,
+                args.credit_principal_installments,
+                args.credit_release_month,
+                args.credit_disbursement,
+            )
+            if any(v is not None for v in (*credit_required, args.credit_grace_interest)):
+                if any(v is None for v in credit_required):
+                    raise ValueError("Provide all seasonal credit options together or omit all of them.")
+                credit_obj = seasonal_credit(
+                    args.credit_principal,
+                    args.credit_annual_rate_pct,
+                    args.credit_first_principal_month,
+                    args.credit_interval_months,
+                    args.credit_principal_installments,
+                    grace_interest=args.credit_grace_interest or "at_first_payment",
+                )
+                release_month = args.credit_release_month
+                include_disbursement = args.credit_disbursement == "include"
+            else:
+                credit_obj = None
+                release_month = None
+                include_disbursement = None
+            other_months = read_budget_csv(args.other_months) if args.other_months else None
+            plan = integrated_crop_credit_plan(
+                season,
+                receipt_schedule=_parse_month_shares(args.receipt_share, "receipt share"),
+                operating_payment_schedule=_parse_month_shares(args.operating_share, "operating share"),
+                credit=credit_obj,
+                release_month=release_month,
+                include_disbursement=include_disbursement,
+                opening_cash=args.opening_cash,
+                minimum_reserve=args.minimum_reserve,
+                other_months=other_months,
+            )
+            if args.csv:
+                _write_utf8(budget_csv(plan.months_base if args.csv == "base" else plan.months_stress))
+                return 0
+            result = asdict(plan)
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

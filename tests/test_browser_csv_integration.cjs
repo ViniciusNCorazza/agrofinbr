@@ -524,6 +524,12 @@ async function main() {
     const cropCashPath=path.join(downloads,"agrofinbr-safra-caixa.csv");
     const cropCash=await waitFor(async()=>{try{return await fs.readFile(cropCashPath,"utf8");}catch(e){return null;}},"crop cash export");
     assert.match(cropCash,/6;900000,00;0,00;0,00;0,00;0,00;0,00/);
+    await evalJS("(()=>{const m=document.getElementById('cash-schedule-mode');m.value='custom';m.dispatchEvent(new Event('change',{bubbles:true}));const rows=document.querySelectorAll('#cash-custom-rows tr');rows.forEach((tr,i)=>{const [r,c]=tr.querySelectorAll('input');r.value=i===5?'40':i===7?'60':'0';c.value=i<2?'50':'0';});rows[0].querySelector('input').dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('crop-cash-form').requestSubmit();return true;})()");
+    await waitFor(()=>evalJS("document.querySelectorAll('#crop-cash-rows tr').length===12 && !document.getElementById('download-cash').disabled"),"custom crop cash schedule");
+    const customRowsText=await evalJS("document.getElementById('crop-cash-rows').textContent");
+    assert.match(customRowsText,/360\.000,00/);
+    assert.match(customRowsText,/540\.000,00/);
+    assert.match(customRowsText,/250\.000,00/);
     await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('disbursement') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"credit cash initialization");
     await editField("#disbursement","include");
