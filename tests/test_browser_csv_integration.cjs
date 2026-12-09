@@ -609,6 +609,17 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),30);
     assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
+    // A failed import must leave the original index and its status intact.
+    await evalJS("(()=>{const input=document.getElementById('ipca-file'),dt=new DataTransfer();dt.items.add(new File(['invalid'],'invalid.json'));input.files=dt.files;input.dispatchEvent(new Event('change'));return document.getElementById('reset').disabled&&document.getElementById('market-file').disabled;})()");
+    await waitFor(()=>evalJS("document.getElementById('status').textContent.includes('IPCA não alterado')"),"invalid IPCA preserves existing index");
+    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
+    assert.equal(await evalJS("document.getElementById('reset').disabled"),false);
+    await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    await evalJS("document.getElementById('export-history').click();true");
+    const historyFile=path.join(downloads,"agrofinbr-historico-nominal.csv");
+    const historyText=await waitFor(async()=>{try{const s=await fs.readFile(historyFile,"utf8");return s.trim().split(/\r?\n/).length===31?s:null;}catch(e){return null;}},"complete nominal history download");
+    assert.match(historyText,/2026-02-06;294\.81/);assert.match(historyText,/2026-10-02;329\.33/);
+    await evalJS("document.getElementById('range').value='0';document.getElementById('range').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('real-mode').value='real';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-10/);
     assert.match(await evalJS("document.getElementById('quote').textContent"),/329,33/);
@@ -616,6 +627,8 @@ async function main() {
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.getElementById('missing').hidden"),false);
     assert.equal(await evalJS("document.getElementById('price-report').hidden"),true);
+    assert.equal(await evalJS("document.getElementById('reference-action').hidden"),true);
+    assert.equal(await evalJS("document.getElementById('export-history').disabled"),true);
     await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),27);

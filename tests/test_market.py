@@ -60,3 +60,13 @@ class MarketTests(unittest.TestCase):
             row["fonte"]="noticias_agricolas"
             with self.assertRaises(ValueError):
                 fetch_cepea_market("boi","2026-01-01","2026-01-31",noncommercial=True)
+
+    def test_future_source_and_kind_must_match(self):
+        d=sample()
+        d[1][0][3]="future_settlement"
+        with self.assertRaises(ValueError):
+            summarize_market(d,as_of="2026-12-08")
+        d[1][0][3]="producer"
+        d[1][0][5]="b3"
+        with self.assertRaises(ValueError):
+            summarize_market(d,as_of="2026-12-08")
