@@ -556,6 +556,366 @@
           "latest": "1.42"
         }
       ]
+    },
+    {
+      "file": "market-data/cepea-soja-12.json",
+      "source": "https://cepea.org.br/br/indicador/series/soja.aspx?id=12",
+      "sha256": "5e781906d3a9601febb949033d5a16a04f324749305e466239237125fcddfab0",
+      "title": "INDICADOR DA SOJA CEPEA/ESALQ - PARANÁ",
+      "product": "soja_parana",
+      "sourceRows": 7314,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "soja_parana",
+            "PR",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7314,
+          "first": "1997-07-29",
+          "last": "2026-12-08",
+          "latest": "160.11"
+        },
+        {
+          "key": [
+            "soja_parana",
+            "PR",
+            "USD/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 7314,
+          "first": "1997-07-29",
+          "last": "2026-12-08",
+          "latest": "27.99"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-soja-92.json",
+      "source": "https://cepea.org.br/br/indicador/series/soja.aspx?id=92",
+      "sha256": "c83a6e145315f210152ea146fb3ca5a2882f80f6283c2f9439c00dca50c32b41",
+      "title": "INDICADOR DA SOJA CEPEA/ESALQ - PARANAGUÁ",
+      "product": "soja",
+      "sourceRows": 5171,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "soja",
+            "Paranagua PR",
+            "BRL/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5171,
+          "first": "2006-03-13",
+          "last": "2026-12-08",
+          "latest": "166.91"
+        },
+        {
+          "key": [
+            "soja",
+            "Paranagua PR",
+            "USD/sc60kg",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5171,
+          "first": "2006-03-13",
+          "last": "2026-12-08",
+          "latest": "29.18"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-trigo-178.json",
+      "source": "https://cepea.org.br/br/indicador/series/trigo.aspx?id=178",
+      "sha256": "2ea404e89385182ade793f491eb9d876ee1e3aae1b34f2cc73f8d504c1bb2762",
+      "title": "PREÇO MÉDIO DO TRIGO CEPEA/ESALQ - PARANÁ",
+      "product": "trigo",
+      "sourceRows": 5693,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "trigo",
+            "PR pao ou melhorador",
+            "BRL/t",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5693,
+          "first": "2004-02-02",
+          "last": "2026-12-08",
+          "latest": "1581.97"
+        },
+        {
+          "key": [
+            "trigo",
+            "PR pao ou melhorador",
+            "USD/t",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5693,
+          "first": "2004-02-02",
+          "last": "2026-12-08",
+          "latest": "276.54"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-trigo-179.json",
+      "source": "https://cepea.org.br/br/indicador/series/trigo.aspx?id=179",
+      "sha256": "538053ae2ad0b71515f011bdcfc64b4ccfa92911797ad63e3ea48ffc280ae426",
+      "title": "PREÇO MÉDIO DO TRIGO CEPEA/ESALQ - RIO GRANDE DO SUL",
+      "product": "trigo",
+      "sourceRows": 5687,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "trigo",
+            "RS brando",
+            "BRL/t",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5687,
+          "first": "2004-02-02",
+          "last": "2026-12-08",
+          "latest": "1469.14"
+        },
+        {
+          "key": [
+            "trigo",
+            "RS brando",
+            "USD/t",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 5687,
+          "first": "2004-02-02",
+          "last": "2026-12-08",
+          "latest": "256.82"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-etanol-85.json",
+      "source": "https://cepea.org.br/br/indicador/series/etanol.aspx?id=85",
+      "sha256": "d7c14a055c0521d37b22af33c9472a9f31ea9470fb3e372a39ca642721defbc6",
+      "title": "Indicador Semanal do Etanol Hidratado Outros Fins CEPEA/ESALQ - São Paulo",
+      "product": "etanol_hidratado",
+      "sourceRows": 1215,
+      "missing": 6,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "etanol_hidratado",
+            "SP outros fins",
+            "BRL/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1212,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "2.8531"
+        },
+        {
+          "key": [
+            "etanol_hidratado",
+            "SP outros fins",
+            "USD/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1212,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "0.5078"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-etanol-103.json",
+      "source": "https://cepea.org.br/br/indicador/series/etanol.aspx?id=103",
+      "sha256": "b2117408b704e859e4a6debdcb1a73e2761f9d5faa3d2a8d3bc24b32df3c9e75",
+      "title": "INDICADOR SEMANAL DO ETANOL HIDRATADO COMBUSTÍVEL CEPEA/ESALQ - SÃO PAULO",
+      "product": "etanol_hidratado",
+      "sourceRows": 1254,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "etanol_hidratado",
+            "SP combustivel",
+            "BRL/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1254,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "2.9703"
+        },
+        {
+          "key": [
+            "etanol_hidratado",
+            "SP combustivel",
+            "USD/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1254,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "0.5286"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-etanol-104.json",
+      "source": "https://cepea.org.br/br/indicador/series/etanol.aspx?id=104",
+      "sha256": "fd5346c515c384bd822b0ae8a8171ef2bba71f194ca003f696bf56d5de117a8c",
+      "title": "INDICADOR SEMANAL DO ETANOL ANIDRO CEPEA/ESALQ - SÃO PAULO",
+      "product": "etanol_anidro",
+      "sourceRows": 1254,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "etanol_anidro",
+            "SP",
+            "BRL/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1254,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "3.5127"
+        },
+        {
+          "key": [
+            "etanol_anidro",
+            "SP",
+            "USD/L",
+            "physical_indicator",
+            "weekly",
+            "cepea"
+          ],
+          "count": 1254,
+          "first": "2002-11-29",
+          "last": "2026-12-04",
+          "latest": "0.6252"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-frango-130.json",
+      "source": "https://cepea.org.br/br/indicador/series/frango.aspx?id=130",
+      "sha256": "223e5744b7d72a16749cdc7a76d8bd31a0e7b4567287e7b4ff94271e8003e10a",
+      "title": "PREÇOS DO FRANGO RESFRIADO CEPEA/ESALQ - ESTADO SP",
+      "product": "frango_resfriado",
+      "sourceRows": 5730,
+      "missing": 4,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "frango_resfriado",
+            "SP atacado",
+            "BRL/kg",
+            "wholesale",
+            "daily",
+            "cepea"
+          ],
+          "count": 5730,
+          "first": "2003-12-08",
+          "last": "2026-12-08",
+          "latest": "8.32"
+        },
+        {
+          "key": [
+            "frango_resfriado",
+            "SP atacado",
+            "USD/kg",
+            "wholesale",
+            "daily",
+            "cepea"
+          ],
+          "count": 5726,
+          "first": "2003-12-08",
+          "last": "2026-12-08",
+          "latest": "1.45"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-frango-181.json",
+      "source": "https://cepea.org.br/br/indicador/series/frango.aspx?id=181",
+      "sha256": "c29b498edcc4745e34fc3c0026e7e473b7e5f35c973928fb4cb5a157f87fe48b",
+      "title": "PREÇOS DO FRANGO CONGELADO CEPEA/ESALQ - ESTADO SP",
+      "product": "frango_congelado",
+      "sourceRows": 5730,
+      "missing": 4,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "frango_congelado",
+            "SP atacado",
+            "BRL/kg",
+            "wholesale",
+            "daily",
+            "cepea"
+          ],
+          "count": 5730,
+          "first": "2003-12-08",
+          "last": "2026-12-08",
+          "latest": "8.21"
+        },
+        {
+          "key": [
+            "frango_congelado",
+            "SP atacado",
+            "USD/kg",
+            "wholesale",
+            "daily",
+            "cepea"
+          ],
+          "count": 5726,
+          "first": "2003-12-08",
+          "last": "2026-12-08",
+          "latest": "1.44"
+        }
+      ]
     }
   ],
   "review": [
