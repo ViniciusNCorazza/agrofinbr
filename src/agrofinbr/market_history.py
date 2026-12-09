@@ -226,10 +226,10 @@ def ipca_from_sidra(raw, *, as_of=None):
         raise ValueError("Unexpected SIDRA dimensions.")
     values={}
     for r in raw[1:]:
-        if r.get("D1C")!="1" or r.get("D2C")!="2266":
+        if not isinstance(r,dict) or r.get("D1C")!="1" or r.get("D2C")!="2266":
             raise ValueError("Unexpected SIDRA territory/variable.")
         m=r.get("D3C","")
-        if not re.fullmatch(r"[0-9]{6}",m):
+        if not isinstance(m,str) or not re.fullmatch(r"[0-9]{6}",m):
             raise ValueError("Invalid IPCA period.")
         month=m[:4]+"-"+m[4:]
         if month < "1994-07":
@@ -276,6 +276,8 @@ def real_prices(points, indices, reference_month):
     convention of taking the preceding month's index. Missing index months
     return None and are never extrapolated.
     """
+    if reference_month not in indices:
+        raise ValueError("Reference month has no IPCA index; choose an available month.")
     ref=_price(indices[reference_month])
     with localcontext() as ctx:
         ctx.prec=40
