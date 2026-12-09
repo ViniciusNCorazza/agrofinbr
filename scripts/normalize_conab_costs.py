@@ -21,7 +21,9 @@ D = Decimal
 UFS = set("AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
 MONTHS = {m: i for i, names in enumerate(("JAN JANEIRO","FEV FEVEREIRO","MAR MARCO","ABR ABRIL","MAI MAIO","JUN JUNHO","JUL JULHO","AGO AGOSTO","SET SETEMBRO","OUT OUTUBRO","NOV NOVEMBRO","DEZ DEZEMBRO"),1) for m in names.split()}
 LAYER = {"variavel": "CUSTO VARIAVEL", "operacional": "CUSTO OPERACIONAL", "total": "CUSTO TOTAL"}
-CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE"}
+CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE",
+         "trigo": "TRIGO", "sorgo": "SORGO", "aveia": "AVEIA",
+         "cevada": "CEVADA", "canola": "CANOLA", "girassol": "GIRASSOL"}
 
 
 class Review(ValueError):
