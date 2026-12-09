@@ -54,13 +54,17 @@ def cepea(name):
         print("CEPEA_UNAVAILABLE: direct download did not return a recognized XLS; no bypass.")
         return
     import xlrd
-    b=xlrd.open_workbook(file_contents=raw)
+    # Some legacy XLS files have inconsistent OLE directory allocation metadata.
+    # Read-only recovery is subject to strict table validation before acceptance.
+    b=xlrd.open_workbook(file_contents=raw,ignore_workbook_corruption=True)
     for sheet in b.sheets():
         print("CEPEA_LAYOUT",name,sheet.name,sheet.nrows,sheet.ncols)
         for i in range(min(12,sheet.nrows)):
             print("CEPEA_ROW",i,repr(sheet.row_values(i)[:10]))
         for i in range(max(12,sheet.nrows-3),sheet.nrows):
             print("CEPEA_ROW",i,repr(sheet.row_values(i)[:10]))
+        for start in range(0,sheet.nrows,250):
+            print("CEPEA_ROWS="+json.dumps([name,sheet.name,start,[sheet.row_values(i)[:10] for i in range(start,min(start+250,sheet.nrows))]],ensure_ascii=True,separators=(",",":")),flush=True)
 def wb():
     from openpyxl import load_workbook
     raw=get(WB,20*1024*1024)
