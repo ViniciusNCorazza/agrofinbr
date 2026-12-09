@@ -1,0 +1,337 @@
+"""Local Conab crop-cost normalization, with a disposition for every worksheet.
+
+Only accept explicit R$/ha and R$/60 kg columns, date, declared harvest,
+municipality, technical description, productivity and reconciled cost layers.
+Not a public price feed. Never publish or infer missing values.
+"""
+import argparse
+import hashlib
+import io
+import json
+import re
+import zipfile
+from collections import Counter
+from datetime import date, datetime
+from decimal import Decimal, InvalidOperation, localcontext
+from pathlib import Path
+
+from inspect_conab_costs import BASE, FILES, MAX_FILE, get, normalized
+
+D = Decimal
+UFS = set("AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
+MONTHS = dict(zip("JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split(), range(1, 13)))
+LAYER = {"variavel": "CUSTO VARIAVEL", "operacional": "CUSTO OPERACIONAL", "total": "CUSTO TOTAL"}
+CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE"}
+
+
+class Review(ValueError):
+    """Expected source ambiguity, not a programming error."""
+
+
+def need(ok, reason):
+    if not ok:
+        raise Review(reason)
+
+
+def norm(v):
+    return " ".join(normalized(v).split()) if isinstance(v, str) else ""
+
+
+def blank(v):
+    return v is None or isinstance(v, str) and not v.strip()
+
+
+def cell(r, c):
+    name = ""
+    while c >= 0:
+        c, rem = divmod(c, 26)
+        name = chr(65 + rem) + name
+        c -= 1
+    return name + str(r + 1)
+
+
+def number(v):
+    # No numeric-looking text in the actual cost cells. Preserve true zeros.
+    need(type(v) in (int, float, D), "non_numeric_cost")
+    try:
+        n = D(str(v))
+    except InvalidOperation as e:
+        raise Review("non_numeric_cost") from e
+    need(n.is_finite() and 0 <= n <= D("1000000000"), "invalid_cost")
+    return n
+
+
+def br_decimal(v):
+    # Only explicitly declared productivity text; numeric cost cells use number().
+    need(re.fullmatch(r"(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?", v) is not None,
+         "ambiguous_productivity")
+    return D(v.replace(".", "").replace(",", "."))
+
+
+def date_month(v, cutoff):
+    if isinstance(v, (date, datetime)):
+        y, m = v.year, v.month
+    elif isinstance(v, str):
+        s = norm(v).strip().replace(" ", "")
+        md = re.fullmatch(r"(\d{1,2}|[A-Z]+)[/-](\d{4})", s)
+        full = re.fullmatch(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", s)
+        if full:
+            day, m, y = map(int, full.groups())
+            try:
+                date(y, m, day)
+            except ValueError:
+                raise Review("invalid_reference_date")
+        elif md:
+            a, y = md.groups()
+            y = int(y)
+            m = int(a) if a.isdigit() else MONTHS.get(a[:3], 0)
+        else:
+            raise Review("unknown_reference_date")
+    else:
+        raise Review("unknown_reference_date")
+    need(1990 <= y <= cutoff.year and 1 <= m <= 12, "invalid_reference_date")
+    need((y, m) <= (cutoff.year, cutoff.month), "future_reference_date")
+    return f"{y:04d}-{m:02d}"
+
+
+def unique(items, reason):
+    need(len(items) == 1, reason)
+    return items[0]
+
+
+def header(rows):
+    candidates = []
+    for r, row in enumerate(rows[:20]):
+        labels = [norm(v).strip("()").replace(" ", "") for v in row]
+        hectares = [i for i, t in enumerate(labels) if t in ("R$/HA", "CUSTOPORHA")]
+        sacks = [i for i, t in enumerate(labels)
+                 if t == "R$/60KG" or t.startswith("CUSTO/") and t.endswith("60KG")]
+        if len(hectares) != 1 or len(sacks) != 1:
+            continue
+        h, s = hectares[0], sacks[0]
+        end = next((i for i in range(s + 1, len(labels))
+                    if labels[i] == "%" or labels[i].startswith("PARTICIPACAO")), None)
+        if end is not None and 0 < h < s < end:
+            # Bands are bounded by explicit header labels, not inferred values.
+            candidates.append((r, h, s, end))
+    r, h, s, end = unique(candidates, "unverified_cost_columns")
+    need(any(norm(v) == "DISCRIMINACAO" for row in rows[max(0,r-2):r+1] for v in row),
+         "missing_discrimination_header")
+    return r, h, s, end
+
+
+def header_metadata(rows, r, source, cutoff):
+    fields = [(i, j, v) for i, row in enumerate(rows[:r]) for j, v in enumerate(row) if not blank(v)]
+    texts = [(i,j,v) for i,j,v in fields if isinstance(v, str)]
+    harvest = unique([(i,j,v) for i,j,v in texts
+                      if re.match(r"^(?:[123]A\s+)?SAFRA\b", norm(v))
+                      and re.search(r"\b(?:19|20)\d{2}\b", v)], "ambiguous_harvest")
+    ri, cj, raw_harvest = harvest
+    raw_harvest = raw_harvest.strip()
+    match = re.fullmatch(r"(.*?\b(?:19|20)\d{2}(?:/\d{2,4})?)\s*-\s*(.+?)\s*-\s*([A-Z]{2})", raw_harvest, re.I)
+    locations = [(i,j,v.split(":",1)[1].strip()) for i,j,v in texts if norm(v).startswith("LOCAL:")]
+    if match:
+        harvest_label, municipality, uf = match.groups()
+        location_cell = cell(ri,cj)
+        if locations:
+            _,_,other = unique(locations, "ambiguous_location")
+            need(norm(other.replace("-", " ")) == norm((municipality+" "+uf).replace("-", " ")),
+                 "conflicting_locations")
+    else:
+        harvest_label = raw_harvest
+        li,lj,loc = unique(locations, "missing_location")
+        lm = re.fullmatch(r"(.+?)\s*-\s*([A-Z]{2})",loc,re.I)
+        need(lm is not None,"unverified_location")
+        municipality,uf = lm.groups()
+        location_cell=cell(li,lj)
+    uf=uf.upper()
+    need(uf in UFS and municipality.strip(),"unverified_location")
+    technical=[(i,j,v.strip()) for i,j,v in texts
+               if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA)\b",norm(v))
+               and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:"))]
+    need(bool(technical),"missing_technical_system")
+    need(any(re.search(r"\b"+CROPS[source]+r"\b",norm(v)) for _,_,v in texts),"crop_mismatch")
+    report=[(i,j,v.strip()) for i,j,v in texts if norm(v).startswith(("TIPO DO RELATORIO:","CUSTO DE PRODUCAO ESTIMADO"))]
+    need(bool(report),"missing_report_type")
+    stages=[v.split(":",1)[1].strip() for _,_,v in texts if norm(v).startswith("ETAPA DE CULTIVO:")]
+    need(len(stages)<=1,"ambiguous_stage")
+    if source in ("arabica","conilon"):
+        need(len(stages)==1,"coffee_stage_not_declared")
+    references=[]
+    for i,j,v in texts:
+        t=norm(v)
+        if t.startswith("MES/ANO:"):
+            references.append((date_month(v.split(":",1)[1],cutoff),cell(i,j)))
+        elif t.startswith("A PRECOS DE:"):
+            values=[(k,rows[i][k]) for k in range(j+1,len(rows[i])) if not blank(rows[i][k])]
+            need(bool(values),"missing_reference_date")
+            k,value=values[0]
+            references.append((date_month(value,cutoff),cell(i,k)))
+    month,reference_cell=unique(references,"ambiguous_reference_date")
+    pi,pj,pv=unique([(i,j,v) for i,j,v in texts if norm(v).startswith("PRODUTIVIDADE")],"ambiguous_productivity")
+    # Contemporary in-cell declaration or separate numeric cell + explicit unit.
+    ptext=norm(pv)
+    tail=ptext.split(":",1)[1].strip() if ":" in ptext else ""
+    match_p=re.fullmatch(r"([\d.,]+)\s+KG\s*/\s*HA",tail)
+    if match_p:
+        qty=br_decimal(match_p[1]);unit="kg/ha";p_cells=[cell(pi,pj)]
+    else:
+        later=[(k,rows[pi][k]) for k in range(pj+1,len(rows[pi])) if not blank(rows[pi][k])]
+        need(len(later)>=2,"ambiguous_productivity")
+        k,q=later[0];l,u=later[1]
+        qty=number(q)
+        unit=norm(u).replace(" ","")
+        need(unit=="KG/HA" or unit in ("SC/HA","SCS/HA","SCS-60KG/HA"),"unknown_productivity_unit")
+        if unit!="KG/HA":
+            # R$/60kg alone does not establish the mass of an unspecified sack.
+            explicit=unit=="SCS-60KG/HA" or any(
+                norm(v).startswith("UNIDADE DE PRODUTO") and
+                j+2<len(rows[i]) and rows[i][j+1]==60 and norm(rows[i][j+2])=="KG"
+                for i,j,v in texts)
+            need(explicit,"unknown_sack_mass")
+            unit="sc60kg/ha"
+        else:
+            unit="kg/ha"
+        p_cells=[cell(pi,k),cell(pi,l)]
+    need(0<qty<=D("1000000"),"invalid_productivity")
+    kg=qty if unit=="kg/ha" else qty*60
+    return {"municipality":municipality.strip(),"uf":uf,"harvest":harvest_label,
+            "reference_month":month,"technical_description":[v for _,_,v in technical],
+            "report_type":[v for _,_,v in report],"cultivation_stage":stages[0] if stages else None,
+            "productivity_original":str(qty),"productivity_unit":unit,"productivity_kg_ha":str(kg),
+            "metadata_cells":{"harvest":cell(ri,cj),"location":location_cell,"reference":reference_cell,
+                              "productivity":p_cells,"technical":[cell(i,j) for i,j,_ in technical],
+                              "report":[cell(i,j) for i,j,_ in report]}}
+
+
+def band(row, lo, hi, r):
+    entries=[(j,row[j]) for j in range(lo,min(hi,len(row))) if not blank(row[j])]
+    j,v=unique(entries,"ambiguous_cost_value")
+    return number(v),cell(r,j)
+
+
+def normalize_sheet(rows, name, source, url, sha, cutoff):
+    if norm(name)=="INDICE":
+        return {"sheet":name,"status":"index"}
+    if source not in CROPS:
+        return {"sheet":name,"status":"review","reason":"livestock_monthly_layout_not_normalized"}
+    try:
+        need(bool(rows),"empty_sheet")
+        r,h,s,end=header(rows)
+        meta=header_metadata(rows,r,source,cutoff)
+        kg=D(meta["productivity_kg_ha"])
+        values={}
+        with localcontext() as ctx:
+            ctx.prec=40
+            sacks=kg/60
+            # Source cells can be rounded independently. Accept <= R$0.02/sack
+            # plus one cent/ha converted to sacks; never alter source values.
+            tolerance=D(".02")+D(".01")/sacks
+            for key,prefix in LAYER.items():
+                matches=[(i,row) for i,row in enumerate(rows[r+1:],r+1)
+                         if any(norm(v)==prefix or norm(v).startswith(prefix+" (") for v in row[:h])]
+                i,row=unique(matches,"missing_or_repeated_"+key)
+                ha,ha_cell=band(row,h,s,i)
+                per_sack,sack_cell=band(row,s,end,i)
+                need(abs(ha/sacks-per_sack)<=tolerance,"inconsistent_unit_"+key)
+                values[key]={"brl_ha":str(ha),"brl_sc60kg":str(per_sack),
+                             "cells":{"brl_ha":ha_cell,"brl_sc60kg":sack_cell}}
+        for unit in ("brl_ha","brl_sc60kg"):
+            a,b,c=(D(values[k][unit]) for k in LAYER)
+            need(0<=a<=b<=c and c>0,"invalid_cost_layer_order")
+        return {"sheet":name,"status":"accepted_local","source_group":source,"source_url":url,
+                "source_sha256":sha,"column_headers":{"brl_ha":cell(r,h),"brl_sc60kg":cell(r,s)},
+                **meta,"costs":values}
+    except Review as e:
+        return {"sheet":name,"status":"review","reason":str(e)}
+
+
+def workbook_rows(raw):
+    if raw.startswith(bytes.fromhex("d0cf11e0a1b11ae1")):
+        import xlrd
+        book=xlrd.open_workbook(file_contents=raw,on_demand=True)
+        try:
+            for n in range(book.nsheets):
+                sh=book.sheet_by_index(n)
+                if sh.nrows*sh.ncols>12_000_000 or sh.ncols>4096:
+                    raise ValueError("Sheet exceeds audit limits")
+                rows=[]
+                for i in range(sh.nrows):
+                    row=[]
+                    for c in sh.row(i):
+                        if c.ctype==xlrd.XL_CELL_DATE:
+                            try:
+                                value=xlrd.xldate_as_datetime(c.value,book.datemode)
+                            except (ValueError, OverflowError):
+                                value=None
+                        elif c.ctype==xlrd.XL_CELL_ERROR or c.ctype==xlrd.XL_CELL_BOOLEAN:
+                            value="__unsupported_cell_type__"
+                        else:
+                            value=c.value
+                        row.append(value)
+                    rows.append(row)
+                yield sh.name,rows
+                book.unload_sheet(n)
+        finally:
+            book.release_resources()
+    elif raw.startswith(b"PK"):
+        from openpyxl import load_workbook
+        with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+            if sum(x.file_size for x in archive.infolist())>384*1024*1024:
+                raise ValueError("Expanded workbook exceeds audit limit")
+        book=load_workbook(io.BytesIO(raw),read_only=True,data_only=True)
+        try:
+            for sh in book.worksheets:
+                if sh.max_row*sh.max_column>12_000_000 or sh.max_column>4096:
+                    raise ValueError("Sheet exceeds audit limits")
+                yield sh.title,[list(row) for row in sh.iter_rows(values_only=True)]
+        finally:
+            book.close()
+    else:
+        raise ValueError("Unrecognized workbook")
+
+
+def audit(source,cutoff):
+    url=BASE+FILES[source]+"/@@download/file"
+    raw=get(url,MAX_FILE)
+    sha=hashlib.sha256(raw).hexdigest()
+    dispositions=[normalize_sheet(rows,name,source,url,sha,cutoff)
+                  for name,rows in workbook_rows(raw)]
+    counts=Counter(d["status"] for d in dispositions)
+    reasons=Counter(d["reason"] for d in dispositions if d["status"]=="review")
+    accepted=[d for d in dispositions if d["status"]=="accepted_local"]
+    # Retain every record separately; flag identical reference identities for
+    # human review instead of silently deduplicating or averaging.
+    identity=lambda d:(d["source_group"],d["municipality"],d["uf"],d["harvest"],
+                      d["reference_month"],tuple(d["technical_description"]),
+                      d["cultivation_stage"],d["productivity_kg_ha"])
+    ids=Counter(identity(d) for d in accepted)
+    duplicate_candidates=sum(n for n in ids.values() if n>1)
+    result={"source":source,"url":url,"sha256":sha,"worksheets":len(dispositions),
+            "counts":dict(counts),"review_reasons":dict(reasons),
+            "duplicate_candidate_records":duplicate_candidates,
+            "use":"local only; no public redistribution authorized by this script"}
+    assert len(dispositions)==sum(counts.values())
+    print("COST_NORMALIZATION_SUMMARY",json.dumps(result,ensure_ascii=False),flush=True)
+    for d in dispositions:
+        print("SHEET_DISPOSITION",json.dumps([d["sheet"],d["status"],d.get("reason")],ensure_ascii=False))
+    return {"audit":result,"sheets":dispositions}
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("source",choices=FILES)
+    p.add_argument("--as-of",default=date.today().isoformat())
+    p.add_argument("--output",type=Path,help="New local JSON; no automatic publication")
+    p.add_argument("--confirm-local-use",action="store_true")
+    args=p.parse_args()
+    cutoff=date.fromisoformat(args.as_of)
+    if cutoff>date.today():
+        p.error("Future cutoff not permitted")
+    if args.output and (not args.confirm_local_use or args.output.exists()):
+        p.error("Use a new path and explicitly confirm local use")
+    report=audit(args.source,cutoff)
+    if args.output:
+        with args.output.open("x",encoding="utf-8") as f:
+            json.dump(report,f,ensure_ascii=False,indent=2)
+            f.write("\n")
