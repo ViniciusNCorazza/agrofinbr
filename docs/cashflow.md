@@ -79,3 +79,7 @@ de clientes. Dados sensíveis não devem ser enviados ao repositório.
 
 A metodologia acima é um modelo próprio, simplificado e explicitamente
 separado dos indicadores contábeis apresentados pelas referências.
+
+### Precisão no simulador web
+
+O simulador de liquidez calcula somas, diferenças e choques decimais por inteiros escalados (BigInt), interpretando entradas numéricas pela representação decimal de Number. O saldo e os alertas são avaliados antes do arredondamento. Exibição e CSV de resultados usam o mesmo HALF_UP a centavos; parcelas exibidas arredondadas podem não somar ao total. A razão de cobertura e a escala visual do gráfico permanecem aproximações numéricas. A biblioteca Python usa Decimal. O teste `PYTHONPATH=src python scripts/check_cashflow_parity.py` compara cenários sintéticos entre as duas implementações.

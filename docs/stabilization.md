@@ -39,3 +39,10 @@ A validação da taxa sazonal é independente do piso monetário do principal, e
 - CSV de mercado rejeita caracteres de controle/separadores de linha não previstos e Unicode inválido. JSON de fontes públicas rejeita chaves duplicadas; SGS valida tipos e IPCA rejeita meses repetidos mesmo quando sem índice.
 - Revisão histórica compara produto, mercado, unidade, nível, frequência e semana compatíveis; registra divergências por série e ocorrências acima de 5%, apenas como sinal de revisão. Fontes que compartilham CONAB não são independentes.
 - Benchmark inclui 20 atividades × 50 mil amostras. Testes de teclado e contraste básico de texto do corpo são automatizados em cinco páginas; não substituem avaliação de todos os elementos, leitores de tela ou testes físicos.
+
+## Quarta rodada: fluxo de caixa decimal
+
+- O fluxo de caixa web usa inteiros BigInt escalados pela precisão decimal das entradas e choques. O saldo, o mês mínimo e a insuficiência de reserva são calculados antes de arredondar; evita déficits residuais por ponto flutuante. Valores de entrada numéricos são interpretados pela representação decimal de Number; cobertura e proporções gráficas continuam aproximadas.
+- Exibição monetária e CSV usam o mesmo arredondamento HALF_UP a partir dos valores exatos. Linhas arredondadas podem não somar ao total arredondado, pois o cálculo não arredonda antecipadamente.
+- Testes incluem cancelamento exato, meio centavo negativo e valores elevados. A CI compara 303 orçamentos em dois cenários, campos monetários a centavos, mês mínimo e meses abaixo da reserva com Python Decimal.
+- Tabelas largas do orçamento e dos saldos têm região rotulada e foco por teclado visível. Não constitui auditoria WCAG completa.

@@ -1,48 +1,88 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0URblhq9C1m5aueyNm/NNNNl+vtsowgcPPJcfHccqH4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CwFTvYv56zUGmd9QyrMpy0TbLxH3oAGMFktSi+srQys='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:26px 20px 46px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.muted,footer{color:var(--muted);font-size:.9rem}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input,select{font:inherit;border:1px solid #91a99a;border-radius:7px;padding:8px;width:100%;background:white;color:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}thead{background:#edf3ed}th:first-child{text-align:left}#month-inputs input{min-width:110px;max-width:170px}button{background:var(--accent);color:white;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.error{color:var(--loss);font-weight:600;min-height:1.5em}.chartrow{display:grid;grid-template-columns:40px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}.bar{position:absolute;top:2px;bottom:2px;background:#236b45;border-radius:2px}.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}.value{font-size:.8rem;display:block;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{gap:6px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
-</style></head><body><main>
+:focus-visible{outline:3px solid #236b45;outline-offset:3px}.scroll:focus-visible{outline-offset:1px}</style></head><body><main>
 <nav aria-label="Ferramentas"><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a> · <a href="risco.html">Risco Monte Carlo</a> · <a href="painel.html">Painel agrofinanceiro</a></nav>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Liquidez sazonal e capacidade de pagamento</h1><p>Descubra quando a atividade pode precisar de caixa, mesmo se o resultado anual for suficiente para cobrir a dívida. Compare os cenários base e de estresse sem enviar os valores digitados a um servidor.</p></header>
 <noscript><p>Ative JavaScript local para usar o simulador.</p></noscript>
 <section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Integrar safra e crédito ou importar orçamento (CSV)</h2><p>Para várias atividades e contratos, <a href="projeto.html">use o projeto integrado</a>, que permite salvar exercícios completos.</p><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Escolha quais colunas substituir; caixa inicial, reserva e choques continuam como estão. Para começar um orçamento novo, importe o CSV de caixa da safra como orçamento inteiro e depois o CSV de crédito como somente crédito. Para preservar lançamentos existentes, use os modos parciais. Os componentes representam o total das colunas escolhidas, não valores a somar. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="field"><label for="import-scope">Quais colunas substituir?</label><select id="import-scope"><option value="all">Orçamento inteiro (12 meses)</option><option value="crop">Somente safra: recebimentos e despesas operacionais</option><option value="credit">Somente crédito: dívidas e financiamentos/aportes</option></select></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><div id="merge-preview" hidden><h3>Conferir substituição</h3><p id="merge-totals" class="muted"></p><div class="scroll"><table><thead><tr><th>Mês</th><th id="merge-first-label">Primeira coluna</th><th id="merge-second-label">Segunda coluna</th></tr></thead><tbody id="merge-rows"></tbody></table></div><div class="actions"><button type="button" id="apply-component" disabled>Confirmar substituição destas colunas</button><button type="button" id="cancel-component" class="secondary">Cancelar</button></div></div><p class="muted"><a href="safra.html#safra-caixa">Preparar caixa da safra</a> · <a href="investimentos.html#credito-sazonal">Preparar crédito sazonal</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/integration.md">Como combinar os arquivos</a></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
 <form class="panel" id="budget"><h2>1. Premissas e orçamento de 12 meses</h2><p class="muted">Valores em reais, regime de caixa. O mês 1 pode ser qualquer mês do ano. Informe somente valores não negativos. O exemplo inicial é fictício.</p>
 <div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input type="number" id="opening" min="0" max="1000000000000" step="any" required value="3000"></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input type="number" id="reserve" min="0" max="1000000000000" step="any" required value="1000"></div><div class="field"><label for="receiptShock">Choque de recebimentos (%)</label><input type="number" id="receiptShock" min="-100" max="1000" step="any" required value="-20"></div><div class="field"><label for="costShock">Choque de custos operacionais (%)</label><input type="number" id="costShock" min="-100" max="1000" step="any" required value="15"></div></div>
-<div class="scroll"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Tabela de fluxos mensais, com rolagem horizontal"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
 <p class="muted">Não inclua juros da dívida em custos operacionais. Informe principal e juros em dívidas. Novos financiamentos/aportes melhoram caixa, mas não a cobertura.</p>
 <div class="actions"><button type="submit">Calcular cenários</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" role="alert" id="error"></p></form>
 <section class="panel"><h2>2. Vai faltar dinheiro?</h2><div id="cash-answer" role="status" class="note"></div><h3>Comparação anual</h3><div class="scroll"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="summary"></tbody></table></div><p class="muted note">Cobertura = caixa após custos, impostos/retiradas e investimentos pagos, antes do serviço da dívida, dividido pelo serviço da dívida anual. Não é um índice contábil padronizado de crédito ou decisão bancária. A reserva é uma meta, não uma despesa.</p></section>
-<section class="panel"><h2>3. Saldo de caixa em cada mês</h2><p class="muted">À esquerda de zero: falta de recursos. As duas colunas usam a mesma escala. Um saldo negativo não é crédito autorizado.</p><div class="chartrow"><span></span><strong>Base</strong><strong>Estresse</strong></div><div id="chart"></div><details><summary>Ver tabela de fluxos e saldos</summary><div class="scroll"><table><thead><tr><th scope="col">Mês</th><th scope="col">Fluxo base</th><th scope="col">Saldo base</th><th scope="col">Fluxo estresse</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="detail"></tbody></table></div></details><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar dados dos cenários (CSV)</button></div></section>
-<footer><p>Simulação didática com hipóteses determinísticas, sem previsão ou aprovação de crédito. O saldo de fim de mês pode esconder déficits dentro do mês. Cálculos web usam ponto flutuante, Python usa Decimal. Os arquivos exportados podem conter informações privadas: não os compartilhe inadvertidamente.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/cashflow.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
+<section class="panel"><h2>3. Saldo de caixa em cada mês</h2><p class="muted">À esquerda de zero: falta de recursos. As duas colunas usam a mesma escala. Um saldo negativo não é crédito autorizado.</p><div class="chartrow"><span></span><strong>Base</strong><strong>Estresse</strong></div><div id="chart"></div><details><summary>Ver tabela de fluxos e saldos</summary><div class="scroll" tabindex="0" role="region" aria-label="Tabela de saldos por mês, com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Fluxo base</th><th scope="col">Saldo base</th><th scope="col">Fluxo estresse</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="detail"></tbody></table></div></details><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar dados dos cenários (CSV)</button></div></section>
+<footer><p>Simulação didática com hipóteses determinísticas, sem previsão ou aprovação de crédito. O saldo de fim de mês pode esconder déficits dentro do mês. O caixa usa aritmética decimal por inteiros no navegador e Decimal em Python; cobertura e proporções gráficas usam aproximações numéricas. Exibição e CSV de cenários arredondam a centavos; saldos são calculados antes do arredondamento. Os arquivos exportados podem conter informações privadas: não os compartilhe inadvertidamente.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/cashflow.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
 </main><script>
 "use strict";
 const fields=["receipts","operating","taxes","capital","debt","funding"];
 function bound(v,min=0,max=1e12){if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw new RangeError("Confira os campos e os limites.");return v;}
-function calc(months,opening,reserve){
+// Keep monetary arithmetic decimal-exact internally. Numbers at the public
+// API boundary are interpreted using their shortest decimal representation;
+// derived balances, stress and exported cents never use binary addition.
+const exactReports=new WeakMap(),exactRows=new WeakMap();
+function decimalParts(value){
+ const m=/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(value));
+ if(!m)throw new RangeError("Número decimal inválido.");
+ const fraction=m[3]||"",places=fraction.length-Number(m[4]||0);
+ let coefficient=BigInt(m[2]+fraction)*(m[1]?-1n:1n);
+ if(places<0)coefficient*=10n**BigInt(-places);
+ return {coefficient,places:Math.max(0,places)};
+}
+const atScale=(part,places)=>part.coefficient*10n**BigInt(places-part.places);
+const maxZero=n=>n>0n?n:0n;
+function asNumber(n,places){return n===0n?0:Number(n.toString()+"e-"+places);}
+function roundedDecimal(n,places){
+ const sign=n<0n?-1n:1n,abs=n*sign;
+ let cents;
+ if(places<=2)cents=abs*10n**BigInt(2-places);
+ else {const divisor=10n**BigInt(places-2);cents=abs/divisor+(2n*(abs%divisor)>=divisor?1n:0n);}
+ return (sign<0n&&cents!==0n?"-":"")+(cents/100n)+"."+(cents%100n).toString().padStart(2,"0");
+}
+function cashExact(months,opening,reserve,receiptShock=0,costShock=0,limit=1.1e13){
  if(!Array.isArray(months)||months.length!==12)throw new RangeError("São necessários doze meses.");
- let balance=bound(opening),min=balance,minMonth=0;bound(reserve);
- const total=Object.fromEntries(fields.map(k=>[k,0]));
- const rows=months.map((m,i)=>{
-  const x=Object.fromEntries(fields.map(k=>[k,bound(m[k],0,1.1e13)]));
+ const init=decimalParts(bound(opening)),res=decimalParts(bound(reserve));
+ const raw=months.map(m=>Object.fromEntries(fields.map(k=>[k,decimalParts(bound(m[k],0,limit))])));
+ const rs=decimalParts(bound(receiptShock,-100,1000)),cs=decimalParts(bound(costShock,-100,1000));
+ const places=Math.max(2,init.places,res.places,...raw.flatMap(m=>fields.map(k=>m[k].places)));
+ const shockPlaces=Math.max(rs.places,cs.places),den=100n*10n**BigInt(shockPlaces);
+ const scale=places+shockPlaces+2,rf=den+atScale(rs,shockPlaces),cf=den+atScale(cs,shockPlaces);
+ const start=atScale(init,places)*den,reserveExact=atScale(res,places)*den;
+ let balance=start,min=start,minMonth=0;
+ const total=Object.fromEntries(fields.map(k=>[k,0n]));
+ const rows=raw.map((m,i)=>{
+  const x=Object.fromEntries(fields.map(k=>[k,atScale(m[k],places)*(k==="receipts"?rf:k==="operating"?cf:den)]));
   for(const k of fields)total[k]+=x[k];
-  const before=x.receipts-x.operating-x.taxes-x.capital,net=before-x.debt+x.funding,start=balance;
+  const before=x.receipts-x.operating-x.taxes-x.capital,net=before-x.debt+x.funding,previous=balance;
   balance+=net;if(balance<min){min=balance;minMonth=i+1;}
-  return {month:i+1,opening:start,...x,before,net,closing:balance,shortfall:Math.max(0,reserve-balance)};
+  const exact={opening:previous,...x,before,net,closing:balance,shortfall:maxZero(reserveExact-balance)};
+  const row={month:i+1,...Object.fromEntries(Object.entries(exact).map(([k,v])=>[k,asNumber(v,scale)]))};
+  exactRows.set(row,{values:exact,scale});
+  return row;
  });
  const available=total.receipts-total.operating-total.taxes-total.capital;
- return {...total,opening,reserve,available,afterDebt:available-total.debt,coverage:total.debt?available/total.debt:null,
- closing:balance,min,minMonth,shortfall:Math.max(0,reserve-min),required:Math.max(0,opening+reserve-min),
- monthsBelow:rows.filter(r=>r.shortfall>0).map(r=>r.month),rows};
+ const exact={...total,opening:start,reserve:reserveExact,available,afterDebt:available-total.debt,
+  closing:balance,min,shortfall:maxZero(reserveExact-min),required:maxZero(start+reserveExact-min),gap:maxZero(-min)};
+ const report={...Object.fromEntries(Object.entries(exact).filter(([k])=>k!=="gap").map(([k,v])=>[k,asNumber(v,scale)])),
+  coverage:total.debt===0n?null:asNumber(available,scale)/asNumber(total.debt,scale),minMonth,
+  monthsBelow:rows.filter(r=>exactRows.get(r).values.shortfall>0n).map(r=>r.month),rows};
+ exactReports.set(report,{values:exact,scale});
+ return report;
 }
+function calc(months,opening,reserve){return cashExact(months,opening,reserve);}
 function stress(months,opening,reserve,receiptShock,costShock){
- const rf=1+bound(receiptShock,-100,1000)/100,cf=1+bound(costShock,-100,1000)/100;
- months.forEach(m=>fields.forEach(k=>bound(m[k])));
- return [calc(months,opening,reserve),calc(months.map(m=>({...m,receipts:m.receipts*rf,operating:m.operating*cf})),opening,reserve)];
+ return [cashExact(months,opening,reserve,0,0,1e12),cashExact(months,opening,reserve,receiptShock,costShock,1e12)];
+}
+function cashText(record,key){
+ const exact=exactRows.get(record)||exactReports.get(record);
+ if(exact&&Object.hasOwn(exact.values,key))return roundedDecimal(exact.values[key],exact.scale);
+ const part=decimalParts(record[key]);return roundedDecimal(part.coefficient,part.places);
 }
 function toCsv(results){
  const head="cenario;mes;saldo_inicial;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes;caixa_antes_divida;fluxo_liquido;saldo_final;falta_reserva";
- const num=v=>v.toFixed(2).replace(".",",");
- return "\uFEFF"+head+"\r\n"+results.flatMap((r,i)=>r.rows.map(m=>[i?"Estresse":"Base",m.month,...[m.opening,m.receipts,m.operating,m.taxes,m.capital,m.debt,m.funding,m.before,m.net,m.closing,m.shortfall].map(num)].join(";"))).join("\r\n")+"\r\n";
+ const keys=["opening",...fields,"before","net","closing","shortfall"];
+ return "\uFEFF"+head+"\r\n"+results.flatMap((r,i)=>r.rows.map(m=>[i?"Estresse":"Base",m.month,...keys.map(k=>cashText(m,k).replace(".",","))].join(";"))).join("\r\n")+"\r\n";
 }
 const budgetColumns=["mes","recebimentos","despesas_operacionais","impostos_retiradas","investimentos","servico_divida","financiamentos_aportes"];
 const budgetMaxBytes=32768;
@@ -89,6 +129,7 @@ function budgetTemplate(){return budgetCsv(Array.from({length:12},(_,i)=>({recei
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
+ const showMoney=(r,k)=>money.format(cashText(r,k));
  const names=["Recebimentos","Custos operacionais","Impostos e retiradas","Investimentos pagos","Dívidas (principal + juros)","Financiamentos e aportes"];
  const inputs=[];let result=null,revision=0,importing=false,pendingComponent=null;
  for(let i=1;i<=12;i++){
@@ -103,18 +144,18 @@ if(typeof document!=="undefined"){
    if(!get("budget").checkValidity())throw new RangeError("Confira os valores: use números não negativos e choques entre -100% e 1000%.");
    result=stress(inputs.map(m=>Object.fromEntries(fields.map(k=>[k,m[k].valueAsNumber]))),get("opening").valueAsNumber,get("reserve").valueAsNumber,get("receiptShock").valueAsNumber,get("costShock").valueAsNumber);
    for(const [i,r] of result.entries()){
-    const first=r.rows.find(m=>m.closing<0),gap=Math.max(0,-r.min);
-    const message=(i?"Estresse: ":"Base: ")+(first?"primeiro saldo negativo no mês "+first.month+". Recurso adicional para evitar saldo negativo: "+money.format(gap)+".":"nenhum saldo negativo no fim dos meses.")+" Para atingir a reserva mínima informada desde o início, falta "+money.format(r.shortfall)+". Menor saldo: "+money.format(r.min)+(r.minMonth===0?" no início.":" no mês "+r.minMonth+".");
+    const first=r.rows.find(m=>exactRows.get(m).values.closing<0n);
+    const message=(i?"Estresse: ":"Base: ")+(first?"primeiro saldo negativo no mês "+first.month+". Recurso adicional para evitar saldo negativo: "+showMoney(r,"gap")+".":"nenhum saldo negativo no fim dos meses.")+" Para atingir a reserva mínima informada desde o início, falta "+showMoney(r,"shortfall")+". Menor saldo: "+showMoney(r,"min")+(r.minMonth===0?" no início.":" no mês "+r.minMonth+".");
     get("cash-answer").append(el("p",message));
    }
    get("cash-answer").append(el("p","Valores adicionais em relação ao caixa inicial e aos financiamentos/aportes já incluídos. Não representam crédito aprovado nem consideram datas dentro de cada mês.","muted"));
-   const rows=[["Cobertura anual simplificada",...result.map(r=>r.coverage===null?"—":r.coverage.toLocaleString("pt-BR",{maximumFractionDigits:2})+"x")],["Saldo final",...result.map(r=>money.format(r.closing))],["Menor saldo (mês)",...result.map(r=>money.format(r.min)+" (mês "+r.minMonth+")")],["Caixa inicial necessário",...result.map(r=>money.format(r.required))],["Maior falta para a reserva",...result.map(r=>money.format(r.shortfall))],["Meses abaixo da reserva",...result.map(r=>r.monthsBelow.join(", ")||"Nenhum")]];
+   const rows=[["Cobertura anual simplificada",...result.map(r=>r.coverage===null?"—":r.coverage.toLocaleString("pt-BR",{maximumFractionDigits:2})+"x")],["Saldo final",...result.map(r=>showMoney(r,"closing"))],["Menor saldo (mês)",...result.map(r=>showMoney(r,"min")+" (mês "+r.minMonth+")")],["Caixa inicial necessário",...result.map(r=>showMoney(r,"required"))],["Maior falta para a reserva",...result.map(r=>showMoney(r,"shortfall"))],["Meses abaixo da reserva",...result.map(r=>r.monthsBelow.join(", ")||"Nenhum")]];
    rows.forEach(v=>{const row=el("tr");v.forEach((x,i)=>{const cell=el(i===0?"th":"td",x);if(i===0)cell.scope="row";row.append(cell);});table.append(row);});
    const max=Math.max(1,...result.flatMap(r=>r.rows.map(m=>Math.abs(m.closing))));
    for(let i=0;i<12;i++){
     const row=el("div",undefined,"chartrow");row.append(el("span","M"+(i+1)));
-    result.forEach((r,j)=>{const v=r.rows[i].closing,track=el("div",undefined,"track"),bar=el("div",undefined,"bar "+(j?"stress":"base")+(v<0?" loss":""));const w=Math.abs(v)/max*50;bar.style.left=(v<0?50-w:50)+"%";bar.style.width=w+"%";track.setAttribute("aria-hidden","true");track.append(el("div",undefined,"zero"),bar);const group=el("div");group.append(track,el("span",money.format(v),"value"));row.append(group);});chart.append(row);
-    const tr=el("tr"),a=result[0].rows[i],b=result[1].rows[i];[i+1,money.format(a.net),money.format(a.closing),money.format(b.net),money.format(b.closing)].forEach((v,j)=>{const cell=el(j?"td":"th",v);if(!j)cell.scope="row";tr.append(cell);});details.append(tr);
+    result.forEach((r,j)=>{const v=r.rows[i].closing,track=el("div",undefined,"track"),bar=el("div",undefined,"bar "+(j?"stress":"base")+(v<0?" loss":""));const w=Math.abs(v)/max*50;bar.style.left=(v<0?50-w:50)+"%";bar.style.width=w+"%";track.setAttribute("aria-hidden","true");track.append(el("div",undefined,"zero"),bar);const group=el("div");group.append(track,el("span",showMoney(r.rows[i],"closing"),"value"));row.append(group);});chart.append(row);
+    const tr=el("tr"),a=result[0].rows[i],b=result[1].rows[i];[i+1,showMoney(a,"net"),showMoney(a,"closing"),showMoney(b,"net"),showMoney(b,"closing")].forEach((v,j)=>{const cell=el(j?"td":"th",v);if(!j)cell.scope="row";tr.append(cell);});details.append(tr);
    }
    get("error").textContent="";get("download").disabled=false;
   }catch(e){get("error").textContent=e.message;}
@@ -168,5 +209,5 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate,replaceColumns};
+if(typeof module!=="undefined")module.exports={calc,stress,toCsv,parseBudgetCsv,budgetCsv,budgetTemplate,replaceColumns,cashText};
 </script></body></html>
