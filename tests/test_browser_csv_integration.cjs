@@ -627,6 +627,14 @@ async function main() {
     await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
     assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
+    assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),2);
+    assert.match(await evalJS("document.getElementById('return-correlation-note').textContent"),/nominal/);
+    await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),0);
+    await evalJS("document.getElementById('range').value='0';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
     assert.match(await evalJS("document.getElementById('coverage').textContent"),/30 observações/);
     assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);
