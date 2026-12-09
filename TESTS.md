@@ -129,6 +129,16 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: **271 arquivos rastreados verificados (aprovado)**.
 - **Não executado localmente:** workflow [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo commit; confirmar todas as execuções após o push.
 
+## Auditoria completa de dados, hashes e interface em 09/12/2026 (Ciclo 4)
+
+- **Escopo alterado (base `5dd624d`):** [.gitattributes](.gitattributes) (`eol=lf` para `docs/market-data/*.json`), [comparar.html](docs/comparar.html), [continuidade.html](docs/continuidade.html), [safra.html](docs/safra.html), [pecuaria.html](docs/pecuaria.html), [decisoes.html](docs/decisoes.html), [mercado.html](docs/mercado.html), [test_data_and_site_integrity.py](tests/test_data_and_site_integrity.py) e [auditoria de 09/12](docs/auditoria-dados-e-qualidade-2026-12-09.md).
+- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **316/316 testes aprovados** (inclui `test_data_and_site_integrity.py` validando 31/31 `data_sha256` em bytes brutos, 417 séries / 309.212 observações, 0 duplicatas, IPCA/abate/progresso, 18 páginas HTML/CSP/links, contrato `build_market_offline` e sincronização `comparar.html`).
+  - Smoke Chrome headless nas **18/18 páginas**: aprovado sem erros de CSP; verificação de barras CSS nas 4 páginas (`index.html`, `investimentos.html`, `liquidez.html`, `maquinas.html`): aprovada.
+  - `python -m unittest discover -s tests -p "test_continuity_docs.py" -v`: **3/3 testes aprovados**.
+  - `python scripts/check_privacy.py`: **274 arquivos rastreados verificados (aprovado)**.
+- **Não executado localmente:** `node --check`, suíte `.cjs` completa (`test_browser_csv_integration.cjs`, `sync_study_browser.cjs`), scripts `check_*_parity.py` e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
