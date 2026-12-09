@@ -1,0 +1,122 @@
+"""Synthetic fixtures only: exercise the source layout contract."""
+import sys
+import unittest
+from datetime import date, datetime
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from normalize_conab_costs import normalize_sheet
+
+CUT=date(2026,12,9)
+URL="https://www.gov.br/conab/example"
+SHA="a"*64
+
+
+def modern():
+    return [
+        ["Custo de Produção - Resumo","","","",""],
+        ["AGRICULTURA EMPRESARIAL - MILHO - PLANTIO DIRETO","","","",""],
+        ["3ª SAFRA - 2024/24 - Carira - SE","","","",""],
+        ["Ciclo de Cultura: ANUAL","Tipo do Relatório: Estimado","","",""],
+        ["Mês/Ano: Março/2024","","","",""],
+        ["Produtividade Média: 6000,00 kg/ha","Ex-Ant","","",""],
+        ["DISCRIMINAÇÃO","CUSTO POR HA","CUSTO / 60 kg","PARTICIPAÇÃO CV(%)","PARTICIPAÇÃO CT(%)"],
+        ["CUSTO VARIÁVEL (A+B+C=D)",3000,30,100,60],
+        ["CUSTO OPERACIONAL (D+G=H)",4000,40,100,80],
+        ["CUSTO TOTAL (H+I=J)",5000,50,100,100],
+    ]
+
+
+def legacy():
+    return [
+        ["","Unidade de Produto:",60,"kg"],
+        ["CUSTO DE PRODUÇÃO ESTIMADO","","",""],
+        ["SOJA - PLANTIO CONVENCIONAL","","",""],
+        ["SAFRA DE VERÃO - 2006/2007","","",""],
+        ["LOCAL: BARREIRAS-BA","","",""],
+        ["Produtividade média:",3000,"kg/ha",""],
+        ["","A PREÇOS DE:",datetime(2006,8,1),"PARTICI-"],
+        ["DISCRIMINAÇÃO","","","PAÇÃO"],
+        ["","(R$/ha)","(R$/60 kg)","(%)"],
+        ["CUSTO VARIÁVEL (A+B+C=D)",1000,20,100],
+        ["CUSTO OPERACIONAL (D+G=H)",1500,30,100],
+        ["CUSTO TOTAL (H+I=J)",2000,40,100],
+    ]
+
+
+def run(rows,source="milho1",name="test"):
+    return normalize_sheet(rows,name,source,URL,SHA,CUT)
+
+
+class CostNormalizationTests(unittest.TestCase):
+    def test_modern_preserves_third_crop_and_cell_provenance(self):
+        r=run(modern())
+        self.assertEqual(r["status"],"accepted_local")
+        self.assertEqual(r["harvest"],"3ª SAFRA - 2024/24")
+        self.assertEqual(r["reference_month"],"2024-03")
+        self.assertEqual(r["municipality"],"Carira")
+        self.assertEqual(r["uf"],"SE")
+        self.assertEqual(r["productivity_kg_ha"],"6000.00")
+        self.assertEqual(r["source_sha256"],SHA)
+        self.assertEqual(r["costs"]["total"]["brl_ha"],"5000")
+        self.assertEqual(r["costs"]["total"]["cells"],{"brl_ha":"B10","brl_sc60kg":"C10"})
+
+    def test_legacy_typed_date_and_explicit_units(self):
+        r=run(legacy(),"soja")
+        self.assertEqual(r["status"],"accepted_local")
+        self.assertEqual(r["reference_month"],"2006-08")
+        self.assertEqual(r["municipality"],"BARREIRAS")
+        self.assertEqual(r["metadata_cells"]["reference"],"C7")
+
+    def test_column_bands_require_one_numeric_cell(self):
+        rows=modern()
+        # Explicit column headers delimit bands; source value may be in a
+        # later cell in the band. Do not read percentage columns as money.
+        rows[6]=["","DISCRIMINAÇÃO","","CUSTO POR HA","","CUSTO / 60 kg","","PARTICIPAÇÃO CV(%)"]
+        for i,ha,sc in [(7,3000,30),(8,4000,40),(9,5000,50)]:
+            rows[i]=["",rows[i][0],"","",ha,"",sc,100]
+        r=run(rows)
+        self.assertEqual(r["status"],"accepted_local")
+        self.assertEqual(r["costs"]["total"]["cells"],{"brl_ha":"E10","brl_sc60kg":"G10"})
+        rows[9][3]=100
+        self.assertEqual(run(rows)["reason"],"ambiguous_cost_value")
+
+    def test_numeric_cost_and_consistency_rules(self):
+        for value,reason in [("2023 a 2026","non_numeric_cost"),("5000","non_numeric_cost"),
+                             (None,"ambiguous_cost_value"),(-1,"invalid_cost"),(4990,"inconsistent_unit_total")]:
+            rows=modern()
+            rows[9][1]=value
+            with self.subTest(value=value):
+                self.assertEqual(run(rows)["reason"],reason)
+        rows=modern()
+        rows[7][1:3]=[0,0]
+        self.assertEqual(run(rows)["costs"]["variavel"]["brl_ha"],"0")
+        rows[9][1:3]=[1000,10]
+        self.assertEqual(run(rows)["reason"],"invalid_cost_layer_order")
+
+    def test_unknown_metadata_and_units_never_guessed(self):
+        for i,j,v,reason in [
+            (4,0,"Mês/Ano: Dezembro/2027","invalid_reference_date"),
+            (5,0,"Produtividade Média: 6000,00 kg","ambiguous_productivity"),
+            (6,2,"CUSTO / 50 kg","unverified_cost_columns"),
+            (2,0,"3ª SAFRA - 2024/24","missing_location")]:
+            rows=modern()
+            rows[i][j]=v
+            with self.subTest(reason=reason):
+                self.assertEqual(run(rows)["reason"],reason)
+        rows=legacy()
+        rows[6][2]=38868 # untyped number is not automatically an Excel date
+        self.assertEqual(run(rows,"soja")["reason"],"unknown_reference_date")
+
+    def test_coffee_stage_and_livestock_disposition(self):
+        rows=modern()
+        rows[1][0]="AGRICULTURA EMPRESARIAL - CAFÉ - CULTIVO SEMI ADENSADO"
+        self.assertEqual(run(rows,"arabica")["reason"],"coffee_stage_not_declared")
+        rows[4][1]="Etapa de Cultivo: PRODUÇÃO"
+        self.assertEqual(run(rows,"arabica")["cultivation_stage"],"PRODUÇÃO")
+        self.assertEqual(run(rows,"frango")["reason"],"livestock_monthly_layout_not_normalized")
+        self.assertEqual(run([],"frango","Índice")["status"],"index")
+
+
+if __name__=="__main__":
+    unittest.main()
