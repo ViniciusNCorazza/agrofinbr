@@ -53,3 +53,18 @@ assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;202
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
 const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
 const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);
+
+const {CEPEA_HISTORY,CEPEA_HISTORY_META}=ctx.module.exports;
+const coffee=summarize(CEPEA_HISTORY,"2026-12-08");
+assert.equal(coffee.length,4);
+assert.deepEqual(Array.from(coffee,x=>x.observations),[7537,7537,6203,6203]);
+assert.deepEqual(Array.from(coffee,x=>x.latest),[1641.64,286.98,846.21,147.93]);
+assert.equal(coffee[0].first_date,"1996-09-02");
+assert.ok(coffee.every(s=>s.latest_date==="2026-12-08"&&s.points.every(p=>p.value>0)));
+assert.ok(coffee.every(s=>seasonality(s.points).every(m=>m.years>=20&&m.index!==null)));
+assert.equal(CEPEA_HISTORY_META[1][4],106);
+assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-08").reduce((n,s)=>n+s.observations,0),37732);
+assert.equal(coffee[0].points.find(p=>p.date==="2026-09-04").value,1659.93);
+assert.equal(coffee[2].points.find(p=>p.date==="2026-09-04").value,976.71);
+console.log("CEPEA historical source: 4 series, 27480 original positive prices, seasonal coverage and aggregate validation passed.");
+console.log("CEPEA parity: "+JSON.stringify([CEPEA_HISTORY,coffee.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));

@@ -8,8 +8,11 @@ from pathlib import Path
 from agrofinbr import summarize_market
 root=Path(__file__).resolve().parents[1]
 p=subprocess.run(["node",str(root/"tests/test_browser_market.cjs")],check=True,capture_output=True,text=True,timeout=30)
-data,actual=json.loads(next(s.removeprefix("Market parity: ") for s in p.stdout.splitlines() if s.startswith("Market parity: ")))
-expected=summarize_market(data,as_of="2026-12-08")
+cases=[json.loads(next(s.removeprefix(prefix) for s in p.stdout.splitlines() if s.startswith(prefix))) for prefix in ("Market parity: ", "CEPEA parity: ")]
+actual=[];expected=[]
+for raw, summaries in cases:
+    actual.extend(summaries)
+    expected.extend(summarize_market(raw,as_of="2026-12-08"))
 assert len(expected)==len(actual)
 count=0
 for a,b in zip(actual,expected):
