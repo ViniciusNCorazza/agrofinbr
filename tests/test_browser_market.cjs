@@ -27,6 +27,12 @@ assert.equal(futuresCurve(merged,"boi","2026-12-04").length,2);
 assert.equal(futuresCurve(merged,"boi","2026-12-04")[0].expiry,"2027-01");
 assert.equal(futuresCurve(merged,"boi","2026-12-03").length,0);
 assert.throws(()=>parseCSV(header+row.replace("BRL/@","USD/t"),"2026-12-08"));
+for(const [from,to] of [["future_settlement","producer"],[";b3;",";local;"],[";b3;",";cepea;"],[";daily;",";weekly;"],["BGIF27","BGI"]]){
+ const bad=row.replace(from,to),fields=bad.trim().split(";"),bundle=["agrofinbr-market-v1",[[...fields.slice(0,6),[[fields[6],fields[7].replace(",",".")]]]]];
+ assert.throws(()=>parseCSV(header+bad,"2026-12-08"));
+ assert.throws(()=>parse(JSON.stringify(bundle),"2026-12-08"));
+}
+assert.equal(parseCSV(header+"boi;MT;BRL/@;producer;daily;local;2026-12-04;320.25\n","2026-12-08")[0].kind,"producer");
 assert.throws(()=>mergeSeries(f1,parseCSV(header+row.replace("320,25","321"),"2026-12-08"),"2026-12-08"));
 const pts=[2020,2021].flatMap(y=>Array.from({length:12},(_,i)=>({date:y+"-"+String(i+1).padStart(2,"0")+"-01",value:(i+1)*(y===2020?1:3)})));
 assert.equal(seasonality(pts)[0].years,2);
@@ -53,7 +59,7 @@ assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;202
 
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
 const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
-const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);
+const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);assert.equal(deflated.series.age_days,boi.age_days);
 
 const {CEPEA_HISTORY,CEPEA_HISTORY_META}=ctx.module.exports;
 const coffee=summarize(CEPEA_HISTORY,"2026-12-08");

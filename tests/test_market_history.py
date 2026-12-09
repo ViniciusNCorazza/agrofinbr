@@ -17,6 +17,29 @@ class HistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 normalized_market_csv(h+bad,as_of="2027-03-01")
 
+    def test_b3_source_kind_symmetry_json_csv(self):
+        from agrofinbr import parse_market_json, market_json
+        import json
+        base=["boi","BGIF27","BRL/@","future_settlement","daily","b3",
+              [["2026-12-04","320.25"]]]
+        day="2026-12-08"
+        for idx,value in ((3,"producer"),(5,"local"),(5,"cepea"),
+                          (4,"weekly"),(2,"BRL/kg"),(1,"BGI")):
+            row=list(base)
+            row[idx]=value
+            with self.subTest(idx=idx,value=value):
+                bundle=["agrofinbr-market-v1",[row]]
+                csv="product;market;unit;kind;frequency;source;date;price\n"+";".join(row[:6]+row[6][0])+"\n"
+                for action in (lambda: summarize_market(bundle,as_of=day),
+                               lambda: market_json(bundle,as_of=day),
+                               lambda: parse_market_json(json.dumps(bundle),as_of=day),
+                               lambda: normalized_market_csv(csv,as_of=day)):
+                    with self.assertRaises(ValueError):
+                        action()
+        self.assertEqual(summarize_market(["agrofinbr-market-v1",[base]],as_of=day)[0].kind,"future_settlement")
+        physical=["boi","MT","BRL/@","producer","daily","local",base[6]]
+        self.assertEqual(summarize_market(["agrofinbr-market-v1",[physical]],as_of=day)[0].kind,"producer")
+
     def test_season_and_real(self):
         pts=[[f"{y}-{m:02d}-01",str(m*factor)] for y,factor in [(2020,1),(2021,3)] for m in range(1,13)]
         pts.append(["2022-01-01","100000"])

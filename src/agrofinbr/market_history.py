@@ -81,6 +81,8 @@ def b3_contract(ticker):
 
 
 def validate_b3_row(product, market, unit, kind, frequency, source, points):
+    if (source == "b3") != (kind == "future_settlement"):
+        raise ValueError("Future settlement requires B3 source and vice versa.")
     if source != "b3":
         return
     prefix, year, month = b3_contract(market)

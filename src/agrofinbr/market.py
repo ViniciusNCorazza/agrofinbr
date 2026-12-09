@@ -183,7 +183,7 @@ def summarize_market(data, *, as_of=None):
                 raise ValueError("Future or duplicate observation date.")
             dates.add(d)
             values.append((d,_price(v)))
-        if source == "b3":
+        if source == "b3" or kind == "future_settlement":
             from .market_history import validate_b3_row
             validate_b3_row(product,market,unit,kind,freq,source,points)
         values.sort()

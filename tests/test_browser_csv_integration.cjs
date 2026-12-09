@@ -810,6 +810,45 @@ async function main() {
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    // Synthetic inputs only; hold a file read open deterministically.
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href);
+    await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market import controls");
+    const putMarketFile=async(id,name,body)=>evalJS(`(()=>{
+      const input=document.getElementById(${JSON.stringify(id)}),dt=new DataTransfer();
+      dt.items.add(new File([${JSON.stringify(body)}],${JSON.stringify(name)}));input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));return true;
+    })()`);
+    const indexBefore=await evalJS("document.getElementById('ipca-status').textContent");
+    await evalJS("window.originalFileText=File.prototype.text;File.prototype.text=function(){if(this.name==='held-ipca.json')return new Promise(resolve=>window.releaseHeld=resolve);return window.originalFileText.call(this);};true");
+    await putMarketFile("ipca-file","held-ipca.json","ignored by controlled test reader");
+    await waitFor(()=>evalJS("typeof window.releaseHeld==='function'"),"deferred IPCA read");
+    assert.equal(await evalJS("['market-file','ipca-file','reset'].every(id=>document.getElementById(id).disabled)"),true);
+    const heldCoverage=await evalJS("document.getElementById('coverage-total').textContent");
+    await putMarketFile("market-file","blocked.csv","invalid concurrent input");
+    await evalJS("document.getElementById('reset').dispatchEvent(new Event('click'));true");
+    assert.equal(await evalJS("document.getElementById('coverage-total').textContent"),heldCoverage);
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),indexBefore);
+    await evalJS("window.releaseHeld(JSON.stringify(['agrofinbr-ipca-v1',[['2026-10','7000']]]));true");
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled"),"IPCA import release");
+    await evalJS("File.prototype.text=window.originalFileText;delete window.originalFileText;delete window.releaseHeld;true");
+    const customIndex=await evalJS("document.getElementById('ipca-status').textContent");
+    assert.match(customIndex,/1 meses.*2026-10/);
+    await putMarketFile("ipca-file","bad-ipca.json","not JSON");
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('índice anterior preservado')"),"reject bad IPCA");
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),customIndex);
+    const marketHeader="product;market;unit;kind;frequency;source;date;price\n";
+    const badMarket=marketHeader+"boi;BGIF27;BRL/@;future_settlement;daily;local;2026-12-04;320\n";
+    await putMarketFile("market-file","wrong-source.csv",badMarket);
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('fonte B3')"),"reject mislabelled future");
+    assert.equal(await evalJS("document.getElementById('coverage-total').textContent"),heldCoverage);
+    const goodMarket=marketHeader+"boi;BGIF27;BRL/@;future_settlement;daily;b3;2026-12-04;320\n"+"boi;BGIG27;BRL/@;future_settlement;daily;b3;2026-12-04;325\n";
+    await putMarketFile("market-file","valid-futures.csv",goodMarket);
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&!document.getElementById('future-panel').hidden"),"valid synthetic B3 curve");
+    assert.equal(await evalJS("document.querySelectorAll('#future-plots svg circle').length"),2);
+    assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"valid synthetic B3 curve");
+    await evalJS("document.getElementById('reset').click();true");
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),indexBefore);
+    assert.equal(await evalJS("document.getElementById('future-panel').hidden"),true);
+    console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
     const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
