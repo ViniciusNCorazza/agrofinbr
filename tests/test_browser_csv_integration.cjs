@@ -219,6 +219,47 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
+    // Synthetic references: never included in the source-data archive.
+    const refSha="a".repeat(64),refUrl="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
+    const refRow=(year,ha)=>({sheet:"test-"+year,status:"accepted_local",source_group:"milho1",source_url:refUrl,source_sha256:refSha,municipality:"Carira",uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:["Plantio direto"],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))});
+    const refLocalPath=path.join(dir,"synthetic-cost-references.json"),refPricePath=path.join(dir,"synthetic-cost-prices.json"),badRefPath=path.join(dir,"synthetic-bad-costs.json");
+    const refData={audit:{source:"milho1",url:refUrl,sha256:refSha,worksheets:2,counts:{accepted_local:2}},sheets:[refRow("2024",5000),refRow("2025",6000)]};
+    await fs.writeFile(refLocalPath,JSON.stringify(refData));
+    await fs.writeFile(refPricePath,JSON.stringify(["agrofinbr-market-v1",[["milho","Carira - SE","BRL/sc60kg","producer","monthly","local",[["2025-03-01","90"]]],["milho","SE","BRL/sc60kg","producer","monthly","local",[["2025-03-01","120"]]]]]));
+    await fs.writeFile(badRefPath,JSON.stringify({...refData,audit:{...refData.audit,worksheets:3}}));
+    const putReferenceFile=async(id,filename)=>{
+      const root=await cdp.send("DOM.getDocument"),node=await cdp.send("DOM.querySelector",{nodeId:root.root.nodeId,selector:"#"+id});
+      assert.ok(node.nodeId);
+      await cdp.send("DOM.setFileInputFiles",{nodeId:node.nodeId,files:[filename]});
+    };
+    assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
+    await putReferenceFile("ref-files",refLocalPath);
+    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"local references loaded");
+    await evalJS("document.querySelector('#ref-table tbody button').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart circle').length"),6);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-metrics .metric').length"),7);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-scenario .metric').length"),0);
+    await putReferenceFile("ref-price-file",refPricePath);
+    await waitFor(()=>evalJS("!document.getElementById('ref-price-match').hidden"),"compatible reference quote");
+    assert.equal(await evalJS("document.getElementById('ref-price-select').options.length"),1);
+    assert.equal(await evalJS("document.getElementById('ref-use-price').disabled"),true);
+    await evalJS("document.getElementById('ref-price-confirm').click();document.getElementById('ref-use-price').click();true");
+    assert.equal(await evalJS("document.getElementById('ref-price').value"),"90");
+    await evalJS("document.getElementById('ref-area').value='10';document.getElementById('ref-area').dispatchEvent(new Event('input'));true");
+    assert.match(await evalJS("document.getElementById('ref-scenario').textContent"),/30\.000,00/);
+    await evalJS("document.getElementById('ref-cfads').value='20000';document.getElementById('ref-debt').value='10000';document.getElementById('ref-debt').dispatchEvent(new Event('input'));true");
+    assert.match(await evalJS("document.getElementById('ref-credit').textContent"),/2x/);
+    await putReferenceFile("ref-files",badRefPath);
+    await waitFor(()=>evalJS("document.getElementById('ref-status').textContent.includes('rejeitada')"),"invalid cost report rejected");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),2);
+    await evalJS("document.getElementById('ref-tech').value='inexistente';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
+    assert.equal(await evalJS("document.getElementById('ref-detail').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),0);
+    await evalJS("document.getElementById('ref-clear').click();true");
+    assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
+    assert.equal(await evalJS("document.getElementById('ref-price').value"),"");
+    console.log("Chromium Conab reference integration: local file validation, filters, chart, strict quote matching, explicit confirmation, scenarios and clearing passed.");
+
 
     await navigate(pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('farm-summary') && document.querySelectorAll('#farm-summary .metric').length===6"),"whole farm initialization");
