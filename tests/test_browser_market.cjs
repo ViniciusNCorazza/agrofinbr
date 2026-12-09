@@ -53,3 +53,13 @@ assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;202
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
 const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
 const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);
+
+const {nominalSeriesCSV}=ctx.module.exports;
+const exported=parseCSV(nominalSeriesCSV(boi),"2026-12-08")[0];
+assert.equal(exported.key,boi.key);assert.equal(exported.observations,30);
+assert.equal(JSON.stringify(exported.points),JSON.stringify(boi.points));
+assert.throws(()=>parseCSV(header+row.replace(";b3;",";local;"),"2026-12-08"));
+assert.throws(()=>parseCSV(header+row.replace(";future_settlement;",";producer;"),"2026-12-08"));
+assert.equal(deflated.series.age_days,boi.age_days);
+const tiny=parseCSV(header+"milho;MG;BRL/kg;producer;weekly;local;2026-11-30;0.000001\n","2026-12-08")[0];assert.equal(parseCSV(nominalSeriesCSV(tiny),"2026-12-08")[0].latest,0.000001);
+console.log("Nominal history roundtrip, future/source identity and reproducible IPCA date passed.");

@@ -14,3 +14,5 @@ for(const a of [["milho","MT","BRL/sc60kg","producer","weekly","conab_painel","2
 console.log("Market reference validation passed.");
 const buy=b.refDecode(ref("boi_magro","MG","BRL/cabeca","producer","weekly","conab_siagro","2026-10-02","2750"),day);assert.equal(b.refTarget(buy,"buy").id,"beef-buy");
 assert.throws(()=>b.refTarget(buy,"beef"));
+
+assert.throws(()=>h.refDecode(ref("milho","CCMF27","BRL/sc60kg","future_settlement","daily","b3","1999-01-04","60"),day));
