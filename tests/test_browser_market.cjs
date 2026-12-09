@@ -14,7 +14,7 @@ assert.ok(Object.keys(CATALOG).length>=25);
 assert.throws(()=>parse('{"foo":1}',"2026-12-08"));
 const invalid=JSON.parse(JSON.stringify(SNAPSHOT));invalid[1][0][6].push(["2026-12-09","1"]);assert.throws(()=>summarize(invalid,"2026-12-08"));
 assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
-assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 const keys=["product","market","unit","kind","frequency","source","observations","first_date","latest_date","latest","previous","change_pct","minimum","maximum","mean","age_days"];
 console.log("Market parity: "+JSON.stringify([SNAPSHOT,data.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
 
@@ -68,3 +68,21 @@ assert.equal(coffee[0].points.find(p=>p.date==="2026-09-04").value,1659.93);
 assert.equal(coffee[2].points.find(p=>p.date==="2026-09-04").value,976.71);
 console.log("CEPEA historical source: 4 series, 27480 original positive prices, seasonal coverage and aggregate validation passed.");
 console.log("CEPEA parity: "+JSON.stringify([CEPEA_HISTORY,coffee.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
+
+const {ARCHIVE_FILES,validateArchive}=ctx.module.exports;
+const index=JSON.parse(fs.readFileSync(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
+assert.deepEqual(JSON.parse(JSON.stringify(ARCHIVE_FILES)),index.files);
+assert.equal((script.match(/\bfetch\(/g)||[]).length,1);
+assert.ok(script.includes('credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"'));
+assert.ok(html.includes("connect-src 'self'"));
+const archiveKeys=new Set(),archiveSummaries=[];
+let archiveCount=0;
+for(const entry of ARCHIVE_FILES){
+ const parsed=validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08");
+ for(const s of parsed){assert.ok(!archiveKeys.has(s.key));archiveKeys.add(s.key);archiveCount+=s.observations;}
+ archiveSummaries.push([entry.file,parsed.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]);
+}
+assert.equal(archiveCount,216163);assert.equal(archiveKeys.size,75);
+assert.equal(archiveSummaries.length,24);
+console.log("Archive validated: "+archiveCount+" prices in "+archiveKeys.size+" independent series.");
+console.log("Archive parity: "+JSON.stringify(archiveSummaries));

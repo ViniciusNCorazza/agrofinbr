@@ -13,6 +13,10 @@ actual=[];expected=[]
 for raw, summaries in cases:
     actual.extend(summaries)
     expected.extend(summarize_market(raw,as_of="2026-12-08"))
+for filename,summaries in json.loads(next(s.removeprefix("Archive parity: ") for s in p.stdout.splitlines() if s.startswith("Archive parity: "))):
+    raw=json.loads((root/"docs"/filename).read_text(encoding="utf-8"))
+    actual.extend(summaries)
+    expected.extend(summarize_market(raw,as_of="2026-12-08"))
 assert len(expected)==len(actual)
 count=0
 for a,b in zip(actual,expected):

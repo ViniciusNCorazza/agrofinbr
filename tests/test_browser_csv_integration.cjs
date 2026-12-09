@@ -657,6 +657,7 @@ async function main() {
     // Activity-specific entry and a selected farm structure.
     await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo");
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
+    await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
     assert.equal(await evalJS("document.getElementById('crop-progress-link').hidden"),false);
     assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,4%/);
@@ -688,6 +689,25 @@ async function main() {
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    // Serve only the published market page and allowlisted static price archives.
+    const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
+    const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
+    const server=require("node:http").createServer(async(req,res)=>{
+      if(req.method!=="GET"||!allowed.has(req.url)){res.writeHead(404);res.end();return;}
+      try{const body=await fs.readFile(path.join(__dirname,"../docs",req.url.slice(1)));res.writeHead(200,{"Content-Type":req.url.endsWith(".json")?"application/json":"text/html; charset=utf-8"});res.end(body);}catch(e){res.writeHead(500);res.end();}
+    });
+    await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+    try{
+      const base="http://127.0.0.1:"+server.address().port+"/mercado.html";
+      for(const [product,n,quote] of [["boi",7309,"397,45"],["milho",5567,"66,36"],["bezerro",6676,"3.690,13"]]){
+        await navigate(base+"#"+product);
+        await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado') && document.getElementById('product').value==="+JSON.stringify(product)),"full archive "+product);
+        assert.ok((await evalJS("document.getElementById('quote').textContent")).includes(quote));
+        assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),n);
+        assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
+      }
+      console.log("Chromium full official archives, source provenance and seasonality passed.");
+    }finally{await new Promise(resolve=>server.close(resolve));}
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
