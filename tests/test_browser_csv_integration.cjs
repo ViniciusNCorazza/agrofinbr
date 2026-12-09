@@ -716,6 +716,27 @@ async function main() {
       const products=await evalJS("Array.from(document.getElementById('product').options,o=>o.value)");
       assert.equal(products.length,63);
       const indexed=new Set(archiveIndex.files.map(f=>f.product));
+      // Build expected chart counts and last quotes from source rows and
+      // the verified archive index, independent of the rendered DOM.
+      const sourcePage=await fs.readFile(path.join(__dirname,"../docs/mercado.html"),"utf8");
+      const model={module:{exports:{}},TextEncoder};
+      require("node:vm").runInNewContext(sourcePage.match(/<script>([\s\S]*?)<\/script>/)[1],model);
+      const expectedSeries=new Map();
+      for(const bundle of ["SNAPSHOT","SUPPLEMENTAL","CEPEA_HISTORY"]){
+        for(const row of model.module.exports[bundle][1]){
+          const key=JSON.stringify(row.slice(0,6)),points=row[6];
+          const latest=points.reduce((a,b)=>a[0]>b[0]?a:b);
+          assert.ok(!expectedSeries.has(key),"duplicate embedded series "+key);
+          expectedSeries.set(key,{product:row[0],unit:row[2],count:points.length,latest:Number(latest[1]),date:latest[0]});
+        }
+      }
+      for(const file of archiveIndex.files)for(const s of file.series){
+        const key=JSON.stringify(s.key);
+        assert.ok(!expectedSeries.has(key),"duplicate archived series "+key);
+        expectedSeries.set(key,{product:s.key[0],unit:s.key[2],count:s.count,latest:Number(s.latest),date:s.last});
+      }
+      assert.equal(expectedSeries.size,417);
+      let auditedSeries=0;
       let available=0,missing=0,seasonal=0;
       for(const product of products){
         await evalJS("document.getElementById('market-type').value='all';document.getElementById('product').value="+JSON.stringify(product)+";document.getElementById('product').dispatchEvent(new Event('change'));true");
@@ -726,8 +747,31 @@ async function main() {
         assert.equal(audit.ratio,audit.ratioResult,product+" ratio visibility");assert.equal(audit.cycle,!audit.cycleBlocks,product+" cycle visibility");
         if(audit.season){assert.equal(audit.dots,12,product+" seasonality");seasonal++;}else assert.equal(audit.dots,0,product+" stale seasonal chart");
         if(audit.price)available++;else missing++;
+        // Check the full series selector, not only the automatically chosen
+        // default. Each actual SVG must represent every source observation.
+        const seriesKeys=await evalJS("Array.from(document.getElementById('series').options,o=>o.value)");
+        const expectedKeys=[...expectedSeries].filter(([,s])=>s.product===product).map(([key])=>key);
+        assert.deepEqual(seriesKeys.slice().sort(),expectedKeys.sort(),product+" series coverage");
+        for(const key of seriesKeys){
+          const expected=expectedSeries.get(key);
+          const actual=await evalJS(`(()=>{
+            const g=id=>document.getElementById(id);
+            g('series').value=${JSON.stringify(key)};g('series').dispatchEvent(new Event('change'));
+            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim()))};
+          })()`);
+          assert.equal(actual.hidden,false,key+" missing price report");
+          assert.deepEqual(actual.counts,[expected.count,expected.count],key+" full historical chart");
+          const quote=expected.latest.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:6})+" "+expected.unit;
+          assert.equal(actual.price,quote,key+" quoted price and unit");
+          assert.ok(actual.meta.includes(expected.date.split("-").reverse().join("/")),key+" quoted date");
+          assert.equal(actual.dots,actual.season?0:12,key+" seasonal chart");
+          assert.equal(actual.empty,false,key+" empty metric");
+          auditedSeries++;
+        }
       }
       assert.equal(available,34);assert.equal(missing,29);
+      assert.equal(auditedSeries,expectedSeries.size);
+      console.log("Chromium chart audit: "+auditedSeries+" series, full point counts, nominal quotes, units, dates and seasonal visibility passed.");
       console.log("Chromium catalog audit: "+products.length+" products; "+available+" with price data, "+missing+" without, "+seasonal+" default series with seasonal chart; no empty cards.");
       console.log("Chromium full official archives, source provenance and seasonality passed.");
     } finally {
