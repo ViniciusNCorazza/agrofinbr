@@ -95,3 +95,40 @@ const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
 assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
 for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
 console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");
+
+// Independent reference implementations for the optimized chart inputs.
+// Compare all published series and five cutoffs, not only the defaults.
+const {newestPage}=ctx.module.exports;
+function referenceSeason(points){
+ const years=new Map(),months=Array.from({length:12},()=>[]);
+ for(const p of points){
+  const y=p.date.slice(0,4),m=Number(p.date.slice(5,7))-1;
+  if(!years.has(y))years.set(y,Array.from({length:12},()=>[]));
+  years.get(y)[m].push(p.value);
+ }
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ for(const a of years.values()){
+  if(a.some(x=>!x.length))continue;
+  const v=a.map(mean),avg=mean(v);v.forEach((x,i)=>months[i].push(100*x/avg));
+ }
+ return months.map((a,i)=>({month:i+1,years:a.length,index:a.length?mean(a):null}));
+}
+let recuts=0;
+for(const s of totalPublic){
+ for(const days of [0,30,90,365,1825]){
+  const actual=windowed(s,days);
+  const points=days?s.points.filter(p=>p.time>=s.points.at(-1).time-days*86400000):s.points;
+  const values=Array.from(points,p=>p.value);
+  assert.equal(actual.observations,points.length,s.key);
+  assert.equal(actual.minimum,Math.min(...values),s.key);
+  assert.equal(actual.maximum,Math.max(...values),s.key);
+  assert.equal(actual.mean,values.reduce((a,b)=>a+b,0)/values.length,s.key);
+  assert.equal(JSON.stringify(seasonality(actual.points)),JSON.stringify(referenceSeason(points)),s.key);
+  const lastPage=Math.floor((points.length-1)/100);
+  for(const page of new Set([0,Math.floor(lastPage/2),lastPage,lastPage+1])){
+   assert.equal(JSON.stringify(newestPage(points,page)),JSON.stringify(points.slice().reverse().slice(page*100,(page+1)*100)),s.key);
+  }
+  recuts++;
+ }
+}
+console.log("Chart regression: "+recuts+" complete-series/cutoff combinations match the reference seasonality, pagination and statistics.");
