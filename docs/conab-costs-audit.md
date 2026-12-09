@@ -81,3 +81,82 @@ Nenhuma planilha de custos foi adicionada ao site nesta rodada.
 `milho1`, `milho2`, `arabica`, `conilon`, `frango`.
 A biblioteca principal continua sem dependências obrigatórias.
 O script não grava, publica ou redistribui os dados.
+
+
+## Normalização local: resultados de 09/12/2026
+
+Foi criado `scripts/normalize_conab_costs.py`, com leitura dos seis arquivos
+originais e relatório de aceitação/revisão para todas as abas. A primeira
+[execução, 48292371579](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48292371579)
+validou 503 abas, encaminhou 826 à revisão e identificou seis índices.
+A segunda [execução, 48292720930](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48292720930)
+revalidou os mesmos hashes, após tratamento dos leiautes intermediários
+e variantes legadas conferidas nas planilhas.
+
+| Arquivo | Aceitas localmente | Revisão | Índice |
+|---|---:|---:|---:|
+| Soja | 275 | 240 | 1 |
+| Milho 1ª safra (nome do arquivo) | 161 | 93 | 1 |
+| Milho 2ª safra (nome do arquivo) | 184 | 79 | 1 |
+| Café arábica | 83 | 114 | 1 |
+| Café conilon | 53 | 35 | 1 |
+| Avicultura de corte | 0 | 12 | 1 |
+| Total | 756 | 573 | 6 |
+
+Cada aba aceita contém seis valores originais de resumo (custos variável,
+operacional e total, por hectare e por saca de 60 kg), produtividade,
+município/UF, safra declarada, sistema técnico, mês de referência,
+etapa de cultivo quando exigida, origem, hash e células. Não confundir
+756 abas com 756 séries contínuas, nem com custos efetivamente incorridos
+por produtores específicos. Doze registros pertencem a grupos de possíveis
+duplicidades internas; permanecem separados. Não foi validada ainda a
+deduplicação semântica entre diferentes edições ou arquivos.
+
+A tolerância do confronto entre custos por hectare e por saca é de
+R$ 0,02 por saca mais R$ 0,01 por hectare convertido pela produtividade.
+Essa é uma regra conservadora de triagem do projeto, não uma tolerância
+oficial da Conab. Mantêm-se os números originais, sem corrigir totais
+nem ajustar dados discrepantes. Os rótulos seguem a
+[metodologia Conab](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-302_norma_metodologia_de_custo_de_producao.pdf/view),
+sem equivalência automática com COE/COT.
+
+Em determinados relatórios intermediários de 13 ou mais colunas, a
+produtividade é escrita como um valor em kg em uma célula separada
+(por exemplo, o leiaute Resumo identificado na auditoria de soja, milho
+e café). O normalizador exige o título Resumo, o ciclo, a indicação
+Ex-Ant/Ex-Post e as colunas monetárias explicitamente por hectare e por
+60 kg. Só aceita a interpretação kg/ha se os três níveis de custo
+publicados forem reconciliáveis com a quantidade original.
+O campo productivity_unit_as_written preserva kg, e productivity_basis
+distingue a base por hectare verificada pela reconciliação da declaração
+explícita. Não se calcula produtividade faltante a partir dos custos.
+O manual oficial de levantamento confirma a estrutura de comparação
+entre R$/ha e R$/60 kg; essa interpretação do leiaute é documentada,
+não representa uma alteração da célula de origem.
+
+Também foram admitidos formatos explícitos de município/UF com barra,
+parênteses, espaço ou travessão, médias identificadas em faixas de
+produtividade e etapa declarada no título técnico. Localidades com
+abrangência regional ambígua, unidades não comprovadas, datas
+indeterminadas, custo textual e valores incompatíveis continuam em
+revisão. As 12 abas de avicultura ainda exigem um leitor mensal próprio.
+O relatório registra o primeiro bloqueador por aba; resolver um
+bloqueador pode revelar outros. Nenhum valor faltante é preenchido.
+
+### Como gerar um arquivo de trabalho local
+
+Em uma cópia do repositório, com o ambiente opcional de leitura instalado:
+
+```bash
+python -m pip install xlrd==2.0.2 openpyxl==3.1.5
+python scripts/normalize_conab_costs.py soja --output conab-soja-local.json --confirm-local-use
+```
+
+As opções são soja, milho1, milho2, arabica, conilon e frango. A saída
+JSON é gerada somente com uma confirmação explícita de uso local e
+um caminho inexistente. A execução sem output imprime apenas o resumo
+e as disposições de abas. Não adicionar esses arquivos ao repositório,
+não publicar no site e não incluir no pacote PyPI antes da revisão
+das condições de redistribuição. Os seis valores por aba são estimativas
+de referência, não novas cotações de mercado. A importação na interface
+e o cruzamento financeiro continuam etapas distintas, ainda pendentes.
