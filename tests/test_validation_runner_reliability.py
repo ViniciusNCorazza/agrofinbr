@@ -11,7 +11,9 @@ import unittest
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError, URLError
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import inspect_conab_costs as conab
 import inspect_deral_history as deral_hist
 import check_browser_smoke as smoke
