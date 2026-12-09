@@ -75,6 +75,9 @@ CATALOG = {
     "vaca_em_pe": "Vaca em pé (unidade da fonte)",
     "suino_carcaca": "Carcaça suína especial",
     "tilapia": "Tilápia ao produtor",
+    "mandioca_fecula": "Fécula de mandioca",
+    "mandioca_farinha_fina": "Farinha de mandioca seca fina",
+    "mandioca_farinha_grossa": "Farinha de mandioca seca grossa",
     "outro": "Outro produto (série local)"
 }
 CEPEA_PRODUCTS = frozenset(["boi","bezerro","leite","milho","soja","soja_parana","cafe","cafe_robusta","algodao","arroz","trigo","acucar","acucar_refinado","etanol_hidratado","etanol_anidro","suino","frango_congelado","frango_resfriado","laranja_industria","laranja_in_natura"])

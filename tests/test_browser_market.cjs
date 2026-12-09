@@ -82,7 +82,15 @@ for(const entry of ARCHIVE_FILES){
  for(const s of parsed){assert.ok(!archiveKeys.has(s.key));archiveKeys.add(s.key);archiveCount+=s.observations;}
  archiveSummaries.push([entry.file,parsed.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]);
 }
-assert.equal(archiveCount,216163);assert.equal(archiveKeys.size,75);
-assert.equal(archiveSummaries.length,24);
+assert.equal(archiveCount,271480);assert.equal(archiveKeys.size,191);
+assert.equal(archiveSummaries.length,31);
 console.log("Archive validated: "+archiveCount+" prices in "+archiveKeys.size+" independent series.");
 console.log("Archive parity: "+JSON.stringify(archiveSummaries));
+
+// Public coverage includes every catalog entry, without inventing prices.
+const completeCatalog=Object.keys(CATALOG),archiveProducts=new Set(ARCHIVE_FILES.map(x=>x.product));
+const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08"))];
+const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
+assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
+for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
+console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");

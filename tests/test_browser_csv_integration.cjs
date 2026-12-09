@@ -610,9 +610,9 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('results').hidden"),"hedge initial example");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/64\.400,00/);
     assert.equal(await evalJS("document.querySelectorAll('#chart polyline').length"),3);
-    const legend=await evalJS("Array.from(document.querySelectorAll('#chart-legend li')).map(li=>[li.textContent.trim(),li.querySelector('line').getAttribute('stroke'),li.querySelector('line').getAttribute('stroke-dasharray')||''])");
+    const legend=await evalJS("Array.from(document.querySelectorAll('#chart-legend li:not([data-reference])')).map(li=>[li.textContent.trim(),li.querySelector('line').getAttribute('stroke'),li.querySelector('line').getAttribute('stroke-dasharray')||''])");
     const curves=await evalJS("Array.from(document.querySelectorAll('#chart polyline')).map(li=>[li.getAttribute('stroke'),li.getAttribute('stroke-dasharray')||''])");
-    assert.deepEqual(legend.map(x=>x[0]),["Sem hedge","Futuro","Opção"]);assert.deepEqual(legend.map(x=>x.slice(1)),curves);
+    assert.deepEqual(legend.map(x=>x[0]),["Sem hedge","Futuro","Opção"]);assert.equal(await evalJS("document.querySelector('#chart-legend [data-reference=zero] line').getAttribute('stroke-dasharray')"),"4 4");assert.deepEqual(legend.map(x=>x.slice(1)),curves);
     await editField("#actual","1000");
     assert.equal(await evalJS("document.getElementById('print').disabled"),true);
     await evalJS("document.getElementById('hedge-form').requestSubmit();true");
@@ -654,6 +654,11 @@ async function main() {
     await evalJS("document.getElementById('product').value='cafe_robusta';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),6203);
     assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
+    assert.equal(await evalJS("document.getElementById('season-panel').hidden"),false);
+    await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('season-panel').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),0);
+    await evalJS("document.getElementById('range').value='0';document.getElementById('range').dispatchEvent(new Event('change'));true");
     // Activity-specific entry and a selected farm structure.
     await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo");
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
@@ -706,6 +711,24 @@ async function main() {
         assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),n);
         assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
       }
+      // Exercise every catalog option in the same session, including the
+      // entire published archive and products without observed prices.
+      const products=await evalJS("Array.from(document.getElementById('product').options,o=>o.value)");
+      assert.equal(products.length,63);
+      const indexed=new Set(archiveIndex.files.map(f=>f.product));
+      let available=0,missing=0,seasonal=0;
+      for(const product of products){
+        await evalJS("document.getElementById('market-type').value='all';document.getElementById('product').value="+JSON.stringify(product)+";document.getElementById('product').dispatchEvent(new Event('change'));true");
+        if(indexed.has(product))await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"all catalog archive "+product);
+        const audit=await evalJS("(()=>{const g=id=>document.getElementById(id);return {missing:!g('missing').hidden,price:!g('price-report').hidden,season:!g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,emptyCards:[...document.querySelectorAll('.metric strong')].filter(e=>e.getClientRects().length&&['','—','Não disponível'].includes(e.textContent.trim())).length,emptyOverview:g('overview').textContent.includes('Sem observação disponível'),future:g('future-panel').hidden,ratio:g('relacoes').hidden,ratioResult:g('ratio-result').hidden,cycle:g('cycle-panel').hidden,cycleBlocks:['cycle-model-panel','cycle-evidence-panel','cycle-watch-panel','recent-context','crop-progress-link','cycle-cattle'].some(id=>!g(id).hidden)}})()");
+        assert.notEqual(audit.missing,audit.price,product+" price presence");
+        assert.equal(audit.emptyCards,0,product+" empty visible metric");assert.equal(audit.emptyOverview,false,product+" empty overview row");assert.equal(audit.future,true,product+" empty B3 card");
+        assert.equal(audit.ratio,audit.ratioResult,product+" ratio visibility");assert.equal(audit.cycle,!audit.cycleBlocks,product+" cycle visibility");
+        if(audit.season){assert.equal(audit.dots,12,product+" seasonality");seasonal++;}else assert.equal(audit.dots,0,product+" stale seasonal chart");
+        if(audit.price)available++;else missing++;
+      }
+      assert.equal(available,34);assert.equal(missing,29);
+      console.log("Chromium catalog audit: "+products.length+" products; "+available+" with price data, "+missing+" without, "+seasonal+" default series with seasonal chart; no empty cards.");
       console.log("Chromium full official archives, source provenance and seasonality passed.");
     }finally{await new Promise(resolve=>server.close(resolve));}
     // Verify small-width layouts and local navigation. Headless viewport
