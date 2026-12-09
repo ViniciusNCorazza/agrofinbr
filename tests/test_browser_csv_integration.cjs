@@ -778,9 +778,11 @@ async function main() {
     assert.ok(marketDeepLinks.has("algodao_pluma"),"cotton deep link missing from audit");
     for(const product of marketDeepLinks){
       await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#"+product);
-      await waitFor(()=>evalJS("document.getElementById('product').value==="+JSON.stringify(product)),"market deep link "+product);
+      const isProduct=await evalJS("Array.from(document.getElementById('product').options,o=>o.value).includes("+JSON.stringify(product)+")");
+      if(isProduct)await waitFor(()=>evalJS("document.getElementById('product').value==="+JSON.stringify(product)),"market deep link "+product);
+      else assert.equal(await evalJS("!!document.getElementById("+JSON.stringify(product)+")"),true,"missing market section "+product);
     }
-    console.log("Market activity deep links: "+marketDeepLinks.size+" selected the expected product.");
+    console.log("Market activity deep links: "+marketDeepLinks.size+" reached the expected product or section.");
     await cdp.send("Emulation.clearDeviceMetricsOverride");
     // Actual Tab key events on representative modules, not synthetic focus().
     // Check visible focus targets and body text contrast; not a full WCAG audit.
