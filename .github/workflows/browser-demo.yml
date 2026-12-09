@@ -180,6 +180,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      - name: Check Chromium integration test syntax before expensive checks
+        run: node --check tests/test_browser_csv_integration.cjs
       - run: node scripts/sync_study_browser.cjs
       - run: node tests/test_browser_study.cjs
       - run: node tests/test_browser_hedge.cjs
