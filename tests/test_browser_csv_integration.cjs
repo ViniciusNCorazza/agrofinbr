@@ -1045,6 +1045,9 @@ async function main() {
     }
     console.log("Market activity deep links: "+marketDeepLinks.size+" reached the expected product or section.");
     await cdp.send("Emulation.clearDeviceMetricsOverride");
+    const pressKey=async(key,code,virtualKey,modifiers=0)=>{
+      for(const type of ["keyDown","keyUp"])await cdp.send("Input.dispatchKeyEvent",{type,key,code,windowsVirtualKeyCode:virtualKey,nativeVirtualKeyCode:virtualKey,modifiers});
+    };
     // Actual Tab and Shift+Tab on every published page, not synthetic focus().
     // Initial focus traversal and body contrast are partial checks, not WCAG certification.
     for(const name of docPages){
@@ -1071,6 +1074,7 @@ async function main() {
         const key=focused.tag+":"+focused.key;
         visited.add(key);sequence.push(key);
       }
+      assert.equal(sequence[0],"A:skip-main",name+" skip link must be the first keyboard stop");
       assert.ok(visited.size>=3,name+" repeated keyboard focus");
       await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9,modifiers:8});
       await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9,modifiers:8});
@@ -1080,6 +1084,45 @@ async function main() {
       console.log("Keyboard and body contrast "+name+": "+audit.contrast.toFixed(2)+":1, four Tab steps and one Shift+Tab passed.");
     }
     console.log("Initial keyboard and body contrast coverage: "+docPages.length+" pages.");
+    // Re-enter clean pages at desktop and narrow mobile widths; exercise
+    // the actual keyboard activation and the next sequential focus target.
+    for(const width of [320,1280]){
+      await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:width===320});
+      for(const name of docPages){
+        await navigate("about:blank");
+        await navigate(pathToFileURL(path.join(__dirname,"../docs",name)).href);
+        await pressKey("Tab","Tab",9);
+        const skip=await evalJS(`(()=>{const e=document.getElementById("skip-main"),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {active:document.activeElement===e,visible:e.matches(":focus-visible")&&s.clipPath==="none"&&r.width>20&&r.height>15&&r.left>=0&&r.right<=innerWidth+1,label:e.textContent.trim()};})()`);
+        assert.ok(skip.active&&skip.visible&&skip.label==="Ir para o conteúdo principal",name+" visible first skip link "+width);
+        await pressKey("Enter","Enter",13);
+        await waitFor(()=>evalJS("document.activeElement.id==='conteudo-principal'"),name+" main heading focus");
+        await pressKey("Tab","Tab",9);
+        assert.ok(await evalJS("document.activeElement!==document.body&&!document.activeElement.closest('nav')&&document.activeElement.id!=='skip-main'"),name+" did not bypass navigation");
+      }
+      console.log("Skip navigation: "+docPages.length+" pages at "+width+"px passed.");
+    }
+    await cdp.send("Emulation.clearDeviceMetricsOverride");
+    // Fragment-driven screens must not discard a selected product/quote.
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#soja");
+    await waitFor(()=>evalJS("document.getElementById('product').value==='soja'"),"soy selection before skip");
+    await evalJS("document.getElementById('skip-main').focus();true");
+    await pressKey("Enter","Enter",13);
+    assert.ok(await evalJS("location.hash==='#soja'&&document.getElementById('product').value==='soja'&&document.activeElement.id==='conteudo-principal'"),"market selection after skip");
+    for(const [file,row] of [
+      ["safra",["milho","MG","BRL/sc60kg","producer","weekly","local","2026-11-30","60"]],
+      ["pecuaria",["boi","MG","BRL/@","producer","weekly","local","2026-11-30","300"]],
+      ["hedge",["boi","BGIF27","BRL/@","future_settlement","daily","b3","2026-12-04","310"]]
+    ]){
+      const hash=fragment(...row);
+      await navigate(pathToFileURL(path.join(__dirname,"../docs/"+file+".html")).href+hash);
+      if(file==="safra")await evalJS("document.getElementById('unit').value='sc';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));true");
+      if(file==="hedge")await evalJS("document.getElementById('contract').value='BGI';document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));true");
+      await waitFor(()=>evalJS("!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" quote before skip");
+      await evalJS("document.getElementById('skip-main').focus();true");
+      await pressKey("Enter","Enter",13);
+      assert.ok(await evalJS("location.hash==="+JSON.stringify(hash)+"&&document.activeElement.id==='conteudo-principal'&&!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" quote after skip");
+    }
+    console.log("Skip navigation preserves four fragment-driven product/reference contexts.");
 
   } finally {
     if (cdp) cdp.close();

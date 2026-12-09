@@ -28,6 +28,9 @@ class Page(HTMLParser):
         self.titles = 0
         self.lang = None
         self.viewport = False
+        self.first_link = None
+        self.skip_targets = []
+        self.main_count = 0
 
     def require(self, condition, message):
         if not condition:
@@ -44,8 +47,12 @@ class Page(HTMLParser):
             self.lang = a.get("lang")
         elif tag == "title":
             self.titles += 1
+        elif tag == "main":
+            self.main_count += 1
         elif tag == "h1":
             self.h1 += 1
+            if a.get("id") == "conteudo-principal":
+                self.skip_targets.append(a.get("tabindex"))
         elif tag == "meta":
             if (a.get("http-equiv") or "").lower() == "content-security-policy":
                 self.policies.append(a.get("content", ""))
@@ -56,6 +63,8 @@ class Page(HTMLParser):
             self.current_script = []
         elif tag == "a" and "href" in a:
             self.links.append(a["href"])
+            if self.first_link is None:
+                self.first_link = (a.get("id"), a["href"])
         elif tag == "label" and "for" in a:
             self.labels.append(a["for"])
         elif tag == "form":
@@ -77,6 +86,9 @@ class Page(HTMLParser):
     def verify(self):
         self.require(self.lang == "pt-BR" and self.h1 == 1 and self.titles == 1 and self.viewport,
                      "missing language, title, primary heading or mobile viewport")
+        self.require(self.main_count == 1 and self.skip_targets == ["-1"]
+                     and self.first_link == ("skip-main", "#conteudo-principal"),
+                     "missing primary landmark or keyboard skip link")
         self.require(len(set(self.ids)) == len(self.ids), "duplicate static IDs")
         self.require(set(self.labels) <= set(self.ids), "label points to absent static control")
         self.require(len(self.policies) == 1 and self.current_script is None, "missing/duplicate CSP or unfinished script")
@@ -123,7 +135,7 @@ def main():
             links += 1
     print(f"Static site audit: {len(pages)} pages, {sum(len(p.scripts) for p in pages.values())} inline scripts, "
           f"{links} local links, {sum(len(p.labels) for p in pages.values())} explicit labels, "
-          "unique IDs, CSP hashes, syntax and local targets passed.")
+          "unique IDs, CSP hashes, syntax, skip links and local targets passed.")
 
 
 if __name__ == "__main__":

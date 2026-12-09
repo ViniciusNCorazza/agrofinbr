@@ -18,7 +18,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 from inspect_anp_diesel import BASE, FILES, download
-from agrofinbr import summarize_market
+from agrofinbr import summarize_market, market_json, parse_market_json
 from agrofinbr.market import _price, _today
 
 GRADES = {"OLEO DIESEL": "oleo diesel (ANP)", "OLEO DIESEL S10": "diesel S10 (ANP)"}
@@ -31,8 +31,7 @@ STATES = dict(zip(
      "RIO DE JANEIRO","RIO GRANDE DO NORTE","RIO GRANDE DO SUL","RONDONIA",
      "RORAIMA","SANTA CATARINA","SAO PAULO","SERGIPE","TOCANTINS"),
     ("AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA",
-     "PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TOC")))
-STATES["TOCANTINS"] = "TO"
+     "PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO")))
 MISSING = {"", "-", "--", "N/D", "N.D.", "N/A", "NA", "ND", "N.A.", "S/D", "*"}
 
 
@@ -160,7 +159,15 @@ def make_partitions(groups, cutoff):
         data = ["agrofinbr-market-v1", rows]
         summaries = summarize_market(data, as_of=cutoff.isoformat())
         slug = norm(place).lower().replace(" ","-")
-        partitions[f"anp-diesel-{slug}-{freq}.json"] = data
+        filename=f"anp-diesel-{slug}-{freq}.json"
+        if filename in partitions:
+            raise ValueError("Duplicate ANP partition name")
+        # Test the exact bounded market-file representation, not only its
+        # in-memory summary. No conversion of the published prices.
+        text=market_json(data,as_of=cutoff.isoformat())
+        if parse_market_json(text,as_of=cutoff.isoformat()) != data:
+            raise ValueError("ANP market JSON roundtrip changed observations")
+        partitions[filename] = data
         for s in summaries:
             print("VALIDATED", s.market, s.frequency, s.observations,
                   s.first_date, s.latest_date, flush=True)
@@ -195,15 +202,19 @@ def main():
         print("ROW_COUNTS", relative, json.dumps(dict(stats)), flush=True)
     files = make_partitions(combined, cutoff)
     total = sum(len(s[6]) for data in files.values() for s in data[1])
-    assert total == sum(x["counts"]["retained"] for x in origins)
+    if total != sum(x["counts"]["retained"] for x in origins):
+        raise ValueError("ANP combined observation count mismatch")
     print("ANP_VALIDATED_TOTAL", len(files), len(combined), total, flush=True)
     if args.output_dir:
         args.output_dir.mkdir()
         for filename, data in files.items():
-            (args.output_dir/filename).write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
-        manifest = {"source":"ANP","use":"local; review reuse terms before public distribution",
+            (args.output_dir/filename).write_text(market_json(data,as_of=cutoff.isoformat()),encoding="utf-8")
+        manifest = {"source":"ANP","as_of":cutoff.isoformat(),"use":"local; review reuse terms before public distribution",
                     "dates":"ANP week start or month start; periods not blended",
-                    "observations":total,"series":len(combined),"origins":origins}
+                    "observations":total,"series":len(combined),"origins":origins,
+                    "partitions":[{"filename":filename,"sha256":hashlib.sha256((args.output_dir/filename).read_bytes()).hexdigest(),
+                                   "series":len(data[1]),"observations":sum(len(row[6]) for row in data[1])}
+                                  for filename,data in sorted(files.items())]}
         (args.output_dir/"source-audit.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         print("Local files written. Import each desired geography/frequency JSON in Mercado; the manifest is provenance only.")
 

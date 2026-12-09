@@ -6,12 +6,12 @@ Revisão: 2026-12-09. A estratégia, critérios de qualidade e evolução histó
 | --- | --- | --- | --- |
 | R01 | P0 | Checks do PR aprovados; integração pendente | Integrar auditoria [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) após checks do HEAD e revisão; verificar main, não apenas a branch. Resolver relação com PR #5 sem duplicar correções. |
 | R02 | P0 | Implementado e validado no HEAD 830d917 (branch) | Manter os sete documentos de continuidade e validação de presença/links no CI existente; revisar o novo HEAD antes de considerar integrado. |
-| R03 | P1 | Em andamento (PR #12) | Última baseline completa 985/723/12. Dez fontes do 76e24d1: +84 aceitas, duas falhas de rede; R$/t zero aceitas. Revalidar todos os arquivos, hashes/disposições e diagnóstico de falhas após retentativas limitadas; investigar 30 revisões de tonelada e erros restantes. Não misturar contratos. |
+| R03 | P1 | Validado parcialmente (PR #12) | Baseline 1.086 aceitas, 622 revisões e 12 índices (48312919166); 30 revisões de tonelada, zero aceitas. Investigar 332 motivos primários de reconciliação, 31 produtividades não numéricas e metadados, sem inferência. |
 | R04 | P1 | Pendente | Ampliar custos às demais culturas e pecuária, inclusive arquivos de sociobiodiversidade pertinentes. Inventariar edições e deduplicar semanticamente com evidência; leitores específicos para unidades pecuárias. |
-| R05 | P1 | Pendente | Validar diesel ANP: 12 arquivos, 77.467 observações individualmente verificadas conforme README. Validar conjunto, sobreposições, frequências e unidades, termos de reutilização e municípios; publicar só se autorizado. |
+| R05 | P1 | Em andamento | Validar conjunto ANP dos 12 arquivos; roundtrip limitado, partições, hashes e paridade de todas as observações no navegador. Verificar execução combinada, cobertura municipal e condições de reutilização específicas; manter local até autorização. |
 | R06 | P1 | Pendente / dependências externas | Investigar as 29 categorias sem preços, todas as séries de cada produto e históricos integrais; priorizar fontes oficiais/licenciadas. Solicitações Conab/DERAL/B3 estão em minuta; não presumir envio ou permissão. |
 | R07 | P1 | Parcialmente implementado | Custos: filtros, gráfico e transferência local já existem. Ampliar cobertura, comparar apenas preços compatíveis e integrar planejamento e crédito com hipóteses explícitas, sem confundir custo econômico com fluxo de caixa. |
-| R08 | P1 | Em andamento | Regressão de todas as páginas: inventário, 90 casos de viewport, links e renderização; ampliar teclado inicial/reverso e contraste básico de cinco para 18 páginas, revalidar CI. Auditoria de todos os controles, zoom real, leitores de tela, Firefox/WebKit, dispositivos físicos, desempenho e paridade adicional seguem pendentes. |
+| R08 | P1 | Em andamento | 18 páginas e 90 casos responsivos, teclado inicial e contraste aprovados no 443a34a. Novo atalho de navegação nas 18 páginas, testes em 320/1280 px e preservação de quatro contextos; revalidar CI. Auditoria de todos os controles, zoom real, leitores de tela, Firefox/WebKit, dispositivos físicos, desempenho e paridade adicional seguem pendentes. |
 | R09 | P2 | Pendente | Revisão metodológica independente por domínio, piloto voluntário com dados sintéticos e melhoria de navegação/usabilidade. |
 | R10 | P2 | Pendente | Reduzir duplicação dos modelos Python/JS com testes de paridade e preservação offline; só ampliar módulos especializados após validação do núcleo. |
 | R11 | P2 | Bloqueado por decisão do mantenedor | Publicar versão somente com autorização explícita, CI, build, metadados e revisão de distribuição. Não confundir 0.18 em desenvolvimento com release. |
@@ -21,3 +21,21 @@ Revisão: 2026-12-09. A estratégia, critérios de qualidade e evolução histó
 - R03/R04: [auditoria de custos](docs/conab-costs-audit.md). R05/R06: [fontes](DATA_SOURCES.md), [cobertura](docs/market-data-017.md) e [minutas](docs/market-source-requests.md).
 - R08/R09: [TESTS.md](TESTS.md), [estabilização](docs/stabilization.md), [revisão independente](docs/review-protocol.md), [piloto](docs/pilot.md).
 - A cada etapa, atualize o estado, a evidência de aceite e as dependências do item; reordene com justificativa. Itens concluídos ficam registrados no [CHANGELOG.md](CHANGELOG.md). Não use números antigos como contagem atual.
+
+
+## Trilhas transversais de evolução solicitadas pelo mantenedor
+
+As dez áreas formam critérios operacionais complementares aos IDs anteriores; não duplicar tarefas nem declarar uma área concluída por um teste isolado.
+
+| Área | Vínculo | Próximo aceite verificável |
+| --- | --- | --- |
+| Mercado | R05/R06 | Inventário por produto, praça, frequência e fonte; todas as séries; importações com contagens/hash e comparação de observações; não preencher lacunas. |
+| Custos | R03/R04 | Disposições, reconciliação, unidade nativa e metadados por arquivo; expandir culturas e leitores pecuários sem equivalências indevidas. |
+| Calculadoras | R07/R08/R10 | Oráculos exatos, casos de limite, paridade e consistência de resultados/exportações. |
+| Gráficos | R08 | Amostra de traço real em legendas, unidade, data, escala, séries comparáveis, nenhum gráfico vazio; validar todos os recortes relevantes. |
+| Integração | R07 | Transferências locais explícitas com unidade e proveniência; confirmação, idempotência e teste ponta a ponta. |
+| Interface | R08/R09 | Navegação coerente e responsividade em todas as páginas, estados vazios/erro e tarefas de usuários. |
+| Acessibilidade | R08 | Atalho ao conteúdo, foco, teclado, contraste, ampliação, leitor de tela, testes em motores e dispositivos distintos; sem alegar certificação. |
+| Desempenho | R08/R10 | Medir mesmas cargas e ambiente, preservar pontos/precisão, documentar tempo e memória sem metas arbitrárias. |
+| Qualidade | R01/R02/R08/R09 | Testes unitários, independentes, integração e regressão do site todo; revisão metodológica e evidência por HEAD. |
+| Segurança | R01/R08 | Limites de arquivos, validação de importações, CSP, privacidade, dependências e integridade das fontes; sem publicação automática. |

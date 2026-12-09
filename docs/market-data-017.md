@@ -160,3 +160,10 @@ formatação de coordenadas uma vez. Os testes comparam 2.085 combinações
 de série/recorte à implementação anterior. A validação do último commit
 e a medição de desempenho ainda são necessárias; não publicar ou alegar
 ganho de velocidade somente com base na revisão do algoritmo.
+
+
+### ANP — revisão da validação combinada (09/12/2026)
+
+A consulta ao portal oficial distingue planilhas agregadas de microdados abertos. A página agregada indica semanal atualizado 27/11/2026 e mensal 10/11/2026; documenta a alteração de metodologia de ponderação em 2004 e a média simples municipal. Preservar os valores agregados originais, sem recomputar média de postos. As condições de reutilização do recorte exato ainda precisam de revisão, sem presumir licença dos CSV por posto para o XLSX agregado.
+
+O conversor local agora valida serialização e reimportação Python dentro dos limites do formato, registra data de corte e SHA-256 de cada partição além da origem. O [validador JS](../scripts/check_anp_market_partitions.cjs) utiliza o parser real do Mercado, confere as 12 origens, 33 geografias, ausência de série duplicada, inventário de arquivos e contagens, compara cada data/valor observado, unidade e frequência. A execução combinada usa pasta temporária; não cria dados públicos. A validação individual anterior de 77.467 observações não é resultado do novo teste combinado. Não ampliar cobertura pública até revisão específica de fonte e aprovação.

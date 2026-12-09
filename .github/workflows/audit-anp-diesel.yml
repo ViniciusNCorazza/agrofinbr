@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/inspect_anp_diesel.py'
       - 'scripts/convert_anp_diesel.py'
+      - 'scripts/check_anp_market_partitions.cjs'
       - '.github/workflows/audit-anp-diesel.yml'
   workflow_dispatch:
 permissions:
@@ -39,5 +40,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install openpyxl==3.1.5
-      - name: Check the complete combined history and partitions
-        run: PYTHONPATH=src python scripts/convert_anp_diesel.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check the complete combined history and browser partitions
+        run: |
+          directory=$(mktemp -d)
+          trap 'rm -rf "$directory"' EXIT
+          PYTHONPATH=src python scripts/convert_anp_diesel.py --output-dir "$directory/partitions" --confirm-local-use
+          node scripts/check_anp_market_partitions.cjs "$directory/partitions"
