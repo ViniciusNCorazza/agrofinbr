@@ -72,3 +72,39 @@ nos testes de paridade, não se declaram exatos em centavos.
 - Preservar política de segurança e processamento local.
 - Medição de desempenho, revisão manual e testes responsivos antes
   de integrar à branch principal. Sem release ou publicação automática.
+
+## Comparação entre produtos: correlação de retornos
+
+A análise de relação de troca agora inclui o coeficiente de Pearson das
+variações simples nominais. A seleção exige produtos distintos, preços
+físicos em reais, mesma praça, fonte, frequência e nível comercial.
+Para cada série, formam-se intervalos apenas entre datas consecutivas
+observadas. Um par entra no cálculo somente se início e fim forem
+idênticos nas duas séries e o intervalo não exceder os limites
+de 4/9/35/370 dias definidos acima (frequência irregular: nenhum retorno).
+Não se casa o retorno de uma semana com o retorno de duas semanas,
+nem se preenchem lacunas. Um recorte positivo termina na última
+observação compartilhada, e o intervalo inteiro precisa estar no recorte.
+
+O coeficiente é a soma dos produtos dos desvios centrados de cada par,
+dividida pela raiz do produto das duas somas de quadrados. Varia de -1
+a +1. Exige pelo menos 12 retornos coincidentes e variação não desprezível
+nas duas séries; a variação é considerada numericamente constante
+quando o maior desvio absoluto centrado não supera 1e-12 multiplicado
+pelo maior entre 1 e o máximo retorno absoluto. Essa regra evita
+artefatos de ponto flutuante em séries praticamente constantes.
+Doze pares são uma convenção de apresentação, não evidência de
+significância estatística. O valor zero é válido; coeficiente
+indefinido não gera card.
+
+O painel informa o coeficiente, quantidade de pares e intervalo
+observado, e permanece nominal mesmo quando o gráfico de preço é
+corrigido pelo IPCA. Correlação não prova causalidade, não mede
+rentabilidade, não determina estratégia de hedge nem prevê preços.
+A API Python aceita o arquivo normalizado com as duas séries e seus
+índices: `market_return_correlation(data, 0, 1, days=365, as_of="2026-12-08")`.
+Testes comparam todos os pares compatíveis da base proposta em
+três recortes (integral, 90 e 365 dias), incluindo simetria, intervalo,
+quantidade de pares e coeficiente, além de testes sintéticos de
+correlações perfeita positiva, perfeita negativa, zero, ausência de
+variância, datas faltantes e incompatibilidade.
