@@ -158,3 +158,35 @@ const flat=priceProfile(parseCSV(header+["2026-01-01","2026-01-02","2026-01-03"]
 assert.equal(flat.rank_pct,50);assert.equal(flat.current_drawdown_pct,0);assert.equal(flat.maximum_drawdown_pct,0);assert.equal(flat.observed_return_sd_pct,0);
 console.log("Historical price profiles: "+profiles.length+" series/window combinations validated, including constant and singleton series.");
 if(process.env.AGROFINBR_PROFILE_PARITY==="1")console.log("Profile parity: "+JSON.stringify(profiles));
+
+const {returnCorrelation,compatibleRatio}=ctx.module.exports;
+const correlations=[];
+for(let i=0;i<totalPublic.length;i++)for(let j=i+1;j<totalPublic.length;j++){
+ const a=totalPublic[i],b=totalPublic[j];
+ if(!compatibleRatio(a,b))continue;
+ for(const days of [0,90,365]){
+  const p=returnCorrelation(a,b,days);
+  assert.ok(p.matched_returns<=Math.min(a.observations,b.observations)-1);
+  assert.ok(p.coefficient===null||p.coefficient>=-1&&p.coefficient<=1);
+  if(p.matched_returns<12)assert.equal(p.coefficient,null);
+  const reverse=returnCorrelation(b,a,days);
+  assert.equal(reverse.matched_returns,p.matched_returns);
+  assert.equal(reverse.first_date,p.first_date);
+  assert.equal(reverse.last_date,p.last_date);
+  assert.equal(reverse.anchor_date,p.anchor_date);
+  if(p.coefficient===null)assert.equal(reverse.coefficient,null);
+  else assert.ok(Math.abs(reverse.coefficient-p.coefficient)<1e-12);
+  correlations.push([days,a.key,b.key,p]);
+ }
+}
+assert.ok(correlations.length>0);
+const synthetic=(x,y,skip=[])=>summarize(["agrofinbr-market-v1",["milho","soja"].map((p,j)=>[p,"MG","BRL/sc60kg","producer","daily","local",(j?y:x).map((v,i)=>["2026-01-"+String(i+1).padStart(2,"0"),String(v)]).filter((_,i)=>!j||!skip.includes(i))])],"2026-12-08");
+const xx=[100,200,400,200,100,200,400,200,100,200,400,200,100],yy=[100,200,100,200,100,200,100,200,100,200,100,200,100];
+for(const [y,want] of [[xx.map(v=>2*v),1],[xx.map(v=>40000/v),-1],[yy,0]]){
+ const result=returnCorrelation(...synthetic(xx,y));assert.equal(result.matched_returns,12);assert.ok(Math.abs(result.coefficient-want)<1e-12);
+}
+assert.equal(returnCorrelation(...synthetic(xx,yy,[5])).matched_returns,10);
+assert.equal(returnCorrelation(...synthetic(xx,yy),11).coefficient,null);
+assert.equal(returnCorrelation(...synthetic(xx,xx.map(()=>100))).coefficient,null);
+console.log("Market return correlation: "+correlations.length+" comparable pair/window combinations and synthetic exact endpoint checks passed.");
+if(process.env.AGROFINBR_PROFILE_PARITY==="1")console.log("Correlation parity: "+JSON.stringify(correlations));
