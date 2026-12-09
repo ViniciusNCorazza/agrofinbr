@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add `scheduled_crop_cash_budget`, `IntegratedCropCreditPlan`, and `integrated_crop_credit_plan` (`src/agrofinbr/integration.py`, exported in `agrofinbr`) to connect crop-season economics and optional seasonal credit to 12-month liquidity using explicit monthly percentage schedules, exact rational cent allocation, separate tracking of deferred revenue, excluded COE and noncash COT/CT additions, and fixed contractual debt across stress (`tests/test_integrated_crop_credit.py`, `examples/integrated_crop_credit.py`, `docs/integration.md`).
+
 - Harden core `Decimal` precision (`localcontext(prec=40)`) in `farm_budget`, `productivity`, `compound_return` (excess-return accumulation avoiding `(1 + g) - 1` cancellation and rejecting `str`/`bytes`), `feedlot_budget`, `dairy_budget`, and `stress_test`. Guard `parse_debt_schedule` against bare CR, NUL bytes, and lone UTF-16 surrogates, add visual bar/zero legend samples and common scale text (`-R$ ... a R$ ...`, zero state) to `scenario_html`, and add independent rational/algebraic oracle tests (`tests/test_math_oracles.py`).
 
 - Fix the pt-BR currency bound parser in `tests/test_browser_csv_integration.cjs` (`assertBarGeometry`, R08) to extract and compare signed BRL limits (`-R$ ...`) instead of plain numbers, keeping all page calculations and tolerance bounds intact. Fix Windows CRLF/UTF-8 output for CLI budget CSV commands (`src/agrofinbr/cli.py`) and add a subprocess CRLF/BOM regression test (`tests/test_budget_io.py`).

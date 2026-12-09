@@ -118,6 +118,17 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização de `scenario_html` em Chrome headless local: **aprovada** (`chart-key`, `chart-scale`, zero violações de CSP).
 - **Não executado localmente:** `browser-demo.yml` (`.cjs`/Node/paridade/benchmark) para o novo commit; confirmar todas as execuções do GitHub Actions após o push.
 
+## CI do HEAD 5d0f408 e integração safra-crédito-liquidez em 09/12/2026 (R07)
+
+- **CI confirmado no GitHub Actions para `5d0f40842b95627c929801fe4838ea8556585f71` (PR #13):** 7/7 execuções `completed/success` — [Unit tests PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340137536), [Unit tests push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340118011), [Browser calculator checks PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340136607), [Browser calculator checks push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340117660), [Privacy PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340136752), [Privacy push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340117744) e [Build and validate distribution](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48340136511).
+- **Ciclo 3 (R07) sobre a base `5d0f408`:** [integration.py](src/agrofinbr/integration.py), [__init__.py](src/agrofinbr/__init__.py), [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py), [integrated_crop_credit.py](examples/integrated_crop_credit.py) e [integration.md](docs/integration.md).
+- **Executado localmente após as alterações (Windows, Python 3.13.7, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **313/313 testes aprovados** (inclui alocação racional de centavos em cronogramas multimês, horizonte parcial, separação de receita diferida/COE excluído/COT-CT não caixa, quebra total de safra, crédito fixo entre base e estresse e invariância em `prec=6`).
+  - `python -m unittest discover -s tests -p "test_continuity_docs.py" -v`: **3/3 testes aprovados**.
+  - `python examples/integrated_crop_credit.py`: **executado sem erro**.
+  - `python scripts/check_privacy.py`: **271 arquivos rastreados verificados (aprovado)**.
+- **Não executado localmente:** workflow [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo commit; confirmar todas as execuções após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
