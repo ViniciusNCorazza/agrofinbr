@@ -83,3 +83,10 @@ agrofinbr scheduled-crop-cash 900000 500000 --receipt-share 6:40 --receipt-share
 agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-share 6:30 --operating-share 1:50 --operating-share 2:30 --credit-principal 200000 --credit-annual-rate-pct 12 --credit-first-principal-month 12 --credit-interval-months 12 --credit-principal-installments 2 --credit-release-month 1 --credit-disbursement include --csv base > plano-base.csv
 agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-share 6:30 --operating-share 1:50 --operating-share 2:30 --html > plano-integrado.html
 ```
+
+## 5. Referências locais Conab × preços compatíveis ao produtor (Python e CLI)
+
+Para analisar localmente os relatórios JSON gerados por [normalize_conab_costs.py](../scripts/normalize_conab_costs.py) e cruzá-los com séries de mercado validadas sem converter custos econômicos em fluxo de caixa nem misturar unidades ou localidades:
+
+- `agrofinbr.cost_reference`: fornece `read_cost_report`, `parse_cost_report`, `portable_cost_reference_json`, `read_selected_cost`, `filter_cost_references`, `comparable_cost_cohort`, `match_cost_prices`, `compare_cost_to_price`, `compare_costs_to_market`, `reference_cost_scenario`, `cost_comparison_csv` e `cost_comparison_html` (em `agrofinbr.reporting`). Preserva a tolerância de reconciliação (`R$ 0,02/sc60kg + R$ 0,01/ha` sob `Decimal` `prec=40`), exige correspondência estrita de produto, município/UF, mês de referência, frequência mensal, `BRL/sc60kg` e nível `producer`, além de confirmação explícita (`commercial_compatibility_confirmed=True`) antes de calcular diferenças ou cobertura. O formato portável é compatível em ida e volta com `docs/custos.html`, `docs/safra.html` e `docs/liquidez.html`.
+- **CLI:** os subcomandos `agrofinbr cost-references <relatorio.json>` (com filtros e `--export-sheet <aba>`) e `agrofinbr cost-compare <custos.json> <mercado.json>` (listando candidatos por metadados sem confirmação, ou exportando JSON, `--csv` UTF-8 e `--html` impresso mediante `--confirm-commercial-compatibility` e opcional `--area-ha` para uma única referência).

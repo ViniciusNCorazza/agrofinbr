@@ -33,13 +33,21 @@ from agrofinbr import (
     feed_budget,
     feedlot_budget,
     financing_schedule,
+    compare_cost_to_price,
+    compare_costs_to_market,
+    cost_comparison_csv,
+    cost_comparison_html,
+    filter_cost_references,
     hedge_scenario,
     loan_payment,
+    match_cost_prices,
+    parse_cost_report,
     parse_debt_schedule,
     partial_budget,
     price_protection,
     productivity,
     real_return,
+    reference_cost_scenario,
     rural_credit_year,
     scenario_html,
     seasonal_credit,
@@ -455,3 +463,62 @@ class MathOracleTests(unittest.TestCase):
         for zero_like in (D("-0"), D("-0.001")):
             self.assertEqual(regional_mod._display(zero_like), "0,00")
             self.assertEqual(scenarios_mod._display(zero_like), "0,00")
+
+    def test_cost_reference_exact_fraction_oracle_and_prec6_invariance(self):
+        sha = "a" * 64
+        url = (
+            "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/"
+            "custos-de-producao/arquivos-custo-de-producao/agricolas/oracle.xls/@@download/file"
+        )
+        prod_kg = D("6123.45")
+        var_ha = D("2345.67")
+        op_ha = D("3456.78")
+        tot_ha = D("4567.89")
+        with localcontext() as ctx:
+            ctx.prec = 40
+            sacks_ha = prod_kg / 60
+            var_sc = (var_ha / sacks_ha).quantize(D("0.01"))
+            op_sc = (op_ha / sacks_ha).quantize(D("0.01"))
+            tot_sc = (tot_ha / sacks_ha).quantize(D("0.01"))
+        cost_json = (
+            '{"audit":{"source":"milho1","sha256":"' + sha + '","url":"' + url + '",'
+            '"worksheets":1,"counts":{"accepted_local":1,"review":0,"index":0}},"sheets":[{'
+            '"sheet":"o","status":"accepted_local","source_group":"milho1","source_url":"' + url + '",'
+            '"source_sha256":"' + sha + '","municipality":"Carira","uf":"SE","harvest":"3ª SAFRA - 2024/24",'
+            '"reference_month":"2024-03","productivity_kg_ha":"' + str(prod_kg) + '",'
+            '"technical_description":["Plantio direto"],"crop_description":["MILHO"],'
+            '"calculation_basis":["Ex-Ant"],"report_type":["Estimado"],"cultivation_stage":null,'
+            '"productivity_basis":"explicit_per_hectare","costs":{'
+            '"variavel":{"brl_ha":"' + str(var_ha) + '","brl_sc60kg":"' + str(var_sc) + '","cells":{"brl_ha":"B8","brl_sc60kg":"C8"}},'
+            '"operacional":{"brl_ha":"' + str(op_ha) + '","brl_sc60kg":"' + str(op_sc) + '","cells":{"brl_ha":"B9","brl_sc60kg":"C9"}},'
+            '"total":{"brl_ha":"' + str(tot_ha) + '","brl_sc60kg":"' + str(tot_sc) + '","cells":{"brl_ha":"B10","brl_sc60kg":"C10"}}'
+            '}}]}'
+        )
+        market = [
+            "agrofinbr-market-v1",
+            [["milho", "Carira - SE", "BRL/sc60kg", "producer", "monthly", "local", [["2024-03-01", "51.23"]]]],
+        ]
+
+        def _compute():
+            ref = parse_cost_report(cost_json, as_of="2026-12-09").accepted[0]
+            matches = match_cost_prices(ref, market, as_of="2026-12-09")
+            cmp = compare_cost_to_price(ref, matches[0], commercial_compatibility_confirmed=True)
+            scen = reference_cost_scenario(ref, "17.35", "51.23")
+            return cmp, scen
+
+        expected_cmp, expected_scen = _compute()
+        with localcontext() as ctx:
+            ctx.prec = 6
+            low_cmp, low_scen = _compute()
+        self.assertEqual(expected_cmp, low_cmp)
+        self.assertEqual(expected_scen, low_scen)
+
+        p = Fraction("51.23")
+        f_tot_sc = Fraction(tot_sc)
+        _frac_assert_close(self, expected_cmp.spread_over_total, p - f_tot_sc)
+        _frac_assert_close(self, expected_cmp.price_to_total_pct, p / f_tot_sc * 100)
+        f_qty = Fraction("17.35") * Fraction(prod_kg) / 60
+        f_tot_cost = Fraction("17.35") * Fraction(tot_ha)
+        _frac_assert_close(self, expected_scen.quantity_sc60kg, f_qty)
+        _frac_assert_close(self, expected_scen.break_even_price_brl_sc60kg, f_tot_cost / f_qty)
+        _frac_assert_close(self, expected_scen.break_even_yield_sc60kg_ha, Fraction(tot_ha) / p)

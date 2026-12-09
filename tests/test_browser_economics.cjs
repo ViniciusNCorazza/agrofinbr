@@ -105,3 +105,4 @@ for(const page of ["safra.html","liquidez.html"]){
  assert.ok(src.includes("script-src 'sha256-"+crypto.createHash("sha256").update(sc,"utf8").digest("base64")+"'"));
 }
 console.log("Portable Conab reference roundtrip, original decimal strings, parser parity and private-field exclusion passed.");
+console.log("Cost reference parity:",JSON.stringify({accepted:parsedCosts.rows.length,review:parsedCosts.review,filtered_carira_plantio:filterCosts(parsedCosts.rows,{...allFilters,city:"Carira",tech:"plantio"}).length,cohort:comparableCosts(parsedCosts.rows,ref).length,matched_price:matched[0].value,matched_date:matched[0].date,scenario,portable_total_ha:single.sheets[0].costs.total.brl_ha,portable_productivity:single.sheets[0].productivity_kg_ha}));

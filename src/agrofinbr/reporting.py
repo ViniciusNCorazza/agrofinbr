@@ -1,6 +1,8 @@
 """Static printable decision report, with no network calls or active content."""
+from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from html import escape
+from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
 from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
@@ -327,4 +329,203 @@ def integrated_crop_plan_html(plan: IntegratedCropCreditPlan) -> str:
         ),
     ) + '</div></section>')
     parts.append('<footer><p>Simulação determinística com fins de análise. Confira preços, produtividade, prazos contratuais e tributos antes de qualquer decisão.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+_CONAB_COVERAGE_LABELS = {
+    "below_variavel": "Abaixo do custo variável",
+    "covers_variavel_only": "Cobre apenas custo variável",
+    "covers_operacional_only": "Cobre apenas custo operacional",
+    "covers_total": "Cobre custo total",
+}
+
+
+def cost_comparison_html(
+    comparisons: Sequence[CostPriceComparison],
+    *,
+    scenario: ReferenceCostScenario | None = None,
+) -> str:
+    """Render a standalone printable HTML report comparing Conab reference costs and producer prices."""
+    if isinstance(comparisons, (str, bytes)) or not isinstance(comparisons, Sequence):
+        raise ValueError("Expected a sequence of CostPriceComparison.")
+    for item in comparisons:
+        if not isinstance(item, CostPriceComparison):
+            raise ValueError("Expected CostPriceComparison entries.")
+    if scenario is not None and not isinstance(scenario, ReferenceCostScenario):
+        raise ValueError("Expected ReferenceCostScenario.")
+
+    def _opt_pct(v):
+        return "Indefinido" if v is None else format(v, ".2f").replace(".", ",") + "%"
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">',
+        '<title>AgroFinBR | Comparação entre custos de referência e preços ao produtor</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--var:#2563eb;--op:#b45309;--price:#0f766e}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1120px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:28px;height:12px;border-radius:3px;flex:none}'
+        '.chart-sample.var{background:var(--var)}.chart-sample.op{background:var(--op)}'
+        '.chart-sample.tot{background:var(--accent)}.chart-sample.price{background:var(--price)}'
+        '.cmp-row{display:grid;grid-template-columns:220px 1fr;gap:12px;align-items:center;margin:12px 0}'
+        '.cmp-row>*{min-width:0;overflow-wrap:anywhere}'
+        '.bars{display:grid;gap:4px}.bar-line{display:grid;grid-template-columns:1fr 110px;gap:8px;align-items:center}'
+        '.track{height:12px;background:#edf3ed;border-radius:3px;position:relative}'
+        '.fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}'
+        '.fill.var{background:var(--var)}.fill.op{background:var(--op)}.fill.tot{background:var(--accent)}.fill.price{background:var(--price)}'
+        '.bar-val{font-size:.82rem;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:640px){.cmp-row{grid-template-columns:1fr}.bar-line{grid-template-columns:1fr 96px}}'
+        '@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        '<header><h1>Custos de referência Conab e preços nominais ao produtor</h1>'
+        '<p>AgroFinBR · relatório comparativo local · valores nominais por saca de 60 kg</p></header>',
+        '<p class="note">Comparação condicionada à confirmação explícita de compatibilidade comercial, safra e qualidade pelo usuário. '
+        'Custo de referência Conab não é desembolso efetivo (COE/COT/CT) nem fluxo de caixa; a diferença nominal não é margem realizada.</p>',
+    ]
+
+    if not comparisons:
+        parts.append(
+            '<section><h2>1. Comparação com preços compatíveis</h2>'
+            '<p class="note">Nenhuma cotação mensal ao produtor em R$/saca de 60 kg compatível por produto, município/UF e mês de referência foi encontrada neste conjunto. '
+            'Nenhum gráfico ou tabela vazia foi gerado.</p></section>'
+        )
+    else:
+        with localcontext() as ctx:
+            ctx.prec = 40
+            scale_max = max(
+                max(
+                    c.reference.variavel.brl_sc60kg,
+                    c.reference.operacional.brl_sc60kg,
+                    c.reference.total.brl_sc60kg,
+                    c.price_match.price,
+                )
+                for c in comparisons
+            )
+            scale = Decimal(1) if scale_max <= 0 else scale_max
+            scale_note = f"Escala comum em R$/saca de 60 kg: R$ 0,00 a {_money(scale)}."
+
+            chart_rows: list[str] = []
+            for c in comparisons:
+                r = c.reference
+                p = c.price_match
+                label = f"{COST_PRODUCTS.get(r.source_group, r.source_group)} · {r.municipality}/{r.uf} · {r.reference_month} ({r.sheet})"
+                bars_html = []
+                for cls, bar_label, amt in (
+                    ("var", "Variável", r.variavel.brl_sc60kg),
+                    ("op", "Operacional", r.operacional.brl_sc60kg),
+                    ("tot", "Total", r.total.brl_sc60kg),
+                    ("price", "Preço", p.price),
+                ):
+                    width = float(amt / scale * 100)
+                    bars_html.append(
+                        '<div class="bar-line">'
+                        f'<div class="track" aria-label="{escape(bar_label)}"><div class="fill {cls}" style="width:{width:.6f}%"></div></div>'
+                        f'<span class="bar-val">{escape(_money(amt))}</span>'
+                        '</div>'
+                    )
+                chart_rows.append(
+                    f'<div class="cmp-row"><strong>{escape(label)}</strong>'
+                    f'<div class="bars">{"".join(bars_html)}</div></div>'
+                )
+
+        parts.append('<section><h2>1. Comparação visual por referência (R$/sc60kg)</h2>')
+        parts.append(
+            '<div class="chart-key" id="chart-key" aria-label="Legenda dos custos e preços">'
+            '<span class="chart-key-item"><span class="chart-sample var" aria-hidden="true"></span>Custo variável Conab</span>'
+            '<span class="chart-key-item"><span class="chart-sample op" aria-hidden="true"></span>Custo operacional Conab</span>'
+            '<span class="chart-key-item"><span class="chart-sample tot" aria-hidden="true"></span>Custo total Conab</span>'
+            '<span class="chart-key-item"><span class="chart-sample price" aria-hidden="true"></span>Preço ao produtor</span>'
+            '</div>'
+        )
+        parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+        parts.append(
+            '<div role="group" aria-label="Comparação gráfica entre custos de referência e preços ao produtor" aria-describedby="chart-key chart-scale">'
+            + "".join(chart_rows)
+            + '</div></section>'
+        )
+
+        table_rows = []
+        for c in comparisons:
+            r = c.reference
+            p = c.price_match
+            table_rows.append(
+                (
+                    COST_PRODUCTS.get(r.source_group, r.source_group),
+                    f"{r.municipality}/{r.uf}",
+                    f"{r.harvest} · {r.reference_month} ({r.sheet})",
+                    f"{_money(r.variavel.brl_sc60kg)} ({r.variavel.cell_brl_sc60kg})",
+                    f"{_money(r.operacional.brl_sc60kg)} ({r.operacional.cell_brl_sc60kg})",
+                    f"{_money(r.total.brl_sc60kg)} ({r.total.cell_brl_sc60kg})",
+                    f"{_money(p.price)} ({p.source} · {p.date})",
+                    _money(c.spread_over_variavel),
+                    _money(c.spread_over_operacional),
+                    _money(c.spread_over_total),
+                    _opt_pct(c.price_to_total_pct),
+                    _CONAB_COVERAGE_LABELS.get(c.coverage_band, c.coverage_band),
+                )
+            )
+        parts.append('<section><h2>2. Detalhamento tabular e proveniência</h2><div class="scroll">')
+        parts.append(
+            _table(
+                (
+                    "Produto",
+                    "Município/UF",
+                    "Safra · mês · aba",
+                    "Variável (cél.)",
+                    "Operacional (cél.)",
+                    "Total (cél.)",
+                    "Preço produtor (fonte · data)",
+                    "Dif. s/ variável",
+                    "Dif. s/ operacional",
+                    "Dif. s/ total",
+                    "Preço / CT",
+                    "Cobertura",
+                ),
+                table_rows,
+            )
+        )
+        parts.append('</div></section>')
+
+    if scenario is not None:
+        sr = scenario.reference
+        parts.append('<section><h2>3. Cenário econômico condicional com referência selecionada</h2><div class="scroll">')
+        parts.append(
+            _table(
+                ("Indicador do cenário", "Valor"),
+                (
+                    ("Referência selecionada", f"{COST_PRODUCTS.get(sr.source_group, sr.source_group)} · {sr.municipality}/{sr.uf} · {sr.reference_month} ({sr.sheet})"),
+                    ("Área planejada (ha)", _number(scenario.area_ha)),
+                    ("Produtividade de referência (kg/ha)", _number(sr.productivity_kg_ha)),
+                    ("Produção de referência (sc60kg)", _number(scenario.quantity_sc60kg)),
+                    ("Preço esperado (R$/sc60kg)", _money(scenario.expected_price_brl_sc60kg)),
+                    ("Receita bruta do cenário", _money(scenario.revenue)),
+                    ("Custo variável Conab", _money(scenario.variable_cost)),
+                    ("Custo operacional Conab", _money(scenario.operating_cost)),
+                    ("Custo total Conab", _money(scenario.total_cost)),
+                    ("Resultado sobre custo variável", _money(scenario.result_over_variable)),
+                    ("Resultado sobre custo operacional", _money(scenario.result_over_operating)),
+                    ("Resultado econômico de referência", _money(scenario.result_over_total)),
+                    ("Preço de equilíbrio sobre CT (R$/sc60kg)", _money(scenario.break_even_price_brl_sc60kg)),
+                    (
+                        "Produtividade de equilíbrio sobre CT (sc60kg/ha)",
+                        "Indefinido" if scenario.break_even_yield_sc60kg_ha is None else _number(scenario.break_even_yield_sc60kg_ha),
+                    ),
+                ),
+            )
+        )
+        parts.append(
+            '<p class="note">Cenário condicional com a produtividade e os custos por hectare originais da referência selecionada; '
+            'não ajusta o custo automaticamente para outras produtividades nem equivale a fluxo de caixa.</p></div></section>'
+        )
+
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Confira unidades, localidade, safra, metodologia Conab e direitos de uso das fontes originais.</p></footer></body></html>')
     return "\n".join(parts)
