@@ -8,7 +8,7 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 ## Instalação
 
-Requer Python 3.10 ou superior. A versão 0.15.0 está disponível no [PyPI](https://pypi.org/project/agrofinbr/0.15.0/):
+Requer Python 3.10 ou superior. A versão 0.16.0 foi publicada; consulte a [página do pacote no PyPI](https://pypi.org/project/agrofinbr/) para a versão mais recente:
 
 ```bash
 python -m pip install agrofinbr
@@ -22,7 +22,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; 10.252 observações de preços em 222 séries (550 de boletins Conab e 9.702 via Painel Commodities), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.212 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.252 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 ## Hedge agropecuário e comercialização
 
@@ -259,7 +259,7 @@ python -m unittest discover -s tests -v
 python examples/farm_scenario.py
 ```
 
-Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A versão atual não inclui cache, previsão ou séries de preços de commodities. O relatório de cenários é um HTML estático. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
+Os testes unitários usam respostas sintéticas para simular os serviços; não são garantia de disponibilidade das APIs. A biblioteca não fornece cache automático nem previsão de preços. As séries estáticas do visualizador web são mantidas separadamente da distribuição Python e das consultas opcionais a fontes externas. O relatório de cenários é um HTML estático. O workflow separado [Public data integration](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/live-sources.yml) verifica as fontes públicas; consulte o último resultado antes de uso em produção. Testes unitários: [Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/workflows/tests.yml). Sugestões e contribuições são bem-vindas.
 
 Consulte também [validação e publicação do pacote](docs/publishing.md).
 
@@ -268,3 +268,6 @@ Mercado histórico (desenvolvimento): importação local normalizada CSV/JSON de
 [Atividades produtivas](https://viniciusncorazza.github.io/agrofinbr/atividades.html) e [Minha fazenda](https://viniciusncorazza.github.io/agrofinbr/projeto.html#farm-builder) (em desenvolvimento): escolha o produto ou crie uma estrutura de caixa, preenchendo valores antes de interpretar resultados.
 
 Histórico local DERAL (12.345 observações em 38 séries mensais de 1995 a 2025): consulte [o guia de geração de um HTML com DERAL e IPCA](docs/market.md). A revisão de boletins Conab não publica automaticamente candidatos; B3 continua dependente de acesso autorizado.
+
+
+Diesel ANP (desenvolvimento): [conversor local e auditoria](scripts/convert_anp_diesel.py) para os preços médios oficiais de revenda, Brasil/regiões/estados, mensais e semanais. A validação individual dos 12 arquivos contabilizou 77.467 observações em 09/12/2026; a auditoria combinada e a verificação das condições de redistribuição são etapas distintas. Os dados ANP não integram a contagem pública acima. Consulte [a cobertura e as decisões de fontes](docs/market-data-017.md).
