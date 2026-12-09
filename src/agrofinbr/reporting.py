@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from html import escape
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
+from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
@@ -528,4 +529,198 @@ def cost_comparison_html(
         )
 
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Confira unidades, localidade, safra, metodologia Conab e direitos de uso das fontes originais.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def hedge_report_html(result: HedgeResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for an illustrative hedge scenario."""
+    if not isinstance(result, HedgeResult):
+        raise ValueError("Expected HedgeResult.")
+    if title is None:
+        heading = "Cenário de hedge agropecuário"
+    else:
+        if not isinstance(title, str) or any(ord(ch) < 32 for ch in title):
+            raise ValueError("Invalid title.")
+        heading = title.strip()
+        if not heading or len(heading) > 140:
+            raise ValueError("Invalid title.")
+
+    unit_label = "@" if result.contract == "BGI" else "sc 60 kg"
+    side_label = "Venda (produtor)" if result.side == "sell" else "Compra (insumo)"
+    option_label = "Put" if result.side == "sell" else "Call"
+
+    def _opt_money(v):
+        return "Não aplicável" if v is None else _money(v)
+
+    def _opt_limit(v):
+        return "Não aplicável neste cenário" if v is None else _money(v) + f"/{unit_label}"
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        unhedged_gap = result.unhedged_result - result.target_result
+        strategies = (
+            ("Sem hedge", result.unhedged_result),
+            ("Futuro", result.futures_result),
+            (f"Opção ({option_label})", result.option_result),
+        )
+        max_abs = max((abs(val) for _, val in strategies), default=Decimal(0))
+        if max_abs == 0:
+            scale_note = "Todos os resultados são R$ 0,00."
+        else:
+            scale_note = f"Escala comum: {_money(-max_abs)} a {_money(max_abs)}."
+
+        chart_rows = []
+        for label, val in strategies:
+            if max_abs == 0 or val == 0:
+                left, width, cls = 50.0, 0.0, "bar"
+            elif val > 0:
+                left = 50.0
+                width = float(val / max_abs * 50)
+                cls = "bar"
+            else:
+                width = float(abs(val) / max_abs * 50)
+                left = 50.0 - width
+                cls = "bar loss"
+            chart_rows.append(
+                f'<div class="chartrow"><span>{escape(label)}</span>'
+                '<div class="barcell">'
+                f'<div class="track" aria-hidden="true"><div class="zero"></div>'
+                f'<div class="{cls}" style="left:{left:.6f}%;width:{width:.6f}%"></div></div>'
+                f'<span class="value">{escape(_money(val))}</span>'
+                '</div></div>'
+            )
+
+    sizing_cards = [
+        ("Contrato / lote", f"{result.contract} ({result.contract_units} {unit_label}/contrato)"),
+        ("Operação", side_label),
+        ("Contratos dimensionados", str(result.contracts)),
+        ("Volume protegido", f"{_number(result.protected_units)} {unit_label}"),
+        ("Cobertura sobre previsto", f"{_number(result.coverage_expected_pct)}%"),
+        ("Cobertura sobre conservador", f"{_number(result.coverage_conservative_pct)}%"),
+    ]
+    if result.coverage_actual_pct is not None:
+        sizing_cards.append(("Cobertura sobre realizado", f"{_number(result.coverage_actual_pct)}%"))
+    sizing_cards.extend((
+        ("Volume descoberto", f"{_number(result.unprotected_actual_units)} {unit_label}"),
+        ("Excesso protegido (over-hedge)", f"{_number(result.excess_units)} {unit_label}"),
+    ))
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in sizing_cards
+    )
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135;--warn:#9a5b13}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.warn{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · relatório ilustrativo de hedge e estresse de caixa · valores em BRL</p></header>',
+        '<p class="note">Simulação determinística no vencimento comparando exposição sem hedge, contratos futuros e opção simples (alternativas independentes). '
+        'Não representa cotação ao vivo, chamada oficial de margem ou recomendação financeira.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Dimensionamento e cobertura</h2><div class="metrics">{cards_html}</div>')
+    if result.coverage_actual_pct is None:
+        parts.append(
+            '<p class="note">Cobertura percentual sobre o volume realizado e preços efetivos não se aplicam porque a exposição física realizada é zero.</p>'
+        )
+    if result.excess_units > 0:
+        parts.append(
+            f'<p class="warn">Atenção: o volume protegido em contratos excede a exposição física realizada em '
+            f'{escape(_number(result.excess_units))} {escape(unit_label)} (over-hedge).</p>'
+        )
+    parts.append('</section>')
+
+    parts.append('<section><h2>2. Comparação econômica no vencimento</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Comparação econômica das estratégias de hedge">')
+    parts.append(_table(
+        ("Estratégia", "Resultado líquido", f"Preço efetivo (R$/{unit_label})", "Diferença para a meta"),
+        (
+            ("Sem hedge", _money(result.unhedged_result), _opt_money(result.unhedged_effective_price), _money(unhedged_gap)),
+            ("Futuro", _money(result.futures_result), _opt_money(result.futures_effective_price), _money(result.futures_target_gap)),
+            (f"Opção ({option_label})", _money(result.option_result), _opt_money(result.option_effective_price), _money(result.option_target_gap)),
+        ),
+    ))
+    parts.append('</div><h3>Comparação gráfica do resultado líquido</h3>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda das barras de resultado">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Resultado positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Resultado negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="hedge-chart" role="group" aria-label="Comparação gráfica do resultado líquido no vencimento" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Detalhamento no vencimento e limites</h3>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento financeiro do hedge">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            (f"Preço físico de referência (R$/{unit_label})", _money(result.spot_price)),
+            (f"Base local (R$/{unit_label})", _money(result.basis)),
+            ("Ajuste líquido no futuro", _money(result.futures_adjustment)),
+            (f"Payoff bruto da opção ({option_label})", _money(result.option_gross_payoff)),
+            ("Prêmio total pago na opção", _money(result.option_premium_total)),
+            ("Resultado líquido da opção", _money(result.option_net_payoff)),
+            ("Meta de resultado declarada", _money(result.target_result)),
+            (f"Prêmio máximo da opção para atingir a meta", _opt_limit(result.max_option_premium_for_target)),
+            (f"Prêmio máximo da opção vs. sem hedge", _opt_limit(result.max_option_premium_vs_unhedged)),
+        ),
+    ))
+    parts.append('</div></section>')
+
+    parts.append('<section><h2>3. Estresse de caixa e margem</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Estresse de caixa e margem do hedge">')
+    parts.append(_table(
+        ("Indicador de caixa", "Valor"),
+        (
+            ("Garantia / margem inicial informada", _money(result.collateral_input_total)),
+            ("Ajuste adverso simulado no futuro", _money(result.adverse_adjustment_stress)),
+            ("Necessidade bruta de caixa no futuro", _money(result.futures_cash_stress)),
+            ("Insuficiência de caixa simulada no futuro", _money(result.futures_cash_shortfall)),
+            ("Desembolso inicial na opção (prêmio + taxas)", _money(result.option_cash_outlay)),
+            ("Insuficiência de caixa simulada na opção", _money(result.option_cash_shortfall)),
+        ),
+    ))
+    parts.append(
+        '</div><p class="note">O estresse bruto de caixa soma garantia inicial informada, taxas e movimento adverso ilustrativo no futuro; '
+        'não representa chamada oficial de margem diária da B3 ou perda máxima possível.</p></section>'
+    )
+    parts.append(
+        '<footer><p>Simulação ilustrativa em reais gerada offline pelo AgroFinBR. '
+        'Confira lotes contratuais, ajustes diários, base regional, corretagem e regras da bolsa antes de operar.</p></footer></body></html>'
+    )
     return "\n".join(parts)

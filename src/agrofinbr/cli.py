@@ -3,7 +3,8 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
-from .reporting import project_report_html, integrated_crop_plan_html, cost_comparison_html
+from .hedge import hedge_scenario
+from .reporting import project_report_html, integrated_crop_plan_html, cost_comparison_html, hedge_report_html
 from .cost_reference import (
     compare_costs_to_market,
     cost_comparison_csv,
@@ -294,6 +295,16 @@ def main(argv=None):
     cost_cmp_fmt = cost_cmp.add_mutually_exclusive_group()
     cost_cmp_fmt.add_argument("--csv", action="store_true", help="Export confirmed cost-vs-price comparisons as CSV")
     cost_cmp_fmt.add_argument("--html", action="store_true", help="Write a standalone printable local HTML comparison report")
+    hedge_cmd = sub.add_parser("hedge", help="Illustrative BRL commodity hedge sizing and cash stress")
+    hedge_cmd.add_argument("--contract", choices=("BGI", "CCM"), required=True)
+    hedge_cmd.add_argument("--side", choices=("sell", "buy"), required=True)
+    for flag in ("--expected", "--conservative", "--actual", "--cover-pct", "--other-net",
+                 "--future-entry", "--future-exit", "--basis", "--strike", "--premium"):
+        hedge_cmd.add_argument(flag, required=True)
+    for flag in ("--futures-fee", "--option-fee", "--collateral", "--adverse-move", "--cash-available", "--target"):
+        hedge_cmd.add_argument(flag, default="0")
+    hedge_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML hedge report")
+    hedge_cmd.add_argument("--title", help="Optional report title (requires --html)")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -610,6 +621,33 @@ def main(argv=None):
                     "comparisons": [asdict(c) for c in comparisons],
                     "scenario": None if scenario is None else asdict(scenario),
                 }
+        elif args.command == "hedge":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            res = hedge_scenario(
+                args.contract,
+                args.side,
+                args.expected,
+                args.conservative,
+                args.actual,
+                args.cover_pct,
+                args.other_net,
+                args.future_entry,
+                args.future_exit,
+                args.basis,
+                args.strike,
+                args.premium,
+                args.futures_fee,
+                args.option_fee,
+                args.collateral,
+                args.adverse_move,
+                args.cash_available,
+                target=args.target,
+            )
+            if args.html:
+                _write_utf8(hedge_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         else:
             result = {"monthly_payment": loan_payment(args.principal, args.monthly_rate_pct, args.months)}
     except (DataSourceError, ValueError, ArithmeticError) as exc:

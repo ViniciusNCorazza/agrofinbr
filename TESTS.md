@@ -204,6 +204,23 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Auditoria estática HTML/CSP/hashes/links e smoke Chrome headless nas **18/18 páginas**, verificação de `build_market_offline.template_contract`, e renderização ao vivo de [mercado.html](docs/mercado.html)#boi servida localmente em Chrome headless (`#quote` em 2 casas decimais, `115` tooltips `<circle><title>` em `#cattle-chart`, `2026-Q2` em `#cattle-metrics` e todos os gráficos SVG populados): aprovados.
 - **Não executado localmente:** execução completa em Node 22 / Chromium CDP (`tests/test_browser_csv_integration.cjs`) e matriz de 12 planilhas reais Conab com `xlrd` (`normalize-conab-costs.yml`), que aguardam confirmação no GitHub Actions após o push.
 
+## CI 26/26 verde em `ce41fdd` + `hedge_report_html` e CLI `hedge` (Ciclo 14, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `ce41fdd5d24ccf5ccc85343af751372a6968c161` (PR #13):** **26/26 checks `completed/success` em todas as 9 suites**:
+  - [Normalize official Conab costs locally (`48429178744`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429178744): 12/12 fontes Conab aprovadas (`soja`, `milho1`, `milho2`, `arabica`, `conilon`, `frango`, `trigo`, `sorgo`, `aveia`, `cevada`, `canola`, `girassol`).
+  - [Unit tests push (`48429178758`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429178758) e [Unit tests PR (`48429189228`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429189228): Python 3.10–3.13 aprovados (8/8 jobs).
+  - [Inspect and verify official historical data (`48429178779`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429178779): aprovado.
+  - [Privacy push (`48429178882`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429178882) e [Privacy PR (`48429189259`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429189259): aprovados.
+  - [Browser calculator checks push (`48429178905`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429178905) e [PR (`48429189171`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429189171): aprovados.
+  - [Build and validate distribution (`48429189130`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48429189130): aprovado.
+- **Escopo alterado no Ciclo 14 (base `ce41fdd`):** [reporting.py](src/agrofinbr/reporting.py) (`hedge_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`hedge`), [test_hedge.py](tests/test_hedge.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **334/334 testes aprovados** (inclui 3 novos testes de relatório HTML, estado zero/XSS/validação e CLI `PYTHONUTF8=0` em `test_hedge.py`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `hedge_report_html` em Chrome headless (`#chart-key`, `#chart-scale`, `#hedge-chart`, escala comum e cartões): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e matriz Conab (`normalize-conab-costs.yml`) no GitHub Actions para o novo HEAD (arquivos JS/HTML não alterados nesta etapa).
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
