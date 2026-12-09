@@ -42,7 +42,7 @@ async function connect(url) {
     if (!entry) return;
     pending.delete(message.id);
     clearTimeout(entry.timer);
-    if (message.error) entry.reject(new Error("Debugger command failed: " + entry.method));
+    if (message.error) entry.reject(new Error("Debugger command failed: " + entry.method + ": " + message.error.message));
     else entry.resolve(message.result);
   });
   return {
@@ -97,14 +97,37 @@ async function main() {
     cdp = await connect(page.webSocketDebuggerUrl);
     const evalJS = async expression => {
       const r = await cdp.send("Runtime.evaluate", {expression, returnByValue: true, awaitPromise: true});
-      if (r.exceptionDetails) throw new Error("Page script evaluation failed.");
+      if (r.exceptionDetails) {
+        const details = r.exceptionDetails.exception?.description || r.exceptionDetails.text;
+        throw new Error("Page script evaluation failed: " + details + "\nExpression: " + expression.slice(0, 300));
+      }
       return r.result.value;
+    };
+    // Page.navigate can resolve before the new document has been committed.
+    // Check the loader (when changed) and URL/readiness before inspecting DOM.
+    // Retry only transient execution-context loss during navigation, never
+    // arbitrary JavaScript errors or failed application assertions.
+    const navigate = async target => {
+      const expected = new URL(target).href;
+      const result = await cdp.send("Page.navigate", {url: expected});
+      if (result.errorText || result.isDownload)
+        throw new Error("Navigation failed: " + expected + " " + (result.errorText || "download"));
+      await waitFor(async () => {
+        const {frameTree} = await cdp.send("Page.getFrameTree");
+        if (result.loaderId && frameTree.frame.loaderId !== result.loaderId) return false;
+        try {
+          return await evalJS("location.href===" + JSON.stringify(expected) + " && document.readyState==='complete'");
+        } catch (error) {
+          if (/context was destroyed|cannot find context|cannot find default execution context|inspected target navigated/i.test(error.message)) return false;
+          throw error;
+        }
+      }, "navigation to " + expected);
     };
     await cdp.send("Page.enable");
     await cdp.send("DOM.enable");
     await cdp.send("Page.setDownloadBehavior", {behavior: "allow", downloadPath: downloads});
     const url = pathToFileURL(path.join(__dirname, "../docs/liquidez.html")).href;
-    await cdp.send("Page.navigate", {url});
+    await navigate(url);
     await waitFor(() => evalJS("document.querySelectorAll('#month-inputs tr').length === 12 && document.querySelectorAll('#summary tr').length > 0"), "initial calculator");
     const selectFile = async filename => {
       const root = await cdp.send("DOM.getDocument");
@@ -152,7 +175,7 @@ async function main() {
     await fs.writeFile(reportPath,python.stdout);
     const badReport=JSON.parse(python.stdout);badReport.indicators[0].current_value="999";
     await fs.writeFile(badReportPath,JSON.stringify(badReport));
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/painel.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/painel.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('regional-values') && document.querySelectorAll('#regional-values tr').length===6"),"dashboard initialization");
     assert.match(await evalJS("document.getElementById('region-title').textContent"),/Soja/);
     await evalJS("document.getElementById('production').value='350000';document.getElementById('area').value='100';document.getElementById('yield-form').requestSubmit();true");
@@ -179,7 +202,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('yield-section').hidden"),false);
     console.log("Chromium dashboard integration: Python JSON import, inconsistent report rejected, text escaped, yield comparison and restore passed.");
 
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/custos.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/custos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('economic-result') && document.querySelectorAll('#economic-result .metric').length===10"),"economic cost initialization");
     assert.match(await evalJS("document.getElementById('economic-result').textContent"),/128\.000,00/);
     assert.match(await evalJS("document.getElementById('economic-result').textContent"),/-R\$\s*28\.000,00/);
@@ -197,7 +220,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
 
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('farm-summary') && document.querySelectorAll('#farm-summary .metric').length===6"),"whole farm initialization");
     assert.match(await evalJS("document.getElementById('farm-summary').textContent"),/110\.000,00/);
     assert.match(await evalJS("document.getElementById('balance-results').textContent"),/700\.000,00/);
@@ -226,7 +249,7 @@ async function main() {
     assert.equal(Number(JSON.parse(diagPython.stdout).return_on_assets_pct),10);
     console.log("Chromium whole-farm interaction: transfer invariance, invalid inputs, reset and Python roundtrip of both local exports passed.");
 
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('machine-summary') && document.querySelectorAll('#machine-summary .metric').length===4"),"machinery initialization");
     assert.match(await evalJS("document.getElementById('machine-summary').textContent"),/123\.400,00/);
     await editField("#annual_hours","800");
@@ -243,7 +266,7 @@ async function main() {
     await waitFor(()=>evalJS("document.querySelectorAll('#capacity-summary .metric').length===3"),"capacity reset");
     console.log("Chromium machinery interaction: capacity warning, equal cost, invalid residual, and resets passed.");
 
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/planejamento.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/planejamento.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('plan-summary') && document.querySelectorAll('#plan-summary .metric').length===3"),"planning initialization");
     assert.match(await evalJS("document.getElementById('plan-status').textContent"),/612000\/7/);
     await editField("#a-min","100");
@@ -265,7 +288,7 @@ async function main() {
     await evalJS("document.getElementById('land-form').reset();true");
     await waitFor(()=>evalJS("document.querySelectorAll('#land-results tr').length===3"),"land reset");
     console.log("Chromium planning interaction: exact solution, infeasible minimum, Python export roundtrip, land stress and validation passed.");
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/safra.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/safra.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('crop-summary') && document.querySelectorAll('#crop-summary .metric').length===6"),"crop initialization");
     assert.match(await evalJS("document.getElementById('crop-summary').textContent"),/250\.000,00/);
     await editField("#mode","detail");
@@ -288,7 +311,7 @@ async function main() {
     assert.match(cropCsv,/base;sc;100;60;150;CT;6500;650000;/);
     assert.match(cropCsv,/estresse;sc;100;48;135;CT;7000;700000;/);
     console.log("Chromium crop interaction: independent cost modes, comma decimal, invalid input, reset and local CSV export passed.");
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('cash-answer') && document.querySelectorAll('#cash-answer p').length===3"),"plain-language cash answer");
     assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/primeiro saldo negativo no mês 3/);
     assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/4\.500,00/);
@@ -298,7 +321,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('cash-answer').textContent"),"");
     await evalJS("document.getElementById('budget').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('cash-answer').textContent"),/nenhum saldo negativo/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/risco.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/risco.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('risk-answer') && document.querySelectorAll('#risk-answer p').length===3"),"plain-language risk answer");
     assert.match(await evalJS("document.getElementById('risk-answer').textContent"),/simulações tiveram resultado operacional negativo/);
     await editField("#samples","100");
@@ -306,7 +329,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('download').disabled"),true);
     await evalJS("document.getElementById('model').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('status').textContent"),/100 simulações/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('financing-result') && document.getElementById('financing-result').querySelectorAll('button').length===1"),"financing initial export");
     await editField("#principal","200000");
     assert.equal(await evalJS("document.getElementById('financing-result').querySelectorAll('button').length"),0);
@@ -323,7 +346,7 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#seasonal-result table')[1].querySelectorAll('tbody tr').length"),14);
     await evalJS("document.getElementById('seasonal').reset();true");
     await waitFor(()=>evalJS("document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"seasonal reset");
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/pecuaria.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/pecuaria.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('milkdetail-results') && document.querySelectorAll('#milkdetail-results .metric').length===14"),"detailed dairy initialization");
     assert.match(await evalJS("document.getElementById('milkdetail-results').textContent"),/13\.500,00/);
     await editField("#beef-initialYield","50");
@@ -333,7 +356,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('milk-results').textContent"),/17\.500,00/);
     await editField("#milkdetail-sold","31000");
     assert.equal(await evalJS("document.getElementById('milkdetail-results').textContent"),"");
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/maquinas.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('machine-summary') && document.querySelectorAll('#machine-summary .metric').length===4"),"machine quote initialization");
     await editField("#quote-basis","ha");
     assert.match(await evalJS("document.getElementById('machine-status').textContent"),/252,00/);
@@ -343,7 +366,7 @@ async function main() {
     console.log("Chromium practical workflows: seasonal grace, detailed dairy independence, gain denominator and hectare quote conversion passed.");
 
     // End-to-end local workflow: crop -> credit -> cash, preview and repeat.
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/safra.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/safra.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('suggest-cash') && !document.getElementById('suggest-cash').disabled"),"crop cash reference");
     await evalJS("document.getElementById('suggest-cash').click();true");
     assert.equal(await evalJS("document.getElementById('cash-receipts').value"),"900000.00");
@@ -352,7 +375,7 @@ async function main() {
     const cropCashPath=path.join(downloads,"agrofinbr-safra-caixa.csv");
     const cropCash=await waitFor(async()=>{try{return await fs.readFile(cropCashPath,"utf8");}catch(e){return null;}},"crop cash export");
     assert.match(cropCash,/6;900000,00;0,00;0,00;0,00;0,00;0,00/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('disbursement') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"credit cash initialization");
     await editField("#disbursement","include");
     await evalJS("document.getElementById('seasonal').requestSubmit();true");
@@ -361,7 +384,7 @@ async function main() {
     const creditCashPath=path.join(downloads,"agrofinbr-credito-caixa.csv");
     const creditCash=await waitFor(async()=>{try{return await fs.readFile(creditCashPath,"utf8");}catch(e){return null;}},"credit cash export");
     assert.match(creditCash,/12;0,00;0,00;0,00;0,00;52000,00;0,00/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/liquidez.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('import-scope') && document.querySelectorAll('#month-inputs tr').length===12"),"integrated cash initialization");
     await editField("#opening","100000");
     await selectFile(cropCashPath);
@@ -388,7 +411,7 @@ async function main() {
     assert.equal(expectedPython.status,0);assert.match(expectedPython.stdout,/568000(?:\.00)? -280000(?:\.00)?/);
     console.log("Chromium integrated cash: crop and seasonal credit exports, preview, idempotent replacement, wrong-scope rejection and Python reconciliation passed.");
 
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('report-cards') && document.querySelectorAll('#report-cards .metric').length===4"),"project initial report");
     assert.match(await evalJS("document.getElementById('report-cards').textContent"),/614\.000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#components tr').length"),4);
@@ -454,7 +477,7 @@ async function main() {
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     console.log("Chromium project workflow: confirmed idempotent import, public-reference contract, JSON save/reopen, Python report and independent periods passed.");
     // Use the actual date export from the browser loan calculator.
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('release-date') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"dated schedule initialization");
     await editField("#disbursement","include");
     await evalJS("document.getElementById('seasonal').requestSubmit();true");
@@ -462,7 +485,7 @@ async function main() {
     const datedPath=path.join(downloads,"agrofinbr-cronograma-datado.csv");
     const datedText=await waitFor(async()=>{try{return await fs.readFile(datedPath,"utf8");}catch(e){return null;}},"dated schedule download");
     assert.match(datedText,/2028-12,44000\.00,0\.00/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('debt-code') && document.querySelectorAll('#report-cards .metric').length===4"),"dated project");
     await projectFile("#debt-file",datedPath,"read-debt");
     assert.match(await evalJS("document.getElementById('debt-preview').textContent"),/44\.000,00/);
@@ -473,7 +496,7 @@ async function main() {
     await evalJS("document.getElementById('period-select').dispatchEvent(new Event('change',{bubbles:true}));true");
     assert.match(await evalJS("document.getElementById('report-cards').textContent"),/152\.000,00/);
     assert.match(await evalJS("document.getElementById('future-summary').textContent"),/44\.000,00/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/decisoes.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/decisoes.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('feed-results') && document.querySelectorAll('#feed-results .metric').length===8"),"decision initial results");
     assert.match(await evalJS("document.getElementById('feed-results').textContent"),/48\.750,00/);
     await editField("#ins-covered","no");
@@ -484,7 +507,7 @@ async function main() {
     await evalJS("document.getElementById('feed-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('feed-results').textContent"),/97\.500,00/);
     console.log("Chromium dated schedule and decision workflows passed.");
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/painel.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/painel.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('value-section') && !document.getElementById('value-section').hidden"),"regional economic comparator");
     await editField("#farm-production-value","900000");
     await editField("#farm-denominator","600");
@@ -502,7 +525,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('value-section').hidden"),true);
     console.log("Chromium regional value comparison: selected source, units and stale-result invalidation passed.");
     // Continuity: interact with real controls and ensure stale results cannot print.
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/continuidade.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/continuidade.html")).href);
     await waitFor(()=>evalJS("document.querySelectorAll('#succ-metrics .metric').length===6 && document.querySelectorAll('#port-metrics .metric').length===9"),"continuity initialization");
     assert.match(await evalJS("document.getElementById('succ-metrics').textContent"),/445\.000,00/);
     await editField("#liquid","200000,00");
@@ -557,7 +580,7 @@ async function main() {
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
     console.log("Chromium continuity and portfolio: comma-decimal input, invalidation, limits, activity editing, reconciliation and print passed.");
     // Compare the two fictional projects and save a compatible study without Python.
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/comparar.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/comparar.html")).href);
     await waitFor(()=>evalJS("!document.getElementById('save-study').disabled"),"study initial comparison");
     assert.match(await evalJS("document.getElementById('results').textContent"),/6\.000,00/);
     await editField("#baseline","1");
@@ -583,7 +606,7 @@ async function main() {
     const studyPDF=await cdp.send("Page.printToPDF",{printBackground:false});
     assert.ok(studyPDF.data.startsWith("JVBERi0"));
     await cdp.send("Emulation.setEmulatedMedia",{media:"screen"});
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/hedge.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/hedge.html")).href);
     await waitFor(()=>evalJS("!document.getElementById('results').hidden"),"hedge initial example");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/64\.400,00/);
     assert.equal(await evalJS("document.querySelectorAll('#chart polyline').length"),3);
@@ -594,7 +617,7 @@ async function main() {
     await editField("#contract","CCM");
     await evalJS("document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('hedge-form').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/36\.960,00/);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href);
     await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market initialized with expanded data");
     assert.match(await evalJS("document.getElementById('meta').textContent"),/Painel Commodities/);
     assert.match(await evalJS("document.getElementById('cattle-metrics').textContent"),/2026-Q2/);
@@ -620,13 +643,13 @@ async function main() {
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),27);
     // Activity-specific entry and a selected farm structure.
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo"});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo");
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
     assert.equal(await evalJS("document.getElementById('crop-progress-link').hidden"),false);
     assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,4%/);
     assert.equal(await evalJS("document.getElementById('crop-progress-bar').value"),98.4);
-    await cdp.send("Page.navigate",{url:pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder"});
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder");
     await waitFor(()=>evalJS("document.getElementById('farm-count')?.textContent.includes('3 componente')"),"farm builder initialized");
     await evalJS("window.confirm=()=>true;document.getElementById('farm-build').click();true");
     assert.match(await evalJS("document.getElementById('components').textContent"),/soja/);
@@ -637,31 +660,33 @@ async function main() {
     // Market reference links carry only the nominal reference and do not apply
     // any input until the user confirms on the destination page.
     const refUrl=pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#boi";
-    await cdp.send("Page.navigate",{url:refUrl});
+    await navigate(refUrl);
     await waitFor(()=>evalJS("document.readyState==='complete' && document.getElementById('product')?.value==='boi' && !document.getElementById('reference-action')?.hidden"),"market reference link");
     const quoteLink=await evalJS("document.getElementById('reference-link').href");
     assert.match(quoteLink,/pecuaria\.html#ref=/);
     const quoted=JSON.parse(decodeURIComponent(quoteLink.split("#ref=")[1]));
-    await cdp.send("Page.navigate",{url:quoteLink});
+    await navigate(quoteLink);
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference')?.hidden && !document.getElementById('market-reference-apply')?.disabled"),"reference confirmation");
     assert.equal(await evalJS("document.getElementById('beef-price').value"),"280");
     await evalJS("document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('beef-price').value")),Number(quoted[7]));
     assert.equal(await evalJS("document.getElementById('beef-placed').value"),"100");
     const cropLink=pathToFileURL(path.join(__dirname,"../docs/safra.html")).href+"#ref="+encodeURIComponent(JSON.stringify(["milho","MG","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","60"]));
-    await cdp.send("Page.navigate",{url:cropLink});
+    await navigate(cropLink);
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
-    for(const width of [360,768]){
-      await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:false});
+    for(const width of [320,360,390,768,1280]){
+      await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:width<=390});
+      const loadTimes=[];
       for(const name of docPages){
         const local=pathToFileURL(path.join(__dirname,"../docs",name)).href;
-        await cdp.send("Page.navigate",{url:local});
-        await waitFor(()=>evalJS("location.href==="+JSON.stringify(local)+" && document.readyState==='complete'"),"responsive page "+name);
+        const started=performance.now();
+        await navigate(local);
+        loadTimes.push(performance.now()-started);
         const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {viewport:window.innerWidth,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
         assert.equal(audit.viewport,width,name+" viewport");
         assert.ok(audit.width>0&&audit.width<=width,name+" client width");
@@ -674,7 +699,8 @@ async function main() {
           if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
         }
       }
-      console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow.");
+      loadTimes.sort((a,b)=>a-b);
+      console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow. Local navigation median "+Math.round(loadTimes[Math.floor(loadTimes.length/2)])+" ms; maximum "+Math.round(loadTimes.at(-1))+" ms (runner-specific; includes CDP).");
     }
     await cdp.send("Emulation.clearDeviceMetricsOverride");
 
@@ -698,6 +724,6 @@ async function main() {
 }
 
 main().catch(error => {
-  console.error(error.message);
+  console.error(error.stack || error.message);
   process.exitCode = 1;
 });

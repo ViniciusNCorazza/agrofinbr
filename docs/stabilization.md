@@ -22,3 +22,11 @@ Executar: `python -m unittest discover -s tests -v`. O arquivo `tests/test_stres
 - Projetos: períodos têm caixa inicial independente; não pressupor continuidade automática.
 
 As verificações visuais, benchmarks medidos, contratos reais e validações externas permanecem etapas distintas. Não registrar aprovação antes de evidência de execução.
+
+## Segunda rodada: confiabilidade de navegação e precisão
+
+- O teste de Chromium aguarda o documento correto (identificador de carregamento, URL e readyState) antes de consultar elementos. Erros reais de JavaScript continuam falhando, com diagnóstico mais detalhado; somente perda transitória do contexto durante navegação é aguardada.
+- O teste cobre 18 páginas em 320, 360, 390, 768 e 1280 pixels, incluindo emulação móvel nas três menores larguras. 320 px é uma referência de reflow da [WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/reflow), não uma alegação de conformidade. Ainda são necessários testes de zoom, teclado, contraste, dispositivos físicos e tecnologias assistivas.
+- Juros sazonais positivos extremamente pequenos não desaparecem por cancelamento numérico. Testes cobrem taxa zero, taxas minúsculas, horizonte de 600 meses, taxa alta e choque simultâneo em atividades com postos compartilhados.
+- A interface informa expressamente que não simula inadimplência, multas, mora ou renegociação.
+- As medições de navegação são locais ao runner e incluem o protocolo CDP. O benchmark sintético de Python registra tempo e pico de alocações rastreadas separadamente, sem limites arbitrários nem alegação de ganho.

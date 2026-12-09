@@ -63,12 +63,23 @@ def seasonal_credit(principal, annual_effective_rate_pct, first_principal_month:
         raise ValueError("Invalid grace interest mode.")
     with localcontext() as ctx:
         ctx.prec=40
-        factor = D(1)+rate/100
+        fraction = rate/100
         previous=0
         rows=[]
         def interest(balance,elapsed):
-            power = factor**(D(elapsed)/12)
-            return balance*(power-1)
+            if not fraction:
+                return D(0)
+            # At extremely small rates the first-order term is accurate
+            # to working precision, even for the maximum grace of 60 months.
+            if fraction < D("1e-42"):
+                return balance*fraction*elapsed/12
+            # Guard digits prevent cancellation when subtracting 1 from
+            # a compound growth factor extremely close to 1.
+            with localcontext() as work:
+                work.prec = 40 + max(0, -fraction.adjusted())
+                growth = (1+fraction)**(D(elapsed)/12)-1
+                result = balance*growth
+            return +result
         if grace_interest=="monthly":
             for month in range(1,first_principal_month):
                 i=interest(p,1)

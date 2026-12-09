@@ -14,6 +14,7 @@ from agrofinbr.livestock import feedlot_budget, dairy_budget
 from agrofinbr.market import SCHEMA as MARKET_SCHEMA, MAX_POINTS, market_json, parse_market_json, summarize_market
 from agrofinbr.market_history import ipca_from_sidra, real_prices
 from agrofinbr.market_intelligence import trade_ratio
+from agrofinbr.portfolio import PortfolioActivity, simulate_portfolio_risk
 from agrofinbr.project import SCHEMA as PROJECT_SCHEMA, MAX_PERIODS, MAX_COMPONENTS, analyze_project, project_json, parse_project_json
 from agrofinbr.risk import Triangular, RiskAssumptions, simulate_risk, compare_risks
 from agrofinbr.seasonal_credit import seasonal_credit
@@ -134,6 +135,25 @@ class StressRegressionTests(unittest.TestCase):
             self.assertAlmostEqual(s.fraction_negative + s.fraction_zero + s.fraction_positive, 1)
         diff = compare_risks(positive, positive, samples=50000, seed=42).difference_b_minus_a
         self.assertEqual((diff.minimum, diff.maximum, diff.mean), (0, 0, 0))
+
+    def test_joint_activity_shock_and_shared_cost(self):
+        # Identical activities with fully shared ranks must move together.
+        # No independence-based diversification can appear under that assumption.
+        q = Triangular(0, 50, 100)
+        price = Triangular(100, 100, 100)
+        variable = Triangular(0, 0, 0)
+        fixed = Triangular(4000, 4000, 4000)
+        a = RiskAssumptions(q, price, variable, fixed)
+        items = [PortfolioActivity("soja", a, 1), PortfolioActivity("milho", a, 1)]
+        r = simulate_portfolio_risk(items, shared_cost=Triangular(1000, 1000, 1000),
+                                    samples=10000, seed=42)
+        s = r.activities[0].summary
+        self.assertEqual(s, r.activities[1].summary)
+        for metric in ("minimum", "p05", "median", "p95", "maximum", "mean", "lower_5pct_mean"):
+            self.assertAlmostEqual(getattr(r.summary, metric), 2*getattr(s, metric)-1000, places=6)
+        self.assertAlmostEqual(r.summary.sample_stddev, 2*s.sample_stddev, places=6)
+        self.assertEqual(r.fraction_any_activity_negative,s.fraction_negative)
+        self.assertGreaterEqual(r.summary.fraction_negative,s.fraction_negative)
 
     def test_market_maximum_supported_observations(self):
         n = MAX_POINTS // 3

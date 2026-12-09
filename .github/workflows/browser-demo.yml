@@ -15,6 +15,7 @@ on:
       - 'docs/comparar.html'
       - 'docs/hedge.html'
       - 'docs/mercado.html'
+      - 'scripts/benchmark_stability.py'
       - 'src/agrofinbr/market.py'
       - 'src/agrofinbr/market_history.py'
       - 'src/agrofinbr/market_intelligence.py'
@@ -93,6 +94,7 @@ on:
       - 'docs/comparar.html'
       - 'docs/hedge.html'
       - 'docs/mercado.html'
+      - 'scripts/benchmark_stability.py'
       - 'src/agrofinbr/market.py'
       - 'src/agrofinbr/market_history.py'
       - 'src/agrofinbr/market_intelligence.py'
@@ -208,4 +210,5 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_hedge_parity.py
       - run: PYTHONPATH=src python scripts/check_market_parity.py
       - run: python scripts/check_browser_smoke.py
+      - run: PYTHONPATH=src python scripts/benchmark_stability.py
       - run: node tests/test_browser_csv_integration.cjs
