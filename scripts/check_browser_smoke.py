@@ -35,6 +35,7 @@ class VisibleText(HTMLParser):
 
 
 PAGES = {
+    "atividades.html": ("Atividades produtivas", "Soja", "Milho"),
     "mercado.html": ("Mercado agropecuário e ciclos", "372,45", "30/11/2026", "Histórico observado"),
     "hedge.html": ("Hedge agropecuário: proteger preço e margem", "64.400,00", "34.700,00", "81.100,00"),
     "comparar.html": ("Comparar cenários da propriedade", "6.000,00", "445.000,00", "Premissas que podem mudar a comparação"),
@@ -62,6 +63,9 @@ def main():
         print("Real browser unavailable; browser smoke test cannot run.", file=sys.stderr)
         return 1
     root = Path(__file__).resolve().parents[1] / "docs"
+    if set(PAGES) != {p.name for p in root.glob("*.html")}:
+        print("Browser smoke coverage differs from the page inventory.", file=sys.stderr)
+        return 1
     for page, expected in PAGES.items():
         with tempfile.TemporaryDirectory(prefix="agrofinbr-browser-") as profile:
             args = [browser, "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",

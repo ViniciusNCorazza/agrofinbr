@@ -99,6 +99,8 @@ console.log("Archive parity: "+JSON.stringify(archiveSummaries));
 
 // Public coverage includes every catalog entry, without inventing prices.
 const completeCatalog=Object.keys(CATALOG),archiveProducts=new Set(ARCHIVE_FILES.map(x=>x.product));
+const markup=html.slice(0,html.indexOf('<script>'));
+for(const key of completeCatalog)assert.ok(markup.includes('id="'+key+'"'),key+' missing static navigation anchor');
 const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08"))];
 const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
 assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);

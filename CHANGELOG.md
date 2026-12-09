@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add independent static inventory checks for every published page, local navigation and anchor resolution, script syntax, content-security-policy hashes, duplicate IDs and explicit labels. Cover the activity directory in initial Chromium rendering, synchronize all market catalog anchors and broaden browser CI triggers to all package modules, scripts and tests.
+
 - Bound JSON numeric tokens across supported Python versions, reject floating overflow/underflow and sanitize malformed HTTP responses; reject malformed SIDRA value/unit types rather than reporting them as missing data. Evaluate Fisher real returns via an algebraically stable expression and cross-check against exact rational growth factors; verify PRICE payments against an independent discounted-flow sum.
 
 - Audit archive integrity: pin SHA-256 of the 31 normalized CEPEA JSON files in the reviewed index, validate all response bytes before parsing, bound streamed responses and requests, and test rejection of an altered interior observation and an oversized response. Original published observations remain unchanged.
