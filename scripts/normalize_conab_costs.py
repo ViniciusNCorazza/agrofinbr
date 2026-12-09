@@ -19,7 +19,7 @@ from inspect_conab_costs import BASE, FILES, MAX_FILE, get, normalized
 
 D = Decimal
 UFS = set("AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split())
-MONTHS = dict(zip("JAN FEV MAR ABR MAI JUN JUL AGO SET OUT NOV DEZ".split(), range(1, 13)))
+MONTHS = {m: i for i, names in enumerate(("JAN JANEIRO","FEV FEVEREIRO","MAR MARCO","ABR ABRIL","MAI MAIO","JUN JUNHO","JUL JULHO","AGO AGOSTO","SET SETEMBRO","OUT OUTUBRO","NOV NOVEMBRO","DEZ DEZEMBRO"),1) for m in names.split()}
 LAYER = {"variavel": "CUSTO VARIAVEL", "operacional": "CUSTO OPERACIONAL", "total": "CUSTO TOTAL"}
 CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE"}
 
@@ -84,7 +84,7 @@ def date_month(v, cutoff):
         elif md:
             a, y = md.groups()
             y = int(y)
-            m = int(a) if a.isdigit() else MONTHS.get(a[:3], 0)
+            m = int(a) if a.isdigit() else MONTHS.get(a, 0)
         else:
             raise Review("unknown_reference_date")
     else:
@@ -110,7 +110,8 @@ def header(rows):
             continue
         h, s = hectares[0], sacks[0]
         end = next((i for i in range(s + 1, len(labels))
-                    if labels[i] == "%" or labels[i].startswith("PARTICIPACAO")), None)
+                    if labels[i] == "%" or labels[i].startswith("PARTICIPACAO") or
+                    (labels[i]=="CIPACAO" and r>0 and i<len(rows[r-1]) and norm(rows[r-1][i])=="PARTI-")), None)
         if end is not None and 0 < h < s < end:
             # Bands are bounded by explicit header labels, not inferred values.
             candidates.append((r, h, s, end))
@@ -140,7 +141,9 @@ def header_metadata(rows, r, source, cutoff):
     else:
         harvest_label = raw_harvest
         li,lj,loc = unique(locations, "missing_location")
-        lm = re.fullmatch(r"(.+?)\s*-\s*([A-Z]{2})",loc,re.I)
+        lm = (re.fullmatch(r"(.+?)\s*[-/–—]\s*([A-Z]{2})",loc,re.I) or
+              re.fullmatch(r"(.+?)\s*\(([A-Z]{2})\)",loc,re.I) or
+              re.fullmatch(r"(.+?)\s+([A-Z]{2})",loc,re.I))
         need(lm is not None,"unverified_location")
         municipality,uf = lm.groups()
         location_cell=cell(li,lj)
@@ -150,10 +153,15 @@ def header_metadata(rows, r, source, cutoff):
                if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA)\b",norm(v))
                and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:"))]
     need(bool(technical),"missing_technical_system")
-    need(any(re.search(r"\b"+CROPS[source]+r"\b",norm(v)) for _,_,v in texts),"crop_mismatch")
+    crop_texts=[(i,j,v.strip()) for i,j,v in texts if re.search(r"\b"+CROPS[source]+r"\b",norm(v))]
+    need(bool(crop_texts),"crop_mismatch")
     report=[(i,j,v.strip()) for i,j,v in texts if norm(v).startswith(("TIPO DO RELATORIO:","CUSTO DE PRODUCAO ESTIMADO"))]
     need(bool(report),"missing_report_type")
-    stages=[v.split(":",1)[1].strip() for _,_,v in texts if norm(v).startswith("ETAPA DE CULTIVO:")]
+    stages=[]
+    for i,j,v in texts:
+        m=re.search(r"(?:^|\s+-\s+)ETAPA(?: DE CULTIVO)?\s*:\s*(.+)$",v,re.I)
+        if m:
+            stages.append((i,j,m[1].strip()))
     need(len(stages)<=1,"ambiguous_stage")
     if source in ("arabica","conilon"):
         need(len(stages)==1,"coffee_stage_not_declared")
@@ -168,40 +176,67 @@ def header_metadata(rows, r, source, cutoff):
             k,value=values[0]
             references.append((date_month(value,cutoff),cell(i,k)))
     month,reference_cell=unique(references,"ambiguous_reference_date")
-    pi,pj,pv=unique([(i,j,v) for i,j,v in texts if norm(v).startswith("PRODUTIVIDADE")],"ambiguous_productivity")
+    candidates=[(i,j,v) for i,j,v in texts if norm(v).startswith("PRODUTIVIDADE")]
+    if not candidates:
+        # Older tables explicitly label a productivity range and its mean.
+        candidates=[(i,j,v) for i,j,v in texts if norm(v)=="MEDIA:" and
+                    any(norm(x).startswith("FAIXA DE PRODUTIVIDADE:") for x in rows[i][:j])]
+    pi,pj,pv=unique(candidates,"ambiguous_productivity")
     # Contemporary in-cell declaration or separate numeric cell + explicit unit.
     ptext=norm(pv)
     tail=ptext.split(":",1)[1].strip() if ":" in ptext else ""
     match_p=re.fullmatch(r"([\d.,]+)\s+KG\s*/\s*HA",tail)
+    basis="explicit_per_hectare"
     if match_p:
-        qty=br_decimal(match_p[1]);unit="kg/ha";p_cells=[cell(pi,pj)]
+        qty=br_decimal(match_p[1]);unit="kg/ha";p_cells=[cell(pi,pj)];original_unit="kg/ha"
     else:
         later=[(k,rows[pi][k]) for k in range(pj+1,len(rows[pi])) if not blank(rows[pi][k])]
         need(len(later)>=2,"ambiguous_productivity")
         k,q=later[0];l,u=later[1]
-        qty=number(q)
-        unit=norm(u).replace(" ","")
-        need(unit=="KG/HA" or unit in ("SC/HA","SCS/HA","SCS-60KG/HA"),"unknown_productivity_unit")
-        if unit!="KG/HA":
-            # R$/60kg alone does not establish the mass of an unspecified sack.
-            explicit=unit=="SCS-60KG/HA" or any(
-                norm(v).startswith("UNIDADE DE PRODUTO") and
-                j+2<len(rows[i]) and rows[i][j+1]==60 and norm(rows[i][j+2])=="KG"
-                for i,j,v in texts)
-            need(explicit,"unknown_sack_mass")
-            unit="sc60kg/ha"
+        embedded=re.fullmatch(r"([\d.,]+)\s+KG",norm(q))
+        # Verified intermediate Resumo layout: source gives a quantity in kg,
+        # and both published monetary columns must reconcile for ALL layers.
+        # Preserve "kg" as written; label the per-hectare basis as derived.
+        intermediate=(norm(pv)=="PRODUTIVIDADE" and len(rows[pi])>=13 and
+                      norm(u) in ("EX-ANT","EX-POST") and
+                      any(norm(v)=="CUSTO DE PRODUCAO - RESUMO" for _,_,v in texts) and
+                      any(norm(v).startswith("CICLO DE CULTURA:") for _,_,v in texts))
+        if embedded and intermediate:
+            qty=br_decimal(embedded[1]);unit="kg/ha";original_unit="kg"
+            basis="per_hectare_verified_by_cost_reconciliation"
+            p_cells=[cell(pi,pj),cell(pi,k)]
         else:
-            unit="kg/ha"
-        p_cells=[cell(pi,k),cell(pi,l)]
+            qty=number(q)
+            original_unit=str(u).strip()
+            unit=norm(u).replace(" ","")
+            explicit_units=("SCS-60KG/HA","SC-DE60KG/HA","SC-60KG/HA")
+            need(unit=="KG/HA" or unit in ("SC/HA","SCS/HA",*explicit_units),"unknown_productivity_unit")
+            if unit!="KG/HA":
+                # R$/60kg alone does not establish the mass of an unspecified sack.
+                explicit=unit in explicit_units or any(
+                    norm(v).startswith("UNIDADE DE PRODUTO") and
+                    j+2<len(rows[i]) and rows[i][j+1]==60 and norm(rows[i][j+2])=="KG"
+                    for i,j,v in texts)
+                need(explicit,"unknown_sack_mass")
+                unit="sc60kg/ha"
+            else:
+                unit="kg/ha"
+            p_cells=[cell(pi,pj),cell(pi,k),cell(pi,l)]
     need(0<qty<=D("1000000"),"invalid_productivity")
     kg=qty if unit=="kg/ha" else qty*60
     return {"municipality":municipality.strip(),"uf":uf,"harvest":harvest_label,
             "reference_month":month,"technical_description":[v for _,_,v in technical],
-            "report_type":[v for _,_,v in report],"cultivation_stage":stages[0] if stages else None,
-            "productivity_original":str(qty),"productivity_unit":unit,"productivity_kg_ha":str(kg),
+            "report_type":[v for _,_,v in report],"cultivation_stage":stages[0][2] if stages else None,
+            "crop_description":[v for _,_,v in crop_texts],
+            "source_header_text":[{"cell":cell(i,j),"text":v.strip()} for i,j,v in texts],
+            "calculation_basis":[v.strip() for _,_,v in texts if norm(v) in ("EX-ANT","EX-POST")],
+            "productivity_original":str(qty),"productivity_unit_as_written":original_unit,
+            "productivity_basis":basis,"productivity_unit":unit,"productivity_kg_ha":str(kg),
             "metadata_cells":{"harvest":cell(ri,cj),"location":location_cell,"reference":reference_cell,
                               "productivity":p_cells,"technical":[cell(i,j) for i,j,_ in technical],
-                              "report":[cell(i,j) for i,j,_ in report]}}
+                              "report":[cell(i,j) for i,j,_ in report],
+                              "cultivation_stage":[cell(i,j) for i,j,_ in stages],
+                              "crop":[cell(i,j) for i,j,_ in crop_texts]}}
 
 
 def band(row, lo, hi, r):
@@ -304,6 +339,7 @@ def audit(source,cutoff):
     # human review instead of silently deduplicating or averaging.
     identity=lambda d:(d["source_group"],d["municipality"],d["uf"],d["harvest"],
                       d["reference_month"],tuple(d["technical_description"]),
+                      tuple(d["crop_description"]),tuple(d["calculation_basis"]),
                       d["cultivation_stage"],d["productivity_kg_ha"])
     ids=Counter(identity(d) for d in accepted)
     duplicate_candidates=sum(n for n in ids.values() if n>1)
