@@ -838,7 +838,7 @@ async function main() {
     await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/82,01/);
     assert.equal(await evalJS("document.getElementById('crop-progress-link').hidden"),false);
-    assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,4%/);
+    assert.match(await evalJS("document.getElementById('crop-progress-stage').textContent"),/98,40%/);
     assert.equal(await evalJS("document.getElementById('crop-progress-bar').value"),98.4);
     await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#farm-builder");
     await waitFor(()=>evalJS("document.getElementById('farm-count')?.textContent.includes('3 componente')"),"farm builder initialized");
@@ -1027,7 +1027,7 @@ async function main() {
           assert.ok(actual.axes.some(a=>a.chart==="chart"),key+" missing history axis");
           if(!actual.season)assert.ok(actual.axes.some(a=>a.chart==="season-chart"),key+" missing seasonality axis");
           assert.deepEqual(actual.counts,[expected.count,expected.count],key+" full historical chart");
-          const quote=expected.latest.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:6})+" "+expected.unit;
+          const quote=expected.latest.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+expected.unit;
           assert.equal(actual.price,quote,key+" quoted price and unit");
           assert.ok(actual.meta.includes(expected.date.split("-").reverse().join("/")),key+" quoted date");
           assert.equal(actual.dots,actual.season?0:12,key+" seasonal chart");

@@ -16,7 +16,10 @@
 .chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0;max-width:100%}.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}.chart-sample.loss-sample{background:#a33135}.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}.chart-sample.stress-sample{background:#64778f}.chart-sample.own-sample{background:#5c9274}.chart-sample.custom-sample{background:#73869b}.chart-scale-note{overflow-wrap:anywhere;margin:.5rem 0;color:var(--muted);font-size:.9rem}.chartrow>* , .barrow>*{min-width:0;overflow-wrap:anywhere}
 
 nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.scroll:focus-visible{outline:3px solid #236b45;outline-offset:1px}</style>
+.scroll:focus-visible{outline:3px solid #236b45;outline-offset:1px}
+table{font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:#f7faf8}
+.metric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:#fafcfa}.metric strong{font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><main>
 <nav aria-label="Ferramentas"><a href="pecuaria.html">Pecuária de corte e leite</a><a href="investimentos.html">Investimentos e financiamento</a><a href="liquidez.html">Liquidez sazonal e dívidas</a><a href="risco.html">Risco Monte Carlo</a><a href="painel.html">Painel agrofinanceiro</a><a href="continuidade.html">Continuidade e risco conjunto</a></nav><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Calculadora de orçamento rural</h1><p>Compare o resultado operacional e a sensibilidade de uma atividade agrícola a mudanças de preço, custos e produção.</p><p class="muted">Os dados iniciais são fictícios. Todos os cálculos ocorrem no navegador; não há envio de dados, armazenamento, anúncios ou rastreamento por esta página.</p></header>

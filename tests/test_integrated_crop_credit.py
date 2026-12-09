@@ -307,7 +307,9 @@ class IntegratedCropCreditTests(unittest.TestCase):
         self.assertEqual(_money(D("-0")), "R$ 0,00")
         self.assertEqual(_money(D("-0.001")), "R$ 0,00")
         self.assertNotIn("R$ -", _money(D("-1.23")))
-        self.assertEqual(_number(D("-0.00001")), "0,0000")
+        self.assertEqual(_number(D("-0.00001")), "0,00")
+        self.assertEqual(_number(D("-0.004")), "0,00")
+        self.assertEqual(_number(D("1234.567")), "1.234,57")
 
         season = crop_season(100, 60, 120, 4000, cot_additions_per_ha=500, ct_additions_per_ha=300)
         loan = seasonal_credit(200000, 12, 12, 12, 2)

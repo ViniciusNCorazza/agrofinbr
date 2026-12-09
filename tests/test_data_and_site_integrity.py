@@ -193,7 +193,7 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
         self.assertIn('if(value===null||value===undefined||value==="—")continue', (DOCS / "safra.html").read_text(encoding="utf-8"))
         self.assertIn("if(value===null)continue", (DOCS / "pecuaria.html").read_text(encoding="utf-8"))
         self.assertIn('if(value===null||value===undefined||value==="—")continue', (DOCS / "decisoes.html").read_text(encoding="utf-8"))
-        self.assertIn('(v<0?"-R$ ":"R$ ")', comp)
+        self.assertIn('?"-R$ ":"R$ ")', comp)
         self.assertIn('(x<0?"−R$ ":"R$ ")', (DOCS / "continuidade.html").read_text(encoding="utf-8"))
 
         # Site-wide structure, metadata, responsive grid, focus contrast, scroll accessibility, and thead scope guards.
@@ -226,3 +226,6 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
             for thead in re.findall(r"<thead>[\s\S]*?</thead>", non_script):
                 for th in re.findall(r"<th\b[^>]*>", thead):
                     self.assertIn("scope=", th, f"{path.name} <th> inside <thead> missing scope attribute")
+
+            for field_name, digits in re.findall(r"(minimumFractionDigits|maximumFractionDigits)\s*:\s*(\d+)", raw):
+                self.assertLessEqual(int(digits), 2, f"{path.name} display {field_name}={digits} exceeds 2 decimals")

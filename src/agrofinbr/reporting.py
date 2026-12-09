@@ -25,8 +25,8 @@ def _number(value):
     v = value if isinstance(value, Decimal) else Decimal(str(value))
     if v == 0:
         v = Decimal(0)
-    out = format(v, ".4f").replace(".", ",")
-    return "0,0000" if out == "-0,0000" else out
+    out = format(v, ",.2f").translate(str.maketrans(",.", ".,"))
+    return "0,00" if out == "-0,00" else out
 
 
 def _percent(value):
@@ -61,7 +61,7 @@ def project_report_html(report: ProjectReport, *, portfolio=None, succession=Non
              '<meta name="viewport" content="width=device-width,initial-scale=1">',
              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">',
              '<title>AgroFinBR | Relatório agrofinanceiro</title>',
-             '<style>body{font:15px/1.5 system-ui,sans-serif;color:#172d27;margin:24px auto;padding:0 16px;max-width:1050px}h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}table{width:100%;border-collapse:collapse;margin:12px 0 20px}th,td{padding:8px;border:1px solid #c6d3cb;text-align:left;overflow-wrap:anywhere}th{background:#e9f0eb}p{max-width:80ch}.table-wrap{overflow-x:auto}@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.table-wrap{overflow:visible}}</style></head><body>',
+             '<style>body{font:15px/1.5 system-ui,sans-serif;color:#172d27;margin:24px auto;padding:0 16px;max-width:1050px}h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}th,td{padding:8px;border:1px solid #c6d3cb;text-align:left;overflow-wrap:anywhere}th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:80ch}.table-wrap{overflow-x:auto}@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.table-wrap{overflow:visible}}</style></head><body>',
              '<header><h1>Relatório agrofinanceiro</h1><p>AgroFinBR · relatório local de cenários · formato 1</p></header>',
              '<p>Valores nominais declarados pelo usuário. Modelo experimental, não auditado por profissional externo; não é parecer bancário, contábil ou jurídico. Os módulos opcionais não alteram o orçamento de caixa.</p>']
     for period in report.periods:
@@ -203,7 +203,7 @@ def integrated_crop_plan_html(plan: IntegratedCropCreditPlan) -> str:
         'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}'
         'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
         'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
-        'th{background:#e9f0eb}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
         '.scroll{overflow-x:auto}'
         '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
         '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
@@ -369,7 +369,7 @@ def cost_comparison_html(
         'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:32px}'
         'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
         'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
-        'th{background:#e9f0eb}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
         '.scroll{overflow-x:auto}'
         '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
         '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
