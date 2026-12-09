@@ -242,8 +242,11 @@ se o arquivo IPCA for rejeitado, o índice válido anterior e sua origem
 continuam visíveis. O carregamento público sob demanda conserva o controle
 de geração existente. A correção real conserva a data de avaliação da
 série nominal. As calculadoras Safra, Pecuária e Hedge revalidam o
-fragmento da URL ao mudar a navegação e antes de aplicar o preço. Uma
-referência diferente ou incompatível exige nova confirmação; nenhum
+fragmento da URL ao mudar a navegação e antes de aplicar o preço. A
+navegação invalida imediatamente a confirmação anterior e só reapresenta
+a nova referência em uma tarefa posterior do navegador, inclusive se
+popstate for síncrono. Uma referência diferente ou incompatível exige
+nova confirmação; nenhum
 outro campo é preenchido por esse mecanismo.
 
 Referências técnicas: [OWASP — Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),

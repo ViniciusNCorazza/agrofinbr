@@ -820,15 +820,16 @@ async function main() {
       await navigate(pathToFileURL(path.join(__dirname,"../docs/"+file+".html")).href);
       if(file==="safra")await evalJS("document.getElementById('unit').value='sc';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));true");
       if(file==="hedge")await evalJS("document.getElementById('contract').value='BGI';document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference').hidden"),file+" cleared reference");
       const before=await evalJS("document.getElementById("+JSON.stringify(field)+").value");
-      assert.equal(await evalJS("document.getElementById('market-reference').hidden"),true);
       await evalJS("location.hash="+JSON.stringify(fragment(...first))+";true");
       await waitFor(()=>evalJS("!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" first reference");
       assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
-      // Change the fragment and click in the same task, before hashchange dispatch.
+      // Change the fragment and click in the same task, including browsers
+      // that dispatch popstate synchronously during the assignment.
       await evalJS("location.hash="+JSON.stringify(fragment(...next))+";document.getElementById('market-reference-apply').click();true");
       assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
-      await waitFor(()=>evalJS("!document.getElementById('market-reference-apply').disabled"),file+" updated reference");
+      await waitFor(()=>evalJS("!document.getElementById('market-reference-apply').disabled&&document.getElementById('market-reference-info').textContent.includes("+JSON.stringify(next[7]+" "+next[2])+")"),file+" updated reference");
       await evalJS("document.getElementById('market-reference-apply').click();true");
       assert.equal(Number(await evalJS("document.getElementById("+JSON.stringify(field)+").value")),expected,file+" confirmed updated price");
       await evalJS("location.hash='#ref=invalid';true");
