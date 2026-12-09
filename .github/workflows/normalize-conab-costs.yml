@@ -5,6 +5,8 @@ on:
       - 'scripts/normalize_conab_costs.py'
       - 'scripts/inspect_conab_costs.py'
       - 'tests/test_conab_cost_normalization.py'
+      - 'tests/test_browser_economics.cjs'
+      - 'docs/custos.html'
       - '.github/workflows/normalize-conab-costs.yml'
   workflow_dispatch:
 permissions:
@@ -27,4 +29,12 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install xlrd==2.0.2 openpyxl==3.1.5
       - run: python -m unittest discover -s tests -p test_conab_cost_normalization.py -v
-      - run: python scripts/normalize_conab_costs.py ${{ matrix.source }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate real local report through the browser model
+        run: |
+          directory=$(mktemp -d)
+          trap 'rm -rf "$directory"' EXIT
+          python scripts/normalize_conab_costs.py ${{ matrix.source }} --output "$directory/report.json" --confirm-local-use
+          node tests/test_browser_economics.cjs "$directory/report.json"
