@@ -610,7 +610,7 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),30);
     assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
     // A failed import must leave the original index and its status intact.
-    await evalJS("(()=>{const input=document.getElementById('ipca-file'),dt=new DataTransfer();dt.items.add(new File(['invalid'],'invalid.json'));input.files=dt.files;input.dispatchEvent(new Event('change'));return document.getElementById('reset').disabled&&document.getElementById('market-file').disabled;})()");
+    assert.equal(await evalJS("(()=>{const input=document.getElementById('ipca-file'),dt=new DataTransfer();dt.items.add(new File(['invalid'],'invalid.json'));input.files=dt.files;input.dispatchEvent(new Event('change'));return document.getElementById('reset').disabled&&document.getElementById('market-file').disabled;})()"),true);
     await waitFor(()=>evalJS("document.getElementById('status').textContent.includes('IPCA não alterado')"),"invalid IPCA preserves existing index");
     assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
     assert.equal(await evalJS("document.getElementById('reset').disabled"),false);
@@ -666,6 +666,18 @@ async function main() {
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    // Same-document reference navigation: never reuse an earlier quote.
+    const newRef="#ref="+encodeURIComponent(JSON.stringify(["milho","MG","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","120"]));
+    await evalJS("location.hash="+JSON.stringify(newRef)+";true");
+    await waitFor(()=>evalJS("document.getElementById('market-reference-info').textContent.includes('120 BRL/sc60kg')"),"new reference hash");
+    assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    await evalJS("document.getElementById('market-reference-apply').click();true");
+    assert.equal(Number(await evalJS("document.getElementById('price').value")),2);
+    await evalJS("location.hash='#ref=invalid';true");
+    await waitFor(()=>evalJS("document.getElementById('market-reference-apply').disabled"),"invalid replacement reference disabled");
+    assert.equal(Number(await evalJS("document.getElementById('price').value")),2);
+    await evalJS("location.hash='';true");
+    await waitFor(()=>evalJS("document.getElementById('market-reference').hidden"),"reference removed");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
