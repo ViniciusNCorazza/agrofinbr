@@ -85,7 +85,10 @@ assert.ok(html.includes("connect-src 'self'"));
 const archiveKeys=new Set(),archiveSummaries=[];
 let archiveCount=0;
 for(const entry of ARCHIVE_FILES){
- const parsed=validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08");
+ const raw=fs.readFileSync(path.join(__dirname,"../docs",entry.file));
+ assert.match(entry.data_sha256,/^[a-f0-9]{64}$/);
+ assert.equal(crypto.createHash("sha256").update(raw).digest("hex"),entry.data_sha256,entry.file+" normalized content integrity");
+ const parsed=validateArchive(raw.toString("utf8"),entry,"2026-12-08");
  for(const s of parsed){assert.ok(!archiveKeys.has(s.key));archiveKeys.add(s.key);archiveCount+=s.observations;}
  archiveSummaries.push([entry.file,parsed.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]);
 }

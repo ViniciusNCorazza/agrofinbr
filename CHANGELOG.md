@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Audit archive integrity: pin SHA-256 of the 31 normalized CEPEA JSON files in the reviewed index, validate all response bytes before parsing, bound streamed responses and requests, and test rejection of an altered interior observation and an oversized response. Original published observations remain unchanged.
+
 - Integrate historical price profiles, exact-period return correlations, regional Conab cost reference exploration and local selected-reference transfer to Safra and Liquidez (PRs #7 and #8). Preserve original data and explicit confirmation; no public redistribution of cost workbooks.
 - Standardize adaptive chart scales across market, hedge and cost pages (PR #9), with unique pt-BR tick labels and at most two decimal places, keeping original observations and computations. Validated 10,011 ranges and 417 series; 18 pages at five viewport widths.
 - Require B3 source and futures settlement kind together in Python and browser imports. Serialize local price/IPCA imports and preserve the prior IPCA on rejected input. Revalidate current reference fragments and the reviewed target before applying prices across calculators. Preserve the nominal as-of date in real-price summaries. Regression checks cover synthetic inputs only; combined CI required before integration.

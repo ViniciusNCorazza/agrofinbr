@@ -881,13 +881,35 @@ async function main() {
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
     const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
+    let archiveFault="tamper";
+    const faultPath="/"+archiveIndex.files[0].file;
     const server=require("node:http").createServer(async(req,res)=>{
       if(req.method!=="GET"||!allowed.has(req.url)){res.writeHead(404);res.end();return;}
-      try{const body=await fs.readFile(path.join(__dirname,"../docs",req.url.slice(1)));res.writeHead(200,{"Content-Type":req.url.endsWith(".json")?"application/json":"text/html; charset=utf-8","Connection":"close"});res.end(body);}catch(e){res.writeHead(500);res.end();}
+      try{
+        let body=await fs.readFile(path.join(__dirname,"../docs",req.url.slice(1)));
+        if(req.url===faultPath&&archiveFault==="tamper"){
+          const bundle=JSON.parse(body.toString("utf8")),point=bundle[1][0][6][1];
+          point[1]=point[1]==="0.01"?"0.02":"0.01"; // preserve count, dates and latest
+          body=Buffer.from(JSON.stringify(bundle)+"\n");
+        }else if(req.url===faultPath&&archiveFault==="oversize"){
+          res.writeHead(200,{"Content-Type":"application/json","Cache-Control":"no-store","Connection":"close"});
+          res.write(Buffer.alloc(2097152,32));res.end(" ");return;
+        }
+        res.writeHead(200,{"Content-Type":req.url.endsWith(".json")?"application/json":"text/html; charset=utf-8","Cache-Control":"no-store","Connection":"close"});res.end(body);
+      }catch(e){if(!res.headersSent)res.writeHead(500);res.end();}
     });
     await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
     try{
       const base="http://127.0.0.1:"+server.address().port+"/mercado.html";
+      await navigate(base+"#boi");
+      for(const fault of ["tamper","oversize"]){
+        await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('conferir a integridade')"),"reject "+fault+" archive");
+        assert.equal(await evalJS("Array.from(document.getElementById('series').options).some(o=>JSON.parse(o.value)[5]==='cepea')"),false,"failed archive must not partially publish");
+        archiveFault=fault==="tamper"?"oversize":null;
+        await evalJS("document.getElementById('reset').click();true");
+      }
+      await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"verified archive recovery");
+      console.log("Chromium archive integrity: modified interior observation and oversized streamed response rejected; verified data recovered.");
       for(const [product,n,quote] of [["boi",7309,"397,45"],["milho",5567,"66,36"],["bezerro",6676,"3.690,13"]]){
         await navigate(base+"#"+product);
         await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado') && document.getElementById('product').value==="+JSON.stringify(product)),"full archive "+product);

@@ -256,3 +256,10 @@ Os dados e os limites existentes permanecem inalterados. Casos sintéticos
 são usados exclusivamente nos testes. Próximas etapas: exportação nominal
 completa por série, calendário exato de vencimentos somente com fonte
 verificada, novas fontes licenciadas e cobertura de produtos sem preços.
+
+
+### Integridade do acervo normalizado
+
+Cada entrada do índice de 31 arquivos JSON possui `data_sha256` (SHA-256 dos bytes normalizados distribuídos pelo site). O campo anterior `sha256` continua identificando o arquivo bruto da fonte. A página verifica o conteúdo integral com Web Crypto antes de interpretar os registros; a validação estrutural de identidade, contagem, datas e último preço permanece. A leitura em fluxo limita os bytes efetivamente recebidos a 2 MiB por arquivo, inclusive se o servidor omitir o tamanho. Cada requisição tem limite de 30 segundos; um erro em qualquer partição do produto impede incorporar o conjunto incompleto. A atualização do índice e do hash da política CSP deve acompanhar revisões de dados autorizadas. Os 31 arquivos originais distribuídos permanecem byte a byte inalterados.
+
+O hash prova correspondência com o acervo versionado, não autenticidade da fonte original, atualização de preços ou proteção contra comprometimento simultâneo da página e dos arquivos. HTTPS ou contexto local seguro e Web Crypto são necessários para o carregamento automático; a importação manual continua declarada pelo usuário. Referência: [MDN — SubtleCrypto.digest](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest).

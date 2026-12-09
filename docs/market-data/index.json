@@ -41,7 +41,8 @@
           "last": "2026-12-08",
           "latest": "69.48"
         }
-      ]
+      ],
+      "data_sha256": "a9485729b190eea76dc7327e4c28055621c0076194ab9af621be7871ff022924"
     },
     {
       "file": "market-data/cepea-boi-gordo-2.json",
@@ -81,7 +82,8 @@
           "last": "2026-12-08",
           "latest": "69.48"
         }
-      ]
+      ],
+      "data_sha256": "318f29b146112a47fb9c4492e5ca40b95544cd68ce8a90246a147455296844ef"
     },
     {
       "file": "market-data/cepea-acucar-53.json",
@@ -121,7 +123,8 @@
           "last": "2026-12-08",
           "latest": "23.49"
         }
-      ]
+      ],
+      "data_sha256": "4ea147db7edd67bad3187987dbe097b88204534784f21002d41ca184d1be2135"
     },
     {
       "file": "market-data/cepea-acucar-308.json",
@@ -161,7 +164,8 @@
           "last": "2026-12-08",
           "latest": "23.77"
         }
-      ]
+      ],
+      "data_sha256": "90c142f5e6ec5394f1f2a9ce671255e1e7067800e9f54f60c1075e2349daa27f"
     },
     {
       "file": "market-data/cepea-algodao-54.json",
@@ -201,7 +205,8 @@
           "last": "2026-12-08",
           "latest": "79.28"
         }
-      ]
+      ],
+      "data_sha256": "c32c4c8f621fd2ccf3b1ca9bc063ecde007f771074d915a25a12c1565653ed87"
     },
     {
       "file": "market-data/cepea-arroz-91.json",
@@ -241,7 +246,8 @@
           "last": "2026-12-08",
           "latest": "14.16"
         }
-      ]
+      ],
+      "data_sha256": "68e01f53a3713230c84cb43c8ec42b02eadc2143f217c2630a1a1c4cb0dbdcdd"
     },
     {
       "file": "market-data/cepea-arroz-126.json",
@@ -281,7 +287,8 @@
           "last": "2026-12-08",
           "latest": "14.31"
         }
-      ]
+      ],
+      "data_sha256": "192fa9e055dde3e819f1bdc046f82c3509485b5e8bc036ac112b45cc45027bf1"
     },
     {
       "file": "market-data/cepea-bezerro-8.json",
@@ -321,7 +328,8 @@
           "last": "2026-12-08",
           "latest": "645.07"
         }
-      ]
+      ],
+      "data_sha256": "331af0b43781af04d55ea0461b79195641fe91fc78ec9e42dc3d89bcac7931fc"
     },
     {
       "file": "market-data/cepea-milho-77.json",
@@ -361,7 +369,8 @@
           "last": "2026-12-08",
           "latest": "11.6"
         }
-      ]
+      ],
+      "data_sha256": "339aadbab8e1fa4768ac3fd334177078a43e6ed368cd5fab8867e781b55cbd56"
     },
     {
       "file": "market-data/cepea-leite-leitep.json",
@@ -555,7 +564,8 @@
           "last": "2019-11-30",
           "latest": "1.42"
         }
-      ]
+      ],
+      "data_sha256": "ebe179b162918413738a971e5807d2ee9e51dceab2472be9121fcd378194fb9d"
     },
     {
       "file": "market-data/cepea-soja-12.json",
@@ -595,7 +605,8 @@
           "last": "2026-12-08",
           "latest": "27.99"
         }
-      ]
+      ],
+      "data_sha256": "695df43b42fab0b3a59c412f458894f6b552d43e203a31003014e5c907cab66a"
     },
     {
       "file": "market-data/cepea-soja-92.json",
@@ -635,7 +646,8 @@
           "last": "2026-12-08",
           "latest": "29.18"
         }
-      ]
+      ],
+      "data_sha256": "8ac1b2168f896cc7eb5ca9d0bebd77bae0baa232cb95c9737ce9477d8043be6c"
     },
     {
       "file": "market-data/cepea-trigo-178.json",
@@ -675,7 +687,8 @@
           "last": "2026-12-08",
           "latest": "276.54"
         }
-      ]
+      ],
+      "data_sha256": "471ba27b07241c6f3bcfe697fe43be5a8ca0b911aaf7ebe5134e126df309220e"
     },
     {
       "file": "market-data/cepea-trigo-179.json",
@@ -715,7 +728,8 @@
           "last": "2026-12-08",
           "latest": "256.82"
         }
-      ]
+      ],
+      "data_sha256": "e124654de69c52fc65afbfd0393268696589af733cf7fa1adbb4ac7e8ae8e9ce"
     },
     {
       "file": "market-data/cepea-etanol-85.json",
@@ -755,7 +769,8 @@
           "last": "2026-12-04",
           "latest": "0.5078"
         }
-      ]
+      ],
+      "data_sha256": "2fd605e78b27d2b89786979a34fcb04fb2f1f0133213be19f2591d2544a68835"
     },
     {
       "file": "market-data/cepea-etanol-103.json",
@@ -795,7 +810,8 @@
           "last": "2026-12-04",
           "latest": "0.5286"
         }
-      ]
+      ],
+      "data_sha256": "5ffb7bcae2b140e9d4046e73e6434be2c85bd94f6cfb4c6cebd6bc0417136e63"
     },
     {
       "file": "market-data/cepea-etanol-104.json",
@@ -835,7 +851,8 @@
           "last": "2026-12-04",
           "latest": "0.6252"
         }
-      ]
+      ],
+      "data_sha256": "ce5ad78d3eac2d80a1406908ed18c682c3d49defb55df0623b8ac6025c642fff"
     },
     {
       "file": "market-data/cepea-frango-130.json",
@@ -875,7 +892,8 @@
           "last": "2026-12-08",
           "latest": "1.45"
         }
-      ]
+      ],
+      "data_sha256": "96630bb61426ade030f448faddf47a87b1713b17c0a728c2df9357022e1a95db"
     },
     {
       "file": "market-data/cepea-frango-181.json",
@@ -915,7 +933,8 @@
           "last": "2026-12-08",
           "latest": "1.44"
         }
-      ]
+      ],
+      "data_sha256": "3443ad36f163fb64dc303994c9b34ddc6c471bd095649794fda867d7973941f1"
     },
     {
       "file": "market-data/cepea-suino-124.json",
@@ -941,7 +960,8 @@
           "last": "2026-12-08",
           "latest": "7.86"
         }
-      ]
+      ],
+      "data_sha256": "76e83256ed5b481b7385a365f3e0ee076f0174578fecf74b424b58e12d714466"
     },
     {
       "file": "market-data/cepea-suino-129.json",
@@ -1023,7 +1043,8 @@
           "last": "2026-12-08",
           "latest": "5.21"
         }
-      ]
+      ],
+      "data_sha256": "78d4872c9588ad85f9aa02f0bf3087e225d2f34fc7fb7bea4854e12f42289386"
     },
     {
       "file": "market-data/cepea-suino-182.json",
@@ -1105,7 +1126,8 @@
           "last": "2026-11-30",
           "latest": "5.99"
         }
-      ]
+      ],
+      "data_sha256": "42d5ccb2e1636c13f39de00c5962671324cd6a8c7eeafa402bd560df02818129"
     },
     {
       "file": "market-data/cepea-ovos-159.json",
@@ -1257,7 +1279,8 @@
           "last": "2026-12-08",
           "latest": "164.73"
         }
-      ]
+      ],
+      "data_sha256": "e6cf0e0decf0e7173b61c48c67b32466589bf26c07f42e5b5504e5bfbcb0725b"
     },
     {
       "file": "market-data/cepea-tilapia-349.json",
@@ -1339,7 +1362,8 @@
           "last": "2026-12-04",
           "latest": "9.23"
         }
-      ]
+      ],
+      "data_sha256": "d299ee520d0ac8e7a258e931c18ea15ae063449a59f6ac5bb020f3a7d0cac338"
     },
     {
       "file": "market-data/cepea-mandioca-71.json",
@@ -1603,7 +1627,8 @@
           "last": "2026-11-27",
           "latest": "3420.47"
         }
-      ]
+      ],
+      "data_sha256": "f2c464a65ac197c00922244faa13f45db1092072cb9019d415ba65b5bf07ae74"
     },
     {
       "file": "market-data/cepea-mandioca-72.json",
@@ -1839,7 +1864,8 @@
           "last": "2026-11-27",
           "latest": "536.51"
         }
-      ]
+      ],
+      "data_sha256": "14d6b8d526aa09af2d0338d3ac5916f72adf5256e0846db5217f1016d397f984"
     },
     {
       "file": "market-data/cepea-mandioca-87.json",
@@ -2019,7 +2045,8 @@
           "last": "2026-11-27",
           "latest": "109.93"
         }
-      ]
+      ],
+      "data_sha256": "50c95ddbc292170dcabac4a67ef7bfdd6fa618f8be7ab88cf946dc6c7e7c2418"
     },
     {
       "file": "market-data/cepea-mandioca-90.json",
@@ -2227,7 +2254,8 @@
           "last": "2026-11-27",
           "latest": "138.15"
         }
-      ]
+      ],
+      "data_sha256": "00f05e2eabc7d5ba818535c4da0131e7fc282d741e41965ae7b505e7a181a9a5"
     },
     {
       "file": "market-data/cepea-feijao-378.json",
@@ -2407,7 +2435,8 @@
           "last": "2026-12-08",
           "latest": "315"
         }
-      ]
+      ],
+      "data_sha256": "503be7d24c04330ec2d18499dcc7cd092ab997efd3d59ac54417a60dfdb2e6ca"
     },
     {
       "file": "market-data/cepea-feijao-380.json",
@@ -2741,7 +2770,8 @@
           "last": "2026-12-02",
           "latest": "362.21"
         }
-      ]
+      ],
+      "data_sha256": "28dbec455ba05431aa0cb9ec79d4c05ea92403ae56daeef1bc465fcca98b040c"
     },
     {
       "file": "market-data/cepea-feijao-381.json",
@@ -3047,7 +3077,8 @@
           "last": "2026-12-08",
           "latest": "323.18"
         }
-      ]
+      ],
+      "data_sha256": "13cf039f077190437bb5af78f7e42e1e3eb9290e28f7ea36550e0f3e25ffd97a"
     }
   ],
   "review": [
