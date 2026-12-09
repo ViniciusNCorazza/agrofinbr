@@ -81,6 +81,51 @@ class CostNormalizationTests(unittest.TestCase):
         rows[9][3]=100
         self.assertEqual(run(rows)["reason"],"ambiguous_cost_value")
 
+    def test_intermediate_productivity_basis_and_exact_reconciliation(self):
+        rows=[
+            ["","","","Custo de Produção - Resumo"],
+            ["","","","AGRICULTURA EMPRESARIAL - SOJA - PLANTIO DIRETO"],
+            ["","","","SAFRA DE VERÃO - 2011/12 - Barreiras - BA"],
+            ["","Ciclo de Cultura: ANUAL","","","","","Tipo do Relatório: Estimado"],
+            ["","Mês/Ano: 5/2011"],
+            ["","Produtividade","","3000,00 KG","","","","","","","Ex-Ant"],
+            ["","DISCRIMINAÇÃO","","","CUSTO POR HA","","","CUSTO / 60KG","PARTICIPAÇÃO CV (%)","","","PARTICIPAÇÃO CT (%)"],
+            ["","CUSTO VARIÁVEL (A+B+C=D)","","","","",1000,20,100],
+            ["","CUSTO OPERACIONAL (D+G=H)","","","","",1500,30,100],
+            ["","CUSTO TOTAL (H+I=J)","","","","",2000,40,100],
+        ]
+        rows=[r+[""]*(13-len(r)) for r in rows]
+        result=run(rows,"soja")
+        self.assertEqual(result["status"],"accepted_local")
+        self.assertEqual(result["productivity_unit_as_written"],"kg")
+        self.assertEqual(result["productivity_basis"],"per_hectare_verified_by_cost_reconciliation")
+        self.assertEqual(result["calculation_basis"],["Ex-Ant"])
+        self.assertEqual(result["costs"]["total"]["cells"],{"brl_ha":"G10","brl_sc60kg":"H10"})
+        rows[9][7]=41
+        self.assertEqual(run(rows,"soja")["reason"],"inconsistent_unit_total")
+        rows[5][10]=""
+        self.assertEqual(run(rows,"soja")["reason"],"ambiguous_productivity")
+
+    def test_legacy_explicit_range_mean_and_location_formats(self):
+        for loc in ("BARREIRAS (BA)","BARREIRAS/BA","BARREIRAS BA","BARREIRAS – BA"):
+            rows=legacy()
+            rows[4][0]="LOCAL: "+loc
+            rows[5]=["FAIXA DE PRODUTIVIDADE: 2.700 a 3.300kg/ha","Média:",3000,"kg/ha"]
+            with self.subTest(location=loc):
+                result=run(rows,"soja")
+                self.assertEqual(result["status"],"accepted_local")
+                self.assertEqual(result["municipality"],"BARREIRAS")
+                self.assertEqual(result["uf"],"BA")
+                self.assertEqual(result["productivity_kg_ha"],"3000")
+
+    def test_legacy_embedded_stage_is_preserved(self):
+        rows=legacy()
+        rows[2][0]="CAFÉ ARÁBICA - CULTIVO SEMI ADENSADO - ETAPA: PRODUÇÃO"
+        result=run(rows,"arabica")
+        self.assertEqual(result["status"],"accepted_local")
+        self.assertEqual(result["cultivation_stage"],"PRODUÇÃO")
+        self.assertEqual(result["metadata_cells"]["cultivation_stage"],["A3"])
+
     def test_numeric_cost_and_consistency_rules(self):
         for value,reason in [("2023 a 2026","non_numeric_cost"),("5000","non_numeric_cost"),
                              (None,"ambiguous_cost_value"),(-1,"invalid_cost"),(4990,"inconsistent_unit_total")]:
