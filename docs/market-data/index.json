@@ -916,6 +916,430 @@
           "latest": "1.44"
         }
       ]
+    },
+    {
+      "file": "market-data/cepea-suino-124.json",
+      "source": "https://cepea.org.br/br/indicador/series/suino.aspx?id=124",
+      "sha256": "db90920c4c11898b56bc594dc9376be215ceff78d4b2078bae4faab91d319a47",
+      "title": "PREÇOS DA CARCAÇA SUÍNA ESPECIAL (R$/kg)",
+      "product": "suino_carcaca",
+      "sourceRows": 3467,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "suino_carcaca",
+            "Grande SP",
+            "BRL/kg",
+            "wholesale",
+            "daily",
+            "cepea"
+          ],
+          "count": 3467,
+          "first": "2013-01-03",
+          "last": "2026-12-08",
+          "latest": "7.86"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-suino-129.json",
+      "source": "https://cepea.org.br/br/indicador/series/suino.aspx?id=129",
+      "sha256": "0dbf5c65a31b2f86656dbbe7e86ee08f032119f27adffe8dd78f646775108980",
+      "title": "INDICADOR DO SUÍNO VIVO CEPEA/ESALQ (R$/kg)",
+      "product": "suino",
+      "sourceRows": 3978,
+      "missing": 1,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "suino",
+            "MG",
+            "BRL/kg",
+            "producer",
+            "daily",
+            "cepea"
+          ],
+          "count": 3978,
+          "first": "2010-07-01",
+          "last": "2026-12-08",
+          "latest": "5.04"
+        },
+        {
+          "key": [
+            "suino",
+            "PR",
+            "BRL/kg",
+            "producer",
+            "daily",
+            "cepea"
+          ],
+          "count": 3978,
+          "first": "2010-07-01",
+          "last": "2026-12-08",
+          "latest": "4.28"
+        },
+        {
+          "key": [
+            "suino",
+            "RS",
+            "BRL/kg",
+            "producer",
+            "daily",
+            "cepea"
+          ],
+          "count": 3978,
+          "first": "2010-07-01",
+          "last": "2026-12-08",
+          "latest": "4.44"
+        },
+        {
+          "key": [
+            "suino",
+            "SC",
+            "BRL/kg",
+            "producer",
+            "daily",
+            "cepea"
+          ],
+          "count": 3978,
+          "first": "2010-07-01",
+          "last": "2026-12-08",
+          "latest": "4.41"
+        },
+        {
+          "key": [
+            "suino",
+            "SP",
+            "BRL/kg",
+            "producer",
+            "daily",
+            "cepea"
+          ],
+          "count": 3977,
+          "first": "2010-07-01",
+          "last": "2026-12-08",
+          "latest": "5.21"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-suino-182.json",
+      "source": "https://cepea.org.br/br/indicador/series/suino.aspx?id=182",
+      "sha256": "97c4987594273e0ae6a2e4a9df6dc8a3f9420ea4db58a5452f794bb905c74484",
+      "title": "Indicador do Suíno Vivo CEPEA/ESALQ - MENSAL (R$/KG)",
+      "product": "suino",
+      "sourceRows": 195,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "suino",
+            "MG",
+            "BRL/kg",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 195,
+          "first": "2010-07-31",
+          "last": "2026-11-30",
+          "latest": "5.89"
+        },
+        {
+          "key": [
+            "suino",
+            "PR",
+            "BRL/kg",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 195,
+          "first": "2010-07-31",
+          "last": "2026-11-30",
+          "latest": "4.92"
+        },
+        {
+          "key": [
+            "suino",
+            "RS",
+            "BRL/kg",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 195,
+          "first": "2010-07-31",
+          "last": "2026-11-30",
+          "latest": "5.13"
+        },
+        {
+          "key": [
+            "suino",
+            "SC",
+            "BRL/kg",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 195,
+          "first": "2010-07-31",
+          "last": "2026-11-30",
+          "latest": "5.1"
+        },
+        {
+          "key": [
+            "suino",
+            "SP",
+            "BRL/kg",
+            "producer",
+            "monthly",
+            "cepea"
+          ],
+          "count": 195,
+          "first": "2010-07-31",
+          "last": "2026-11-30",
+          "latest": "5.99"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-ovos-159.json",
+      "source": "https://cepea.org.br/br/indicador/series/ovos.aspx?id=159",
+      "sha256": "56c7d8196d81860249c7acd9b19dbdbe8873faa03d4c04f953c474c9e4755570",
+      "title": "PREÇOS MÉDIOS DE OVOS CEPEA",
+      "product": "ovos",
+      "sourceRows": 4580,
+      "missing": 0,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "ovos",
+            "Bastos (SP) - FOB Branco",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "133.58"
+        },
+        {
+          "key": [
+            "ovos",
+            "Bastos (SP) - FOB Vermelho",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "149.26"
+        },
+        {
+          "key": [
+            "ovos",
+            "S. M. de Jetibá (ES) - FOB Branco",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "141.46"
+        },
+        {
+          "key": [
+            "ovos",
+            "S. M. de Jetibá (ES) - FOB Vermelho",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "165.87"
+        },
+        {
+          "key": [
+            "ovos",
+            "Grande BH - (MG) - CIF Branco",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "156.88"
+        },
+        {
+          "key": [
+            "ovos",
+            "Grande BH - (MG) - CIF Vermelho",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "177.22"
+        },
+        {
+          "key": [
+            "ovos",
+            "Grande SP (SP) - CIF Branco",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "143.27"
+        },
+        {
+          "key": [
+            "ovos",
+            "Grande SP (SP) - CIF Vermelho",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "159.71"
+        },
+        {
+          "key": [
+            "ovos",
+            "Recife (PE) - CIF Branco",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "153.24"
+        },
+        {
+          "key": [
+            "ovos",
+            "Recife (PE) - CIF Vermelho",
+            "BRL/30dz",
+            "physical_indicator",
+            "daily",
+            "cepea"
+          ],
+          "count": 916,
+          "first": "2023-04-03",
+          "last": "2026-12-08",
+          "latest": "164.73"
+        }
+      ]
+    },
+    {
+      "file": "market-data/cepea-tilapia-349.json",
+      "source": "https://cepea.org.br/br/indicador/series/tilapia.aspx?id=349",
+      "sha256": "f3b73b2fa81c12755e51a0ad691285f9aec7f51d5da75646a5da48675e05e63c",
+      "title": "Preços da tilápia",
+      "product": "tilapia",
+      "sourceRows": 279,
+      "missing": 209,
+      "duplicates": 0,
+      "series": [
+        {
+          "key": [
+            "tilapia",
+            "Grandes Lagos",
+            "BRL/kg",
+            "producer",
+            "weekly",
+            "cepea"
+          ],
+          "count": 279,
+          "first": "2021-08-06",
+          "last": "2026-12-04",
+          "latest": "9.3"
+        },
+        {
+          "key": [
+            "tilapia",
+            "Norte do Paraná",
+            "BRL/kg",
+            "producer",
+            "weekly",
+            "cepea"
+          ],
+          "count": 279,
+          "first": "2021-08-06",
+          "last": "2026-12-04",
+          "latest": "10.01"
+        },
+        {
+          "key": [
+            "tilapia",
+            "Oeste do Paraná",
+            "BRL/kg",
+            "producer",
+            "weekly",
+            "cepea"
+          ],
+          "count": 279,
+          "first": "2021-08-06",
+          "last": "2026-12-04",
+          "latest": "8.58"
+        },
+        {
+          "key": [
+            "tilapia",
+            "Morada Nova de Minas",
+            "BRL/kg",
+            "producer",
+            "weekly",
+            "cepea"
+          ],
+          "count": 201,
+          "first": "2023-02-03",
+          "last": "2026-12-04",
+          "latest": "9.2"
+        },
+        {
+          "key": [
+            "tilapia",
+            "Triâng.Mineiro/Alto Paranaíba",
+            "BRL/kg",
+            "producer",
+            "weekly",
+            "cepea"
+          ],
+          "count": 148,
+          "first": "2024-02-09",
+          "last": "2026-12-04",
+          "latest": "9.23"
+        }
+      ]
     }
   ],
   "review": [
