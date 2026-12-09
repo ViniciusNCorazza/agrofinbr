@@ -41,11 +41,11 @@ def read(url):
     for sh in book.sheets():
         if not sh.nrows:continue
         print("XLS_LAYOUT="+json.dumps([url,sh.name,sh.nrows,sh.ncols,
-                  [sh.row_values(i)[:20] for i in range(min(9,sh.nrows))],
-                  [sh.row_values(i)[:20] for i in range(max(9,sh.nrows-3),sh.nrows)]],ensure_ascii=True),flush=True)
-        if sh.ncols<=12 and sh.nrows<=40000:
-            for start in range(0,sh.nrows,200):
-                print("XLS_ROWS="+json.dumps([url,sh.name,start,[sh.row_values(i) for i in range(start,min(sh.nrows,start+200))]],ensure_ascii=True,separators=(",",":")),flush=True)
+                  [sh.row_values(i) for i in range(min(9,sh.nrows))],
+                  [sh.row_values(i) for i in range(max(9,sh.nrows-3),sh.nrows)]],ensure_ascii=True),flush=True)
+        if sh.ncols<=40 and sh.nrows<=40000:
+            for start in range(0,sh.nrows,80):
+                print("XLS_ROWS="+json.dumps([url,sh.name,start,[sh.row_values(i) for i in range(start,min(sh.nrows,start+80))]],ensure_ascii=True,separators=(",",":")),flush=True)
         else:
             print("LAYOUT_NEEDS_REVIEW",url,sh.name)
     book.release_resources()
