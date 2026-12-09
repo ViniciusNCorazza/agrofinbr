@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Harden core `Decimal` precision (`localcontext(prec=40)`) in `farm_budget`, `productivity`, `compound_return` (excess-return accumulation avoiding `(1 + g) - 1` cancellation and rejecting `str`/`bytes`), `feedlot_budget`, `dairy_budget`, and `stress_test`. Guard `parse_debt_schedule` against bare CR, NUL bytes, and lone UTF-16 surrogates, add visual bar/zero legend samples and common scale text (`-R$ ... a R$ ...`, zero state) to `scenario_html`, and add independent rational/algebraic oracle tests (`tests/test_math_oracles.py`).
+
 - Fix the pt-BR currency bound parser in `tests/test_browser_csv_integration.cjs` (`assertBarGeometry`, R08) to extract and compare signed BRL limits (`-R$ ...`) instead of plain numbers, keeping all page calculations and tolerance bounds intact. Fix Windows CRLF/UTF-8 output for CLI budget CSV commands (`src/agrofinbr/cli.py`) and add a subprocess CRLF/BOM regression test (`tests/test_budget_io.py`).
 
 - Consolidate the permanent continuity system already introduced in the stacked development PRs: link all seven documents from README, extend the checkout-only documentation guard, add a PR continuity checklist, and refresh the verified branch/CI state and next reproduction step. Record the latest Chromium bar-scale regression without claiming a fix or changing calculation/data/release behavior.

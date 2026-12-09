@@ -1,0 +1,263 @@
+"""Independent exact-rational oracles, ambient-precision guards and edge tests."""
+from decimal import Decimal as D, localcontext
+from fractions import Fraction
+from random import Random
+import unittest
+
+from agrofinbr import (
+    Activity,
+    CostLayers,
+    FeedIngredient,
+    InternalTransfer,
+    LandPayment,
+    Scenario,
+    SuccessionShare,
+    compare_land_payments,
+    compare_machinery,
+    compare_metric,
+    compound_return,
+    consolidate_farm,
+    crop_season,
+    dairy_budget,
+    economic_budget,
+    evaluate_investment,
+    farm_budget,
+    feed_budget,
+    feedlot_budget,
+    financing_schedule,
+    hedge_scenario,
+    parse_debt_schedule,
+    price_protection,
+    productivity,
+    scenario_html,
+    seasonal_credit,
+    stress_test,
+    succession_scenario,
+    yield_insurance,
+)
+
+
+def _frac_assert_close(testcase, actual, expected_fraction, rel_tol=D("1e-35")):
+    with localcontext() as ctx:
+        ctx.prec = 80
+        expected = D(expected_fraction.numerator) / D(expected_fraction.denominator)
+        if expected == 0:
+            testcase.assertEqual(actual, 0)
+        else:
+            testcase.assertLessEqual(abs((actual - expected) / expected), rel_tol)
+
+
+class MathOracleTests(unittest.TestCase):
+    def test_compound_return_exact_fraction_and_tiny_rates(self):
+        rng = Random(20261209)
+        cases = [
+            [],
+            ["1e-30", "1e-30"],
+            ["0.000001", "-0.000001", "0.000002"],
+            [D("0.45")] * 388,  # 388-month IPCA-scale horizon
+            ["25", "-100", "50"],
+        ]
+        for _ in range(150):
+            length = rng.randint(1, 24)
+            cases.append([D(rng.randrange(-5000, 10001)) / 100 for _ in range(length)])
+
+        for series in cases:
+            with self.subTest(n=len(series)):
+                factor = Fraction(1)
+                for item in series:
+                    factor *= 1 + Fraction(D(str(item))) / 100
+                expected = (factor - 1) * 100
+                with localcontext() as ctx:
+                    ctx.prec = 6
+                    actual = compound_return(series)
+                _frac_assert_close(self, actual, expected, rel_tol=D("1e-35"))
+
+        for bad in ("12", b"12"):
+            with self.assertRaises(ValueError):
+                compound_return(bad)
+
+    def test_ambient_low_precision_invariance_core_calculators(self):
+        with localcontext() as ctx:
+            ctx.prec = 6
+            fb = farm_budget(1234567, "123.45", "78.90", "98765.43")
+            prod = productivity(1234567, 13)
+            lot = feedlot_budget(
+                heads_placed=100, heads_sold=99, days=100, initial_weight_kg=360,
+                daily_gain_kg="1.5", carcass_yield_pct=55, purchase_price_per_head=3000,
+                feed_cost_per_head_day=12, other_cost_per_head_day=2, other_lot_cost=10000,
+                sale_price_per_arroba=280, sale_deduction_pct=1, animal_days=9950,
+            )
+            milk = dairy_budget(
+                days=30, average_lactating_cows=50, liters_produced=30000,
+                liters_sold=29000, milk_price_per_liter="2.50", feed_cost=30000,
+                other_cost=12000, fixed_cost=15000, other_revenue=2000,
+            )
+            stress = stress_test(1234567, "123.45", "78.90", "98765.43",
+                                 [Scenario("Choque", quantity_change_pct="-15", price_change_pct="7")])
+
+        _frac_assert_close(self, fb.margin_pct, Fraction(fb.operating_result) / Fraction(fb.revenue) * 100)
+        _frac_assert_close(self, fb.break_even_price, Fraction(fb.total_cost) / 1234567)
+        _frac_assert_close(self, prod, Fraction(1234567, 13))
+        _frac_assert_close(self, lot.cost_per_sold_arroba, Fraction(lot.total_cost) / Fraction(lot.arrobas_sold))
+        _frac_assert_close(self, milk.break_even_milk_price_per_liter, Fraction(55000, 29000))
+        expected_stress_rev = Fraction(1234567) * Fraction(85, 100) * Fraction("123.45") * Fraction(107, 100)
+        _frac_assert_close(self, stress[1].budget.revenue, expected_stress_rev)
+
+    def test_investment_and_financing_algebraic_identities(self):
+        flows = [-100000, 28000, 30000, 32000, 34000, 36000]
+        inv = evaluate_investment(flows, 12)
+        self.assertEqual(inv.irr_status, "ok")
+        with localcontext() as ctx:
+            ctx.prec = 40
+            q = 1 / (1 + inv.internal_rate_of_return_pct / 100)
+            npv_at_irr = sum((D(cf) * (q ** t) for t, cf in enumerate(flows)), D(0))
+            self.assertLessEqual(abs(npv_at_irr), D("1e-24"))
+
+        for method in ("PRICE", "SAC"):
+            sched = financing_schedule(250000, "1.35", 36, method=method)
+            with localcontext() as ctx:
+                ctx.prec = 40
+                self.assertEqual(sched.installments[-1].closing_balance, 0)
+                total_amort = sum((row.amortization for row in sched.installments), D(0))
+                self.assertLessEqual(abs(total_amort - sched.principal), D("1e-30"))
+                r = sched.monthly_rate_pct / 100
+                pv = sum((row.payment / ((1 + r) ** row.month) for row in sched.installments), D(0))
+                self.assertLessEqual(abs(pv - sched.principal), D("1e-28"))
+                if method == "PRICE":
+                    payments = [row.payment for row in sched.installments]
+                    self.assertLessEqual(max(payments) - min(payments), D("1e-30"))
+                else:
+                    amorts = [row.amortization for row in sched.installments]
+                    self.assertLessEqual(max(amorts) - min(amorts), D("1e-30"))
+
+    def test_economic_crop_machinery_leasing_wholefarm_succession_hedge_identities(self):
+        econ = economic_budget(
+            500000, 260000, administrative_expenses=30000, working_capital_interest=10000,
+            depreciation=25000, management_remuneration=40000,
+            own_fixed_capital_opportunity=15000, own_working_capital_opportunity=5000,
+            land_opportunity=20000, quantity=5000,
+        )
+        self.assertEqual(econ.coe, 300000)
+        self.assertEqual(econ.cot, 365000)
+        self.assertEqual(econ.ct, 405000)
+        self.assertEqual(econ.gross_margin, 200000)
+        self.assertEqual(econ.net_margin, 135000)
+        self.assertEqual(econ.economic_profit, 95000)
+
+        season = crop_season(50, 60, 120, 4000, cot_additions_per_ha=500, ct_additions_per_ha=300)
+        self.assertEqual(season.base.coverage, "covers_ct")
+        self.assertEqual(season.base.layers[-1].total_cost, 240000)
+        self.assertEqual(season.base.layers[-1].margin_total, 120000)
+
+        mach = compare_machinery(
+            300000, 60000, 10, 8, 500,
+            annual_other_fixed_costs=5000, fuel_litres_per_hour=12, fuel_price_per_litre=6,
+            repairs_per_hour=18, lubricants_per_hour=2, labor_per_hour=25,
+            custom_cost_per_hour=300, custom_fixed_cost=2000,
+        )
+        self.assertIsNotNone(mach.equal_cost_hours)
+        with localcontext() as ctx:
+            ctx.prec = 40
+            owned_at_cross = mach.ownership_fixed_cost + mach.equal_cost_hours * mach.ownership_variable_per_hour
+            hired_at_cross = mach.custom_fixed_cost + mach.equal_cost_hours * mach.custom_cost_per_hour
+            self.assertLessEqual(abs(owned_at_cross - hired_at_cross), D("1e-28"))
+
+        land = compare_land_payments(
+            100, 60, 120, 5000, target_per_ha=400,
+            offers=[
+                LandPayment("cash", "cash", 1500),
+                LandPayment("bags", "product_units", 12),
+                LandPayment("share", "revenue_share", 20),
+            ],
+        )
+        self.assertEqual(land.available_for_land_per_ha, 1800)
+        self.assertTrue(land.offers[0].meets_target)
+        self.assertTrue(land.offers[1].meets_target)
+        self.assertEqual(land.offers[2].payment_per_ha, 1440)
+
+        wf_zero = consolidate_farm(
+            [Activity("A", "100.00", CostLayers("40.00"), 1), Activity("B", "200.00", CostLayers("80.00"), 2)],
+            shared_costs=CostLayers("10.00"),
+        )
+        wf_transfer = consolidate_farm(
+            [Activity("A", "100.00", CostLayers("40.00"), 1), Activity("B", "200.00", CostLayers("80.00"), 2)],
+            transfers=[InternalTransfer("A", "B", "55.55")],
+            shared_costs=CostLayers("10.00"),
+        )
+        self.assertEqual(wf_zero.economic_profit, wf_transfer.economic_profit)
+        self.assertEqual(sum(x.allocated_coe for x in wf_transfer.activities), D("10.00"))
+
+        succ = succession_scenario(
+            "300000.00", "700000.00", "200000.00", debt_due_now="50000.00",
+            transfer_costs="20000.00", minimum_reserve="100000.00",
+            shares=[SuccessionShare("S1", 3333, 5000), SuccessionShare("S2", 3333, 5000), SuccessionShare("S3", 3334, 0)],
+        )
+        self.assertEqual(sum(x.economic_allocation for x in succ.allocations), succ.allocatable_equity)
+
+        h = hedge_scenario(
+            "BGI", "sell", 3300, 2000, 3300, 100, -700000, 300, 270, -5,
+            290, 6, 150, 120, 4000, 20, 200000, target=100000,
+        )
+        self.assertEqual(h.contracts, 6)
+        self.assertEqual(h.protected_units, 1980)
+        self.assertEqual(h.futures_result - h.unhedged_result, h.futures_adjustment)
+        self.assertEqual(h.option_result - h.unhedged_result, h.option_net_payoff)
+
+    def test_review_protocol_independent_reference_cases(self):
+        # 1. Credit (docs/review-protocol.md)
+        cred = seasonal_credit(120000, 10, 12, 12, 3)
+        self.assertEqual([r.payment for r in cred.payments], [D(52000), D(48000), D(44000)])
+        # 2. Yield insurance
+        ins = yield_insurance(100, 60, 30, 100, 0, 80, 140, 200000, 10000, 0, covered_event=True)
+        self.assertEqual(ins.guaranteed_yield, 48)
+        self.assertEqual(ins.gross_indemnity, 252000)
+        self.assertEqual(ins.indemnity, 200000)
+        ins_uncovered = yield_insurance(100, 60, 30, 100, 0, 80, 140, 200000, 10000, 0, covered_event=False)
+        self.assertEqual(ins_uncovered.indemnity, 0)
+        # 3. Price protection
+        prot = price_protection(4000, 110, 500000, 5000, 150, 120, 120, 0, futures_fees=1000)
+        self.assertEqual(prot.physical_result, -60000)
+        self.assertEqual(prot.futures_net_adjustment, 149000)
+        self.assertEqual(prot.futures_result, 89000)
+        self.assertTrue(prot.exceeds_actual_sales)
+        # 4. Feed budget
+        fb = feed_budget(
+            [
+                FeedIngredient(20, 30, 8, "0.25", 20),
+                FeedIngredient(5, 90, 18, 2, 0),
+            ],
+            animal_days=1,
+        )
+        self.assertEqual(fb.purchased_as_fed_kg_per_head_day, 30)
+        self.assertEqual(fb.dry_matter_kg_per_head_day, D("10.5"))
+        self.assertEqual(fb.crude_protein_kg_per_head_day, D("1.29"))
+        self.assertEqual(fb.cost_per_head_day, D("16.25"))
+        # 5. Benchmark comparison
+        cmp_ok = compare_metric("yield_kg_per_ha", "kg/ha", 3600, 3000)
+        self.assertEqual(cmp_ok.absolute_difference, 600)
+        self.assertEqual(cmp_ok.difference_pct, 20)
+        cmp_none = compare_metric("yield_kg_per_ha", "kg/ha", 3600, None)
+        self.assertIsNone(cmp_none.absolute_difference)
+
+    def test_debt_schedule_rejects_bare_cr_nul_and_surrogates(self):
+        valid = "mes,servico_divida,financiamentos_aportes\n2026-01,100.00,0.00\n"
+        self.assertEqual(len(parse_debt_schedule(valid)), 1)
+        for bad in (
+            valid.replace("\n", "\r"),
+            valid + "\x00",
+            valid + "\ud800",
+        ):
+            with self.assertRaises(ValueError):
+                parse_debt_schedule(bad)
+
+    def test_scenario_html_includes_visual_legend_common_scale_and_zero_state(self):
+        html = scenario_html(stress_test(1000, 120, 75, 20000))
+        self.assertIn('id="chart-key"', html)
+        self.assertIn("loss-sample", html)
+        self.assertIn("zero-sample", html)
+        self.assertIn('aria-describedby="chart-key chart-scale"', html)
+        self.assertIn("Escala comum: -R$ 46.825,00 a R$ 46.825,00; zero no centro.", html)
+        self.assertIn("script-src 'none'", html)
+
+        zero_html = scenario_html(stress_test(0, 0, 0, 0, []))
+        self.assertIn("Escala comum: -R$ 1,00 a R$ 1,00; zero no centro. Todos os resultados são zero.", zero_html)

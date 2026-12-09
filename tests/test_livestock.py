@@ -1,7 +1,7 @@
 import json
 import unittest
 from contextlib import redirect_stdout
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext
 from io import StringIO
 
 from agrofinbr import feedlot_budget, dairy_budget
@@ -30,8 +30,10 @@ class LivestockTests(unittest.TestCase):
         self.assertEqual(b.sale_deductions, D("5183.64"))
         self.assertEqual(b.operating_result, D("63880.36"))
         self.assertEqual(b.loss_pct, D(1))
-        self.assertEqual(b.cost_per_sold_arroba, b.total_cost / b.arrobas_sold)
-        self.assertEqual(b.break_even_gross_price_per_arroba, b.total_cost / (b.arrobas_sold * D(".99")))
+        with localcontext() as ctx:
+            ctx.prec = 40
+            self.assertEqual(b.cost_per_sold_arroba, b.total_cost / b.arrobas_sold)
+            self.assertEqual(b.break_even_gross_price_per_arroba, b.total_cost / (b.arrobas_sold * D(".99")))
 
     def test_feedlot_default_exposure(self):
         b = feedlot_budget(**(BEEF | {"animal_days": None}))
@@ -64,13 +66,15 @@ class LivestockTests(unittest.TestCase):
     def test_dairy_totals_and_denominators(self):
         m = dairy_budget(**DAIRY)
         self.assertEqual(m.liters_produced_per_cow_day, 20)
-        self.assertEqual(m.liters_sold_per_day, D(29000) / 30)
-        self.assertEqual(m.marketed_pct, D(29000) / 30000 * 100)
-        self.assertEqual(m.milk_revenue, 72500)
-        self.assertEqual(m.total_cost, 57000)
-        self.assertEqual(m.operating_result, 17500)
-        self.assertEqual(m.cost_per_liter_sold, D(57000) / 29000)
-        self.assertEqual(m.break_even_milk_price_per_liter, D(55000) / 29000)
+        with localcontext() as ctx:
+            ctx.prec = 40
+            self.assertEqual(m.liters_sold_per_day, D(29000) / 30)
+            self.assertEqual(m.marketed_pct, D(29000) / 30000 * 100)
+            self.assertEqual(m.milk_revenue, 72500)
+            self.assertEqual(m.total_cost, 57000)
+            self.assertEqual(m.operating_result, 17500)
+            self.assertEqual(m.cost_per_liter_sold, D(57000) / 29000)
+            self.assertEqual(m.break_even_milk_price_per_liter, D(55000) / 29000)
 
     def test_dairy_other_revenue_covers_cost(self):
         m = dairy_budget(**(DAIRY | {"other_revenue": 60000}))

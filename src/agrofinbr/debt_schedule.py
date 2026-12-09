@@ -33,9 +33,17 @@ def parse_debt_schedule(text):
 
     No formulas, arbitrary labels, private identifiers or implicit dates.
     """
-    if not isinstance(text,str) or len(text)>MAX_BYTES or len(text.encode("utf-8"))>MAX_BYTES:
+    if not isinstance(text, str) or len(text) > MAX_BYTES:
         raise ValueError("Debt schedule exceeds 32 KiB.")
-    lines=text.removeprefix("\ufeff").replace("\r\n","\n").split("\n")
+    try:
+        if len(text.encode("utf-8")) > MAX_BYTES:
+            raise ValueError("Debt schedule exceeds 32 KiB.")
+    except UnicodeEncodeError:
+        raise ValueError("Debt schedule must be valid UTF-8.") from None
+    cleaned = text.removeprefix("\ufeff").replace("\r\n", "\n")
+    if "\r" in cleaned or "\x00" in cleaned:
+        raise ValueError("Invalid debt schedule line endings or control characters.")
+    lines = cleaned.split("\n")
     if lines[-1]=="":
         lines.pop()
     if not 2<=len(lines)<=601 or lines[0]!=HEADER:

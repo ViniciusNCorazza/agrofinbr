@@ -4,7 +4,7 @@ No market prices or nutritional prescriptions are embedded. All currency
 amounts are BRL, all body weights are live kg unless explicitly carcass kg.
 """
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from .finance import _d, _nonnegative
 
 D = Decimal
@@ -78,24 +78,26 @@ def feedlot_budget(*, heads_placed: int, heads_sold: int, days: int,
         raise ValueError("initial_weight_kg must be positive")
     carcass_yield = _pct(carcass_yield_pct, "carcass_yield_pct", positive=True) / 100
     deduction = _pct(sale_deduction_pct, "sale_deduction_pct") / 100
-    total_gain = gain * duration
-    final_weight = weight + total_gain
-    carcass = final_weight * carcass_yield
-    arrobas = carcass * sold / ARROBA_CARCASS_KG
-    acquisition = purchase * n
-    feed_total, other_total = feed * exposure, other * exposure
-    cost = acquisition + feed_total + other_total + fixed
-    gross = arrobas * price
-    deducted = gross * deduction
-    net = gross - deducted
-    result = net - cost
-    return FeedlotResult(n, sold, exposure, D(n - sold) / n * 100,
-                         final_weight, total_gain, gain, carcass, arrobas,
-                         acquisition, feed_total, other_total, fixed, cost,
-                         gross, deducted, net, result, result / n,
-                         result / net * 100 if net else None,
-                         cost / arrobas if arrobas else None,
-                         cost / (arrobas * (1 - deduction)) if arrobas and deduction < 1 else None)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        total_gain = gain * duration
+        final_weight = weight + total_gain
+        carcass = final_weight * carcass_yield
+        arrobas = carcass * sold / ARROBA_CARCASS_KG
+        acquisition = purchase * n
+        feed_total, other_total = feed * exposure, other * exposure
+        cost = acquisition + feed_total + other_total + fixed
+        gross = arrobas * price
+        deducted = gross * deduction
+        net = gross - deducted
+        result = net - cost
+        return FeedlotResult(n, sold, exposure, D(n - sold) / n * 100,
+                             final_weight, total_gain, gain, carcass, arrobas,
+                             acquisition, feed_total, other_total, fixed, cost,
+                             gross, deducted, net, result, result / n,
+                             result / net * 100 if net else None,
+                             cost / arrobas if arrobas else None,
+                             cost / (arrobas * (1 - deduction)) if arrobas and deduction < 1 else None)
 
 
 @dataclass(frozen=True)
@@ -141,13 +143,15 @@ def dairy_budget(*, days: int, average_lactating_cows, liters_produced,
         raise ValueError("liters_sold cannot exceed liters_produced")
     if produced > 0 and cows == 0:
         raise ValueError("positive production requires positive average_lactating_cows")
-    milk_revenue = sold * price
-    revenue = milk_revenue + additional
-    cost = feed + other + fixed
-    result = revenue - cost
-    return DairyResult(duration, cows, produced, sold, sold / produced * 100 if produced else None,
-                       produced / (cows * duration) if cows else None, sold / duration,
-                       milk_revenue, additional, revenue, feed, other, fixed, cost, result,
-                       result / revenue * 100 if revenue else None,
-                       cost / sold if sold else None, result / sold if sold else None,
-                       feed / sold if sold else None, max(D(0), cost - additional) / sold if sold else None)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        milk_revenue = sold * price
+        revenue = milk_revenue + additional
+        cost = feed + other + fixed
+        result = revenue - cost
+        return DairyResult(duration, cows, produced, sold, sold / produced * 100 if produced else None,
+                           produced / (cows * duration) if cows else None, sold / duration,
+                           milk_revenue, additional, revenue, feed, other, fixed, cost, result,
+                           result / revenue * 100 if revenue else None,
+                           cost / sold if sold else None, result / sold if sold else None,
+                           feed / sold if sold else None, max(D(0), cost - additional) / sold if sold else None)

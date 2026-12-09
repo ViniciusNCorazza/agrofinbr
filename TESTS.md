@@ -106,6 +106,18 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Smoke equivalente a [check_browser_smoke.py](scripts/check_browser_smoke.py) no Chrome headless local: **18/18 páginas aprovadas**.
 - **Não executado localmente (limitação do ambiente — Node.js ausente):** `node --check`, todos os testes `.cjs` completos (incluindo `tests/test_browser_csv_integration.cjs` via CDP/Node), scripts `check_*_parity.py`, `scripts/sync_study_browser.cjs` e `scripts/benchmark_stability.py`. Aprovação completa depende da execução do workflow [browser-demo.yml](.github/workflows/browser-demo.yml) e demais workflows no GitHub Actions para o novo HEAD.
 
+## CI do HEAD 8dd049d e ciclo de endurecimento numérico (09/12/2026)
+
+- **CI confirmado no GitHub Actions para `8dd049dd02acdf941804db7d963ddb65251ffd1c` (PR #13):** 7/7 execuções `completed/success` — [Unit tests PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338030324), [Unit tests push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338006101), [Browser calculator checks PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338030427), [Browser calculator checks push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338006138), [Privacy PR](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338030604), [Privacy push](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338006290) e [Build and validate distribution](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48338030068). Desbloqueio R08 confirmado em Chromium + Node 22.
+- **Ciclo 2 sobre a base `8dd049d`:** [finance.py](src/agrofinbr/finance.py), [livestock.py](src/agrofinbr/livestock.py), [debt_schedule.py](src/agrofinbr/debt_schedule.py), [scenarios.py](src/agrofinbr/scenarios.py), [test_livestock.py](tests/test_livestock.py) e [test_math_oracles.py](tests/test_math_oracles.py).
+- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **308/308 testes aprovados** (inclui 7 novos conjuntos de oráculos racionais, invariância sob `ctx.prec = 6`, casos do [roteiro de revisão](docs/review-protocol.md), validação de `debt_schedule` e legenda/escala de `scenario_html`).
+  - `python -m unittest discover -s tests -p "test_continuity_docs.py" -v`: **3/3 testes aprovados**.
+  - `python scripts/check_privacy.py`: **268 arquivos rastreados verificados (aprovado)**.
+  - `python examples/farm_scenario.py` e `python examples/stress_report.py`: **executados sem erro**.
+  - Renderização de `scenario_html` em Chrome headless local: **aprovada** (`chart-key`, `chart-scale`, zero violações de CSP).
+- **Não executado localmente:** `browser-demo.yml` (`.cjs`/Node/paridade/benchmark) para o novo commit; confirmar todas as execuções do GitHub Actions após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

@@ -32,11 +32,13 @@ class FarmBudget:
 def farm_budget(quantity, price, variable_cost_per_unit, fixed_cost) -> FarmBudget:
     """Single-product scenario: inputs must use a consistent unit (e.g. kg or sacas)."""
     q, p, v, f = _nonnegative(quantity, price, variable_cost_per_unit, fixed_cost)
-    revenue = q * p
-    cost = f + q * v
-    result = revenue - cost
-    return FarmBudget(revenue, cost, result, result / revenue * 100 if revenue else None,
-                      cost / q if q else None, f / (p - v) if p > v else None)
+    with localcontext() as ctx:
+        ctx.prec = 40
+        revenue = q * p
+        cost = f + q * v
+        result = revenue - cost
+        return FarmBudget(revenue, cost, result, result / revenue * 100 if revenue else None,
+                          cost / q if q else None, f / (p - v) if p > v else None)
 
 
 def productivity(production_kg, area_ha) -> Decimal:
@@ -44,7 +46,9 @@ def productivity(production_kg, area_ha) -> Decimal:
     prod, area = _nonnegative(production_kg, area_ha)
     if area == 0:
         raise ValueError("Area must be greater than zero.")
-    return prod / area
+    with localcontext() as ctx:
+        ctx.prec = 40
+        return prod / area
 
 
 def loan_payment(principal, monthly_rate_pct, months: int) -> Decimal:
@@ -81,10 +85,17 @@ def real_return(nominal_pct, inflation_pct) -> Decimal:
 
 def compound_return(period_rates_pct) -> Decimal:
     """Compound a sequence of period percentage changes (e.g. monthly IPCA)."""
-    factor = Decimal(1)
-    for rate in period_rates_pct:
-        r = _d(rate)
-        if r < -100:
-            raise ValueError("Percentage change cannot be less than -100%.")
-        factor *= 1 + r / 100
-    return (factor - 1) * 100
+    if isinstance(period_rates_pct, (str, bytes)):
+        raise ValueError("Use an iterable of period percentage changes.")
+    # Accumulate excess return directly to avoid (1 + g) - 1 cancellation
+    # on small rates while staying invariant to ambient Decimal precision.
+    with localcontext() as ctx:
+        ctx.prec = 40
+        acc = Decimal(0)
+        for rate in period_rates_pct:
+            r = _d(rate)
+            if r < -100:
+                raise ValueError("Percentage change cannot be less than -100%.")
+            g = r / 100
+            acc = acc + g + acc * g
+        return acc * 100
