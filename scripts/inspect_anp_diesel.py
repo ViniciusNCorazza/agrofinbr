@@ -56,7 +56,7 @@ def report(relative):
             counts = Counter()
             examples = {}
             for i, row in enumerate(sheet.iter_rows(values_only=True), start=1):
-                if i <= 8:
+                if i <= 25:
                     print("LAYOUT", json.dumps([i, row[:30]], default=str, ensure_ascii=False))
                 products = [v.strip() for v in row if isinstance(v, str) and "DIESEL" in v.upper()]
                 if products:
