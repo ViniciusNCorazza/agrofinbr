@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Fix the pt-BR currency bound parser in `tests/test_browser_csv_integration.cjs` (`assertBarGeometry`, R08) to extract and compare signed BRL limits (`-R$ ...`) instead of plain numbers, keeping all page calculations and tolerance bounds intact. Fix Windows CRLF/UTF-8 output for CLI budget CSV commands (`src/agrofinbr/cli.py`) and add a subprocess CRLF/BOM regression test (`tests/test_budget_io.py`).
+
 - Consolidate the permanent continuity system already introduced in the stacked development PRs: link all seven documents from README, extend the checkout-only documentation guard, add a PR continuity checklist, and refresh the verified branch/CI state and next reproduction step. Record the latest Chromium bar-scale regression without claiming a fix or changing calculation/data/release behavior.
 
 - Restore the nonmatching cost-reference filter explicitly after the synthetic pagination scenario and require confirmation of the original two-row file before export checks. Add shared monetary scale, visual legends, sign/direction and invalid or stale chart handling to the budget, investment, cash and machinery bars; omit undefined budget metrics with an explanation. Test bar geometry against rendered values and zero/stale states in Chromium; preserve model code and data.

@@ -91,6 +91,21 @@ HEAD `40d7814db2d7c0d417c8ff9a03bd18cc434470c0`, PR #13: [unitários PR](https:/
 
 A revisão documental conferiu os sete arquivos na branch, README, teste de continuidade e workflow unittest. Ampliada a cobertura do teste de links de entrada para os sete documentos e adicionado checklist de PR. Não houve execução local de Python/Chromium nesta rodada; confirmar o CI do novo HEAD. Nenhum dado ou cálculo alterado, nem correção alegada do erro de barras. Não herdar aprovação de 40d7814.
 
+## Recuperação e correção R08 / CSV Windows em 09/12/2026 (base 41bdf3c)
+
+Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-market-quality-018`, PR #13). Ambiente local: Windows com Python 3.13.7 e Google Chrome headless; Node.js indisponível neste ambiente.
+
+- **Reprodução R08 (Chrome headless real):** o `--dump-dom` das quatro páginas de barras CSS (`index.html`, `investimentos.html`, `liquidez.html`, `maquinas.html`) confirmou que `Intl.NumberFormat("pt-BR", {style: "currency", currency: "BRL"})` formata limites negativos como `-R$\u00a0...` (por exemplo `-R$\u00a046.825,00` em `index.html`), enquanto `assertBarGeometry` em [test_browser_csv_integration.cjs](tests/test_browser_csv_integration.cjs) buscava `"-46.825,00"` via `toLocaleString`. Corrigida a extração e verificação numérica independente dos dois limites em R$ sem alterar cálculos das páginas nem relaxar tolerâncias; conferida por script auxiliar contra o DOM real das quatro páginas no Chrome.
+- **Correção Windows CRLF/UTF-8:** na baseline `41bdf3c`, `python -m unittest discover -s tests -v` registrou 299 aprovações e 1 erro em `test_bounded_input_and_utf8` (`test_budget_io.py`) devido à tradução `\n` -> `\r\n` no Windows sobre `budget_template_csv()`. Corrigidos [cli.py](src/agrofinbr/cli.py) (`_write_utf8` nos comandos CSV com CRLF) e [test_budget_io.py](tests/test_budget_io.py) (`newline=""` e novo teste em subprocesso `budget-template`).
+- **Executado localmente após as alterações:**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **301/301 testes aprovados**.
+  - `python -m unittest discover -s tests -p "test_continuity_docs.py" -v`: **3/3 testes aprovados**.
+  - `python scripts/check_privacy.py`: **268 arquivos rastreados verificados (aprovado)**.
+  - `python examples/farm_scenario.py`: **executado com saída esperada (aprovado)**.
+  - Verificação estática equivalente a [check_site_structure.py](scripts/check_site_structure.py) (HTML, 18 páginas, 21 scripts, 284 links locais, 238 rótulos, CSP e hashes SHA-256; sem `node --check`): **aprovada**.
+  - Smoke equivalente a [check_browser_smoke.py](scripts/check_browser_smoke.py) no Chrome headless local: **18/18 páginas aprovadas**.
+- **Não executado localmente (limitação do ambiente — Node.js ausente):** `node --check`, todos os testes `.cjs` completos (incluindo `tests/test_browser_csv_integration.cjs` via CDP/Node), scripts `check_*_parity.py`, `scripts/sync_study_browser.cjs` e `scripts/benchmark_stability.py`. Aprovação completa depende da execução do workflow [browser-demo.yml](.github/workflows/browser-demo.yml) e demais workflows no GitHub Actions para o novo HEAD.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

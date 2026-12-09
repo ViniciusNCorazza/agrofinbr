@@ -1065,15 +1065,18 @@ async function main() {
         return {value:label.textContent,width:parseFloat(bar.style.width),left:parseFloat(bar.style.left||"0"),loss:bar.classList.contains("loss"),zero:!!track.querySelector(".zero"),color:getComputedStyle(bar).backgroundColor};
       })};
     })()`);
-    const brl=s=>Number(s.replace(/[^0-9.,-]/g,"").replace(/\./g,"").replace(",","."));
+    const brl=s=>Number(s.replace(/\u2212/g,"-").replace(/[^0-9.,-]/g,"").replace(/\./g,"").replace(",","."));
     const assertBarGeometry=(snapshot,diverging,rows,scaleId)=>{
       assert.ok(snapshot&&snapshot.description.split(" ").includes(scaleId),"bar chart accessible scale");
       assert.equal(snapshot.rows.length,rows);
       const values=snapshot.rows.map(row=>brl(row.value)),max=Math.max(1,...values.map(Math.abs));
       assert.ok(values.every(Number.isFinite));
-      const format=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-      assert.ok(snapshot.scale.includes(format(max)),"scale maximum matches data");
-      if(diverging)assert.ok(snapshot.scale.includes(format(-max)),"scale minimum matches data");
+      const scaleAmounts=(snapshot.scale.match(/(?:[-\u2212]\s*R\$\s*|R\$\s*[-\u2212]?\s*)[0-9]+(?:\.[0-9]{3})*,[0-9]{2}/g)||[]).map(brl);
+      assert.equal(scaleAmounts.length,2,"scale displays min and max BRL bounds: "+snapshot.scale);
+      assert.ok(scaleAmounts.every(Number.isFinite),"scale bounds are finite");
+      const expectedMin=diverging?-max:0;
+      assert.ok(Math.abs(scaleAmounts[0]-expectedMin)<=.01,"scale minimum matches data: "+scaleAmounts[0]+" vs "+expectedMin);
+      assert.ok(Math.abs(scaleAmounts[1]-max)<=.01,"scale maximum matches data: "+scaleAmounts[1]+" vs "+max);
       const close=(a,b)=>assert.ok(Math.abs(a-b)<=Math.max(.001,2/max),"bar geometry mismatch: "+a+" vs "+b);
       snapshot.rows.forEach((row,index)=>{
         const value=values[index],width=Math.abs(value)/max*(diverging?50:100);

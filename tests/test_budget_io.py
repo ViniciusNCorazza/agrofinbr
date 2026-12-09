@@ -1,5 +1,8 @@
 import csv
 import json
+import os
+import subprocess
+import sys
 from contextlib import redirect_stdout, redirect_stderr
 from decimal import Decimal as D
 from io import StringIO
@@ -67,7 +70,7 @@ class BudgetIOTests(unittest.TestCase):
             parse_budget_csv("a" * (MAX_CSV_BYTES + 1))
         with TemporaryDirectory() as tmp:
             p = Path(tmp) / "budget.csv"
-            p.write_text(budget_template_csv(), encoding="utf-8")
+            p.write_text(budget_template_csv(), encoding="utf-8", newline="")
             self.assertEqual(read_budget_csv(p), parse_budget_csv(budget_template_csv()))
             p.write_bytes(b"\xff")
             with self.assertRaisesRegex(ValueError, "UTF-8"):
@@ -116,3 +119,23 @@ class BudgetIOTests(unittest.TestCase):
 
     def test_negative_zero_is_canonical(self):
         self.assertEqual(parse_budget_csv(budget_csv([CashMonth(D("-0"), 0)] * 12))[0].receipts, 0)
+
+    def test_cli_budget_template_subprocess_preserves_crlf_and_utf8(self):
+        src_dir = str(Path(__file__).resolve().parents[1] / "src")
+        env = os.environ.copy()
+        existing = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = src_dir if not existing else src_dir + os.pathsep + existing
+        run = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "budget-template"],
+            capture_output=True,
+            env=env,
+            check=False,
+        )
+        self.assertEqual(run.returncode, 0)
+        self.assertTrue(run.stdout.startswith(b"\xef\xbb\xbf"))
+        self.assertNotIn(b"\r\r\n", run.stdout)
+        self.assertEqual(run.stdout, budget_template_csv().encode("utf-8"))
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "cli_budget.csv"
+            p.write_bytes(run.stdout)
+            self.assertEqual(read_budget_csv(p), parse_budget_csv(budget_template_csv()))
