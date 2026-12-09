@@ -645,6 +645,7 @@ async function main() {
     await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),27);
+    await evalJS("document.getElementById('market-type').value='all';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('product').value='cafe';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/1\.641,64/);
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),7537);
