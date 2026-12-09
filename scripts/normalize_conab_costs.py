@@ -1,7 +1,8 @@
 """Local Conab crop-cost normalization, with a disposition for every worksheet.
 
-Only accept explicit R$/ha and R$/60 kg columns, date, declared harvest,
-municipality, technical description, productivity and reconciled cost layers.
+Accept explicit R$/ha and R$/60 kg for the existing browser report. Optionally
+produce a separate native R$/t report with explicit productivity, provenance
+and independently reconciled cost layers. Preserve source values.
 Not a public price feed. Never publish or infer missing values.
 """
 import argparse
@@ -133,7 +134,8 @@ def header_unit_evidence(rows):
             if (unit := cost_header_unit(value)) is not None]
 
 
-def header(rows):
+def header(rows, target="sc60kg"):
+    need(target in ("sc60kg", "tonne"), "unsupported_cost_unit")
     candidates = []
     for r, row in enumerate(rows[:20]):
         labels = [norm(v).strip("()").replace(" ", "") for v in row]
@@ -145,12 +147,16 @@ def header(rows):
              and rr[j+1]==60 and norm(rr[j+2])=="KG") or
             (isinstance(v,str) and re.fullmatch(r"(?:SC|SCS)\s*-?\s*(?:DE\s+)?60\s*KG/HA",norm(v)) is not None)
             for rr in rows[:r] for j,v in enumerate(rr))
-        sacks = [i for i, t in enumerate(labels)
-                 if cost_header_unit(row[i]) == "sc60kg"
-                 or mass_declared and t in ("R$/SC","R$/SACA")]
-        if len(hectares) != 1 or len(sacks) != 1:
+        product_columns = [i for i, t in enumerate(labels)
+                           if cost_header_unit(row[i]) == target
+                           or target == "sc60kg" and mass_declared and t in ("R$/SC","R$/SACA")]
+        if len(hectares) != 1 or len(product_columns) != 1:
             continue
-        h, s = hectares[0], sacks[0]
+        h, s = hectares[0], product_columns[0]
+        if target == "tonne" and any(cost_header_unit(v) is not None
+                                     for i,v in enumerate(row) if i not in (h,s)):
+            # Multiple monetary columns need a separately verified layout.
+            continue
         end = next((i for i in range(s + 1, len(labels))
                     if labels[i] == "%" or labels[i].startswith("PARTICIPACAO") or
                     (labels[i]=="CIPACAO" and r>0 and i<len(rows[r-1]) and norm(rows[r-1][i])=="PARTI-")), None)
@@ -166,7 +172,7 @@ def header(rows):
     return r, h, s, end
 
 
-def header_metadata(rows, r, source, cutoff):
+def header_metadata(rows, r, source, cutoff, *, native_tonne=False):
     fields = [(i, j, v) for i, row in enumerate(rows[:r]) for j, v in enumerate(row) if not blank(v)]
     texts = [(i,j,v) for i,j,v in fields if isinstance(v, str)]
     harvest_candidates=[(i,j,v) for i,j,v in texts
@@ -238,48 +244,71 @@ def header_metadata(rows, r, source, cutoff):
         candidates=[(i,j,v) for i,j,v in texts if norm(v)=="MEDIA:" and
                     any(norm(x).startswith("FAIXA DE PRODUTIVIDADE:") for x in rows[i][:j])]
     pi,pj,pv=unique(candidates,"ambiguous_productivity")
-    # Contemporary in-cell declaration or separate numeric cell + explicit unit.
-    ptext=norm(pv)
-    tail=ptext.split(":",1)[1].strip() if ":" in ptext else ""
-    match_p=re.fullmatch(r"([\d.,]+)\s+KG\s*/\s*HA",tail)
+    # A text quantity is permitted only in a declared productivity field,
+    # never in monetary cells. Accept kg/ha and, for native tonne, t/ha.
+    def explicit_quantity(value):
+        if not isinstance(value, str):
+            return None
+        m = re.fullmatch(r"([\d.,]+)\s+(kg|t)\s*/\s*ha", value.strip(), re.I)
+        if m and (m[2].lower() == "kg" or native_tonne):
+            return br_decimal(m[1]), m[2].lower()+"/ha", value.strip()[m.start(2):]
+        return None
+
+    tail=pv.split(":",1)[1].strip() if ":" in pv else ""
     basis="explicit_per_hectare"
-    if match_p:
-        qty=br_decimal(match_p[1]);unit="kg/ha";p_cells=[cell(pi,pj)];original_unit="kg/ha"
+    direct=explicit_quantity(tail)
+    if direct:
+        qty,unit,original_unit=direct
+        p_cells=[cell(pi,pj)]
     else:
         later=[(k,rows[pi][k]) for k in range(pj+1,len(rows[pi])) if not blank(rows[pi][k])]
-        need(len(later)>=2,"ambiguous_productivity")
-        k,q=later[0];l,u=later[1]
-        embedded=re.fullmatch(r"([\d.,]+)\s+KG",norm(q))
-        # Verified intermediate Resumo layout: source gives a quantity in kg,
-        # and both published monetary columns must reconcile for ALL layers.
-        # Preserve "kg" as written; label the per-hectare basis as derived.
-        intermediate=(norm(pv)=="PRODUTIVIDADE" and len(rows[pi])>=13 and
-                      norm(u) in ("EX-ANT","EX-POST") and
-                      any(norm(v)=="CUSTO DE PRODUCAO - RESUMO" for _,_,v in texts) and
-                      any(norm(v).startswith("CICLO DE CULTURA:") for _,_,v in texts))
-        if embedded and intermediate:
-            qty=br_decimal(embedded[1]);unit="kg/ha";original_unit="kg"
-            basis="per_hectare_verified_by_cost_reconciliation"
+        need(bool(later),"ambiguous_productivity")
+        k,q=later[0]
+        embedded_explicit=explicit_quantity(q)
+        if embedded_explicit:
+            need(not tail and all(norm(v) in ("EX-ANT","EX-POST") for _,v in later[1:]),
+                 "ambiguous_productivity")
+            qty,unit,original_unit=embedded_explicit
             p_cells=[cell(pi,pj),cell(pi,k)]
         else:
-            qty=number(q)
-            original_unit=str(u).strip()
-            unit=norm(u).replace(" ","")
-            explicit_units=("SCS-60KG/HA","SC-DE60KG/HA","SC-60KG/HA")
-            need(unit=="KG/HA" or unit in ("SC/HA","SCS/HA",*explicit_units),"unknown_productivity_unit")
-            if unit!="KG/HA":
-                # R$/60kg alone does not establish the mass of an unspecified sack.
-                explicit=unit in explicit_units or any(
-                    norm(v).startswith("UNIDADE DE PRODUTO") and
-                    j+2<len(rows[i]) and rows[i][j+1]==60 and norm(rows[i][j+2])=="KG"
-                    for i,j,v in texts)
-                need(explicit,"unknown_sack_mass")
-                unit="sc60kg/ha"
+            need(len(later)>=2,"ambiguous_productivity")
+            l,u=later[1]
+            embedded=re.fullmatch(r"([\d.,]+)\s+KG",norm(q))
+            # Only the verified intermediate sack layout may use a kg-only
+            # label, and only with full monetary reconciliation.
+            intermediate=(not native_tonne and norm(pv)=="PRODUTIVIDADE" and len(rows[pi])>=13 and
+                          norm(u) in ("EX-ANT","EX-POST") and
+                          any(norm(v)=="CUSTO DE PRODUCAO - RESUMO" for _,_,v in texts) and
+                          any(norm(v).startswith("CICLO DE CULTURA:") for _,_,v in texts))
+            if embedded and intermediate:
+                qty=br_decimal(embedded[1]);unit="kg/ha";original_unit="kg"
+                basis="per_hectare_verified_by_cost_reconciliation"
+                p_cells=[cell(pi,pj),cell(pi,k)]
             else:
-                unit="kg/ha"
-            p_cells=[cell(pi,pj),cell(pi,k),cell(pi,l)]
-    need(0<qty<=D("1000000"),"invalid_productivity")
-    kg=qty if unit=="kg/ha" else qty*60
+                try:
+                    qty=number(q)
+                except Review as exc:
+                    reason="non_numeric_productivity" if str(exc)=="non_numeric_cost" else "invalid_productivity"
+                    raise Review(reason,{"cell":cell(pi,k),"value_type":type(q).__name__}) from exc
+                original_unit=str(u).strip()
+                unit=norm(u).replace(" ","")
+                explicit_units=("SCS-60KG/HA","SC-DE60KG/HA","SC-60KG/HA")
+                if native_tonne:
+                    need(unit in ("KG/HA","T/HA"),"unknown_productivity_unit")
+                    unit=unit.lower()
+                elif unit=="KG/HA":
+                    unit="kg/ha"
+                else:
+                    need(unit in ("SC/HA","SCS/HA",*explicit_units),"unknown_productivity_unit")
+                    explicit=unit in explicit_units or any(
+                        norm(v).startswith("UNIDADE DE PRODUTO") and
+                        j+2<len(rows[i]) and rows[i][j+1]==60 and norm(rows[i][j+2])=="KG"
+                        for i,j,v in texts)
+                    need(explicit,"unknown_sack_mass")
+                    unit="sc60kg/ha"
+                p_cells=[cell(pi,pj),cell(pi,k),cell(pi,l)]
+    kg=qty*{"kg/ha":1,"t/ha":1000,"sc60kg/ha":60}[unit]
+    need(0<kg<=D("1000000"),"invalid_productivity")
     return {"municipality":municipality.strip(),"uf":uf,"harvest":harvest_label,
             "reference_month":month,"reference_year_context":harvest_year,"technical_description":[v for _,_,v in technical],
             "report_type":[v for _,_,v in report],"cultivation_stage":stages[0][2] if stages else None,
@@ -308,7 +337,7 @@ def band(row, lo, hi, r):
         raise Review(str(e), {"cell": cell(r,j), "value_type": type(v).__name__}) from e
 
 
-def collect_cost_layers(rows, r, h, s, end, meta):
+def collect_cost_layers(rows, r, h, s, end, meta, *, native_tonne=False):
     """Inspect both columns of every layer independently, retaining first-error order."""
     issues = []
     values = {}
@@ -323,9 +352,11 @@ def collect_cost_layers(rows, r, h, s, end, meta):
 
     with localcontext() as ctx:
         ctx.prec = 40
-        sacks = D(meta["productivity_kg_ha"]) / 60
-        # Preserve the established reconciliation tolerance, without adjustment.
-        tolerance = D(".02") + D(".01") / sacks
+        product_unit = "brl_t" if native_tonne else "brl_sc60kg"
+        quantity = D(meta["productivity_kg_ha"]) / (1000 if native_tonne else 60)
+        # Independent native-unit tolerance: two cents per declared product
+        # unit plus one cent per hectare, expressed in that same unit.
+        tolerance = D(".02") + D(".01") / quantity
         for key, prefix in LAYER.items():
             matches = [(i, row) for i, row in enumerate(rows[r+1:], r+1)
                        if any(norm(v) == prefix or norm(v).startswith(prefix+" (") for v in row[:h])]
@@ -336,24 +367,24 @@ def collect_cost_layers(rows, r, h, s, end, meta):
             i, row = matches[0]
             cells = {}
             amounts = {}
-            for unit, lo, hi in (("brl_ha", h, s), ("brl_sc60kg", s, end)):
+            for unit, lo, hi in (("brl_ha", h, s), (product_unit, s, end)):
                 try:
                     amounts[unit], cells[unit] = band(row, lo, hi, i)
                 except Review as exc:
                     add(str(exc), exc.details, key, unit)
             if len(amounts) != 2:
                 continue
-            residual = amounts["brl_ha"] / sacks - amounts["brl_sc60kg"]
+            residual = amounts["brl_ha"] / quantity - amounts[product_unit]
             if abs(residual) > tolerance:
                 add("inconsistent_unit_"+key,
                     {"layer": key, "cells": cells,
                      "productivity_cells": meta["metadata_cells"]["productivity"],
-                     "residual_brl_sc60kg": str(residual),
-                     "tolerance_brl_sc60kg": str(tolerance)}, key)
+                     "residual_"+product_unit: str(residual),
+                     "tolerance_"+product_unit: str(tolerance)}, key)
             values[key] = {**{unit: str(value) for unit, value in amounts.items()},
                            "cells": cells}
     if len(values) == len(LAYER):
-        for unit in ("brl_ha", "brl_sc60kg"):
+        for unit in ("brl_ha", product_unit):
             a, b, c = (D(values[k][unit]) for k in LAYER)
             if not 0 <= a <= b <= c or c <= 0:
                 add("invalid_cost_layer_order",
@@ -386,6 +417,43 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
         if e.details is not None:
             result["review_details"]=e.details
         return result
+
+
+def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
+    """A distinct local schema; never turn native tonne costs into sack quotes."""
+    evidence=header_unit_evidence(rows)
+    if norm(name)=="INDICE":
+        return {"sheet":name,"status":"index"}
+    if not any(x["unit"]=="tonne" for x in evidence):
+        return {"sheet":name,"status":"not_applicable"}
+    if source not in CROPS:
+        return {"sheet":name,"status":"review","reason":"native_crop_layout_not_supported"}
+    try:
+        need(primary_status!="accepted_local","conflicting_cost_units")
+        r,h,s,end=header(rows,"tonne")
+        meta=header_metadata(rows,r,source,cutoff,native_tonne=True)
+        values,issues=collect_cost_layers(rows,r,h,s,end,meta,native_tonne=True)
+        if issues:
+            return {"sheet":name,"status":"review","reason":issues[0]["reason"],
+                    "review_issues":issues}
+        return {"sheet":name,"status":"accepted_native_local","source_group":source,
+                "source_url":url,"source_sha256":sha,"native_unit":"BRL/t",
+                "column_headers":{"brl_ha":cell(r,h),"brl_t":cell(r,s)},
+                **meta,"costs":values}
+    except Review as exc:
+        result={"sheet":name,"status":"review","reason":str(exc)}
+        if exc.details is not None:
+            result["review_details"]=exc.details
+        return result
+
+
+def native_tonne_report(source,url,sha,dispositions):
+    counts=Counter(d["status"] for d in dispositions)
+    summary={"source":source,"url":url,"sha256":sha,"worksheets":len(dispositions),
+             "counts":dict(counts),
+             "review_reasons":dict(Counter(d["reason"] for d in dispositions if d["status"]=="review"))}
+    return {"schema":"agrofinbr-conab-native-tonne-v1","native_audit":summary,
+            "worksheets":dispositions,"use":"local only; not a browser cost import"}
 
 
 def summarize_review_diagnostics(dispositions):
@@ -466,12 +534,17 @@ def workbook_rows(raw):
         raise ValueError("Unrecognized workbook")
 
 
-def audit(source,cutoff):
+def audit(source,cutoff,*,include_tonnes=False):
     url=BASE+FILES[source]+"/@@download/file"
     raw=get(url,MAX_FILE)
     sha=hashlib.sha256(raw).hexdigest()
-    dispositions=[normalize_sheet(rows,name,source,url,sha,cutoff)
-                  for name,rows in workbook_rows(raw)]
+    dispositions=[]
+    native=[]
+    for name,rows in workbook_rows(raw):
+        record=normalize_sheet(rows,name,source,url,sha,cutoff)
+        dispositions.append(record)
+        if include_tonnes:
+            native.append(normalize_tonne_sheet(rows,name,source,url,sha,cutoff,record["status"]))
     counts=Counter(d["status"] for d in dispositions)
     reasons=Counter(d["reason"] for d in dispositions if d["status"]=="review")
     accepted=[d for d in dispositions if d["status"]=="accepted_local"]
@@ -493,7 +566,12 @@ def audit(source,cutoff):
           **summarize_review_diagnostics(dispositions)},ensure_ascii=False),flush=True)
     for d in dispositions:
         print("SHEET_DISPOSITION",json.dumps([d["sheet"],d["status"],d.get("reason")],ensure_ascii=False))
-    return {"audit":result,"sheets":dispositions}
+    report={"audit":result,"sheets":dispositions}
+    if include_tonnes:
+        sidecar=native_tonne_report(source,url,sha,native)
+        print("NATIVE_TONNE_SUMMARY",json.dumps(sidecar["native_audit"],ensure_ascii=False),flush=True)
+        report["native_tonne_report"]=sidecar
+    return report
 
 
 if __name__=="__main__":
@@ -501,14 +579,22 @@ if __name__=="__main__":
     p.add_argument("source",choices=FILES)
     p.add_argument("--as-of",default=date.today().isoformat())
     p.add_argument("--output",type=Path,help="New local JSON; no automatic publication")
+    p.add_argument("--tonne-output",type=Path,help="Separate native R$/t local JSON (not a browser import)")
     p.add_argument("--confirm-local-use",action="store_true")
     args=p.parse_args()
     cutoff=date.fromisoformat(args.as_of)
     if cutoff>date.today():
         p.error("Future cutoff not permitted")
-    if args.output and (not args.confirm_local_use or args.output.exists()):
-        p.error("Use a new path and explicitly confirm local use")
-    report=audit(args.source,cutoff)
+    destinations=[path for path in (args.output,args.tonne_output) if path is not None]
+    if destinations and (not args.confirm_local_use or any(path.exists() or path.is_symlink() for path in destinations)
+                         or len({path.resolve() for path in destinations})!=len(destinations)):
+        p.error("Use distinct new paths and explicitly confirm local use")
+    report=audit(args.source,cutoff,include_tonnes=args.tonne_output is not None)
+    sidecar=report.pop("native_tonne_report",None)
+    if args.tonne_output:
+        with args.tonne_output.open("x",encoding="utf-8") as f:
+            json.dump(sidecar,f,ensure_ascii=False,indent=2)
+            f.write("\n")
     if args.output:
         with args.output.open("x",encoding="utf-8") as f:
             json.dump(report,f,ensure_ascii=False,indent=2)

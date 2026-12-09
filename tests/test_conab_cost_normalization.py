@@ -5,7 +5,9 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from normalize_conab_costs import normalize_sheet, summarize_review_diagnostics
+from normalize_conab_costs import (normalize_sheet, summarize_review_diagnostics,
+                                  normalize_tonne_sheet, native_tonne_report)
+from check_conab_tonne_report import validate as validate_native
 
 CUT=date(2026,12,9)
 URL="https://www.gov.br/conab/example"
@@ -277,6 +279,74 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(summary["unverified_header_sheets_by_unit"],{"hectare":1,"tonne":1})
         self.assertEqual(summary["layer_occurrences"],{"variavel":1,"operacional":2,"total":1})
         self.assertNotIn("residual",str(summary))
+
+    def test_explicit_productivity_in_separate_text_cell(self):
+        rows=modern()
+        rows[5]=["Produtividade ","","6000,00  KG/HA","","Ex-Ant"]
+        r=run(rows)
+        self.assertEqual(r["status"],"accepted_local")
+        self.assertEqual(r["productivity_kg_ha"],"6000.00")
+        self.assertEqual(r["productivity_unit_as_written"],"KG/HA")
+        self.assertEqual(r["metadata_cells"]["productivity"],["A6","C6"])
+        self.assertEqual(r["productivity_basis"],"explicit_per_hectare")
+        rows[5][2]="6000,00 ha"
+        self.assertEqual(run(rows)["reason"],"non_numeric_productivity")
+        rows[5][2]="6000,00 kg/ha"
+        rows[5][3]="t/ha"
+        self.assertEqual(run(rows)["reason"],"ambiguous_productivity")
+        rows=modern()
+        rows[9][1]="5000,00"
+        self.assertEqual(run(rows)["reason"],"non_numeric_cost")
+
+    def test_native_tonne_preserves_unit_and_never_enters_sack_report(self):
+        rows=modern()
+        rows[1][0]="TRIGO - PLANTIO DIRETO"
+        rows[5]=["Produtividade Média: 6,00 t/ha","Ex-Ant","","",""]
+        rows[6][2]="(R$/T)"
+        rows[7][2]=500
+        rows[8][2]=666.67
+        rows[9][2]=833.33
+        def native():
+            primary=run(rows,"trigo")
+            self.assertEqual(primary["status"],"review")
+            return normalize_tonne_sheet(rows,"test","trigo",URL,SHA,CUT,primary["status"])
+        r=native()
+        self.assertEqual(r["status"],"accepted_native_local")
+        self.assertEqual(r["native_unit"],"BRL/t")
+        self.assertEqual(r["productivity_kg_ha"],"6000.00")
+        self.assertEqual(r["costs"]["total"]["brl_t"],"833.33")
+        self.assertEqual(r["costs"]["total"]["cells"],{"brl_ha":"B10","brl_t":"C10"})
+        self.assertNotIn("brl_sc60kg",r["costs"]["total"])
+        report=native_tonne_report("trigo",URL,SHA,[r])
+        self.assertEqual(report["schema"],"agrofinbr-conab-native-tonne-v1")
+        self.assertNotIn("audit",report)
+        self.assertNotIn("sheets",report)
+        primary={"audit":{"source":"trigo","url":URL,"sha256":SHA,"worksheets":1},
+                 "sheets":[run(rows,"trigo")]}
+        self.assertEqual(validate_native(primary,report),1)
+        import copy
+        invalid=copy.deepcopy(report)
+        invalid["worksheets"][0]["costs"]["total"]["brl_t"]="900"
+        with self.assertRaises(ValueError):
+            validate_native(primary,invalid)
+        invalid=copy.deepcopy(report)
+        invalid["worksheets"][0]["costs"]["total"]["brl_sc60kg"]="50"
+        with self.assertRaises(ValueError):
+            validate_native(primary,invalid)
+        for productivity in (["Produtividade média:",6,"t/ha"],["Produtividade média:",6000,"kg/ha"],
+                             ["Produtividade ","6,00 t/ha","Ex-Ant"]):
+            rows[5]=productivity
+            self.assertEqual(native()["status"],"accepted_native_local")
+        rows[5]=["Produtividade média:",6,"sc/ha"]
+        self.assertEqual(native()["reason"],"unknown_productivity_unit")
+        rows[5]=["Produtividade média:",6,"t/ha"]
+        rows[9][2]=833.36
+        self.assertEqual(native()["reason"],"inconsistent_unit_total")
+        rows[9][2]=833.33
+        rows[6].insert(3,"R$/sc")
+        self.assertEqual(native()["reason"],"unverified_cost_columns")
+        self.assertEqual(normalize_tonne_sheet(modern(),"test","milho1",URL,SHA,CUT,"accepted_local")["status"],
+                         "not_applicable")
 
     def test_coffee_stage_and_livestock_disposition(self):
         rows=modern()

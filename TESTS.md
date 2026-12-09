@@ -47,6 +47,12 @@ Commit `75a7c8ccf8d3153b28dbaf79f1128ceda906f805`: [normalização 48310134630](
 
 Novos testes sintéticos verificam cabeçalhos permitidos, rejeição de 160/260 kg e R$/t, diagnóstico de múltiplos erros independentes, manutenção do primeiro motivo e agregação sem valores monetários. O próximo workflow de 12 fontes deve confirmar disposições, hashes, agregados e compatibilidade JS. Não houve execução local; o resultado do novo HEAD ainda não foi verificado neste registro.
 
+## R03 — verificação de múltiplas falhas e unidade nativa
+
+Commit `5b2c02711c7d94b046f1662c5bcea25c9ff725e3`: [12 fontes 48311126633](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48311126633) concluídas success; hashes iguais, contagens 985/723/12, 316 abas com erros de camada e 253 com múltiplos erros. [Unitários 48311140398](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48311140398), [distribuição 48311140248](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48311140248) e [privacidade 48311140275](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48311140275) aprovados; navegador ainda não confirmado nesta consulta.
+
+Novos testes sintéticos: produtividade textual explícita e ambígua, não aceitar texto monetário, R$/t nativo com kg/ha ou t/ha, rejeição de mistura/erro de reconciliação, verificador Fraction com valores adulterados e unidades misturadas. O workflow de normalização agora produz dois JSON temporários e chama [verificador independente](scripts/check_conab_tonne_report.py), além do JS existente. Resultados reais do novo HEAD pendentes; nenhuma execução local.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

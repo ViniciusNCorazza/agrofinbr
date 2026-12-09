@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Recognize explicitly labelled productivity quantities in a separate text cell, distinguishing productivity parsing errors from nonnumeric monetary cells. Add opt-in local native BRL/t sidecar with original values, cells, source hash, strict native reconciliation and independent exact rational validation in CI; do not mix tonne records into the existing sack/browser report. Confirm previous 985/723 baseline and aggregate 736 reconciliation occurrences; new real-source results pending.
+
 - Validate all 12 Conab workbooks after the first historical-label revision: unchanged source hashes, 985 accepted local records and 723 reviews. Restrict 60 kg cost headers to verified forms (reject ambiguous suffixes such as 160 kg), inspect all independently readable cost layers and both units before quarantining, and log aggregate diagnostic counts without exposing cell values. Preserve original primary reason ordering and local-only detailed reports; no acceptance of tonne or unspecified sack units.
 
 - Review the historical Conab normalization failures across all 12 workbooks. Recognize explicitly spelled-out harvest ordinals and effective-cost report headings observed in source layouts, retain report type in possible duplicate identities, and attach local-only worksheet cell diagnostics for cost-band ambiguity, nonnumeric values, missing layers and reconciliation errors. Preserve cost acceptance tolerance, original values, quarantine, and no redistribution; new source-run results pending.
