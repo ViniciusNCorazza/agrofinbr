@@ -810,6 +810,34 @@ async function main() {
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    // Same-document navigation: never apply a stale or unreviewed reference.
+    const fragment=(...row)=>"#ref="+encodeURIComponent(JSON.stringify(row));
+    for(const [file,field,first,next,expected] of [
+      ["safra","price",["milho","MG","BRL/sc60kg","producer","weekly","local","2026-11-30","60"],["milho","MG","BRL/sc60kg","producer","weekly","local","2026-11-30","90"],90],
+      ["pecuaria","beef-price",["boi","MG","BRL/@","producer","weekly","local","2026-11-30","300"],["boi","MG","BRL/@","producer","weekly","local","2026-11-30","320"],320],
+      ["hedge","future_entry",["boi","BGIF27","BRL/@","future_settlement","daily","b3","2026-12-04","310"],["boi","BGIF27","BRL/@","future_settlement","daily","b3","2026-12-04","340"],340]
+    ]){
+      await navigate(pathToFileURL(path.join(__dirname,"../docs/"+file+".html")).href);
+      if(file==="safra")await evalJS("document.getElementById('unit').value='sc';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));true");
+      if(file==="hedge")await evalJS("document.getElementById('contract').value='BGI';document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));true");
+      const before=await evalJS("document.getElementById("+JSON.stringify(field)+").value");
+      assert.equal(await evalJS("document.getElementById('market-reference').hidden"),true);
+      await evalJS("location.hash="+JSON.stringify(fragment(...first))+";true");
+      await waitFor(()=>evalJS("!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" first reference");
+      assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
+      // Change the fragment and click in the same task, before hashchange dispatch.
+      await evalJS("location.hash="+JSON.stringify(fragment(...next))+";document.getElementById('market-reference-apply').click();true");
+      assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
+      await waitFor(()=>evalJS("!document.getElementById('market-reference-apply').disabled"),file+" updated reference");
+      await evalJS("document.getElementById('market-reference-apply').click();true");
+      assert.equal(Number(await evalJS("document.getElementById("+JSON.stringify(field)+").value")),expected,file+" confirmed updated price");
+      await evalJS("location.hash='#ref=invalid';true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference-apply').disabled"),file+" invalid reference");
+      await evalJS("location.hash='#other';true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference').hidden"),file+" removed reference");
+      assert.equal(Number(await evalJS("document.getElementById("+JSON.stringify(field)+").value")),expected);
+    }
+    console.log("Chromium references: three calculators reject stale confirmation and refresh valid, invalid and removed fragments.");
     // Synthetic inputs only; hold a file read open deterministically.
     await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href);
     await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market import controls");

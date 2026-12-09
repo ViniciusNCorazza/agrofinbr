@@ -14,3 +14,12 @@ for(const a of [["milho","MT","BRL/sc60kg","producer","weekly","conab_painel","2
 console.log("Market reference validation passed.");
 const buy=b.refDecode(ref("boi_magro","MG","BRL/cabeca","producer","weekly","conab_siagro","2026-10-02","2750"),day);assert.equal(b.refTarget(buy,"buy").id,"beef-buy");
 assert.throws(()=>b.refTarget(buy,"beef"));
+
+for(const api of [c,b,h]){
+ for(const a of [
+  ["milho","CCMF27","BRL/sc60kg","future_settlement","daily","local","2026-12-04","60"],
+  ["milho","CCMF00","BRL/sc60kg","future_settlement","daily","b3","1999-12-31","60"],
+  ["milho","CCMF27","BRL/sc60kg","producer","daily","b3","2026-12-04","60"]
+ ])assert.throws(()=>api.refDecode(ref(...a),day));
+ assert.equal(api.refDecode(ref("milho","CCMF00","BRL/sc60kg","future_settlement","daily","b3","2000-01-01","60"),day).date,"2000-01-01");
+}
