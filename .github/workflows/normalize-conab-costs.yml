@@ -1,0 +1,40 @@
+name: Normalize official Conab costs locally
+on:
+  push:
+    paths:
+      - 'scripts/normalize_conab_costs.py'
+      - 'scripts/inspect_conab_costs.py'
+      - 'tests/test_conab_cost_normalization.py'
+      - 'tests/test_browser_economics.cjs'
+      - 'docs/custos.html'
+      - '.github/workflows/normalize-conab-costs.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        source: [soja, milho1, milho2, arabica, conilon, frango, trigo, sorgo, aveia, cevada, canola, girassol]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install xlrd==2.0.2 openpyxl==3.1.5
+      - run: python -m unittest discover -s tests -p test_conab_cost_normalization.py -v
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Validate real local report through the browser model
+        run: |
+          directory=$(mktemp -d)
+          trap 'rm -rf "$directory"' EXIT
+          python scripts/normalize_conab_costs.py ${{ matrix.source }} --output "$directory/report.json" --confirm-local-use
+          node tests/test_browser_economics.cjs "$directory/report.json"

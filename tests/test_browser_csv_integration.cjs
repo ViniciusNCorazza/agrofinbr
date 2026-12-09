@@ -219,6 +219,49 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
+    {
+    // Synthetic references: never included in the source-data archive.
+    const refSha="a".repeat(64),refUrl="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
+    const refRow=(year,ha)=>({sheet:"test-"+year,status:"accepted_local",source_group:"milho1",source_url:refUrl,source_sha256:refSha,municipality:"Carira",uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:["Plantio direto"],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))});
+    const refLocalPath=path.join(dir,"synthetic-cost-references.json"),refPricePath=path.join(dir,"synthetic-cost-prices.json"),badRefPath=path.join(dir,"synthetic-bad-costs.json");
+    const refData={audit:{source:"milho1",url:refUrl,sha256:refSha,worksheets:2,counts:{accepted_local:2}},sheets:[refRow("2024",5000),refRow("2025",6000)]};
+    await fs.writeFile(refLocalPath,JSON.stringify(refData));
+    await fs.writeFile(refPricePath,JSON.stringify(["agrofinbr-market-v1",[["milho","Carira - SE","BRL/sc60kg","producer","monthly","local",[["2025-03-01","90"]]],["milho","SE","BRL/sc60kg","producer","monthly","local",[["2025-03-01","120"]]]]]));
+    await fs.writeFile(badRefPath,JSON.stringify({...refData,audit:{...refData.audit,worksheets:3}}));
+    const putReferenceFile=async(id,filename)=>{
+      const root=await cdp.send("DOM.getDocument"),node=await cdp.send("DOM.querySelector",{nodeId:root.root.nodeId,selector:"#"+id});
+      assert.ok(node.nodeId);
+      await cdp.send("DOM.setFileInputFiles",{nodeId:node.nodeId,files:[filename]});
+    };
+    assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
+    await putReferenceFile("ref-files",refLocalPath);
+    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"local references loaded");
+    await evalJS("document.querySelector('#ref-table tbody button').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart circle').length"),6);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-metrics .metric').length"),7);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-scenario .metric').length"),0);
+    await putReferenceFile("ref-price-file",refPricePath);
+    await waitFor(()=>evalJS("!document.getElementById('ref-price-match').hidden"),"compatible reference quote");
+    assert.equal(await evalJS("document.getElementById('ref-price-select').options.length"),1);
+    assert.equal(await evalJS("document.getElementById('ref-use-price').disabled"),true);
+    await evalJS("document.getElementById('ref-price-confirm').click();document.getElementById('ref-use-price').click();true");
+    assert.equal(await evalJS("document.getElementById('ref-price').value"),"90");
+    await evalJS("document.getElementById('ref-area').value='10';document.getElementById('ref-area').dispatchEvent(new Event('input'));true");
+    assert.match(await evalJS("document.getElementById('ref-scenario').textContent"),/30\.000,00/);
+    await evalJS("document.getElementById('ref-cfads').value='20000';document.getElementById('ref-debt').value='10000';document.getElementById('ref-debt').dispatchEvent(new Event('input'));true");
+    assert.match(await evalJS("document.getElementById('ref-credit').textContent"),/2x/);
+    await putReferenceFile("ref-files",badRefPath);
+    await waitFor(()=>evalJS("document.getElementById('ref-status').textContent.includes('rejeitada')"),"invalid cost report rejected");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),2);
+    await evalJS("document.getElementById('ref-tech').value='inexistente';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
+    assert.equal(await evalJS("document.getElementById('ref-detail').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),0);
+    await evalJS("document.getElementById('ref-clear').click();true");
+    assert.equal(await evalJS("document.getElementById('ref-explorer').hidden"),true);
+    assert.equal(await evalJS("document.getElementById('ref-price').value"),"");
+    console.log("Chromium Conab reference integration: local file validation, filters, chart, strict quote matching, explicit confirmation, scenarios and clearing passed.");
+    }
+
 
     await navigate(pathToFileURL(path.join(__dirname,"../docs/propriedade.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('farm-summary') && document.querySelectorAll('#farm-summary .metric').length===6"),"whole farm initialization");
@@ -627,6 +670,14 @@ async function main() {
     await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
     assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
+    assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),2);
+    assert.match(await evalJS("document.getElementById('return-correlation-note').textContent"),/nominal/);
+    await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),0);
+    await evalJS("document.getElementById('range').value='0';document.getElementById('range').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
     assert.match(await evalJS("document.getElementById('meta').textContent"),/02\/10\/2026/);
     assert.match(await evalJS("document.getElementById('coverage').textContent"),/30 observações/);
     assert.equal(await evalJS("document.getElementById('recent-context').hidden"),false);
@@ -757,7 +808,7 @@ async function main() {
           const actual=await evalJS(`(()=>{
             const g=id=>document.getElementById(id);
             g('series').value=${JSON.stringify(key)};g('series').dispatchEvent(new Event('change'));
-            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim()))};
+            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong'),...g('price-profile-metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim())),profileHidden:g('price-profile-panel').hidden,profileCount:g('price-profile-metrics').querySelectorAll('strong').length,profileNote:g('price-profile-note').textContent};
           })()`);
           assert.equal(actual.hidden,false,key+" missing price report");
           assert.deepEqual(actual.counts,[expected.count,expected.count],key+" full historical chart");
@@ -766,6 +817,12 @@ async function main() {
           assert.ok(actual.meta.includes(expected.date.split("-").reverse().join("/")),key+" quoted date");
           assert.equal(actual.dots,actual.season?0:12,key+" seasonal chart");
           assert.equal(actual.empty,false,key+" empty metric");
+          assert.equal(actual.profileHidden,expected.count<2,key+" price profile visibility");
+          if(expected.count<2)assert.equal(actual.profileCount,0,key+" stale profile");
+          else{
+            assert.ok(actual.profileCount>=6&&actual.profileCount<=8,key+" price profile cards");
+            assert.ok(actual.profileNote.includes(expected.date.split("-").reverse().join("/")),key+" profile date");
+          }
           auditedSeries++;
         }
       }
