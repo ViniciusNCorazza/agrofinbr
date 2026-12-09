@@ -70,22 +70,28 @@ def br_decimal(v):
     return D(v.replace(".", "").replace(",", "."))
 
 
-def date_month(v, cutoff):
+def date_month(v, cutoff, harvest_year=None):
     if isinstance(v, (date, datetime)):
         y, m = v.year, v.month
     elif isinstance(v, str):
         s = norm(v).strip().replace(" ", "")
-        md = re.fullmatch(r"(\d{1,2}|[A-Z]+)[/-](\d{4})", s)
-        full = re.fullmatch(r"(\d{1,2})[./-](\d{1,2})[./-](\d{4})", s)
+        md = re.fullmatch(r"(\d{1,2}|[A-Z]+)[/-](\d{2}|\d{4})", s)
+        full = re.fullmatch(r"(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})", s)
+        def year(raw):
+            if len(raw)==4:
+                return int(raw)
+            need(harvest_year is not None,"ambiguous_reference_year")
+            candidates=[y for y in range(harvest_year-2,harvest_year+3) if y%100==int(raw)]
+            return unique(candidates,"ambiguous_reference_year")
         if full:
-            day, m, y = map(int, full.groups())
+            day,m=map(int,full.groups()[:2]);y=year(full[3])
             try:
                 date(y, m, day)
             except ValueError:
                 raise Review("invalid_reference_date")
         elif md:
             a, y = md.groups()
-            y = int(y)
+            y = year(y)
             m = int(a) if a.isdigit() else MONTHS.get(a, 0)
         else:
             raise Review("unknown_reference_date")
@@ -134,13 +140,17 @@ def header(rows):
 def header_metadata(rows, r, source, cutoff):
     fields = [(i, j, v) for i, row in enumerate(rows[:r]) for j, v in enumerate(row) if not blank(v)]
     texts = [(i,j,v) for i,j,v in fields if isinstance(v, str)]
-    harvest = unique([(i,j,v) for i,j,v in texts
-                      if re.match(r"^(?:[123]A\s+)?SAFRA\b", norm(v))
-                      and re.search(r"\b(?:19|20)\d{2}\b", v)], "ambiguous_harvest")
+    harvest_candidates=[(i,j,v) for i,j,v in texts
+                        if re.match(r"^(?:[123]A\s+)?SAFRA\b",norm(v))
+                        and re.search(r"\b(?:19|20)\d{2}\b",v)]
+    harvest_groups={norm(v):(i,j,v) for i,j,v in reversed(harvest_candidates)}
+    harvest=unique(list(harvest_groups.values()),"ambiguous_harvest")
     ri, cj, raw_harvest = harvest
     raw_harvest = raw_harvest.strip()
+    harvest_year=int(re.search(r"\b(?:19|20)\d{2}\b",raw_harvest)[0])
     match = re.fullmatch(r"(.*?\b(?:19|20)\d{2}(?:/\d{2,4})?)\s*-\s*(.+?)\s*-\s*([A-Z]{2})", raw_harvest, re.I)
-    locations = [(i,j,v.split(":",1)[1].strip()) for i,j,v in texts if norm(v).startswith("LOCAL:")]
+    location_candidates=[(i,j,v.split(":",1)[1].strip()) for i,j,v in texts if norm(v).startswith("LOCAL:")]
+    locations=list({norm(v):(i,j,v) for i,j,v in reversed(location_candidates)}.values())
     if match:
         harvest_label, municipality, uf = match.groups()
         location_cell = cell(ri,cj)
@@ -160,7 +170,7 @@ def header_metadata(rows, r, source, cutoff):
     uf=uf.upper()
     need(uf in UFS and municipality.strip() and not any(c in municipality for c in ("(",")",",","/",";")),"unverified_location")
     technical=[(i,j,v.strip()) for i,j,v in texts
-               if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA|TRANSGENIC[OA]S?|OGM|PD)\b",norm(v))
+               if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA|TRANSGENIC[OA]S?|OGM|PD|SISTEMA DE PRODUCAO)\b",norm(v))
                and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:","CUSTO DE PRODUCAO ESTIMADO"))]
     # An enterprise heading alone is not a technical production system.
     need(bool(technical),"missing_technical_system")
@@ -183,14 +193,14 @@ def header_metadata(rows, r, source, cutoff):
     for i,j,v in texts:
         t=norm(v)
         if t.startswith("MES/ANO:"):
-            references.append((date_month(v.split(":",1)[1],cutoff),cell(i,j)))
+            references.append((date_month(v.split(":",1)[1],cutoff,harvest_year),cell(i,j)))
         elif t.startswith("A PRECOS DE:"):
             values=[(k,rows[i][k]) for k in range(j+1,len(rows[i])) if not blank(rows[i][k])]
             need(bool(values),"missing_reference_date")
             k,value=values[0]
-            references.append((date_month(value,cutoff),cell(i,k)))
+            references.append((date_month(value,cutoff,harvest_year),cell(i,k)))
         elif t.startswith("A PRECOS DE "):
-            references.append((date_month(v.strip()[len("A preços de "):],cutoff),cell(i,j)))
+            references.append((date_month(v.strip()[len("A preços de "):],cutoff,harvest_year),cell(i,j)))
     month,reference_cell=unique(references,"ambiguous_reference_date")
     candidates=[(i,j,v) for i,j,v in texts if norm(v).startswith("PRODUTIVIDADE")]
     if not candidates:
@@ -241,14 +251,15 @@ def header_metadata(rows, r, source, cutoff):
     need(0<qty<=D("1000000"),"invalid_productivity")
     kg=qty if unit=="kg/ha" else qty*60
     return {"municipality":municipality.strip(),"uf":uf,"harvest":harvest_label,
-            "reference_month":month,"technical_description":[v for _,_,v in technical],
+            "reference_month":month,"reference_year_context":harvest_year,"technical_description":[v for _,_,v in technical],
             "report_type":[v for _,_,v in report],"cultivation_stage":stages[0][2] if stages else None,
             "crop_description":[v for _,_,v in crop_texts],
             "source_header_text":[{"cell":cell(i,j),"text":v.strip()} for i,j,v in texts],
             "calculation_basis":[v.strip() for _,_,v in texts if norm(v) in ("EX-ANT","EX-POST")],
             "productivity_original":str(qty),"productivity_unit_as_written":original_unit,
             "productivity_basis":basis,"productivity_unit":unit,"productivity_kg_ha":str(kg),
-            "metadata_cells":{"harvest":cell(ri,cj),"location":location_cell,"reference":reference_cell,
+            "metadata_cells":{"harvest":cell(ri,cj),"harvest_repeated":[cell(i,j) for i,j,_ in harvest_candidates],
+                              "location":location_cell,"location_repeated":[cell(i,j) for i,j,_ in location_candidates],"reference":reference_cell,
                               "productivity":p_cells,"technical":[cell(i,j) for i,j,_ in technical],
                               "report":[cell(i,j) for i,j,_ in report],
                               "cultivation_stage":[cell(i,j) for i,j,_ in stages],
