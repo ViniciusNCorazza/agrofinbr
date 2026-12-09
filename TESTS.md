@@ -137,12 +137,16 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
 ## CLI R07 e cronograma multimês de safra no navegador (Ciclo 5, 09/12/2026)
 
 - **Escopo alterado (base `7233821`):** [cli.py](src/agrofinbr/cli.py) (`scheduled-crop-cash`, `integrated-crop-plan`), [safra.html](docs/safra.html) (`scheduledCropCash`, seletor simples/parcelado por mês e CSP SHA-256 recalculado), [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py), [test_browser_crop.cjs](tests/test_browser_crop.cjs), [check_crop_parity.py](scripts/check_crop_parity.py), [test_browser_csv_integration.cjs](tests/test_browser_csv_integration.cjs) e [integration.md](docs/integration.md).
-- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
-  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **318/318 testes aprovados** (inclui `test_cli_scheduled_crop_cash_and_subprocess_crlf` e `test_cli_integrated_crop_plan_json_csv_and_guards`, validando saída JSON, CSV UTF-8/CRLF sem `\r\r\n`, `--other-months` e rejeição de entradas inválidas).
+- **Resultado no GitHub Actions para `b3d42439ab47601be9bf7f8c46d27da11e350449` (PR #13):** Unit tests (`48354132194`, `48354118140`), Privacy (`48354131910`, `48354118945`) e Build and validate distribution (`48354132453`) concluíram `success`; `Browser calculator checks` (`48354132140` PR, `48354118343` push) concluiu `failure` no passo `Run node tests/test_browser_crop.cjs` por erro de expectativa no caso sintético de maior resto da linha 41 (`20001n` no mês 4 em vez de `35001n` no mês 1).
+
+## Correção P0 do CI e paridade núcleo R10 (Ciclo 6, 09/12/2026)
+
+- **Escopo alterado (base `b3d4243`):** corrigida a asserção da linha 41 em [test_browser_crop.cjs](tests/test_browser_crop.cjs) (`[35001n, 25000n, 20000n, 20000n]`), adicionadas saídas de referência JSON em [test_browser_demo.cjs](tests/test_browser_demo.cjs), [test_browser_livestock.cjs](tests/test_browser_livestock.cjs) e [test_browser_investment.cjs](tests/test_browser_investment.cjs), criado [check_core_parity.py](scripts/check_core_parity.py) (263 campos em `index.html`, `pecuaria.html` e `investimentos.html`), conectado ao [browser-demo.yml](.github/workflows/browser-demo.yml), e adicionado o teste unitário `test_core_parity_verifiers_and_perturbation_rejection` em [test_math_oracles.py](tests/test_math_oracles.py). Nenhuma página HTML foi alterada neste ciclo.
+- **Executado localmente após as alterações (Windows, Python 3.13.7, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **319/319 testes aprovados** (inclui `test_core_parity_verifiers_and_perturbation_rejection` validando 66 + 26 + 171 = 263 campos de paridade e rejeição de desvios).
   - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados**.
-  - `python scripts/check_privacy.py`: **274 arquivos rastreados verificados (aprovado)**.
-  - Auditoria estática HTML/CSP/hashes/links (sem `node --check`) e smoke Chrome headless nas **18/18 páginas**: aprovados sem erros de CSP; validação DOM de `safra.html` no Chrome confirmando `cash-schedule-mode` e as 12 linhas de `#cash-custom-rows`.
-- **Não executado localmente:** `node --check`, `tests/test_browser_crop.cjs`, `scripts/check_crop_parity.py`, suíte `.cjs` completa (`test_browser_csv_integration.cjs`, `sync_study_browser.cjs`) e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
+  - `python scripts/check_privacy.py`: **275 arquivos rastreados verificados (aprovado)**.
+- **Não executado localmente:** `node --check`, todos os testes `.cjs` (incluindo `test_browser_crop.cjs`, `test_browser_demo.cjs`, `test_browser_livestock.cjs`, `test_browser_investment.cjs`, `test_browser_csv_integration.cjs`), `check_crop_parity.py`, `check_core_parity.py`, demais scripts de paridade e `benchmark_stability.py` (dependem de Node.js/Chromium no GitHub Actions após o push).
 
 ## Pendências e critérios
 

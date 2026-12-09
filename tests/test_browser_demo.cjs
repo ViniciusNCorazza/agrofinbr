@@ -37,3 +37,4 @@ assert.ok(html.includes("form-action 'none'"));
 assert.ok(html.includes("base-uri 'none'"));
 assert.ok(!/script-src[^;]*unsafe-inline/.test(html));
 assert.ok(html.includes('name="referrer" content="no-referrer"'));
+console.log("Core budget reference:", JSON.stringify(rows));

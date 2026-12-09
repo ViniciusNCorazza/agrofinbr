@@ -68,6 +68,7 @@ jobs:
       - run: PYTHONPATH=src python scripts/check_planning_parity.py
       - run: PYTHONPATH=src python scripts/check_crop_parity.py
       - run: PYTHONPATH=src python scripts/check_practical_parity.py
+      - run: PYTHONPATH=src python scripts/check_core_parity.py
       - run: PYTHONPATH=src python scripts/check_project_parity.py
       - run: PYTHONPATH=src python scripts/check_decision_parity.py
       - run: PYTHONPATH=src python scripts/check_continuity_parity.py

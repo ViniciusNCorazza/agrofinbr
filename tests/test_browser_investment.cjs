@@ -85,3 +85,4 @@ for(const [v,c] of [[1.005,101n],[1.015,102n],[2.675,268n],[0.0049,0n],[0.005,1n
  assert.ok(datedSchedule(mock,"2026-01","include").includes("2026-01,"+repr+","+repr+"\n"));
 }
 for(const v of [-1,Infinity,NaN,1e13])assert.throws(()=>paymentCents(v));
+console.log("Core investment reference:", JSON.stringify({inv: x, sac, price}));

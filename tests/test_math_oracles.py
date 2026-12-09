@@ -1,7 +1,9 @@
 """Independent exact-rational oracles, ambient-precision guards and edge tests."""
 from decimal import Decimal as D, localcontext
 from fractions import Fraction
+from pathlib import Path
 from random import Random
+import sys
 import unittest
 
 from agrofinbr import (
@@ -261,3 +263,145 @@ class MathOracleTests(unittest.TestCase):
 
         zero_html = scenario_html(stress_test(0, 0, 0, 0, []))
         self.assertIn("Escala comum: -R$ 1,00 a R$ 1,00; zero no centro. Todos os resultados são zero.", zero_html)
+
+    @unittest.skipUnless(
+        (Path(__file__).resolve().parents[1] / "scripts" / "check_core_parity.py").is_file(),
+        "checkout only",
+    )
+    def test_core_parity_verifiers_and_perturbation_rejection(self):
+        scripts_dir = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import check_core_parity as parity
+
+        def _f(v):
+            return None if v is None else float(v)
+
+        stress_rows = stress_test(1000, 120, 75, 20000)
+        budget_payload = [
+            {
+                "name": row.scenario.name,
+                "quantity": _f(row.quantity),
+                "price": _f(row.price),
+                "variable": _f(row.variable_cost_per_unit),
+                "fixed": _f(row.fixed_cost),
+                "revenue": _f(row.budget.revenue),
+                "cost": _f(row.budget.total_cost),
+                "result": _f(row.budget.operating_result),
+                "margin": _f(row.budget.margin_pct),
+                "breakEven": _f(row.budget.break_even_price),
+                "difference": _f(row.change_from_base),
+            }
+            for row in stress_rows
+        ]
+        budget_payload.append({**budget_payload[3], "name": "Personalizado"})
+        self.assertEqual(parity.verify_budget(budget_payload), 66)
+        bad_budget = [{**budget_payload[0], "result": 0.0}, *budget_payload[1:]]
+        with self.assertRaises(AssertionError):
+            parity.verify_budget(bad_budget)
+
+        beef = feedlot_budget(
+            heads_placed=100, heads_sold=99, days=100, initial_weight_kg=360,
+            daily_gain_kg=1.5, carcass_yield_pct=55, purchase_price_per_head=3000,
+            feed_cost_per_head_day=12, other_cost_per_head_day=2, other_lot_cost=10000,
+            sale_price_per_arroba=280, sale_deduction_pct=1, animal_days=9950,
+        )
+        dairy = dairy_budget(
+            days=30, average_lactating_cows=50, liters_produced=30000,
+            liters_sold=29000, milk_price_per_liter=2.5, feed_cost=30000,
+            other_cost=12000, fixed_cost=15000, other_revenue=2000,
+        )
+        liv_payload = {
+            "beef": {
+                "weight": _f(beef.final_live_weight_kg_per_sold_head),
+                "carcass": _f(beef.carcass_kg_per_sold_head),
+                "arrobas": _f(beef.arrobas_sold),
+                "exposure": beef.animal_days,
+                "loss": _f(beef.loss_pct),
+                "feed": _f(beef.feed_cost),
+                "cost": _f(beef.total_cost),
+                "gross": _f(beef.gross_revenue),
+                "net": _f(beef.net_revenue),
+                "result": _f(beef.operating_result),
+                "perHead": _f(beef.result_per_placed_head),
+                "margin": _f(beef.margin_pct_of_net_revenue),
+                "costArroba": _f(beef.cost_per_sold_arroba),
+                "breakEven": _f(beef.break_even_gross_price_per_arroba),
+            },
+            "dairy": {
+                "perCow": _f(dairy.liters_produced_per_cow_day),
+                "marketed": _f(dairy.marketed_pct),
+                "soldPerDay": _f(dairy.liters_sold_per_day),
+                "milkRevenue": _f(dairy.milk_revenue),
+                "revenue": _f(dairy.total_revenue),
+                "cost": _f(dairy.total_cost),
+                "result": _f(dairy.operating_result),
+                "margin": _f(dairy.margin_pct_of_total_revenue),
+                "costLiter": _f(dairy.cost_per_liter_sold),
+                "feedLiter": _f(dairy.feed_cost_per_liter_sold),
+                "resultLiter": _f(dairy.result_per_liter_sold),
+                "breakEven": _f(dairy.break_even_milk_price_per_liter),
+            },
+        }
+        self.assertEqual(parity.verify_livestock(liv_payload), 26)
+        with self.assertRaises(AssertionError):
+            parity.verify_livestock({**liv_payload, "dairy": {**liv_payload["dairy"], "result": -1.0}})
+
+        inv = evaluate_investment([-1000, 550, 605], 10)
+        sac = financing_schedule(12000, 1, 12, "SAC")
+        price = financing_schedule(12000, 1, 12, "PRICE")
+        inv_payload = {
+            "inv": {
+                "npv": _f(inv.net_present_value),
+                "irr": _f(inv.internal_rate_of_return_pct),
+                "irrStatus": inv.irr_status,
+                "payback": _f(inv.simple_payback_periods),
+                "discountedPayback": _f(inv.discounted_payback_periods),
+                "total": _f(inv.final_cash_flow),
+                "rows": [
+                    {
+                        "t": r.period,
+                        "flow": _f(r.cash_flow),
+                        "present": _f(r.discounted_cash_flow),
+                        "cum": _f(r.cumulative_cash_flow),
+                        "dcum": _f(r.cumulative_discounted_cash_flow),
+                    }
+                    for r in inv.rows
+                ],
+            },
+            "sac": {
+                "method": sac.method,
+                "interest": _f(sac.total_interest),
+                "total": _f(sac.total_paid),
+                "rows": [
+                    {
+                        "month": r.month,
+                        "opening": _f(r.opening_balance),
+                        "amort": _f(r.amortization),
+                        "interest": _f(r.interest),
+                        "payment": _f(r.payment),
+                        "closing": _f(r.closing_balance),
+                    }
+                    for r in sac.installments
+                ],
+            },
+            "price": {
+                "method": price.method,
+                "interest": _f(price.total_interest),
+                "total": _f(price.total_paid),
+                "rows": [
+                    {
+                        "month": r.month,
+                        "opening": _f(r.opening_balance),
+                        "amort": _f(r.amortization),
+                        "interest": _f(r.interest),
+                        "payment": _f(r.payment),
+                        "closing": _f(r.closing_balance),
+                    }
+                    for r in price.installments
+                ],
+            },
+        }
+        self.assertEqual(parity.verify_investment(inv_payload), 171)
+        with self.assertRaises(AssertionError):
+            parity.verify_investment({**inv_payload, "price": {**inv_payload["price"], "total": 0.0}})

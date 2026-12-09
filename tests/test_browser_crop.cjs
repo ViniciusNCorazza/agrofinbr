@@ -38,7 +38,7 @@ const rSched=zeroShares();rSched[5]="33,33";rSched[7]="33,33";rSched[9]="33,34";
 const cSched=zeroShares();cSched[0]="35";cSched[1]="25";cSched[3]="20";cSched[4]="20";
 const scheduled=scheduledCropCash("100.01","1000,01",rSched,cSched);
 assert.deepEqual([scheduled[5].receipts,scheduled[7].receipts,scheduled[9].receipts],[3333n,3333n,3335n]);
-assert.deepEqual([scheduled[0].operating,scheduled[1].operating,scheduled[3].operating,scheduled[4].operating],[35000n,25000n,20001n,20000n]);
+assert.deepEqual([scheduled[0].operating,scheduled[1].operating,scheduled[3].operating,scheduled[4].operating],[35001n,25000n,20000n,20000n]);
 const tieR=zeroShares();tieR[3]="50";tieR[8]="50";
 const tieC=zeroShares();tieC[0]="100";
 const tie=scheduledCropCash("0.01","0.00",tieR,tieC);
