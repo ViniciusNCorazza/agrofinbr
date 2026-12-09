@@ -1007,6 +1007,8 @@ async function main() {
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const inventory=(await fs.readdir(path.join(__dirname,"../docs"))).filter(n=>n.endsWith(".html")).sort();
+    assert.deepEqual([...docPages].sort(),inventory,"Real-browser coverage differs from site inventory");
     const marketDeepLinks=new Set();
     for(const width of [320,360,390,768,1280]){
       console.log("Starting responsive viewport "+width+"px.");
@@ -1043,9 +1045,9 @@ async function main() {
     }
     console.log("Market activity deep links: "+marketDeepLinks.size+" reached the expected product or section.");
     await cdp.send("Emulation.clearDeviceMetricsOverride");
-    // Actual Tab key events on representative modules, not synthetic focus().
-    // Check visible focus targets and body text contrast; not a full WCAG audit.
-    for(const name of ["safra.html","pecuaria.html","investimentos.html","liquidez.html","mercado.html"]){
+    // Actual Tab and Shift+Tab on every published page, not synthetic focus().
+    // Initial focus traversal and body contrast are partial checks, not WCAG certification.
+    for(const name of docPages){
       await navigate(pathToFileURL(path.join(__dirname,"../docs",name)).href);
       const audit=await evalJS(`(()=>{
         const luminance=rgb=>{
@@ -1058,7 +1060,7 @@ async function main() {
       })()`);
       assert.ok(audit.contrast>=4.5,name+" body text contrast "+audit.contrast);
       assert.ok(audit.lang.startsWith("pt"),name+" document language");
-      const visited=new Set();
+      const visited=new Set(), sequence=[];
       for(let i=0;i<4;i++){
         await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
         await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9});
@@ -1066,19 +1068,18 @@ async function main() {
           return {tag:e.tagName,visible:r.width>0&&r.height>0&&s.visibility!=="hidden"&&s.display!=="none",key:e.id||e.getAttribute("href")||e.textContent.trim().slice(0,80),focusVisible:e.matches(":focus-visible")};
         })()`);
         assert.ok(focused.visible&&focused.focusVisible&&focused.tag!=="BODY",name+" invalid keyboard focus");
-        visited.add(focused.tag+":"+focused.key);
+        const key=focused.tag+":"+focused.key;
+        visited.add(key);sequence.push(key);
       }
       assert.ok(visited.size>=3,name+" repeated keyboard focus");
-      console.log("Keyboard and body contrast "+name+": "+audit.contrast.toFixed(2)+":1, four Tab steps passed.");
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9,modifiers:8});
+      await cdp.send("Input.dispatchKeyEvent",{type:"keyUp",key:"Tab",code:"Tab",windowsVirtualKeyCode:9,nativeVirtualKeyCode:9,modifiers:8});
+      const back=await evalJS(`(()=>{const e=document.activeElement;return {key:e.tagName+":"+(e.id||e.getAttribute("href")||e.textContent.trim().slice(0,80)),visible:e.matches(":focus-visible")};})()`);
+      assert.equal(back.key,sequence[2],name+" reverse keyboard navigation");
+      assert.ok(back.visible,name+" reverse keyboard focus invisible");
+      console.log("Keyboard and body contrast "+name+": "+audit.contrast.toFixed(2)+":1, four Tab steps and one Shift+Tab passed.");
     }
-
-
-
-
-
-
-
-
+    console.log("Initial keyboard and body contrast coverage: "+docPages.length+" pages.");
 
   } finally {
     if (cdp) cdp.close();

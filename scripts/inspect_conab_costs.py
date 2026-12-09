@@ -5,14 +5,18 @@ actual structure so future normalizers can verify location, technical system,
 crop year, productivity, unit and cost layers independently.
 """
 import argparse
+import errno
 import hashlib
 import io
 import json
 import re
+import socket
+import time
 import unicodedata
 import zipfile
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, unquote
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 BASE = ("https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/"
@@ -44,14 +48,48 @@ def checked(url):
     return url
 
 
+# Keep retries bounded and limited to transient transport errors. Never retry
+# access denials, rate limits, malformed responses or a source's Retry-After.
+TRANSIENT_ERRNOS = {errno.ENETUNREACH, errno.EHOSTUNREACH, errno.ECONNRESET,
+                    errno.ECONNABORTED, errno.ETIMEDOUT, errno.ECONNREFUSED}
+
+
+def transient_transport(exc):
+    if isinstance(exc, HTTPError):
+        return exc.code in (502, 503, 504) and not (exc.headers and exc.headers.get("Retry-After"))
+    cause = exc.reason if isinstance(exc, URLError) else exc
+    if isinstance(cause, socket.gaierror):
+        return cause.errno == socket.EAI_AGAIN
+    return isinstance(cause, TimeoutError) or (
+        isinstance(cause, OSError) and cause.errno in TRANSIENT_ERRNOS)
+
+
 def get(url, limit):
     checked(url)
-    with urlopen(Request(url, headers={"User-Agent":"AgroFinBR source audit"}), timeout=45) as r:
-        checked(r.geturl())
-        raw = r.read(limit + 1)
-    if not raw or len(raw) > limit:
-        raise ValueError("Empty or oversized Conab response")
-    return raw
+    for attempt in range(1, 4):
+        try:
+            with urlopen(Request(url, headers={"User-Agent":"AgroFinBR source audit"}), timeout=45) as r:
+                checked(r.geturl())
+                raw = r.read(limit + 1)
+            if not raw or len(raw) > limit:
+                raise ValueError("Empty or oversized Conab response")
+            return raw
+        except OSError as exc:
+            retry = transient_transport(exc)
+            if isinstance(exc, HTTPError):
+                detail = "HTTP " + str(exc.code)
+                exc.close()
+            else:
+                cause = exc.reason if isinstance(exc, URLError) else exc
+                detail = type(cause).__name__
+                if isinstance(getattr(cause, "errno", None), int):
+                    detail += " errno=" + str(cause.errno)
+            if not retry or attempt == 3:
+                print("CONAB_SOURCE_FAILURE", detail, "attempt", attempt, flush=True)
+                raise
+            print("CONAB_SOURCE_RETRY", detail, "attempt", attempt, flush=True)
+            time.sleep(attempt)
+    raise AssertionError("Unreachable retry state")
 
 
 class Links(HTMLParser):

@@ -27,3 +27,7 @@ Foram consultados os logs dos 12 arquivos da execução 48295907233 e o leiaute 
 3. Comparar somente observações com dimensões compatíveis; não interpolar preços ou converter unidade sem dado necessário e metodologia explícita. Diferenciar hipóteses, dados reais e resultados derivados. Omitir cards/gráficos sem evidência; explicitar lacuna.
 4. Rever licença de cada dataset e transformação antes de distribuir. Arquivos locais de trabalho, dados pessoais e segredos nunca entram no repositório. A licença do código não se estende automaticamente a dados.
 5. Documentar a alteração aqui e na metodologia de domínio, registrar testes em [TESTS.md](TESTS.md) e atualização no [CHANGELOG.md](CHANGELOG.md).
+
+### Disponibilidade da Conab e validação parcial
+
+A execução 48311864051 validou dez arquivos com hashes iguais à baseline: 862 aceitas (+84), 558 revisões, 10 índices. Milho2 e girassol não foram obtidos por ENETUNREACH. A contagem completa 985/723/12 permanece a última confirmada. R$/t: 30 revisões, nenhuma referência aceita. Aquisição agora prevê no máximo três tentativas somente para falhas transitórias explícitas, com pausas de 1 e 2 segundos; sem retry de acesso negado, rate limit, Retry-After ou conteúdo inválido, sem fonte substituta. A execução real nova é necessária para atualizar a contagem completa.

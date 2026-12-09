@@ -6,6 +6,7 @@ on:
       - 'scripts/inspect_conab_costs.py'
       - 'scripts/check_conab_tonne_report.py'
       - 'tests/test_conab_cost_normalization.py'
+      - 'tests/test_validation_runner_reliability.py'
       - 'tests/test_browser_economics.cjs'
       - 'docs/custos.html'
       - '.github/workflows/normalize-conab-costs.yml'
@@ -30,6 +31,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install xlrd==2.0.2 openpyxl==3.1.5
       - run: python -m unittest discover -s tests -p test_conab_cost_normalization.py -v
+      - run: python -m unittest discover -s tests -p test_validation_runner_reliability.py -v
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'

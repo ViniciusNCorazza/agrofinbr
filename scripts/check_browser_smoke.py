@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 
 class VisibleText(HTMLParser):
@@ -56,6 +57,40 @@ PAGES = {
 }
 
 
+def render_page(browser, root, page):
+    """Retry one process timeout only, never a failed content assertion."""
+    for attempt in (1, 2):
+        with tempfile.TemporaryDirectory(prefix="agrofinbr-browser-") as profile:
+            args = [browser, "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
+                    "--disable-background-networking", "--disable-component-update",
+                    "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+                    "--user-data-dir=" + profile, "--dump-dom", (root / page).as_uri()]
+            started = time.monotonic()
+            try:
+                run = subprocess.run(args, capture_output=True, text=True,
+                                     check=True, timeout=35)
+            except subprocess.TimeoutExpired:
+                print(f"Browser process timeout: {page}, attempt {attempt}/2, 35 s.",
+                      file=sys.stderr, flush=True)
+                if attempt == 2:
+                    raise
+                continue
+            except subprocess.CalledProcessError as exc:
+                # Do not print full process output or ephemeral profile paths.
+                print(f"Browser process exit: {page}, return code {exc.returncode}.",
+                      file=sys.stderr, flush=True)
+                raise
+            except OSError as exc:
+                print(f"Browser process start error: {page}, errno {exc.errno}.",
+                      file=sys.stderr, flush=True)
+                raise
+            elapsed = time.monotonic() - started
+            print(f"Browser process completed: {page}, attempt {attempt}/2, {elapsed:.2f} s.",
+                  flush=True)
+            return run
+    raise AssertionError("Unreachable retry state")
+
+
 def main():
     browser = next((p for name in ("google-chrome", "chromium", "chromium-browser")
                     if (p := shutil.which(name))), None)
@@ -67,22 +102,17 @@ def main():
         print("Browser smoke coverage differs from the page inventory.", file=sys.stderr)
         return 1
     for page, expected in PAGES.items():
-        with tempfile.TemporaryDirectory(prefix="agrofinbr-browser-") as profile:
-            args = [browser, "--headless=new", "--disable-gpu", "--disable-dev-shm-usage",
-                    "--disable-background-networking", "--disable-component-update",
-                    "--no-first-run", "--no-default-browser-check", "--disable-extensions",
-                    "--user-data-dir=" + profile, "--dump-dom", (root / page).as_uri()]
-            try:
-                run = subprocess.run(args, capture_output=True, text=True,
-                                     check=True, timeout=35)
-            except (subprocess.SubprocessError, OSError):
-                print(f"Real browser failed on {page}.", file=sys.stderr)
-                return 1
+        try:
+            run = render_page(browser, root, page)
+        except (subprocess.SubprocessError, OSError):
+            print(f"Real browser failed on {page}.", file=sys.stderr)
+            return 1
         parser = VisibleText()
         parser.feed(run.stdout)
         text = parser.content()
-        if not all(x in text for x in expected):
-            print(f"Expected rendered values missing on {page}.", file=sys.stderr)
+        missing = [x for x in expected if x not in text]
+        if missing:
+            print(f"Expected rendered values missing on {page}: {missing!r}.", file=sys.stderr)
             return 1
         # Chrome may report unrelated system warnings, but a policy violation
         # for the application's inline scripts is a meaningful regression.
