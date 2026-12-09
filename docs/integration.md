@@ -108,3 +108,7 @@ Para auditar localmente séries validadas no formato `agrofinbr-market-v1` com a
 ## 8. Relatórios imprimíveis para consolidação da propriedade e diagnóstico financeiro
 
 Os subcomandos `agrofinbr whole-farm <arquivo.json>` e `agrofinbr financial-diagnosis <arquivo.json>` (equivalentes a [Painel](https://viniciusncorazza.github.io/agrofinbr/painel.html)) aceitam `--html` (com título opcional via `--title`, validado contra caracteres de controle) para gerar os relatórios HTML locais `whole_farm_report_html` e `financial_diagnosis_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, formatação pt-BR em 2 casas decimais, escala comum `#chart-key`/`#chart-scale`/`#wholefarm-chart` na consolidação e `"Não aplicável"` para quocientes indefinidos no diagnóstico).
+
+## 9. Relatórios imprimíveis para risco Monte Carlo e orçamento de safra
+
+Os subcomandos `agrofinbr risk` e `agrofinbr crop-season` (equivalentes a [Risco](https://viniciusncorazza.github.io/agrofinbr/risco.html) e [Safra](https://viniciusncorazza.github.io/agrofinbr/safra.html)) aceitam `--html` e `--title` opcional para gerar `risk_report_html` e `crop_season_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#risk-chart`/`#crop-chart` em escala comum e formatação pt-BR em 2 casas decimais).

@@ -251,6 +251,21 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização DOM de `whole_farm_report_html` e `financial_diagnosis_report_html` em Chrome headless (CSP `default-src 'none'`, cartões `.metric`, gráfico `#wholefarm-chart` e tabelas pt-BR em 2 casas decimais): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
 
+## CI 13/13 verde em `87cba22` + relatórios HTML de risco e safra (Ciclo 17, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `87cba22500a12177c95e513ffa8f3687ac8b4d4d` (PR #13):** **13/13 checks `completed/success` em todas as 7 suites acionadas**:
+  - [Privacy push (`48433063717`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433063717) e [Privacy PR (`48433075346`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433075346): aprovados.
+  - [Browser calculator checks push (`48433063759`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433063759) e [PR (`48433075362`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433075362): aprovados.
+  - [Unit tests push (`48433063867`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433063867) e [Unit tests PR (`48433075361`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433075361): Python 3.10–3.13 aprovados (8/8 jobs).
+  - [Build and validate distribution (`48433075284`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48433075284): aprovado.
+- **Escopo alterado no Ciclo 17 (base `87cba22`):** [reporting.py](src/agrofinbr/reporting.py) (`risk_report_html`, `crop_season_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `risk` e `crop-season`), [test_risk.py](tests/test_risk.py), [test_crop.py](tests/test_crop.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **344/344 testes aprovados** (inclui 4 novos testes em `test_risk.py` e `test_crop.py`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `risk_report_html` e `crop_season_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#risk-chart` e `#crop-chart`, cartões `.metric` e tabelas pt-BR em 2 casas decimais): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

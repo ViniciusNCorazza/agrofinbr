@@ -12,6 +12,8 @@ from .reporting import (
     market_profile_html,
     whole_farm_report_html,
     financial_diagnosis_report_html,
+    risk_report_html,
+    crop_season_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -117,6 +119,8 @@ def main(argv=None):
     risk.add_argument("--coupling", default="0")
     risk.add_argument("--samples", type=int, default=10000)
     risk.add_argument("--seed", type=int, default=42)
+    risk.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    risk.add_argument("--title", help="Optional report title (requires --html)")
     sub.add_parser("budget-template", help="Write fictional monthly input CSV template")
     liquidity = sub.add_parser("liquidity", help="Analyze a local 12-month budget CSV")
     liquidity.add_argument("path", help="Local UTF-8 CSV file")
@@ -184,6 +188,8 @@ def main(argv=None):
     for key,default in (("cot-additions-per-ha","0"),("ct-additions-per-ha","0"),
                         ("yield-change-pct","-20"),("price-change-pct","-10"),("coe-change-pct","10")):
         crop.add_argument("--"+key,default=default)
+    crop.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    crop.add_argument("--title", help="Optional report title (requires --html)")
     seasonal = sub.add_parser("seasonal-credit", help="Seasonal equal-principal fixed-rate schedule")
     seasonal.add_argument("principal")
     seasonal.add_argument("annual_effective_rate_pct")
@@ -366,10 +372,16 @@ def main(argv=None):
                 return 0
             result = asdict(report)
         elif args.command == "risk":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             inputs = RiskAssumptions(Triangular(*args.quantity), Triangular(*args.price),
                                      Triangular(*args.variable_cost), Triangular(*args.fixed_cost),
                                      args.coupling)
-            result = asdict(simulate_risk(inputs, samples=args.samples, seed=args.seed))
+            res = simulate_risk(inputs, samples=args.samples, seed=args.seed)
+            if args.html:
+                _write_utf8(risk_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "budget-template":
             _write_utf8(budget_template_csv())
             return 0
@@ -427,7 +439,14 @@ def main(argv=None):
         elif args.command == "optimize-plan":
             result = asdict(read_farm_plan(args.path))
         elif args.command == "crop-season":
-            result = asdict(crop_season(**{k:v for k,v in vars(args).items() if k!="command"}))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            inputs = {k: v for k, v in vars(args).items() if k not in ("command", "html", "title")}
+            res = crop_season(**inputs)
+            if args.html:
+                _write_utf8(crop_season_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "seasonal-credit":
             result = asdict(seasonal_credit(**{k:v for k,v in vars(args).items() if k!="command"}))
         elif args.command == "crop-cash":

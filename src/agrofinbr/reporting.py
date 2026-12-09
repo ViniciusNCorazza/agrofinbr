@@ -3,12 +3,14 @@ from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from html import escape
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
+from .crop import CropSeasonComparison
 from .diagnosis import FinancialDiagnosis
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
+from .risk import RiskResult
 from .succession import SuccessionReport
 from .wholefarm import WholeFarmResult
 
@@ -1024,4 +1026,244 @@ def financial_diagnosis_report_html(diagnosis: FinancialDiagnosis, *, title: str
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Mantenha o mesmo critério de avaliação, moeda e regime de competência entre abertura e encerramento.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def risk_report_html(result: RiskResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a single-activity Monte Carlo simulation."""
+    if not isinstance(result, RiskResult):
+        raise ValueError("Expected RiskResult.")
+    heading = _validate_report_title(title, "Simulação de risco Monte Carlo")
+
+    a, s = result.assumptions, result.summary
+    cards = (
+        ("Média", _money(s.mean)),
+        ("Mediana (P50)", _money(s.median)),
+        ("P5 (cenário adverso)", _money(s.p05)),
+        ("P95 (cenário favorável)", _money(s.p95)),
+        ("Média dos 5% piores (CVaR 5%)", _money(s.lower_5pct_mean)),
+        ("Fração negativa", _percent(s.fraction_negative)),
+        ("Fração positiva", _percent(s.fraction_positive)),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Média 5% piores", Decimal(str(s.lower_5pct_mean))),
+        ("P5", Decimal(str(s.p05))),
+        ("Mediana (P50)", Decimal(str(s.median))),
+        ("Média", Decimal(str(s.mean))),
+        ("P95", Decimal(str(s.p95))),
+    ))
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · simulação exploratória de risco operacional · distribuições triangulares</p></header>',
+        '<p class="note">Modelo exploratório de simulação Monte Carlo com distribuições triangulares declaradas pelo usuário. '
+        'Não representa previsão calibrada ou escore de crédito.</p>',
+    ]
+
+    parts.append('<section><h2>1. Premissas e configuração</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Premissas triangulares da simulação de risco">')
+    parts.append(_table(
+        ("Variável", "Mínimo", "Moda", "Máximo"),
+        (
+            ("Quantidade", _number(a.quantity.low), _number(a.quantity.mode), _number(a.quantity.high)),
+            ("Preço (R$/un)", _money(a.price.low), _money(a.price.mode), _money(a.price.high)),
+            ("Custo variável (R$/un)", _money(a.variable_cost.low), _money(a.variable_cost.mode), _money(a.variable_cost.high)),
+            ("Custo fixo (R$)", _money(a.fixed_cost.low), _money(a.fixed_cost.mode), _money(a.fixed_cost.high)),
+        ),
+    ))
+    parts.append(
+        f'</div><p class="note">Acoplamento preço-quantidade: {escape(_number(a.price_quantity_coupling))} · '
+        f'Amostras: {result.samples} · Semente: {result.seed} · Gerador: {escape(result.generator)}.</p></section>'
+    )
+
+    parts.append(f'<section><h2>2. Distribuição simulada do resultado</h2><div class="metrics">{cards_html}</div>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda dos percentis simulados">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Resultado positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Resultado negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="risk-chart" role="group" aria-label="Resumo gráfico dos quantis da simulação Monte Carlo" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Estatísticas da distribuição</h3>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Estatísticas completas da simulação Monte Carlo">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            ("Mínimo simulado", _money(s.minimum)),
+            ("P5 (percentil 5%)", _money(s.p05)),
+            ("Mediana (P50)", _money(s.median)),
+            ("Média simulada", _money(s.mean)),
+            ("P95 (percentil 95%)", _money(s.p95)),
+            ("Máximo simulado", _money(s.maximum)),
+            ("Desvio-padrão amostral", _money(s.sample_stddev)),
+            ("Erro padrão Monte Carlo (MCSE)", _money(s.mean_mcse)),
+            ("Média dos 5% piores (CVaR 5%)", _money(s.lower_5pct_mean)),
+            ("Fração negativa", _percent(s.fraction_negative)),
+            ("Fração zero", _percent(s.fraction_zero)),
+            ("Fração positiva", _percent(s.fraction_positive)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Os resultados refletem estritamente as distribuições e correlação informadas pelo usuário.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def crop_season_report_html(comparison: CropSeasonComparison, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for crop-season economics (Base vs. Stress)."""
+    if not isinstance(comparison, CropSeasonComparison):
+        raise ValueError("Expected CropSeasonComparison.")
+    heading = _validate_report_title(title, "Orçamento econômico da safra (Base vs. Estresse)")
+
+    b, s = comparison.base, comparison.stress
+
+    def _opt_money(v):
+        return "Não aplicável" if v is None else _money(v)
+
+    def _opt_num(v):
+        return "Não aplicável" if v is None else _number(v)
+
+    def _opt_pct(v):
+        return "Não aplicável" if v is None else _number(v) + "%"
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Base — COE", b.layers[0].margin_total),
+        ("Estresse — COE", s.layers[0].margin_total),
+        ("Base — COT", b.layers[1].margin_total),
+        ("Estresse — COT", s.layers[1].margin_total),
+        ("Base — CT", b.layers[2].margin_total),
+        ("Estresse — CT", s.layers[2].margin_total),
+    ))
+
+    layer_rows = []
+    for scenario_name, res in (("Base", b), ("Estresse", s)):
+        for lay in res.layers:
+            layer_rows.append((
+                f"{scenario_name} · {lay.layer}",
+                _money(lay.cost_per_ha),
+                _money(lay.total_cost),
+                _opt_money(lay.cost_per_sold_unit),
+                _opt_num(lay.break_even_yield),
+                _money(lay.margin_per_ha),
+                _money(lay.margin_total),
+            ))
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1120px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · orçamento econômico por camada (COE, COT, CT) · produtividade vendável</p></header>',
+        '<p class="note">Análise econômica determinística da safra com custos por hectare fixos no cenário de estresse. '
+        'Camadas COE, COT e CT incluem itens não monetários e custo de oportunidade; não representam desembolso de caixa.</p>',
+    ]
+
+    parts.append('<section><h2>1. Resumo econômico (Base vs. Estresse)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Resumo econômico da safra entre cenário base e estresse">')
+    parts.append(_table(
+        ("Indicador", "Base", "Estresse"),
+        (
+            ("Área cultivada (ha)", _number(b.area_ha), _number(s.area_ha)),
+            ("Produtividade vendável (un/ha)", _number(b.sold_yield_per_ha), _number(s.sold_yield_per_ha)),
+            ("Preço unitário (R$/un)", _money(b.unit_price), _money(s.unit_price)),
+            ("Produção vendável total (un)", _number(b.expected_sales_units), _number(s.expected_sales_units)),
+            ("Receita por hectare", _money(b.revenue_per_ha), _money(s.revenue_per_ha)),
+            ("Receita total", _money(b.total_revenue), _money(s.total_revenue)),
+            ("Margem econômica (%)", _opt_pct(b.economic_margin_pct), _opt_pct(s.economic_margin_pct)),
+            ("Cobertura dos custos", _COVERAGE_LABELS.get(b.coverage, b.coverage), _COVERAGE_LABELS.get(s.coverage, s.coverage)),
+        ),
+    ))
+    parts.append(
+        f'</div><p class="note">Variação do resultado econômico entre base e estresse: '
+        f'{escape(_money(comparison.change_in_economic_result))}.</p></section>'
+    )
+
+    parts.append('<section><h2>2. Camadas de custo e equilíbrio (COE, COT, CT)</h2>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda das margens por camada">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Margem positiva</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Margem negativa</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="crop-chart" role="group" aria-label="Margem total por camada de custo em base e estresse" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Detalhamento por camada</h3>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento das camadas de custo da safra">')
+    parts.append(_table(
+        ("Cenário · Camada", "Custo/ha", "Custo total", "Custo/un. vendida", "Equilíbrio (un/ha)", "Margem/ha", "Margem total"),
+        layer_rows,
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Separe claramente apuração econômica (COE/COT/CT) de cronograma de recebimentos e pagamentos.</p></footer></body></html>')
     return "\n".join(parts)
