@@ -59,6 +59,22 @@ async function connect(url) {
   };
 }
 
+
+// Check actual rendered axis labels, independently of the scale helper.
+const visibleAxisLabels=()=>Array.from(document.querySelectorAll("svg")).filter(svg=>svg.getClientRects().length).flatMap(svg=>["x","y"].map(axis=>({chart:svg.id||svg.getAttribute("aria-label"),axis,labels:Array.from(svg.querySelectorAll('[data-axis-tick="'+axis+'"]'),n=>n.textContent)})).filter(a=>a.labels.length));
+function assertAxisLabels(axes,context){
+  assert.ok(axes.length,context+" missing axis labels");
+  for(const {chart,axis,labels} of axes){
+    const desc=context+" "+chart+" "+axis;
+    assert.ok(labels.length>=2&&labels.length<=8,desc+" tick count");
+    assert.equal(new Set(labels).size,labels.length,desc+" duplicated labels");
+    assert.ok(labels.every(s=>/^-?\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?$/.test(s)&&s!=="-0"),desc+" format");
+    const nums=labels.map(s=>Number(s.replace(/\./g,"").replace(",","."))),step=nums[1]-nums[0];
+    assert.ok(step>0,desc+" nonascending ticks");
+    for(let i=2;i<nums.length;i++)assert.ok(Math.abs(nums[i]-nums[i-1]-step)<=Math.max(1e-9,Math.abs(step)*1e-10),desc+" unequal ticks");
+  }
+}
+
 async function main() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agrofinbr-csv-test-"));
   let browser, cdp;
@@ -238,6 +254,10 @@ async function main() {
     await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"local references loaded");
     await evalJS("document.querySelector('#ref-table tbody button').click();true");
     assert.equal(await evalJS("document.querySelectorAll('#ref-chart circle').length"),6);
+    assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"costs per hectare");
+    await evalJS("document.getElementById('ref-unit').value='brl_sc60kg';document.getElementById('ref-unit').dispatchEvent(new Event('change'));true");
+    assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"costs per bag");
+    await evalJS("document.getElementById('ref-unit').value='brl_ha';document.getElementById('ref-unit').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.querySelectorAll('#ref-metrics .metric').length"),7);
     assert.equal(await evalJS("document.querySelectorAll('#ref-scenario .metric').length"),0);
     await putReferenceFile("ref-price-file",refPricePath);
@@ -653,6 +673,8 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('results').hidden"),"hedge initial example");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/64\.400,00/);
     assert.equal(await evalJS("document.querySelectorAll('#chart polyline').length"),3);
+    const hedgeAxes=await evalJS("("+visibleAxisLabels.toString()+")()");
+    assert.equal(hedgeAxes.length,2,"hedge x and y axes");assertAxisLabels(hedgeAxes,"hedge");
     const legend=await evalJS("Array.from(document.querySelectorAll('#chart-legend li:not([data-reference])')).map(li=>[li.textContent.trim(),li.querySelector('line').getAttribute('stroke'),li.querySelector('line').getAttribute('stroke-dasharray')||''])");
     const curves=await evalJS("Array.from(document.querySelectorAll('#chart polyline')).map(li=>[li.getAttribute('stroke'),li.getAttribute('stroke-dasharray')||''])");
     assert.deepEqual(legend.map(x=>x[0]),["Sem hedge","Futuro","Opção"]);assert.equal(await evalJS("document.querySelector('#chart-legend [data-reference=zero] line').getAttribute('stroke-dasharray')"),"4 4");assert.deepEqual(legend.map(x=>x.slice(1)),curves);
@@ -671,6 +693,9 @@ async function main() {
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
     assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
     assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
+    const initialMarketAxes=await evalJS("("+visibleAxisLabels.toString()+")()");
+    assert.ok(initialMarketAxes.some(a=>a.chart==="chart")&&initialMarketAxes.some(a=>a.chart==="ratio-chart")&&initialMarketAxes.some(a=>a.chart==="cattle-chart"),"historical, ratio and cattle chart");
+    assertAxisLabels(initialMarketAxes,"market initial");
     assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),2);
     assert.match(await evalJS("document.getElementById('return-correlation-note').textContent"),/nominal/);
     await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");
@@ -808,9 +833,12 @@ async function main() {
           const actual=await evalJS(`(()=>{
             const g=id=>document.getElementById(id);
             g('series').value=${JSON.stringify(key)};g('series').dispatchEvent(new Event('change'));
-            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong'),...g('price-profile-metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim())),profileHidden:g('price-profile-panel').hidden,profileCount:g('price-profile-metrics').querySelectorAll('strong').length,profileNote:g('price-profile-note').textContent};
+            return {price:g('quote').textContent,meta:g('meta').textContent,hidden:g('price-report').hidden,counts:[...g('chart').querySelectorAll('path[data-observations]')].map(p=>Number(p.getAttribute('data-observations'))),season:g('season-panel').hidden,dots:g('season-chart').querySelectorAll('circle').length,empty:[...g('metrics').querySelectorAll('strong'),...g('price-profile-metrics').querySelectorAll('strong')].some(e=>['','—','Não disponível'].includes(e.textContent.trim())),profileHidden:g('price-profile-panel').hidden,profileCount:g('price-profile-metrics').querySelectorAll('strong').length,profileNote:g('price-profile-note').textContent,axes:(${visibleAxisLabels.toString()})()};
           })()`);
           assert.equal(actual.hidden,false,key+" missing price report");
+          assertAxisLabels(actual.axes,key);
+          assert.ok(actual.axes.some(a=>a.chart==="chart"),key+" missing history axis");
+          if(!actual.season)assert.ok(actual.axes.some(a=>a.chart==="season-chart"),key+" missing seasonality axis");
           assert.deepEqual(actual.counts,[expected.count,expected.count],key+" full historical chart");
           const quote=expected.latest.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:6})+" "+expected.unit;
           assert.equal(actual.price,quote,key+" quoted price and unit");

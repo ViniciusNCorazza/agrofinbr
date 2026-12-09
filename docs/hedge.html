@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zDvB2Gopzizd5NQRpj5tp16GVK0Kg0rWk7OlHMSvAZY='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>AgroFinBR | Proteção de preços</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EFQnFGb3U3qKN4grKlipDHsw6cHxEwJA7ccnelORTm8='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>AgroFinBR | Proteção de preços</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:18px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section{background:white;border:1px solid #dbe4dc;border-radius:10px;padding:16px;margin:14px 0;min-width:0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}label{display:flex;flex-direction:column;font-weight:600;gap:5px;min-width:0}input,select{font:inherit;width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.metric{border:1px solid #dbe4dc;border-radius:8px;padding:12px;overflow-wrap:anywhere}.metric strong{display:block;font-size:1.3rem}.metric span,.note{font-size:.9rem;color:#52665a}.scroll{overflow-x:auto;max-width:100%;margin-bottom:12px}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:8px;border:1px solid #dbe4dc;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}p{max-width:85ch;overflow-wrap:anywhere}svg{display:block;width:100%;height:auto;background:#fff}summary{font-weight:600;cursor:pointer}.warning{border-left:4px solid #ac671e;padding-left:10px}[hidden]{display:none!important}@media print{body{background:white}main{padding:0}nav,.actions{display:none}section{border:none;padding:0}.scroll{overflow:visible}tr,.metric{break-inside:avoid}thead{display:table-header-group}}@media(max-width:520px){main{padding:12px}section{padding:12px}}
 .chart-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;list-style:none;padding:0;margin:1rem 0 .25rem}.chart-legend li{display:inline-flex;align-items:center;gap:.5rem;font-weight:600}.chart-legend svg{width:44px;height:16px;flex:none;display:block;border:0;background:transparent;margin:0}</style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel</a><a href="safra.html">Safra</a><a href="pecuaria.html">Pecuária</a><a href="decisoes.html">Seguro e alimentação</a><a href="mercado.html">Preços e ciclos</a><a href="atividades.html">Atividades</a><a href="projeto.html#farm-builder">Minha fazenda</a></nav><header><h1>Hedge agropecuário: proteger preço e margem</h1><p>Compare o resultado sem proteção, com contrato futuro e com opção comprada. Exemplos fictícios em reais; não são cotações ou recomendações. O hedge reduz determinados riscos de preço, não garante lucro nem protege a produção contra quebra de safra.</p></header>
 <section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a href="mercado.html">Voltar ao mercado</a></section>
@@ -89,13 +89,34 @@ if(typeof document!=="undefined"){
  function read(){return Object.fromEntries([["contract",get("contract").value],["side",get("side").value],...fields.map(k=>[k,get(k).value])]);}
  function table(headers,rows){const t=el("table"),h=el("thead"),tr=el("tr");headers.forEach(v=>{const th=el("th",v);th.scope="col";tr.append(th);});h.append(tr);t.append(h);const body=el("tbody");for(const values of rows){const r=el("tr");values.forEach(v=>r.append(el("td",v)));body.append(r);}t.append(body);return t;}
  function cards(rows){const root=get("cards");root.replaceChildren();rows.forEach(([label,value])=>{const x=el("div");x.className="metric";x.append(el("span",label),el("strong",value));root.append(x);});}
+// BEGIN CHART AXES v1
+function niceAxis(min,max,target=5){
+ if(!Number.isFinite(min)||!Number.isFinite(max)||min>max)throw new RangeError("Escala inválida.");
+ if(min===max){
+  const padding=Math.max(Math.abs(min)*0.05,0.01),value=min;
+  min=value>=0?Math.max(0,value-padding):value-padding;
+  max=value<=0&&value!==0?Math.min(0,value+padding):value+padding;
+ }
+ const raw=Math.max(0.01,(max-min)/target),power=10**Math.floor(Math.log10(raw));
+ const step=[1,2,2.5,5,10].map(n=>n*power).map(n=>[n,Number(n.toFixed(2))]).find(([n,r])=>r>=raw*(1-1e-12)&&Math.abs(n-r)<=Math.max(1e-12,n*1e-12))[1];
+ let first=Math.floor(min/step),last=Math.ceil(max/step);
+ const tick=i=>Number((i*step).toFixed(2));
+ while(tick(first)>min)first--;
+ while(tick(last)<max)last++;
+ if(first===last)last++;
+ const ticks=Array.from({length:last-first+1},(_,i)=>tick(first+i));
+ return {min:ticks[0],max:ticks[ticks.length-1],ticks};
+}
+function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFractionDigits:2});}
+// END CHART AXES v1
  function plot(points){
   const svg=get("chart"),ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const tag=(name,attrs,text)=>{const n=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   tag("title",{},"Resultado econômico por preço futuro de encerramento");
-  const X=points.map(p=>p.price),Y=points.flatMap(p=>[p.unhedged,p.future,p.option]),xmin=Math.min(...X),xmax=Math.max(...X),ymin=Math.min(0,...Y),ymax=Math.max(0,...Y),dx=Math.max(1,xmax-xmin),dy=Math.max(1,ymax-ymin),sx=x=>70+530*(x-xmin)/dx,sy=y=>225-190*(y-ymin)/dy;
-  tag("line",{x1:70,x2:600,y1:sy(0),y2:sy(0),stroke:"#687a70","stroke-dasharray":"4 4"});
-  for(let i=0;i<=4;i++){const y=ymin+dy*i/4,x=xmin+dx*i/4;tag("line",{x1:70,x2:600,y1:sy(y),y2:sy(y),stroke:"#dce5df"});tag("text",{x:65,y:sy(y)+4,"text-anchor":"end","font-size":10},number(y));tag("text",{x:sx(x),y:247,"text-anchor":"middle","font-size":10},number(x));}
+  const X=points.map(p=>p.price),Y=points.flatMap(p=>[p.unhedged,p.future,p.option]),xaxis=niceAxis(Math.min(...X),Math.max(...X)),yaxis=niceAxis(Math.min(0,...Y),Math.max(0,...Y)),sx=x=>95+505*(x-xaxis.min)/(xaxis.max-xaxis.min),sy=y=>225-190*(y-yaxis.min)/(yaxis.max-yaxis.min);
+  tag("line",{x1:95,x2:600,y1:sy(0),y2:sy(0),stroke:"#687a70","stroke-dasharray":"4 4"});
+  for(const y of yaxis.ticks){tag("line",{x1:95,x2:600,y1:sy(y),y2:sy(y),stroke:"#dce5df"});tag("text",{x:89,y:sy(y)+4,"text-anchor":"end","font-size":10,"data-axis-tick":"y"},formatAxisTick(y));}
+  for(const x of xaxis.ticks)tag("text",{x:sx(x),y:247,"text-anchor":x===xaxis.min?"start":x===xaxis.max?"end":"middle","font-size":10,"data-axis-tick":"x"},formatAxisTick(x));
   for(const [key,color,dash] of [["unhedged","#5f6b76","5 4"],["future","#256b46",""],["option","#2255aa","2 2"]])tag("polyline",{points:points.map(p=>sx(p.price)+","+sy(p[key])).join(" "),fill:"none",stroke:color,"stroke-width":2.6,"stroke-dasharray":dash});
   tag("text",{x:335,y:271,"text-anchor":"middle","font-size":12},"Preço futuro final (R$/unidade)");tag("text",{x:10,y:20,"font-size":12},"Resultado (R$)");
   get("curve-table").replaceChildren(table(["Preço futuro","Sem hedge","Com futuro","Com opção"],points.map(p=>[money(p.price),money(p.unhedged),money(p.future),money(p.option)])));
