@@ -778,7 +778,7 @@ async function main() {
     assert.ok(marketDeepLinks.has("algodao_pluma"),"cotton deep link missing from audit");
     for(const product of marketDeepLinks){
       await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#"+product);
-      assert.equal(await evalJS("document.getElementById('product').value"),product,"invalid market deep link "+product);
+      await waitFor(()=>evalJS("document.getElementById('product').value==="+JSON.stringify(product)),"market deep link "+product);
     }
     console.log("Market activity deep links: "+marketDeepLinks.size+" selected the expected product.");
     await cdp.send("Emulation.clearDeviceMetricsOverride");
