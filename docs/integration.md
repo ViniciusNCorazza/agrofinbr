@@ -97,3 +97,10 @@ Para executar e imprimir localmente cenários de proteção de preços (`BGI` 33
 
 - `agrofinbr hedge`: aceita `--contract {BGI,CCM}`, `--side {sell,buy}`, exposição e parâmetros de futuro/opção, margem e estresse de caixa, retornando JSON completo ou HTML local independente via `--html` (com título opcional via `--title`, validado contra caracteres de controle).
 - `hedge_report_html(result, *, title=None)` (exportada em `agrofinbr`): gera relatório HTML UTF-8 com CSP `default-src 'none'`, cartões de dimensionamento, comparação tabular e gráfica em escala comum (`#chart-key`, `#chart-scale`, `#hedge-chart`), alerta explícito de *over-hedge* quando o volume protegido supera o realizado e bloco ilustrativo de estresse de caixa.
+
+## 7. Perfil histórico e correlação de retornos de mercado (`market-profile`, `market-correlation` e `market_profile_html`)
+
+Para auditar localmente séries validadas no formato `agrofinbr-market-v1` com as mesmas regras de [Mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html):
+
+- `agrofinbr market-profile <mercado.json>` (com opcionais `--days N`, `--as-of AAAA-MM-DD`, `--html` e `--title`): calcula `historical_price_profiles` em JSON ou gera o relatório HTML local `market_profile_html` (exportado em `agrofinbr`, com CSP `default-src 'none'`, formatação pt-BR em 2 casas decimais e `—` para estatísticas indisponíveis sem preencher lacunas).
+- `agrofinbr market-correlation <mercado.json> <indice_esq> <indice_dir>` (com opcionais `--days N` e `--as-of AAAA-MM-DD`): calcula `market_return_correlation` apenas sobre intervalos adjacentes em comum na mesma praça, fonte, nível comercial, moeda BRL e frequência.

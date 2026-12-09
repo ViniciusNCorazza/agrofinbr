@@ -1,7 +1,14 @@
 """Deterministic synthetic tests only; no network or implied market data."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from decimal import Decimal as D
-from agrofinbr import historical_price_profiles
+import agrofinbr
+from agrofinbr import historical_price_profiles, market_profile_html
 
 AS_OF = "2026-12-08"
 
@@ -79,6 +86,73 @@ class PriceProfileTests(unittest.TestCase):
         for days in (-1, True, 1.5, 36501):
             with self.subTest(days=days), self.assertRaises(ValueError):
                 run([("2026-01-01", 100)], days=days)
+
+    def test_market_profile_html_and_empty_and_validation(self):
+        profiles = [
+            run([("2026-01-01", 100), ("2026-01-02", 120), ("2026-01-03", 80)]),
+            run([("2026-01-01", "95.5")]),
+        ]
+        html = market_profile_html(profiles)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn("80,00", html)
+        self.assertIn("84,00 / 100,00 / 116,00", html)
+        self.assertIn("95,50", html)
+        self.assertIn("<td>—</td>", html)
+        self.assertIn('tabindex="0" role="region"', html)
+
+        empty_html = market_profile_html([], title='Perfil <script>alert(1)</script>')
+        self.assertIn("Nenhuma série de preço foi fornecida", empty_html)
+        self.assertNotIn("<table", empty_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", empty_html)
+        self.assertNotIn("<script>", empty_html)
+
+        for bad_profiles in ("bad", b"bad", ["not-a-profile"]):
+            with self.subTest(bad_profiles=bad_profiles), self.assertRaises(ValueError):
+                market_profile_html(bad_profiles)
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                market_profile_html([], title=bad_title)
+
+    def test_market_profile_cli_json_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+        payload = sample([("2026-01-01", 100), ("2026-01-02", 120), ("2026-01-03", 80)])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            market_path = Path(tmpdir) / "market.json"
+            market_path.write_text(json.dumps(payload), encoding="utf-8")
+
+            json_proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-profile", str(market_path), "--as-of", AS_OF, "--days", "2"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertEqual(json_proc.returncode, 0, json_proc.stderr.decode("utf-8", "replace"))
+            rows = json.loads(json_proc.stdout.decode("utf-8"))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["observations"], 3)
+            self.assertEqual(rows[0]["last_price"], "80")
+
+            html_proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-profile", str(market_path), "--as-of", AS_OF, "--html", "--title", "Milho MG Histórico"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertEqual(html_proc.returncode, 0, html_proc.stderr.decode("utf-8", "replace"))
+            html_out = html_proc.stdout.decode("utf-8")
+            self.assertIn("Milho MG Histórico", html_out)
+            self.assertIn("84,00 / 100,00 / 116,00", html_out)
+
+            title_err = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-profile", str(market_path), "--as-of", AS_OF, "--title", "Sem HTML"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertNotEqual(title_err.returncode, 0)
+            self.assertIn("--title requires --html", title_err.stderr.decode("utf-8", "replace"))
+
+            neg_days = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-profile", str(market_path), "--as-of", AS_OF, "--days", "-1"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertNotEqual(neg_days.returncode, 0)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,14 @@
 """Exact-interval correlation: synthetic, deterministic edge cases."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from datetime import date, timedelta
 from decimal import Decimal as D
+import agrofinbr
 from agrofinbr import market_return_correlation
 
 AS_OF="2026-12-08"
@@ -60,6 +67,41 @@ class ReturnCorrelationTests(unittest.TestCase):
         for days in (-1,True,1.5,36501):
             with self.subTest(days=days),self.assertRaises(ValueError):
                 run(dataset(self.x,self.y),days=days)
+
+    def test_market_correlation_cli_json_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+        data = dataset(self.x, [2 * p for p in self.x])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            market_path = Path(tmpdir) / "market.json"
+            market_path.write_text(json.dumps(data), encoding="utf-8")
+
+            ok_proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-correlation", str(market_path), "0", "1", "--as-of", AS_OF],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertEqual(ok_proc.returncode, 0, ok_proc.stderr.decode("utf-8", "replace"))
+            out = json.loads(ok_proc.stdout.decode("utf-8"))
+            self.assertEqual(out["matched_returns"], 12)
+            self.assertEqual(out["first_date"], "2026-01-01")
+            self.assertEqual(out["last_date"], "2026-01-13")
+            self.assertAlmostEqual(float(out["coefficient"]), 1.0)
+
+            win_proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-correlation", str(market_path), "0", "1", "--as-of", AS_OF, "--days", "11"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertEqual(win_proc.returncode, 0, win_proc.stderr.decode("utf-8", "replace"))
+            win_out = json.loads(win_proc.stdout.decode("utf-8"))
+            self.assertEqual(win_out["matched_returns"], 11)
+            self.assertIsNone(win_out["coefficient"])
+
+            bad_idx = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "market-correlation", str(market_path), "0", "9", "--as-of", AS_OF],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertNotEqual(bad_idx.returncode, 0)
 
 if __name__=="__main__":
     unittest.main()

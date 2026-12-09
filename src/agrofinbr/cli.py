@@ -4,7 +4,7 @@ from dataclasses import asdict
 import json
 import sys
 from .hedge import hedge_scenario
-from .reporting import project_report_html, integrated_crop_plan_html, cost_comparison_html, hedge_report_html
+from .reporting import project_report_html, integrated_crop_plan_html, cost_comparison_html, hedge_report_html, market_profile_html
 from .cost_reference import (
     compare_costs_to_market,
     cost_comparison_csv,
@@ -16,7 +16,8 @@ from .cost_reference import (
 )
 from .market import CEPEA_PRODUCTS, fetch_cepea_market, market_json, read_market, summarize_market
 from .market_history import normalized_market_csv, read_deral_history, download_ipca, download_deral
-from .market_intelligence import trade_ratio
+from .market_intelligence import trade_ratio, market_return_correlation
+from .price_profile import historical_price_profiles
 from .project import _local_text
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
 from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json, scheduled_crop_cash_budget, integrated_crop_credit_plan
@@ -209,6 +210,18 @@ def main(argv=None):
     ratio.add_argument("denominator",type=int)
     market = sub.add_parser("market-summary", help="Summarize a local market price series file")
     market.add_argument("path")
+    market_prof = sub.add_parser("market-profile", help="Historical price profile across local market series")
+    market_prof.add_argument("path")
+    market_prof.add_argument("--days", type=int, default=0, help="Lookback days anchored to each series latest date")
+    market_prof.add_argument("--as-of", help="Reference date YYYY-MM-DD")
+    market_prof.add_argument("--html", action="store_true", help="Write a standalone printable local HTML profile report")
+    market_prof.add_argument("--title", help="Optional report title (requires --html)")
+    market_corr = sub.add_parser("market-correlation", help="Pearson correlation of exact common return intervals")
+    market_corr.add_argument("path")
+    market_corr.add_argument("left", type=int)
+    market_corr.add_argument("right", type=int)
+    market_corr.add_argument("--days", type=int, default=0, help="Lookback days anchored to latest shared date")
+    market_corr.add_argument("--as-of", help="Reference date YYYY-MM-DD")
     cepea = sub.add_parser("market-fetch-cepea", help="Explicit local noncommercial CEPEA query via optional agrobr")
     cepea.add_argument("product", choices=sorted(CEPEA_PRODUCTS))
     cepea.add_argument("start")
@@ -429,6 +442,28 @@ def main(argv=None):
             result = [{"date":d,"ratio":str(v)} for d,v in trade_ratio(read_market(args.path),args.numerator,args.denominator)]
         elif args.command == "market-summary":
             result = [asdict(r) for r in summarize_market(read_market(args.path))]
+        elif args.command == "market-profile":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            profiles = historical_price_profiles(
+                read_market(args.path, as_of=args.as_of),
+                as_of=args.as_of,
+                days=args.days,
+            )
+            if args.html:
+                _write_utf8(market_profile_html(profiles, title=args.title))
+                return 0
+            result = [asdict(r) for r in profiles]
+        elif args.command == "market-correlation":
+            result = asdict(
+                market_return_correlation(
+                    read_market(args.path, as_of=args.as_of),
+                    args.left,
+                    args.right,
+                    as_of=args.as_of,
+                    days=args.days,
+                )
+            )
         elif args.command == "market-fetch-cepea":
             _write_utf8(market_json(fetch_cepea_market(args.product,args.start,args.end,
                                                              praca=args.praca,noncommercial=args.noncommercial)))

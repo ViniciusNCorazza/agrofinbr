@@ -221,6 +221,21 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização DOM de `hedge_report_html` em Chrome headless (`#chart-key`, `#chart-scale`, `#hedge-chart`, escala comum e cartões): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e matriz Conab (`normalize-conab-costs.yml`) no GitHub Actions para o novo HEAD (arquivos JS/HTML não alterados nesta etapa).
 
+## CI 13/13 verde em `23ba4d1` + `market_profile_html`, `market-profile` e `market-correlation` (Ciclo 15, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `23ba4d125582729f56688a07a527830d6f0e3029` (PR #13):** **13/13 checks `completed/success` em todas as 7 suites acionadas**:
+  - [Browser calculator checks push (`48430549999`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430549999) e [PR (`48430558119`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430558119): aprovados.
+  - [Unit tests push (`48430550203`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430550203) e [Unit tests PR (`48430558166`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430558166): Python 3.10–3.13 aprovados (8/8 jobs).
+  - [Privacy push (`48430550219`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430550219) e [Privacy PR (`48430558011`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430558011): aprovados.
+  - [Build and validate distribution (`48430558157`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48430558157): aprovado.
+- **Escopo alterado no Ciclo 15 (base `23ba4d1`):** [reporting.py](src/agrofinbr/reporting.py) (`_validate_report_title`, `market_profile_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`market-profile`, `market-correlation`), [test_price_profile.py](tests/test_price_profile.py), [test_market_correlation.py](tests/test_market_correlation.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **337/337 testes aprovados** (inclui 3 novos testes em `test_price_profile.py` e `test_market_correlation.py` cobrindo `market_profile_html`, estado vazio/XSS/validação e CLI `PYTHONUTF8=0`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `market_profile_html` em Chrome headless (tabela pt-BR em 2 casas decimais, `—` para série única e CSP `default-src 'none'`): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

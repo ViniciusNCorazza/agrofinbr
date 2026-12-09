@@ -7,6 +7,7 @@ from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
+from .price_profile import PriceProfile
 from .succession import SuccessionReport
 
 
@@ -532,18 +533,22 @@ def cost_comparison_html(
     return "\n".join(parts)
 
 
+def _validate_report_title(title: str | None, default: str) -> str:
+    if title is None:
+        return default
+    if not isinstance(title, str) or any(ord(ch) < 32 for ch in title):
+        raise ValueError("Invalid title.")
+    heading = title.strip()
+    if not heading or len(heading) > 140:
+        raise ValueError("Invalid title.")
+    return heading
+
+
 def hedge_report_html(result: HedgeResult, *, title: str | None = None) -> str:
     """Render a standalone printable HTML report for an illustrative hedge scenario."""
     if not isinstance(result, HedgeResult):
         raise ValueError("Expected HedgeResult.")
-    if title is None:
-        heading = "Cenário de hedge agropecuário"
-    else:
-        if not isinstance(title, str) or any(ord(ch) < 32 for ch in title):
-            raise ValueError("Invalid title.")
-        heading = title.strip()
-        if not heading or len(heading) > 140:
-            raise ValueError("Invalid title.")
+    heading = _validate_report_title(title, "Cenário de hedge agropecuário")
 
     unit_label = "@" if result.contract == "BGI" else "sc 60 kg"
     side_label = "Venda (produtor)" if result.side == "sell" else "Compra (insumo)"
@@ -723,4 +728,93 @@ def hedge_report_html(result: HedgeResult, *, title: str | None = None) -> str:
         '<footer><p>Simulação ilustrativa em reais gerada offline pelo AgroFinBR. '
         'Confira lotes contratuais, ajustes diários, base regional, corretagem e regras da bolsa antes de operar.</p></footer></body></html>'
     )
+    return "\n".join(parts)
+
+
+def market_profile_html(profiles: Sequence[PriceProfile], *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for independent historical price profiles."""
+    if isinstance(profiles, (str, bytes)) or not isinstance(profiles, Sequence):
+        raise ValueError("Expected a sequence of PriceProfile.")
+    for item in profiles:
+        if not isinstance(item, PriceProfile):
+            raise ValueError("Expected PriceProfile entries.")
+    heading = _validate_report_title(title, "Perfil histórico de preços agropecuários")
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1160px}'
+        'h1,h2{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}'
+        'th:nth-child(-n+4),td:nth-child(-n+4){text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · relatório local de séries históricas · valores conforme arquivo de entrada</p></header>',
+        '<p class="note">Estatísticas descritivas históricas por série independente. Não constituem previsão, recomendação de compra/venda ou volatilidade anualizada; '
+        'não compare dispersões entre frequências distintas.</p>',
+    ]
+
+    if not profiles:
+        parts.append(
+            '<section><h2>Séries analisadas</h2>'
+            '<p class="note">Nenhuma série de preço foi fornecida para compor o perfil histórico. Nenhuma tabela vazia foi gerada.</p></section>'
+        )
+    else:
+        rows = []
+        for p in profiles:
+            quantiles = (
+                "—"
+                if p.p10 is None or p.median is None or p.p90 is None
+                else f"{_number(p.p10)} / {_number(p.median)} / {_number(p.p90)}"
+            )
+            drawdown = (
+                "—"
+                if p.current_drawdown_pct is None or p.maximum_drawdown_pct is None
+                else f"{_number(p.current_drawdown_pct)}% / {_number(p.maximum_drawdown_pct)}%"
+            )
+            rows.append(
+                (
+                    p.product,
+                    f"{p.market} ({p.unit})",
+                    f"{p.source} · {p.kind} · {p.frequency}",
+                    f"{p.first_date} a {p.latest_date} ({p.observations})",
+                    _number(p.last_price),
+                    "—" if p.rank_pct is None else _number(p.rank_pct) + "%",
+                    quantiles,
+                    "—" if p.mean_last_12 is None else _number(p.mean_last_12),
+                    drawdown,
+                    "—" if p.observed_return_sd_pct is None else f"{_number(p.observed_return_sd_pct)}% ({p.observed_return_count})",
+                )
+            )
+        parts.append('<section><h2>Séries analisadas</h2><div class="scroll" tabindex="0" role="region" aria-label="Tabela de perfil histórico de preços">')
+        parts.append(
+            _table(
+                (
+                    "Produto",
+                    "Praça / unidade",
+                    "Fonte · nível · freq.",
+                    "Período (obs.)",
+                    "Último preço",
+                    "Posição (%)",
+                    "P10 / Mediana / P90",
+                    "Média 12 obs.",
+                    "Recuo atual / máx.",
+                    "Dispersão var. (n)",
+                ),
+                rows,
+            )
+        )
+        parts.append('</div></section>')
+
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Preserve unidades, moeda e frequência ao interpretar cada série.</p></footer></body></html>')
     return "\n".join(parts)
