@@ -104,8 +104,16 @@ def header(rows):
     for r, row in enumerate(rows[:20]):
         labels = [norm(v).strip("()").replace(" ", "") for v in row]
         hectares = [i for i, t in enumerate(labels) if t in ("R$/HA", "CUSTOPORHA")]
+        # Only explicit 60-kg units, or a sack abbreviation whose mass is
+        # explicitly stated in a separate product-unit/productivity header.
+        mass_declared=any(
+            (norm(v).startswith("UNIDADE DE PRODUTO") and j+2<len(rr)
+             and rr[j+1]==60 and norm(rr[j+2])=="KG") or
+            (isinstance(v,str) and re.fullmatch(r"(?:SC|SCS)\s*-?\s*(?:DE\s+)?60\s*KG/HA",norm(v)) is not None)
+            for rr in rows[:r] for j,v in enumerate(rr))
         sacks = [i for i, t in enumerate(labels)
-                 if t == "R$/60KG" or t.startswith("CUSTO/") and t.endswith("60KG")]
+                 if t == "R$/60KG" or t.startswith("CUSTO/") and t.endswith("60KG")
+                 or mass_declared and t in ("R$/SC","R$/SACA")]
         if len(hectares) != 1 or len(sacks) != 1:
             continue
         h, s = hectares[0], sacks[0]
@@ -148,13 +156,17 @@ def header_metadata(rows, r, source, cutoff):
         municipality,uf = lm.groups()
         location_cell=cell(li,lj)
     uf=uf.upper()
-    need(uf in UFS and municipality.strip(),"unverified_location")
+    need(uf in UFS and municipality.strip() and not any(c in municipality for c in ("(",")",",","/",";")),"unverified_location")
     technical=[(i,j,v.strip()) for i,j,v in texts
-               if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA)\b",norm(v))
-               and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:"))]
+               if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA|TRANSGENIC[OA]S?|OGM|PD)\b",norm(v))
+               and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:","CUSTO DE PRODUCAO ESTIMADO"))]
+    # An enterprise heading alone is not a technical production system.
     need(bool(technical),"missing_technical_system")
     crop_texts=[(i,j,v.strip()) for i,j,v in texts if re.search(r"\b"+CROPS[source]+r"\b",norm(v))]
     need(bool(crop_texts),"crop_mismatch")
+    if source in ("arabica","conilon"):
+        other="CONILON" if source=="arabica" else "ARABICA"
+        need(not any(re.search(r"\b"+other+r"\b",norm(v)) for _,_,v in crop_texts),"coffee_variety_conflict")
     report=[(i,j,v.strip()) for i,j,v in texts if norm(v).startswith(("TIPO DO RELATORIO:","CUSTO DE PRODUCAO ESTIMADO"))]
     need(bool(report),"missing_report_type")
     stages=[]
@@ -175,6 +187,8 @@ def header_metadata(rows, r, source, cutoff):
             need(bool(values),"missing_reference_date")
             k,value=values[0]
             references.append((date_month(value,cutoff),cell(i,k)))
+        elif t.startswith("A PRECOS DE "):
+            references.append((date_month(v.strip()[len("A preços de "):],cutoff),cell(i,j)))
     month,reference_cell=unique(references,"ambiguous_reference_date")
     candidates=[(i,j,v) for i,j,v in texts if norm(v).startswith("PRODUTIVIDADE")]
     if not candidates:
