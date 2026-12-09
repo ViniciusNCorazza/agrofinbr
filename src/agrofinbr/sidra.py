@@ -33,14 +33,15 @@ def sidra(path: str, *, timeout: float = 30) -> list[SidraRow]:
     labels = {str(k): str(v) for k, v in raw[0].items()}
     out = []
     for row in raw[1:]:
-        if not isinstance(row, dict) or "V" not in row or "MN" not in row:
+        if (not isinstance(row, dict) or not isinstance(row.get("V"), str)
+                or not isinstance(row.get("MN"), str)):
             raise DataSourceError("Unexpected SIDRA observation.")
-        value = str(row["V"])
+        value = row["V"]
         try:
             numeric = Decimal(value)
             if not numeric.is_finite():
                 numeric = None
         except InvalidOperation:
             numeric = None
-        out.append(SidraRow(numeric, value, str(row["MN"]), {str(k): str(v) for k, v in row.items() if k != "V"}, dict(labels)))
+        out.append(SidraRow(numeric, value, row["MN"], {str(k): str(v) for k, v in row.items() if k != "V"}, dict(labels)))
     return out

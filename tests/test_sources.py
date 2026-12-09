@@ -52,6 +52,16 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(rows[2].value, 0)
         self.assertTrue(http.call_args.args[0].startswith('https://apisidra.ibge.gov.br/values/'))
 
+    @patch.object(import_module('agrofinbr.sidra'), 'get_json')
+    def test_sidra_malformed_types_are_not_missing_observations(self, http):
+        header = {"V":"Valor","MN":"Unidade de Medida"}
+        for row in ({"V":None,"MN":"kg"}, {"V":True,"MN":"kg"},
+                    {"V":12.5,"MN":"kg"}, {"V":{},"MN":"kg"},
+                    {"V":"10","MN":None}, {"V":"10","MN":["kg"]}):
+            http.return_value = [header, row]
+            with self.subTest(row=row), self.assertRaises(DataSourceError):
+                sidra('t/1612/n1/all')
+
     @patch.object(import_module('agrofinbr.sidra'), 'get_json', return_value={'message':'error'})
     def test_sidra_bad_payload(self, http):
         with self.assertRaises(DataSourceError):

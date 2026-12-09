@@ -72,7 +72,11 @@ def real_return(nominal_pct, inflation_pct) -> Decimal:
     nominal, inflation = _d(nominal_pct), _d(inflation_pct)
     if inflation <= -100 or nominal < -100:
         raise ValueError("Invalid percentage return or inflation.")
-    return ((1 + nominal / 100) / (1 + inflation / 100) - 1) * 100
+    # Algebraically equivalent Fisher formula without subtracting a
+    # rounded value close to one. Keep the difference of small rates.
+    with localcontext() as ctx:
+        ctx.prec = 40
+        return (nominal - inflation) * 100 / (Decimal(100) + inflation)
 
 
 def compound_return(period_rates_pct) -> Decimal:

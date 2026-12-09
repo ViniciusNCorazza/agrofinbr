@@ -1,5 +1,6 @@
 import unittest
 from io import BytesIO
+from http.client import IncompleteRead, BadStatusLine
 from unittest.mock import patch, Mock
 from urllib.error import URLError, HTTPError
 from urllib.request import Request
@@ -63,6 +64,23 @@ class HTTPTests(unittest.TestCase):
             build.return_value.open.return_value = BytesIO(payload)
             with self.assertRaises(DataSourceError):
                 get_json(BCB)
+
+    @patch("agrofinbr.http.build_opener")
+    def test_numeric_json_tokens_and_truncated_responses(self, build):
+        for payload in (b'[1e309]', b'[-1e309]', b'[1e-1000]',
+                        b'[-1e-1000]', b'['+b'9'*257+b']',
+                        b'[0.'+b'1'*257+b']'):
+            build.return_value.open.return_value = BytesIO(payload)
+            with self.subTest(size=len(payload)), self.assertRaises(DataSourceError):
+                get_json(BCB)
+        build.return_value.open.return_value = BytesIO(b'[0, -0.0, 0e-1000, 2.5, 123]')
+        self.assertEqual(get_json(BCB), [0, 0, 0, 2.5, 123])
+        for exc in (IncompleteRead(b"private diagnostic", 100),
+                    BadStatusLine("private diagnostic")):
+            build.return_value.open.side_effect = exc
+            with self.assertRaises(DataSourceError) as cm:
+                get_json(BCB)
+            self.assertNotIn("private diagnostic", str(cm.exception))
 
     @patch("agrofinbr.http.build_opener")
     def test_sanitized_errors(self, build):
