@@ -230,6 +230,14 @@ async function main() {
     await evalJS("document.getElementById('economic-form').reset();true");
     await waitFor(()=>evalJS("document.querySelectorAll('#economic-result .metric').length===10"),"economic cost reset");
     assert.match(await evalJS("document.getElementById('economic-result').textContent"),/-R\$\s*28\.000,00/);
+    await evalJS("document.getElementById('quantity').value='0';document.getElementById('quantity').dispatchEvent(new Event('input',{bubbles:true}));true");
+    assert.equal(await evalJS("document.querySelectorAll('#economic-result .metric').length"),7);
+    assert.match(await evalJS("document.getElementById('economic-status').textContent"),/Custos por unidade indisponíveis/);
+    await evalJS("document.getElementById('revenue').value='0';document.getElementById('revenue').dispatchEvent(new Event('input',{bubbles:true}));true");
+    assert.equal(await evalJS("document.querySelectorAll('#economic-result .metric').length"),6);
+    assert.match(await evalJS("document.getElementById('economic-status').textContent"),/Margem percentual indisponível/);
+    await evalJS("document.getElementById('economic-form').reset();true");
+    await waitFor(()=>evalJS("document.querySelectorAll('#economic-result .metric').length===10"),"economic optional metrics restored");
     await evalJS("document.getElementById('dep-period').value='0.5';document.getElementById('dep-period').dispatchEvent(new Event('input',{bubbles:true}));true");
     assert.match(await evalJS("document.getElementById('dep-result').textContent"),/9\.000,00/);
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
@@ -253,10 +261,23 @@ async function main() {
     await putReferenceFile("ref-files",refLocalPath);
     await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"local references loaded");
     await evalJS("document.querySelector('#ref-table tbody button').click();true");
-    assert.equal(await evalJS("document.querySelectorAll('#ref-chart circle').length"),6);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart [data-cost-layer]').length"),6);
+    const costMarks=await evalJS(`(()=>{
+      const key=e=>[e.getAttribute("data-cost-layer"),e.localName,e.getAttribute("fill")];
+      return {legend:[...document.querySelectorAll("#ref-legend [data-cost-layer]")].map(key),points:[...document.querySelectorAll("#ref-chart [data-cost-layer]")].map(key)};
+    })()`);
+    assert.equal(new Set(costMarks.legend.map(x=>x[1])).size,3,"Cost layers require distinct shapes");
+    for(const mark of costMarks.legend)assert.equal(costMarks.points.filter(x=>JSON.stringify(x)===JSON.stringify(mark)).length,2,"Legend shape/color matches plotted observations");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),2);
+    assert.match(await evalJS("document.getElementById('ref-chart-table').textContent"),/5000 · cél\. B10/);
+    assert.match(await evalJS("document.getElementById('ref-chart-note').textContent"),/R\$\/ha/);
+    assert.ok(await evalJS("document.getElementById('ref-chart-prev').disabled&&document.getElementById('ref-chart-next').disabled"));
+    assert.equal(await evalJS("document.getElementById('ref-chart').getAttribute('aria-describedby')"),"ref-legend ref-chart-note");
     assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"costs per hectare");
     await evalJS("document.getElementById('ref-unit').value='brl_sc60kg';document.getElementById('ref-unit').dispatchEvent(new Event('change'));true");
     assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"costs per bag");
+    assert.match(await evalJS("document.getElementById('ref-chart-table').textContent"),/50 · cél\. C10/);
+    assert.match(await evalJS("document.getElementById('ref-chart-table').textContent"),/R\$\/saca de 60 kg/);
     await evalJS("document.getElementById('ref-unit').value='brl_ha';document.getElementById('ref-unit').dispatchEvent(new Event('change'));true");
     assert.equal(await evalJS("document.querySelectorAll('#ref-metrics .metric').length"),7);
     assert.equal(await evalJS("document.querySelectorAll('#ref-scenario .metric').length"),0);
@@ -276,6 +297,26 @@ async function main() {
     await evalJS("document.getElementById('ref-tech').value='inexistente';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
     assert.equal(await evalJS("document.getElementById('ref-detail').hidden"),true);
     assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),0);
+    assert.equal(await evalJS("document.getElementById('ref-history').hidden"),true);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),0);
+
+    // A larger synthetic comparable group exercises table pagination, not source data.
+    await evalJS("document.getElementById('ref-tech').value='';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
+    const largePath=path.join(dir,"synthetic-cost-chart-paging.json");
+    const many=Array.from({length:51},(_,i)=>{const year=2000+Math.floor(i/12),month=String(i%12+1).padStart(2,"0"),row=refRow(String(year),5000+i*100);return {...row,sheet:"fixture-"+i,reference_month:year+"-"+month};});
+    await fs.writeFile(largePath,JSON.stringify({audit:{source:"milho1",url:refUrl,sha256:refSha,worksheets:many.length,counts:{accepted_local:many.length}},sheets:many}));
+    await putReferenceFile("ref-files",largePath);
+    await waitFor(()=>evalJS("document.getElementById('ref-count').textContent.includes('51 referências')"),"large cost group imported");
+    await evalJS("document.querySelector('#ref-table tbody button').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart [data-cost-layer]').length"),153);
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),50);
+    await evalJS("document.getElementById('ref-chart-next').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),1);
+    assert.match(await evalJS("document.getElementById('ref-chart-table').textContent"),/fixture-50/);
+    assert.ok(await evalJS("document.getElementById('ref-chart-next').disabled"));
+    await evalJS("document.getElementById('ref-chart-prev').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),50);
+    console.log("Cost chart: distinct markers, exact values, missing-state clearing and 51-row pagination passed.");
 
     // Reopen the original test file; save only the selected reference and
     // import the exact download in both recipient pages.
@@ -427,11 +468,15 @@ async function main() {
     await navigate(pathToFileURL(path.join(__dirname,"../docs/risco.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('risk-answer') && document.querySelectorAll('#risk-answer p').length===3"),"plain-language risk answer");
     assert.match(await evalJS("document.getElementById('risk-answer').textContent"),/simulações tiveram resultado operacional negativo/);
+    assert.ok(await evalJS("!document.getElementById('risk-chart-panel').hidden&&!document.getElementById('risk-result-panel').hidden"));
+    assert.match(await evalJS("document.getElementById('risk-scale').textContent"),/Escala comum \(R\$\)/);
     await editField("#samples","100");
     assert.equal(await evalJS("document.getElementById('risk-answer').textContent"),"");
     assert.equal(await evalJS("document.getElementById('download').disabled"),true);
+    assert.ok(await evalJS("document.getElementById('risk-chart-panel').hidden&&document.getElementById('risk-result-panel').hidden&&!document.getElementById('risk-scale').textContent"));
     await evalJS("document.getElementById('model').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('status').textContent"),/100 simulações/);
+    assert.ok(await evalJS("!document.getElementById('risk-chart-panel').hidden&&!document.getElementById('risk-result-panel').hidden&&document.querySelectorAll('#chart .chartrow').length===2"));
     await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('financing-result') && document.getElementById('financing-result').querySelectorAll('button').length===1"),"financing initial export");
     await editField("#principal","200000");
@@ -736,6 +781,11 @@ async function main() {
     const initialMarketAxes=await evalJS("("+visibleAxisLabels.toString()+")()");
     assert.ok(initialMarketAxes.some(a=>a.chart==="chart")&&initialMarketAxes.some(a=>a.chart==="ratio-chart")&&initialMarketAxes.some(a=>a.chart==="cattle-chart"),"historical, ratio and cattle chart");
     assertAxisLabels(initialMarketAxes,"market initial");
+    const marketLegends=await evalJS(`(()=>[["chart","price-legend"],["ratio-chart","ratio-legend"],["cattle-chart","cattle-legend"]].map(([chart,legend])=>{
+      const svg=document.getElementById(chart),sample=document.querySelector("#"+legend+" line"),line=svg.querySelector("path[data-observations],polyline");
+      return {description:svg.getAttribute("aria-describedby").split(" ").includes(legend),color:sample.getAttribute("stroke")===line.getAttribute("stroke"),width:sample.getAttribute("stroke-width")===line.getAttribute("stroke-width")};
+    }))()`);
+    assert.ok(marketLegends.every(x=>x.description&&x.color&&x.width),"Market legends must match actual plotted strokes");
     assert.equal(await evalJS("document.querySelectorAll('#return-correlation-metrics strong').length"),2);
     assert.match(await evalJS("document.getElementById('return-correlation-note').textContent"),/nominal/);
     await evalJS("document.getElementById('range').value='30';document.getElementById('range').dispatchEvent(new Event('change'));true");

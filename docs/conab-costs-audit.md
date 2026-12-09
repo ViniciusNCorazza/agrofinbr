@@ -401,3 +401,8 @@ O leitor de arquivos oficiais agora tenta até três vezes apenas em erros trans
 ## Décima revisão: baseline completa após correção de disponibilidade
 
 [48312919166](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48312919166), HEAD 443a34a: 12/12 jobs success, hashes originais iguais. 1.086 aceitas, 622 revisões, 12 índices; ganho de 101 sobre 985. Milho2 203 (+15), girassol 21 (+2), as outras dez fontes reproduziram a melhoria de +84. Motivos primários de reconciliação: 247 variável, 65 operacional, 20 total (332). Ocorrências por camada: 247, 278 e 280 (805); não confundir com abas. Produtividade não numérica: 31. Trigo nativo: 30 revisões, zero aceitas. Não houve nova transformação de custos na etapa transversal seguinte.
+
+
+## Revisão de apresentação dos pontos de custo
+
+Mantém o grupo comparável, os meses reais, a unidade selecionada e cada observação original, sem criar série contínua. Variável: círculo azul; operacional: quadrado ocre; total: losango verde. A legenda reproduz as formas e cores reais, e a ordem de desenho dos símbolos maiores para menores ajuda a distinguir camadas com custo igual. A tabela acessível, 50 referências por página, lista mês, safra, aba, origem (hash abreviado, completo no título) e strings decimais originais por camada com célula; alternar a unidade recomeça a paginação. Quando não houver pelo menos dois meses comparáveis, ocultar gráfico/tabela; ao limpar ou remover seleção, limpar os resultados. Critérios e valores da normalização não mudaram. Testes sintéticos verificam duas referências e grupo de 51, formas, células, unidade, páginas e ausência. A aprovação depende do novo CI.

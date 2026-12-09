@@ -277,3 +277,8 @@ node scripts/check_anp_market_partitions.cjs anp-local
 ```
 
 Escolha apenas o JSON da geografia/frequência desejada no importador da página Mercado (Mercado físico ou Todos, produto Diesel). Não importe source-audit.json: é o manifesto de proveniência. Não carregue todos os 77.467 pontos juntos, pois o importador tem limites por arquivo e conjunto local; o conversor preserva cada série independente. Preços em R$/L, diesel histórico genérico e S10 separados. Nenhum preço é automaticamente usado em orçamento. Arquivos locais não devem ser enviados ao repositório ou redistribuídos sem revisão específica.
+
+
+### Revisão de legendas dos gráficos
+
+Os gráficos de histórico nominal/real, relação de troca, sazonalidade, participação móvel de fêmeas e ajuste por contrato usam amostras visuais coerentes com traço/ponto. Descrições referenciam as notas e legendas existentes, com tabelas de observações. Não houve alteração de código de cálculo, pontos, unidades, períodos, fontes ou dados do Mercado nesta revisão. Verificar novamente a geração offline e os testes de todas as séries e recortes antes de integrar.
