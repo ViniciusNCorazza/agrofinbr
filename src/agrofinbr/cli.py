@@ -4,7 +4,15 @@ from dataclasses import asdict
 import json
 import sys
 from .hedge import hedge_scenario
-from .reporting import project_report_html, integrated_crop_plan_html, cost_comparison_html, hedge_report_html, market_profile_html
+from .reporting import (
+    project_report_html,
+    integrated_crop_plan_html,
+    cost_comparison_html,
+    hedge_report_html,
+    market_profile_html,
+    whole_farm_report_html,
+    financial_diagnosis_report_html,
+)
 from .cost_reference import (
     compare_costs_to_market,
     cost_comparison_csv,
@@ -145,8 +153,12 @@ def main(argv=None):
     capital.add_argument("--period-years", default="1")
     whole = sub.add_parser("whole-farm", help="Consolidate local enterprise budgets")
     whole.add_argument("path", help="Local UTF-8 JSON file")
+    whole.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    whole.add_argument("--title", help="Optional report title (requires --html)")
     diagnosis = sub.add_parser("financial-diagnosis", help="Annual balance and income ratios")
     diagnosis.add_argument("path", help="Local UTF-8 JSON file")
+    diagnosis.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    diagnosis.add_argument("--title", help="Optional report title (requires --html)")
     capacity = sub.add_parser("field-capacity", help="Metric field capacity and work hours")
     for key in ("width_m","speed_kmh","field_efficiency_pct","area_ha"):
         capacity.add_argument(key)
@@ -389,9 +401,21 @@ def main(argv=None):
             else:
                 result = {"opportunity_cost": capital_opportunity_cost(**inputs)}
         elif args.command == "whole-farm":
-            result = asdict(read_whole_farm(args.path))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            wf = read_whole_farm(args.path)
+            if args.html:
+                _write_utf8(whole_farm_report_html(wf, title=args.title))
+                return 0
+            result = asdict(wf)
         elif args.command == "financial-diagnosis":
-            result = asdict(read_financial_diagnosis(args.path))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            diag = read_financial_diagnosis(args.path)
+            if args.html:
+                _write_utf8(financial_diagnosis_report_html(diag, title=args.title))
+                return 0
+            result = asdict(diag)
         elif args.command in ("field-capacity", "machinery"):
             inputs = {k:v for k,v in vars(args).items() if k!="command"}
             result = asdict(field_capacity(**inputs) if args.command=="field-capacity"

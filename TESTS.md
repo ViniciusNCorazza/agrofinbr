@@ -236,6 +236,21 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização DOM de `market_profile_html` em Chrome headless (tabela pt-BR em 2 casas decimais, `—` para série única e CSP `default-src 'none'`): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
 
+## CI 13/13 verde em `dbb42cc` + relatórios HTML de consolidação e diagnóstico (Ciclo 16, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `dbb42ccd3c8d66853abd5c957547f029649e286d` (PR #13):** **13/13 checks `completed/success` em todas as 7 suites acionadas**:
+  - [Unit tests push (`48431724093`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431724093) e [Unit tests PR (`48431735821`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431735821): Python 3.10–3.13 aprovados (8/8 jobs).
+  - [Browser calculator checks push (`48431724150`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431724150) e [PR (`48431736243`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431736243): aprovados.
+  - [Privacy push (`48431724251`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431724251) e [PR (`48431736201`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431736201): aprovados.
+  - [Build and validate distribution (`48431736177`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48431736177): aprovado.
+- **Escopo alterado no Ciclo 16 (base `dbb42cc`):** [reporting.py](src/agrofinbr/reporting.py) (`_signed_bar_rows_and_scale`, `whole_farm_report_html`, `financial_diagnosis_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `whole-farm` e `financial-diagnosis`), [test_wholefarm.py](tests/test_wholefarm.py), [test_diagnosis.py](tests/test_diagnosis.py), [test_farm_io.py](tests/test_farm_io.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **340/340 testes aprovados** (inclui 3 novos testes em `test_wholefarm.py`, `test_diagnosis.py` e `test_farm_io.py`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `whole_farm_report_html` e `financial_diagnosis_report_html` em Chrome headless (CSP `default-src 'none'`, cartões `.metric`, gráfico `#wholefarm-chart` e tabelas pt-BR em 2 casas decimais): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

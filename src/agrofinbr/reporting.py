@@ -3,12 +3,14 @@ from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from html import escape
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
+from .diagnosis import FinancialDiagnosis
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
 from .succession import SuccessionReport
+from .wholefarm import WholeFarmResult
 
 
 def _money(value):
@@ -544,6 +546,39 @@ def _validate_report_title(title: str | None, default: str) -> str:
     return heading
 
 
+def _signed_bar_rows_and_scale(items: Sequence[tuple[str, Decimal]]) -> tuple[str, list[str]]:
+    """Build signed horizontal bar rows and common scale text under prec=40."""
+    with localcontext() as ctx:
+        ctx.prec = 40
+        max_abs = max((abs(val) for _, val in items), default=Decimal(0))
+        if max_abs == 0:
+            scale_note = "Todos os resultados são R$ 0,00."
+        else:
+            scale_note = f"Escala comum: {_money(-max_abs)} a {_money(max_abs)}."
+
+        chart_rows = []
+        for label, val in items:
+            if max_abs == 0 or val == 0:
+                left, width, cls = 50.0, 0.0, "bar"
+            elif val > 0:
+                left = 50.0
+                width = float(val / max_abs * 50)
+                cls = "bar"
+            else:
+                width = float(abs(val) / max_abs * 50)
+                left = 50.0 - width
+                cls = "bar loss"
+            chart_rows.append(
+                f'<div class="chartrow"><span>{escape(label)}</span>'
+                '<div class="barcell">'
+                f'<div class="track" aria-hidden="true"><div class="zero"></div>'
+                f'<div class="{cls}" style="left:{left:.6f}%;width:{width:.6f}%"></div></div>'
+                f'<span class="value">{escape(_money(val))}</span>'
+                '</div></div>'
+            )
+    return scale_note, chart_rows
+
+
 def hedge_report_html(result: HedgeResult, *, title: str | None = None) -> str:
     """Render a standalone printable HTML report for an illustrative hedge scenario."""
     if not isinstance(result, HedgeResult):
@@ -563,37 +598,11 @@ def hedge_report_html(result: HedgeResult, *, title: str | None = None) -> str:
     with localcontext() as ctx:
         ctx.prec = 40
         unhedged_gap = result.unhedged_result - result.target_result
-        strategies = (
-            ("Sem hedge", result.unhedged_result),
-            ("Futuro", result.futures_result),
-            (f"Opção ({option_label})", result.option_result),
-        )
-        max_abs = max((abs(val) for _, val in strategies), default=Decimal(0))
-        if max_abs == 0:
-            scale_note = "Todos os resultados são R$ 0,00."
-        else:
-            scale_note = f"Escala comum: {_money(-max_abs)} a {_money(max_abs)}."
-
-        chart_rows = []
-        for label, val in strategies:
-            if max_abs == 0 or val == 0:
-                left, width, cls = 50.0, 0.0, "bar"
-            elif val > 0:
-                left = 50.0
-                width = float(val / max_abs * 50)
-                cls = "bar"
-            else:
-                width = float(abs(val) / max_abs * 50)
-                left = 50.0 - width
-                cls = "bar loss"
-            chart_rows.append(
-                f'<div class="chartrow"><span>{escape(label)}</span>'
-                '<div class="barcell">'
-                f'<div class="track" aria-hidden="true"><div class="zero"></div>'
-                f'<div class="{cls}" style="left:{left:.6f}%;width:{width:.6f}%"></div></div>'
-                f'<span class="value">{escape(_money(val))}</span>'
-                '</div></div>'
-            )
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Sem hedge", result.unhedged_result),
+        ("Futuro", result.futures_result),
+        (f"Opção ({option_label})", result.option_result),
+    ))
 
     sizing_cards = [
         ("Contrato / lote", f"{result.contract} ({result.contract_units} {unit_label}/contrato)"),
@@ -817,4 +826,202 @@ def market_profile_html(profiles: Sequence[PriceProfile], *, title: str | None =
         parts.append('</div></section>')
 
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Preserve unidades, moeda e frequência ao interpretar cada série.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def whole_farm_report_html(result: WholeFarmResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a consolidated whole-farm budget."""
+    if not isinstance(result, WholeFarmResult):
+        raise ValueError("Expected WholeFarmResult.")
+    heading = _validate_report_title(title, "Consolidação econômica da propriedade")
+
+    cards = [
+        ("Receita externa", _money(result.external_revenue)),
+        ("Transferências internas eliminadas", _money(result.eliminated_internal_transfers)),
+        ("COE consolidado", _money(result.coe)),
+        ("COT consolidado", _money(result.cot)),
+        ("CT consolidado", _money(result.ct)),
+        ("Margem bruta", _money(result.gross_margin)),
+        ("Margem líquida", _money(result.net_margin)),
+        ("Lucro econômico", _money(result.economic_profit)),
+    ]
+    if result.economic_margin_pct is not None:
+        cards.append(("Margem econômica", _number(result.economic_margin_pct) + "%"))
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale(
+        tuple((act.code, act.economic_profit) for act in result.activities)
+    )
+    sc = result.shared_costs
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1160px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · relatório econômico consolidado · eliminação de transferências internas</p></header>',
+        '<p class="note">Resultados econômicos nominais por atividade e consolidado da propriedade. '
+        'Transferências internas declaradas são eliminadas na consolidação e não constituem fluxo de caixa nem lucro contábil.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Consolidado da propriedade</h2><div class="metrics">{cards_html}</div>')
+    if result.economic_margin_pct is None:
+        parts.append('<p class="note">Margem econômica não aplicável porque a receita externa consolidada é zero.</p>')
+    parts.append(
+        f'<p class="note">Custos compartilhados alocados ({escape(result.allocation_basis)}): '
+        f'COE {escape(_money(sc.coe))}, acréscimos COT {escape(_money(sc.cot_additions))} e '
+        f'acréscimos CT {escape(_money(sc.ct_additions))}.</p></section>'
+    )
+
+    parts.append('<section><h2>2. Resultado econômico por atividade</h2>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda do lucro econômico por atividade">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Lucro econômico positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Lucro econômico negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="wholefarm-chart" role="group" aria-label="Lucro econômico por atividade" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Detalhamento por atividade</h3>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela detalhada das atividades consolidadas">')
+    parts.append(_table(
+        ("Atividade", "Receita externa", "Receita interna", "Insumo interno", "COE", "COT", "CT", "Margem bruta", "Margem líquida", "Lucro econômico"),
+        tuple(
+            (
+                a.code,
+                _money(a.external_revenue),
+                _money(a.internal_revenue),
+                _money(a.internal_input_cost),
+                _money(a.coe),
+                _money(a.cot),
+                _money(a.ct),
+                _money(a.gross_margin),
+                _money(a.net_margin),
+                _money(a.economic_profit),
+            )
+            for a in result.activities
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Estoques, aquisições de capital e fluxos de dívida devem ser analisados em separado.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def financial_diagnosis_report_html(diagnosis: FinancialDiagnosis, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for annual balance-sheet and income diagnosis."""
+    if not isinstance(diagnosis, FinancialDiagnosis):
+        raise ValueError("Expected FinancialDiagnosis.")
+    heading = _validate_report_title(title, "Diagnóstico financeiro anual da propriedade")
+
+    def _opt_num(v):
+        return "Não aplicável" if v is None else _number(v)
+
+    def _opt_pct(v):
+        return "Não aplicável" if v is None else _number(v) + "%"
+
+    op, cl = diagnosis.opening, diagnosis.closing
+    ob, cb = op.balances, cl.balances
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '@media print{body{margin:0;max-width:none;font-size:10pt}thead{display:table-header-group}tr{break-inside:avoid}h2{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · diagnóstico patrimonial e rentabilidade anual · valores declarados pelo usuário</p></header>',
+        '<p class="note">Indicadores descritivos simplificados em regime anual. Não constituem escore de crédito, avaliação patrimonial oficial ou parecer contábil.</p>',
+    ]
+
+    parts.append('<section><h2>1. Posição patrimonial (Abertura vs. Encerramento)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Comparação patrimonial entre abertura e encerramento">')
+    parts.append(_table(
+        ("Conta / indicador patrimonial", "Abertura", "Encerramento"),
+        (
+            ("Ativo circulante", _money(ob.current_assets), _money(cb.current_assets)),
+            ("Ativo não circulante", _money(ob.noncurrent_assets), _money(cb.noncurrent_assets)),
+            ("Ativo total", _money(op.assets), _money(cl.assets)),
+            ("Passivo circulante", _money(ob.current_liabilities), _money(cb.current_liabilities)),
+            ("Passivo não circulante", _money(ob.noncurrent_liabilities), _money(cb.noncurrent_liabilities)),
+            ("Passivo total", _money(op.liabilities), _money(cl.liabilities)),
+            ("Patrimônio líquido", _money(op.equity), _money(cl.equity)),
+            ("Capital de giro", _money(op.working_capital), _money(cl.working_capital)),
+            ("Liquidez corrente", _opt_num(op.current_ratio), _opt_num(cl.current_ratio)),
+            ("Endividamento (Passivo / Ativo)", _opt_pct(op.debt_to_assets_pct), _opt_pct(cl.debt_to_assets_pct)),
+            ("Patrimônio / Ativo", _opt_pct(op.equity_to_assets_pct), _opt_pct(cl.equity_to_assets_pct)),
+            ("Passivo / Patrimônio", _opt_pct(op.debt_to_equity_pct), _opt_pct(cl.debt_to_equity_pct)),
+        ),
+    ))
+    parts.append('</div></section>')
+
+    parts.append('<section><h2>2. Desempenho anual e rentabilidade</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Indicadores anuais de desempenho e rentabilidade">')
+    parts.append(_table(
+        ("Indicador anual", "Valor"),
+        (
+            ("Receita bruta anual", _money(diagnosis.gross_revenue)),
+            ("Lucro líquido rural (competência)", _money(diagnosis.net_farm_income)),
+            ("Despesa de juros", _money(diagnosis.interest_expense)),
+            ("Trabalho / gestão não remunerados", _money(diagnosis.unpaid_labor_management)),
+            ("Ativo médio do período", _money(diagnosis.average_assets)),
+            ("Patrimônio líquido médio", _money(diagnosis.average_equity)),
+            ("Retorno ao ativo", _money(diagnosis.return_to_assets)),
+            ("Retorno ao patrimônio", _money(diagnosis.return_to_equity)),
+            ("ROA (retorno sobre ativo médio)", _opt_pct(diagnosis.return_on_assets_pct)),
+            ("ROE (retorno sobre patrimônio médio)", _opt_pct(diagnosis.return_on_equity_pct)),
+            ("Margem operacional sobre receita", _opt_pct(diagnosis.operating_profit_margin_pct)),
+            ("Margem líquida rural sobre receita", _opt_pct(diagnosis.net_farm_income_margin_pct)),
+            ("Giro do ativo", _opt_num(diagnosis.asset_turnover)),
+            ("Capital de giro / receita", _opt_pct(diagnosis.working_capital_to_revenue_pct)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Mantenha o mesmo critério de avaliação, moeda e regime de competência entre abertura e encerramento.</p></footer></body></html>')
     return "\n".join(parts)

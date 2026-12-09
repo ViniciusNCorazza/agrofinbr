@@ -1,6 +1,6 @@
 import unittest
 from decimal import Decimal as D
-from agrofinbr import Activity, CostLayers, InternalTransfer, consolidate_farm
+from agrofinbr import Activity, CostLayers, InternalTransfer, consolidate_farm, whole_farm_report_html
 
 
 def example():
@@ -84,3 +84,41 @@ class WholeFarmTests(unittest.TestCase):
                 self.assertEqual(sum(getattr(x,field) for x in r.activities)-r.eliminated_internal_transfers,getattr(r,field))
             for field in ("gross_margin","net_margin","economic_profit"):
                 self.assertEqual(sum(getattr(x,field) for x in r.activities),getattr(r,field))
+
+    def test_whole_farm_report_html_states_and_validation(self):
+        r = consolidate_farm(
+            example(),
+            transfers=[InternalTransfer("graos", "leite", 40000)],
+            shared_costs=CostLayers(25000, 15000, 10000),
+        )
+        html = whole_farm_report_html(r)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="wholefarm-chart"', html)
+        self.assertIn("R$ 540.000,00", html)
+        self.assertIn("R$ 40.000,00", html)
+        self.assertIn("R$ 110.000,00", html)
+        self.assertIn("20,37%", html)
+
+        loss_r = consolidate_farm([
+            Activity("milho", 10000, CostLayers(25000)),
+            Activity("soja", 40000, CostLayers(20000)),
+        ])
+        loss_html = whole_farm_report_html(loss_r)
+        self.assertIn("bar loss", loss_html)
+        self.assertIn("-R$ 15.000,00", loss_html)
+
+        zero_r = consolidate_farm([Activity("a", 0, CostLayers(0)), Activity("b", 0, CostLayers(0))])
+        zero_html = whole_farm_report_html(zero_r, title='Consolidado <script>alert(1)</script>')
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+        self.assertIn("receita externa consolidada é zero", zero_html)
+        self.assertNotIn("<span>Margem econômica</span>", zero_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zero_html)
+        self.assertNotIn("<script>", zero_html)
+
+        with self.assertRaises(ValueError):
+            whole_farm_report_html("not-whole-farm")
+        for bad_title in ("", "  ", "a\tb", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                whole_farm_report_html(zero_r, title=bad_title)

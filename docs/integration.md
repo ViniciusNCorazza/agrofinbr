@@ -104,3 +104,7 @@ Para auditar localmente séries validadas no formato `agrofinbr-market-v1` com a
 
 - `agrofinbr market-profile <mercado.json>` (com opcionais `--days N`, `--as-of AAAA-MM-DD`, `--html` e `--title`): calcula `historical_price_profiles` em JSON ou gera o relatório HTML local `market_profile_html` (exportado em `agrofinbr`, com CSP `default-src 'none'`, formatação pt-BR em 2 casas decimais e `—` para estatísticas indisponíveis sem preencher lacunas).
 - `agrofinbr market-correlation <mercado.json> <indice_esq> <indice_dir>` (com opcionais `--days N` e `--as-of AAAA-MM-DD`): calcula `market_return_correlation` apenas sobre intervalos adjacentes em comum na mesma praça, fonte, nível comercial, moeda BRL e frequência.
+
+## 8. Relatórios imprimíveis para consolidação da propriedade e diagnóstico financeiro
+
+Os subcomandos `agrofinbr whole-farm <arquivo.json>` e `agrofinbr financial-diagnosis <arquivo.json>` (equivalentes a [Painel](https://viniciusncorazza.github.io/agrofinbr/painel.html)) aceitam `--html` (com título opcional via `--title`, validado contra caracteres de controle) para gerar os relatórios HTML locais `whole_farm_report_html` e `financial_diagnosis_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, formatação pt-BR em 2 casas decimais, escala comum `#chart-key`/`#chart-scale`/`#wholefarm-chart` na consolidação e `"Não aplicável"` para quocientes indefinidos no diagnóstico).

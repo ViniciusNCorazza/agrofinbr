@@ -1,6 +1,6 @@
 import unittest
 from decimal import Decimal as D
-from agrofinbr import BalanceSheet, balance_position, financial_diagnosis
+from agrofinbr import BalanceSheet, balance_position, financial_diagnosis, financial_diagnosis_report_html
 
 
 class DiagnosisTests(unittest.TestCase):
@@ -57,3 +57,31 @@ class DiagnosisTests(unittest.TestCase):
         s=BalanceSheet(".10",".20",".05",0)
         self.assertEqual(balance_position(s).equity,D(".25"))
         with self.assertRaises(ValueError): financial_diagnosis(s,s,gross_revenue=0,net_farm_income=0,interest_expense=-1)
+
+    def test_financial_diagnosis_report_html_states_and_validation(self):
+        opening = BalanceSheet(200000, 800000, 100000, 400000)
+        closing = BalanceSheet(300000, 900000, 150000, 350000)
+        d = financial_diagnosis(
+            opening, closing, gross_revenue=550000, net_farm_income=100000,
+            interest_expense=30000, unpaid_labor_management=20000,
+        )
+        html = financial_diagnosis_report_html(d)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn("R$ 550.000,00", html)
+        self.assertIn("10,00%", html)
+        self.assertIn("13,33%", html)
+        self.assertIn('tabindex="0" role="region"', html)
+
+        neg_eq = financial_diagnosis(BalanceSheet(0, 0, 10, 20), BalanceSheet(0, 0, 10, 20),
+                                     gross_revenue=0, net_farm_income=-50)
+        neg_html = financial_diagnosis_report_html(neg_eq, title='Diag <script>alert(1)</script>')
+        self.assertIn("Não aplicável", neg_html)
+        self.assertIn("-R$ 50,00", neg_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", neg_html)
+        self.assertNotIn("<script>", neg_html)
+
+        with self.assertRaises(ValueError):
+            financial_diagnosis_report_html("not-diagnosis")
+        for bad_title in ("", "  ", "a\nb", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                financial_diagnosis_report_html(neg_eq, title=bad_title)
