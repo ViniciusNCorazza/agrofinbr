@@ -263,3 +263,17 @@ verificada, novas fontes licenciadas e cobertura de produtos sem preços.
 Cada entrada do índice de 31 arquivos JSON possui `data_sha256` (SHA-256 dos bytes normalizados distribuídos pelo site). O campo anterior `sha256` continua identificando o arquivo bruto da fonte. A página verifica o conteúdo integral com Web Crypto antes de interpretar os registros; a validação estrutural de identidade, contagem, datas e último preço permanece. A leitura em fluxo limita os bytes efetivamente recebidos a 2 MiB por arquivo, inclusive se o servidor omitir o tamanho. Cada requisição tem limite de 30 segundos; um erro em qualquer partição do produto impede incorporar o conjunto incompleto. A atualização do índice e do hash da política CSP deve acompanhar revisões de dados autorizadas. Os 31 arquivos originais distribuídos permanecem byte a byte inalterados.
 
 O hash prova correspondência com o acervo versionado, não autenticidade da fonte original, atualização de preços ou proteção contra comprometimento simultâneo da página e dos arquivos. HTTPS ou contexto local seguro e Web Crypto são necessários para o carregamento automático; a importação manual continua declarada pelo usuário. Referência: [MDN — SubtleCrypto.digest](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest).
+
+
+## Diesel ANP: importação agregada local
+
+A validação combinada [48314537768](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48314537768) confirmou 12 fontes oficiais de preços médios de revenda, 132 séries, 77.467 observações em 66 partições de Brasil/regiões/estados, separadas por frequência semanal/mensal. Município e redistribuição dos dados continuam pendentes. Para uso local após conferir condições da fonte, em checkout do projeto e ambiente Python:
+
+```bash
+python -m pip install -e .
+python -m pip install openpyxl==3.1.5
+python scripts/convert_anp_diesel.py --output-dir anp-local --confirm-local-use
+node scripts/check_anp_market_partitions.cjs anp-local
+```
+
+Escolha apenas o JSON da geografia/frequência desejada no importador da página Mercado (Mercado físico ou Todos, produto Diesel). Não importe source-audit.json: é o manifesto de proveniência. Não carregue todos os 77.467 pontos juntos, pois o importador tem limites por arquivo e conjunto local; o conversor preserva cada série independente. Preços em R$/L, diesel histórico genérico e S10 separados. Nenhum preço é automaticamente usado em orçamento. Arquivos locais não devem ser enviados ao repositório ou redistribuídos sem revisão específica.

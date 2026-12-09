@@ -1123,6 +1123,29 @@ async function main() {
       assert.ok(await evalJS("location.hash==="+JSON.stringify(hash)+"&&document.activeElement.id==='conteudo-principal'&&!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" quote after skip");
     }
     console.log("Skip navigation preserves four fragment-driven product/reference contexts.");
+    // Generate a synthetic offline page with the actual Python builder, even
+    // when remote DERAL/SIDRA servers are unavailable. Do not use real data.
+    const offlinePath=path.join(dir,"synthetic-market-offline.html");
+    const rootDir=path.resolve(__dirname,"..");
+    const generator=[
+      "from pathlib import Path",
+      "import sys",
+      "from scripts.build_market_offline import render_local_market",
+      "template=Path('docs/mercado.html').read_text(encoding='utf-8')",
+      "history=['agrofinbr-market-v1',[['boi','PR','BRL/@','producer','monthly','deral',[['2020-01-31','100'],['2020-02-29','110']]]]]",
+      "ipca=['agrofinbr-ipca-v1',[['2020-01','100'],['2020-02','110']]]",
+      "Path(sys.argv[1]).write_text(render_local_market(template,history,ipca,as_of='2020-03-01'),encoding='utf-8')"
+    ].join("\n");
+    const generated=spawnSync("python",["-c",generator,offlinePath],{cwd:rootDir,env:{...process.env,PYTHONPATH:path.join(rootDir,"src")},encoding:"utf8",timeout:30000});
+    assert.equal(generated.status,0,"Synthetic offline viewer generation failed: "+(generated.stderr||generated.error||""));
+    await navigate("about:blank");
+    await navigate(pathToFileURL(offlinePath).href+"#boi");
+    await waitFor(()=>evalJS("!document.getElementById('offline-banner').hidden&&document.getElementById('offline-description').textContent.includes('2 observações DERAL')"),"synthetic offline data render");
+    assert.ok(await evalJS("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'none'\")"),"offline connect policy");
+    await evalJS("document.getElementById('skip-main').focus();true");
+    await pressKey("Enter","Enter",13);
+    assert.ok(await evalJS("document.activeElement.id==='conteudo-principal'&&location.hash==='#boi'&&document.getElementById('product').value==='boi'&&!document.getElementById('offline-banner').hidden"),"offline skip and data retention");
+    console.log("Synthetic generated offline market viewer: data, CSP and keyboard shortcut passed.");
 
   } finally {
     if (cdp) cdp.close();

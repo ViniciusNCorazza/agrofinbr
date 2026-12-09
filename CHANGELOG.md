@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Fix offline market viewer regression from the additional accessibility script: validate the original CSP and script digests, permit only the reviewed helper, preserve it byte-for-byte, replace only model data, regenerate its hash and enforce connect-src 'none'. Add negative template tests and an end-to-end generated synthetic offline page in the browser suite. Record approved ANP aggregate validation (77,467 observations, 132 series, 66 partitions, 33 geographies) and unchanged Conab baseline; no redistribution.
+
 - Confirm 1,086 locally accepted Conab references across 12 unchanged workbooks and all checks on 443a34a. Add a keyboard-first skip link in every published HTML page, preserving original model scripts and four product/quote fragments; extend static and real-browser checks. Add ANP aggregate local partition inventory, bounded Python serialization roundtrip, hashes and browser parser validation of all partition observations; no public data redistribution.
 
 - Diagnose actual source transport and browser-process failures from the prior HEAD. Add bounded retries for transient Conab transport errors (not denied/rate-limited requests or invalid payloads), one retry for Chromium process timeout only with a fresh profile and explicit diagnostics, and synthetic failure-path tests. Expand initial real-browser keyboard traversal, reverse Tab and body contrast from five pages to every published page, with inventory consistency. Confirm partial real-source improvement (+84 accepted across ten successful workbooks); two downloads and the PR browser run require revalidation.

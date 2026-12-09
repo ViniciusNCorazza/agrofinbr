@@ -17,6 +17,39 @@ from agrofinbr.market import _price, _today, MAX_BYTES
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = "const OFFLINE_HISTORY=null,OFFLINE_IPCA=null;"
+SCRIPT = re.compile(r"<script>([\s\S]*?)</script>")
+POLICY = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">')
+# Only the reviewed navigation helper may accompany the original model.
+# Do not authorize arbitrary extra scripts from a modified template.
+SKIP_HASH = "'sha256-Qhwoc8kYBqzIVmq4t4tOgKcULtYHIt81HxuD2334f7g='"
+
+
+def script_hash(script):
+    return "'sha256-"+base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode("ascii")+"'"
+
+
+def template_contract(template):
+    scripts=SCRIPT.findall(template)
+    if (len(scripts) not in (1,2) or len(re.findall(r"<script\b",template,re.I))!=len(scripts)
+            or template.count(MARKER)!=1 or scripts[0].count(MARKER)!=1):
+        raise ValueError("Unexpected script structure.")
+    hashes=[script_hash(s) for s in scripts]
+    if len(hashes)==2 and hashes[1]!=SKIP_HASH:
+        raise ValueError("Unexpected auxiliary script.")
+    if len(set(hashes))!=len(hashes):
+        raise ValueError("Duplicate script identity.")
+    matches=list(POLICY.finditer(template))
+    if len(matches)!=1 or len(re.findall(r'http-equiv\s*=\s*["\']?content-security-policy\b',template,re.I))!=1:
+        raise ValueError("Unexpected browser security policy.")
+    match=matches[0]
+    tokens=[x.strip().split() for x in match.group(1).split(";") if x.strip()]
+    policy={row[0]:row[1:] for row in tokens}
+    expected={"default-src":["'none'"],"script-src":hashes,
+              "style-src":["'unsafe-inline'"],"connect-src":["'self'"],
+              "object-src":["'none'"],"base-uri":["'none'"],"form-action":["'none'"]}
+    if len(tokens)!=len(policy) or policy!=expected:
+        raise ValueError("Unexpected browser security policy or script digest.")
+    return scripts,hashes,match,policy
 
 
 def render_local_market(template, history, ipca, *, as_of=None):
@@ -43,17 +76,15 @@ def render_local_market(template, history, ipca, *, as_of=None):
         if len(body.encode("utf-8"))>MAX_BYTES:
             raise ValueError("Data exceeds local viewer size limit.")
         return body
-    if template.count(MARKER)!=1:
-        raise ValueError("Unexpected market page template.")
-    output=template.replace(MARKER,"const OFFLINE_HISTORY="+safe_json(history)+",OFFLINE_IPCA="+safe_json(ipca)+";")
-    scripts=re.findall(r"<script>([\s\S]*?)</script>",output)
-    if len(scripts)!=1:
-        raise ValueError("Unexpected script structure.")
-    hash_value=base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode("ascii")
-    output,n=re.subn(r"script-src 'sha256-[^']+'","script-src 'sha256-"+hash_value+"'",output)
-    output=output.replace("connect-src 'self'","connect-src 'none'")
-    if n!=1 or "connect-src 'none'" not in output:
-        raise ValueError("Unexpected browser security policy.")
+    scripts,hashes,match,policy=template_contract(template)
+    model=scripts[0].replace(MARKER,"const OFFLINE_HISTORY="+safe_json(history)+",OFFLINE_IPCA="+safe_json(ipca)+";")
+    policy["script-src"]=[script_hash(model),*hashes[1:]]
+    policy["connect-src"]=["'none'"]
+    content="; ".join(" ".join((key,*values)) for key,values in policy.items())
+    output=template[:match.start(1)]+content+template[match.end(1):]
+    output=SCRIPT.sub(lambda m: "<script>"+model+"</script>" if m.group(1)==scripts[0] else m.group(0),output)
+    if SCRIPT.findall(output)!=[model,*scripts[1:]]:
+        raise ValueError("Unexpected generated script structure.")
     return output
 
 

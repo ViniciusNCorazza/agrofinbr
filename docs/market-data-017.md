@@ -167,3 +167,10 @@ ganho de velocidade somente com base na revisão do algoritmo.
 A consulta ao portal oficial distingue planilhas agregadas de microdados abertos. A página agregada indica semanal atualizado 27/11/2026 e mensal 10/11/2026; documenta a alteração de metodologia de ponderação em 2004 e a média simples municipal. Preservar os valores agregados originais, sem recomputar média de postos. As condições de reutilização do recorte exato ainda precisam de revisão, sem presumir licença dos CSV por posto para o XLSX agregado.
 
 O conversor local agora valida serialização e reimportação Python dentro dos limites do formato, registra data de corte e SHA-256 de cada partição além da origem. O [validador JS](../scripts/check_anp_market_partitions.cjs) utiliza o parser real do Mercado, confere as 12 origens, 33 geografias, ausência de série duplicada, inventário de arquivos e contagens, compara cada data/valor observado, unidade e frequência. A execução combinada usa pasta temporária; não cria dados públicos. A validação individual anterior de 77.467 observações não é resultado do novo teste combinado. Não ampliar cobertura pública até revisão específica de fonte e aprovação.
+
+
+### Resultado combinado ANP e regressão offline
+
+A [execução 48314537768](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48314537768) do dcd4c8e concluiu os 12 jobs individuais e o combinado: ANP_VALIDATED_TOTAL 66 132 77467; ANP_PARTITION_BROWSER_VALIDATION confirmou 66 partições, 132 séries, 77.467 observações e 33 geografias. São referências locais, não observações publicadas adicionais. Não inclui municípios. Condições de reutilização continuam distintas da validação técnica.
+
+O workflow 48314537732 confirmou fontes DERAL/IPCA até o gerador HTML, que rejeitou o novo auxiliar de navegação por exigir um único script. Correção preserva o script auxiliar revisado e seu hash, verifica a política original, recalcula somente o hash do modelo com dados, mantém connect-src none. Testes sintéticos do HTML em navegador e unitários novos exigem aprovação do próximo HEAD; nenhum dado da base foi alterado.
