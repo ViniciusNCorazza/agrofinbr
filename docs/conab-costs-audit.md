@@ -257,3 +257,84 @@ de variável de teste (não por cálculo); corrigida no commit 8960ab0,
 com checagem de sintaxe antecipada no a1cd5cb. A nova execução precisa
 ser confirmada antes de integrar. Nenhum custo foi redistribuído e
 nenhum pacote foi publicado.
+
+
+## Quinta revisão: integração validada e transferência de referências
+
+O [PR #7](https://github.com/ViniciusNCorazza/agrofinbr/pull/7) foi integrado
+à main no commit e7040a8 após aprovação de navegador, testes unitários,
+privacidade e distribuição. Isso inclui o perfil histórico, correlações
+e painel regional, sem mudar a versão do pacote ou publicar custos.
+
+### Fontes e formatos legados
+
+A [nova auditoria 48295318823](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823)
+resolveu a descoberta de pecuária por meio das quatro páginas específicas
+do portal, em vez da pasta geral vazia. As quatro partições agrícolas
+passaram: 48 arquivos e 3.786 abas, incluindo os dois arquivos de milho
+da subpasta. As quatro partições pecuárias passaram: 18 arquivos e 503 abas,
+distribuídos em 3 edições de avicultura, 12 de leite, 1 de caprinos/ovinos
+e 2 de suínos. Isso inclui índices e edições anteriores, não custos
+normalizados ou propriedades distintas. A reauditoria da sociobiodiversidade
+é separada; a execução anterior aprovou 37 edições e 1.851 abas.
+
+Há diferenças de unidade: as abas avícolas 2020–2022 apresentam
+explicitamente R$/frango, enquanto o arquivo 2023–2026 não apresenta
+um cabeçalho explícito R$/unidade reconhecido pela auditoria. Não se
+presume R$/kg a partir da magnitude ou de outro arquivo. Os históricos
+leiteiros apresentam R$/ano e R$/L; os de suínos incluem referências
+por animal de pesos distintos. São necessários leitores separados
+e documentação da unidade e metodologia. Nenhum desses custos foi
+normalizado nesta revisão.
+
+A normalização agrícola foi refinada para aceitar datas textuais com
+ano de dois dígitos somente se o ano completo for único no intervalo
+de dois anos para cada lado da safra declarada de quatro dígitos.
+A data deve ser válida e não futura. Cabeçalhos de safra/local repetidos
+com texto normalizado idêntico não são considerados conflito; todos
+os endereços de células repetidas são preservados. Cabeçalhos
+divergentes, localidades sem UF declarada, regiões sem município
+comprovado, valores não numéricos e discrepâncias de custo por unidade
+continuam em revisão. A tolerância monetária não foi alterada.
+
+A [execução 48295907233](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295907233)
+aprovou os 12 arquivos e seus relatórios locais através do modelo JS:
+984 aceitos, 724 em revisão, 12 índices, 1.720 abas. Seis referências
+foram recuperadas em relação à quarta revisão: soja 269 (antes 268),
+milho 2ª safra 187 (antes 182). Os demais números permanecem iguais.
+Nos seis arquivos originais são 754 aceitos, 575 em revisão, seis índices.
+Não se alterou nenhum custo original.
+
+### Transferência entre Custos, Safra e Liquidez
+
+Na página Custos, selecione uma referência local e use "Salvar referência
+individual (JSON)". O arquivo conserva os seis valores monetários e
+produtividade como strings decimais originais, identidade da fonte,
+hash declarado, aba, células monetárias e metadados selecionados.
+Não leva área, preço escolhido pelo usuário, caixa, dívida ou campos
+desconhecidos do arquivo de entrada. O navegador não autentica o hash
+nem prova a origem da planilha; o arquivo é para uso local.
+
+As páginas Safra e Liquidez aceitam somente um relatório individual,
+até 32 KiB, revalidado pelo mesmo modelo de Custos. A Safra mostra a
+referência separadamente. Mediante confirmação de que produtividade,
+perdas, autoconsumo, qualidade e unidade são compatíveis com a quantidade
+vendável, preenche **apenas** o campo de produtividade. A conversão de
+kg/ha para sc60kg/ha ou t/ha usa até seis casas decimais, com prévia
+e confirmação renovada se a unidade mudar. Preço, área, COE e acréscimos
+de COT/CT não são alterados. Liquidez exibe a referência como contexto,
+sem preencher nenhum valor de caixa, dívida ou reserva. O arquivo não
+é incorporado ao JSON do projeto, e a referência permanece na memória
+da página até limpar ou fechar. Não há transmissão ou persistência
+automática.
+
+O [teste 48295635780](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295635780)
+confirmou roundtrip das strings originais, paridade dos três parsers
+e exclusão de campos desconhecidos. O [teste Chromium 48295686955](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295686955)
+confirmou o download e a reimportação reais, a alteração exclusiva
+de produtividade após confirmação, a preservação integral do caixa
+e a rejeição de arquivos inválidos; as 90 verificações responsivas
+também passaram. Fixtures sintéticas existem apenas nos testes,
+não na base de mercado. As alterações desta quinta revisão permanecem
+em branch separada até checks finais e revisão. Não houve publicação
+PyPI nem redistribuição pública de custos.
