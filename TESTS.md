@@ -156,12 +156,17 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
 
 ## Blindagem de precisão `prec=6`, CLI UTF-8 no Windows e zero assinado (Ciclo 8, 09/12/2026)
 
-- **Escopo alterado (base `8eacf79`):** [credit.py](src/agrofinbr/credit.py) (`localcontext(prec=40)`), [regional.py](src/agrofinbr/regional.py) e [scenarios.py](src/agrofinbr/scenarios.py) (guarda de `"-0,00"`), [cli.py](src/agrofinbr/cli.py) (todas as saídas via `_write_utf8`), [test_cli.py](tests/test_cli.py) (`PYTHONUTF8=0`) e [test_math_oracles.py](tests/test_math_oracles.py) (17 módulos `Decimal` sob `prec=6` + zero assinado). Nenhuma página HTML foi alterada.
-- **Executado localmente após as alterações (Windows, Python 3.13.7, sem Node.js):**
-  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **322/322 testes aprovados** (inclui `test_cli_utf8_subprocess_under_legacy_codepage` sob `PYTHONUTF8=0` e `test_all_public_decimal_modules_ambient_prec6_invariance_and_signed_zero_display`).
-  - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados**.
+- **CI confirmado no GitHub Actions para `9d277b13948311bc2dbcc5157a07de01693e8239` (PR #13):** **13/13 execuções `completed/success`** nos eventos `pull_request` e `push`, incluindo [Browser calculator checks PR (`48372709773`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372709773), [Browser calculator checks push (`48372691271`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372691271), [Unit tests PR (`48372710838`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372710838), [Unit tests push (`48372691264`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372691264), [Privacy PR (`48372709628`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372709628), [Privacy push (`48372691256`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372691256) e [Build and validate distribution (`48372709755`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48372709755).
+
+## Integridade, layout e acessibilidade nas 18 páginas do site (Ciclo 9, 09/12/2026)
+
+- **Escopo alterado (base `9d277b1`):** todas as 18 páginas em `docs/*.html` (scripts e hashes CSP preservados byte a byte; grade `.quick` em [painel.html](docs/painel.html); `<nav>` flexível em [index.html](docs/index.html) e remoção de `·` soltos em 6 páginas; foco `#236b45` e `.scroll:focus-visible`; `tabindex="0" role="region" aria-label` nos containers `.scroll`; `scope="col"` nos `<thead>`; `<meta name="description">` e `<noscript>`) e travas permanentes em [test_data_and_site_integrity.py](tests/test_data_and_site_integrity.py).
+- **Executado localmente após as alterações (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **322/322 testes aprovados**.
+  - `python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py -v`: **6/6 testes aprovados** (incluindo todas as novas travas nas 18 páginas, `build_market_offline.template_contract` e sincronização `comparar.html`).
   - `python scripts/check_privacy.py`: **275 arquivos rastreados verificados (aprovado)**.
-- **Não executado localmente:** workflow completo [browser-demo.yml](.github/workflows/browser-demo.yml) no GitHub Actions para o novo HEAD.
+  - Auditoria estática HTML/CSP/hashes/links (sem `node --check`) e smoke Chrome headless nas **18/18 páginas**: aprovados sem erros de CSP; inspeção visual de capturas Chrome desktop (`1280×900`) e mobile (`375×812`) em `painel.html`, `index.html` e `liquidez.html`.
+- **Não executado localmente:** `node --check`, suíte `.cjs` completa no GitHub Actions (`test_browser_csv_integration.cjs`, `check_*_parity.py`, `benchmark_stability.py`), dependentes de Node.js/Chromium após o push.
 
 ## Pendências e critérios
 

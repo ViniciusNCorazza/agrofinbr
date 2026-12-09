@@ -195,3 +195,34 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
         self.assertIn('if(value===null||value===undefined||value==="—")continue', (DOCS / "decisoes.html").read_text(encoding="utf-8"))
         self.assertIn('(v<0?"-R$ ":"R$ ")', comp)
         self.assertIn('(x<0?"−R$ ":"R$ ")', (DOCS / "continuidade.html").read_text(encoding="utf-8"))
+
+        # Site-wide structure, metadata, responsive grid, focus contrast, scroll accessibility, and thead scope guards.
+        self.assertIn(
+            ".quick{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}",
+            (DOCS / "painel.html").read_text(encoding="utf-8"),
+        )
+        for path in html_files:
+            raw = path.read_text(encoding="utf-8")
+            non_script = SCRIPT_RE.sub("", raw)
+            lower = non_script.lower()
+            self.assertIn('name="description"', lower, f"{path.name} missing meta description")
+            self.assertIsNotNone(re.search(r"<noscript\b", lower), f"{path.name} missing <noscript>")
+            self.assertIsNotNone(re.search(r"<footer\b", lower), f"{path.name} missing <footer>")
+
+            for bad_focus in ("#8eaf98", "#8cae96", "#90b49d", "#91b7a1"):
+                self.assertNotIn(bad_focus, non_script, f"{path.name} still uses low-contrast focus {bad_focus}")
+
+            nav_match = re.search(r"<nav\b[^>]*>([\s\S]*?)</nav>", non_script)
+            self.assertIsNotNone(nav_match, f"{path.name} missing <nav>")
+            nav_stray = re.sub(r"<a\b[^>]*>[\s\S]*?</a>", "", nav_match.group(1)).strip()
+            self.assertEqual(nav_stray, "", f"{path.name} has stray text in <nav>: {nav_stray!r}")
+
+            for scroll_tag in re.findall(r'<div\b[^>]*\bclass="scroll"[^>]*>', non_script):
+                self.assertIn('tabindex="0"', scroll_tag, f"{path.name} scroll container missing tabindex='0'")
+                self.assertIn('role="region"', scroll_tag, f"{path.name} scroll container missing role='region'")
+                self.assertIn("aria-label=", scroll_tag, f"{path.name} scroll container missing aria-label")
+                self.assertIn(".scroll:focus-visible", non_script, f"{path.name} missing .scroll:focus-visible CSS")
+
+            for thead in re.findall(r"<thead>[\s\S]*?</thead>", non_script):
+                for th in re.findall(r"<th\b[^>]*>", thead):
+                    self.assertIn("scope=", th, f"{path.name} <th> inside <thead> missing scope attribute")
