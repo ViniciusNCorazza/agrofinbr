@@ -20,3 +20,58 @@ assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("form-act
 assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Economic cost layers, depreciation, opportunity cost, partial budget and CSP checks passed.");
 console.log("Economic reference:",JSON.stringify(r));
+
+const {parseCostReport,filterCosts,comparableCosts,readCostPrices,matchedCostPrices,referenceScenario,debtCoverage}=ctx.module.exports;
+// Synthetic fixtures only. Nothing in this test is market evidence.
+function costFixture(){
+ const sha="a".repeat(64),url="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
+ const row=(sheet,year,ha,city="Carira",tech="Plantio direto")=>({
+   sheet,status:"accepted_local",source_group:"milho1",source_url:url,source_sha256:sha,municipality:city,uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:[tech],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",
+   costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))
+ });
+ return {audit:{source:"milho1",sha256:sha,url,worksheets:5,counts:{accepted_local:4,review:1,index:0}},
+ sheets:[row("a","2024",5000),row("b","2025",6000),row("c","2025",7000,"Outro município"),row("d","2025",8000,"Carira","Outro sistema"),{sheet:"e",status:"review",reason:"unknown"}]};
+}
+const fixture=costFixture(),parsedCosts=parseCostReport(JSON.stringify(fixture),"2026-12");
+assert.equal(parsedCosts.rows.length,4);assert.equal(parsedCosts.review,1);
+const ref=parsedCosts.rows[0], allFilters={product:"",uf:"",city:"",harvest:"",tech:"",min:null,max:null,from:"",to:""};
+assert.equal(filterCosts(parsedCosts.rows,{...allFilters,city:"Carira",tech:"plantio"}).length,2);
+assert.equal(filterCosts(parsedCosts.rows,{...allFilters,min:6001}).length,0);
+assert.equal(filterCosts(parsedCosts.rows,{...allFilters,harvest:"3ª SAFRA - 2024/24"}).length,1);
+assert.equal(comparableCosts(parsedCosts.rows,ref).length,2);
+assert.throws(()=>filterCosts(parsedCosts.rows,{...allFilters,min:6001,max:6000}));
+for(const corrupt of [
+ x=>x.sheets[0].costs.total.brl_ha="5001x",
+ x=>x.sheets[0].costs.total.brl_sc60kg="80",
+ x=>x.sheets[0].source_sha256="b".repeat(64),
+ x=>x.sheets[0].reference_month="2027-01",
+ x=>x.sheets[0].uf="XX",
+ x=>x.sheets[1].sheet=x.sheets[0].sheet,
+ x=>x.audit.counts.accepted_local=5
+]){const x=costFixture();corrupt(x);assert.throws(()=>parseCostReport(JSON.stringify(x),"2026-12"));}
+const prices=["agrofinbr-market-v1",[
+ ["milho","Carira - SE","BRL/sc60kg","producer","monthly","local",[["2024-03-01","80"],["2025-03-01","90"]]],
+ ["milho","SE","BRL/sc60kg","producer","monthly","local",[["2024-03-01","100"]]],
+ ["milho","Carira - SE","BRL/sc60kg","wholesale","monthly","local",[["2024-03-01","100"]]],
+ ["milho","Carira - SE","BRL/sc60kg","producer","weekly","local",[["2024-03-01","100"]]],
+ ["milho","Carira - SE","BRL/kg","producer","monthly","local",[["2024-03-01","100"]]]
+]];
+const eligible=readCostPrices(JSON.stringify(prices),"2026-12-09"),matched=matchedCostPrices(ref,eligible);
+assert.equal(matched.length,1);assert.equal(matched[0].value,80);
+const invalid=JSON.parse(JSON.stringify(prices));invalid[1][0][6].push(["2024-03-02","81"]);
+assert.throws(()=>readCostPrices(JSON.stringify(invalid),"2026-12-09"));
+const scenario=referenceScenario(ref,10,80);
+assert.equal(scenario.quantity,1000);assert.equal(scenario.revenue,80000);assert.equal(scenario.total,50000);assert.equal(scenario.totalResult,30000);assert.equal(scenario.breakEven,50);
+assert.equal(referenceScenario(ref,10,0).totalResult,-50000);
+assert.throws(()=>referenceScenario(ref,0,80));assert.throws(()=>referenceScenario(ref,10,-1));
+assert.equal(debtCoverage(20000,10000).coverage,2);assert.equal(debtCoverage(-20000,10000).coverage,-2);assert.equal(debtCoverage(20000,0).coverage,null);
+assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+console.log("Conab reference synthetic tests: schema, filtering, cohorts, precise price matching, planning and independent debt coverage passed.");
+if(process.argv[2]){
+ const report=parseCostReport(fs.readFileSync(process.argv[2],"utf8"),new Date(Date.now()-3*3600000).toISOString().slice(0,7));
+ const original=JSON.parse(fs.readFileSync(process.argv[2],"utf8"));
+ assert.equal(report.rows.length,original.audit.counts.accepted_local||0);
+ assert.equal(report.review,original.audit.counts.review||0);
+ assert.equal(report.index,original.audit.counts.index||0);
+ console.log("Real local Conab report browser-model import: "+report.rows.length+" accepted references, "+report.review+" review worksheets.");
+}
