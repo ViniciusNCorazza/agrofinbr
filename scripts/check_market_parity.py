@@ -59,3 +59,20 @@ for raw in raw_cases:
                 fields+=1
 assert not profiles
 print(f"Price profile parity: {fields} fields across {len(profile_rows)} series/window combinations.")
+
+# Verify the exact-interval correlation against the independent Decimal model.
+from agrofinbr import market_return_correlation
+raw_by_key={tuple(row[:6]):row for case in raw_cases for row in case[1]}
+corr_rows=json.loads(next(s.removeprefix("Correlation parity: ") for s in p.stdout.splitlines() if s.startswith("Correlation parity: ")))
+corr_count=0
+for days,ka,kb,actual_corr in corr_rows:
+    left,right=raw_by_key[tuple(json.loads(ka))],raw_by_key[tuple(json.loads(kb))]
+    expected_corr=asdict(market_return_correlation(["agrofinbr-market-v1",[left,right]],0,1,as_of="2026-12-08",days=days))
+    assert actual_corr.keys()==expected_corr.keys()
+    for name,value in expected_corr.items():
+        if isinstance(value,Decimal):
+            assert actual_corr[name] is not None and math.isclose(actual_corr[name],float(value),rel_tol=1e-9,abs_tol=1e-8),(name,actual_corr[name],value,ka,kb,days)
+        else:
+            assert actual_corr[name]==value,(name,actual_corr[name],value,ka,kb,days)
+        corr_count+=1
+print(f"Return correlation parity: {corr_count} fields across {len(corr_rows)} compatible pair/window combinations.")
