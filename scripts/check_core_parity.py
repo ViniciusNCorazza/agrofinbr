@@ -150,6 +150,9 @@ def verify_livestock(data) -> int:
     return count
 
 
+IRR_STATUS_MAP = {"ok": "Calculada"}
+
+
 def verify_investment(data) -> int:
     count = 0
     inv_py = evaluate_investment([-1000, 550, 605], 10)
@@ -157,13 +160,17 @@ def verify_investment(data) -> int:
     for js_key, py_attr in (
         ("npv", "net_present_value"),
         ("irr", "internal_rate_of_return_pct"),
-        ("irrStatus", "irr_status"),
         ("payback", "simple_payback_periods"),
         ("discountedPayback", "discounted_payback_periods"),
         ("total", "final_cash_flow"),
     ):
         near(inv_js[js_key], getattr(inv_py, py_attr))
         count += 1
+    assert inv_js["irrStatus"] == IRR_STATUS_MAP[inv_py.irr_status], (
+        inv_js["irrStatus"],
+        inv_py.irr_status,
+    )
+    count += 1
     assert len(inv_js["rows"]) == len(inv_py.rows)
     for js_row, py_row in zip(inv_js["rows"], inv_py.rows):
         for js_key, py_attr in (

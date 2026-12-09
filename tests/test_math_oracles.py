@@ -354,7 +354,7 @@ class MathOracleTests(unittest.TestCase):
             "inv": {
                 "npv": _f(inv.net_present_value),
                 "irr": _f(inv.internal_rate_of_return_pct),
-                "irrStatus": inv.irr_status,
+                "irrStatus": "Calculada",
                 "payback": _f(inv.simple_payback_periods),
                 "discountedPayback": _f(inv.discounted_payback_periods),
                 "total": _f(inv.final_cash_flow),
