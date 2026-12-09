@@ -1,0 +1,42 @@
+# AGENTS.md — regras permanentes do AgroFinBR
+
+Escopo: todo o repositório. Complementa [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [PRIVACY.md](PRIVACY.md). Instruções explícitas do mantenedor prevalecem; não relaxar integridade, segurança ou licenças.
+
+## Antes de trabalhar
+
+1. Leia [HANDOFF.md](HANDOFF.md), [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md), [DATA_SOURCES.md](DATA_SOURCES.md) e a seção em desenvolvimento do [CHANGELOG.md](CHANGELOG.md).
+2. Confira branch, HEAD, status, divergências, PRs e CI reais. Não presuma que o último registro ainda é atual; não sobrescreva mudanças alheias nem force push. Trabalhe em mudanças pequenas e revisáveis; mantenha o escopo solicitado.
+3. Leia o código e os documentos específicos do domínio antes de alterar. Reproduza problemas, identifique causa, preserve comportamento válido e estabeleça critérios de aceitação. Priorize correções verificáveis antes de novas funcionalidades.
+
+## Engenharia e qualidade
+
+- Preserve Python 3.10+ e a biblioteca sem dependências obrigatórias; ferramentas opcionais devem ser isoladas e justificadas. Não introduza rede, coleta de dados pessoais, armazenamento persistente ou dependências nas calculadoras locais sem aprovação.
+- Defina unidades, moeda, datas, convenções de sinais, precisão e arredondamento. Use a precisão monetária estabelecida por módulo; compare Python/JavaScript, tabelas, gráficos, relatórios e exportações. Não deduza aprovação de crédito, recomendação financeira, probabilidade calibrada ou homologação.
+- Revise entradas inválidas, faltantes, extremos, limites de recursos, importações CSV/JSON, segurança, responsividade, teclado e acessibilidade. Preserve CSP e política de privacidade. Use casos sintéticos identificados somente em testes/exemplos.
+- Verifique todos os produtos/séries e páginas afetados, não apenas o caso padrão. Mostre unidade, origem, período e lacunas; não mostre cards/gráficos sem evidência suficiente (indique a ausência em contexto). Use amostras de traços nas legendas, escalas legíveis e sem alterar observações. Não confunda renderização com validação.
+- Execute testes proporcionais ao risco, incluindo regressão, oráculos independentes, paridade, integração e navegador real quando aplicável. Leia [TESTS.md](TESTS.md). Registre comando, commit, ambiente, resultado e limites; jamais declare sucesso de execução ausente ou de outro commit. Não desative testes para obter CI verde.
+
+## Fontes e segurança
+
+- Consulte [DATA_SOURCES.md](DATA_SOURCES.md) antes de adquirir, transformar ou distribuir dados. Prefira fontes oficiais/primárias e referências autorizadas. Busque cobertura completa acessível, sem amostrar silenciosamente. Não invente preços, custos, datas, séries, unidades, permissões ou resultados; não complete ausências com zero, extrapolação ou outra série.
+- Rastreie URL, provedor, licença/termos, data de coleta, período, unidade, localidade, metodologia, versão/hash e disposições aceitas/rejeitadas. Não contorne limites de acesso ou publique bases locais sem autorização específica. Diferencie dado bruto, normalizado, hipótese e cálculo.
+- Nunca inclua credenciais, tokens, senhas, identificadores pessoais, dados financeiros privados, chaves ou caminhos pessoais em arquivos, commits, issues, logs ou relatórios. Não leia nem exponha segredos. Se houver suspeita de exposição, siga SECURITY.md; não copie o valor para a documentação.
+- Não faça publicação no PyPI, alteração de versão, release, merge não autorizado, comunicação externa ou envio de dados sem autorização pertinente. Não modifique controles de publicação/segurança para contornar aprovação.
+
+## Contrato de continuidade (obrigatório)
+
+Ao terminar uma etapa relevante, antes de commit/PR ou handoff, atualize **no mesmo conjunto de mudanças** o que foi afetado:
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| [PROJECT_STATE.md](PROJECT_STATE.md) | Arquitetura, capacidades verificadas, branch/base, decisões técnicas vigentes e limitações atuais. |
+| [ROADMAP.md](ROADMAP.md) | Prioridades, status, dependências e critérios de aceitação. |
+| [CHANGELOG.md](CHANGELOG.md) | Registro cronológico do que mudou; preserve as versões anteriores. |
+| [HANDOFF.md](HANDOFF.md) | Último ponto verificável, próximos passos concretos, bloqueios e retomada. |
+| [TESTS.md](TESTS.md) | Evidência de execução, falhas, testes não executados e pendências. |
+| [DATA_SOURCES.md](DATA_SOURCES.md) | Inventário e condições de fontes quando alteradas; link para metodologia específica. |
+| AGENTS.md | Atualize somente quando uma regra permanente mudar. |
+
+Não replique relatórios longos: mantenha a metodologia no documento de domínio em docs/ e a decisão/resumo no arquivo responsável. Use data ISO, referências a commits/PRs, links relativos e status inequívocos. Uma etapa é relevante quando altera comportamento, dados, arquitetura, testes, segurança, release ou prioridades. Se nada mudou em uma área, não fabrique entradas; registre no handoff a revisão e a ausência de alteração quando pertinente.
+
+Antes de encerrar: confira diff, links internos, testes, segurança, dados e inconsistências entre os documentos; registre o que falta e o próximo comando/ação. Para o commit que inclui o próprio handoff, não tente gravar seu hash dentro dele: registre a base verificada e use HEAD/git log para recuperar o novo hash. O agente seguinte deve conseguir prosseguir sem histórico de chat.

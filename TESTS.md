@@ -1,0 +1,40 @@
+# Testes e evidências — AgroFinBR
+
+Atualização documental: 2026-12-09. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+
+## Como reproduzir
+
+Na raiz do checkout, com Python 3.10–3.13 para a matriz CI:
+
+```bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p 'test_continuity_docs.py' -v
+python scripts/check_privacy.py
+```
+
+Com Node 22 e Chromium, conforme o [workflow de navegador](.github/workflows/browser-demo.yml), executar os testes CJS afetados, todos os scripts check_*_parity.py aplicáveis, `python scripts/check_site_structure.py`, `python scripts/check_browser_smoke.py` e o teste Chromium de CSV. No ambiente CI, os scripts de paridade usam PYTHONPATH=src. Use o workflow como referência canônica de comandos. Para distribuição, use [docs/publishing.md](docs/publishing.md) e o [workflow de pacote](.github/workflows/package.yml); build não é publicação.
+
+## Resultados confirmados no GitHub
+
+Base da auditoria: commit cd57e1a2e05474a3ccc3e02307923fa603064581, PR #11. A consulta às execuções em 2026-12-09 retornou status completed e conclusão success para:
+
+| Grupo | Evidência |
+| --- | --- |
+| Unitários | [48304070148](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48304070148), Python 3.10–3.13; descrição do PR registra 283 testes no log 3.13. |
+| Navegador | [48304070340](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48304070340), workflow integral concluído; abrange CJS, paridade, estrutura, smoke e benchmark conforme configuração. |
+| Privacidade | [48304070180](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48304070180). |
+| Distribuição | [48304070058](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48304070058). |
+| Fontes históricas (push) | [48304037056](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48304037056). |
+
+A descrição do PR ainda mencionava a confirmação incompleta do navegador; a consulta posterior à API do GitHub confirmou success nesse mesmo SHA. Não implica certificação externa. Os testes dos custos locais e seus resultados estão registrados em [docs/conab-costs-audit.md](docs/conab-costs-audit.md); cobertura de preços e diesel em [docs/market-data-017.md](docs/market-data-017.md).
+
+## Etapa de continuidade
+
+- Adicionado [teste de documentação](tests/test_continuity_docs.py) à descoberta unittest existente: presença dos sete arquivos, links locais simples para arquivos e entrada no README. Ele é específico do checkout (não exige esses arquivos do pacote publicado); não garante atualidade semântica, validade de âncoras ou disponibilidade de URLs externas.
+- Pré-validação documental: conferir nomes e destinos locais contra o inventário da árvore do repositório. Não é execução Python/Chromium. Os testes Python e CI do novo commit precisam de confirmação; nenhuma execução local foi realizada nesta etapa.
+- Não foram alterados cálculos, dados históricos ou versão. Registre evidência do novo HEAD após a execução, sem reescrever o resultado anterior.
+
+## Pendências e critérios
+
+Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

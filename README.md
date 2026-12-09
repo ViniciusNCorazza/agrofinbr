@@ -6,6 +6,8 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
+Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md).
+
 ## Instalação
 
 Requer Python 3.10 ou superior. A versão 0.16.0 foi publicada; consulte a [página do pacote no PyPI](https://pypi.org/project/agrofinbr/) para a versão mais recente:
