@@ -610,6 +610,9 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('results').hidden"),"hedge initial example");
     assert.match(await evalJS("document.getElementById('comparison').textContent"),/64\.400,00/);
     assert.equal(await evalJS("document.querySelectorAll('#chart polyline').length"),3);
+    const legend=await evalJS("Array.from(document.querySelectorAll('#chart-legend li')).map(li=>[li.textContent.trim(),li.querySelector('line').getAttribute('stroke'),li.querySelector('line').getAttribute('stroke-dasharray')||''])");
+    const curves=await evalJS("Array.from(document.querySelectorAll('#chart polyline')).map(li=>[li.getAttribute('stroke'),li.getAttribute('stroke-dasharray')||''])");
+    assert.deepEqual(legend.map(x=>x[0]),["Sem hedge","Futuro","Opção"]);assert.deepEqual(legend.map(x=>x.slice(1)),curves);
     await editField("#actual","1000");
     assert.equal(await evalJS("document.getElementById('print').disabled"),true);
     await evalJS("document.getElementById('hedge-form').requestSubmit();true");
