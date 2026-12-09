@@ -5,7 +5,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from normalize_conab_costs import normalize_sheet
+from normalize_conab_costs import normalize_sheet, summarize_review_diagnostics
 
 CUT=date(2026,12,9)
 URL="https://www.gov.br/conab/example"
@@ -233,6 +233,50 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(run(rows)["status"],"accepted_local")
         rows[9][2]=50.021
         self.assertEqual(run(rows)["status"],"review")
+
+    def test_exact_60kg_header_and_other_units_stay_separate(self):
+        for label in ("R$/60 kg", "CUSTO / 60KG", "CUSTO / SACO (JUTA) - 60 KG"):
+            rows=modern()
+            rows[6][2]=label
+            self.assertEqual(run(rows)["status"],"accepted_local",label)
+        for label,unit in (("CUSTO / 160 kg","other_cost_unit"),
+                           ("CUSTO / 260 kg","other_cost_unit"),
+                           ("CUSTO / 50 kg","other_cost_unit"),
+                           ("(R$/T)","tonne"),
+                           ("R$/sc","sack_mass_unspecified")):
+            rows=modern()
+            rows[6][2]=label
+            result=run(rows)
+            self.assertEqual(result["status"],"review",label)
+            self.assertEqual(result["reason"],"unverified_cost_columns")
+            self.assertIn({"cell":"C7","unit":unit},result["review_details"]["unit_headers"])
+            self.assertNotIn("costs",result)
+
+    def test_all_independent_layers_and_bands_are_reviewed(self):
+        rows=modern()
+        rows[7][2]=31
+        rows[8][1]="bad ha"
+        rows[8][2]="bad sack"
+        rows.pop()
+        result=run(rows)
+        self.assertEqual(result["reason"],"inconsistent_unit_variavel")
+        self.assertNotIn("costs",result)
+        issues=result["review_issues"]
+        self.assertEqual([x["reason"] for x in issues],
+                         ["inconsistent_unit_variavel","non_numeric_cost",
+                          "non_numeric_cost","missing_or_repeated_total"])
+        self.assertEqual([x.get("unit") for x in issues],
+                         [None,"brl_ha","brl_sc60kg",None])
+        self.assertEqual(result["review_details"],issues[0]["details"])
+        other=modern()
+        other[6][2]="R$/T"
+        summary=summarize_review_diagnostics([result,run(other),run(modern()),run([],"frango","Índice")])
+        self.assertEqual(summary["cost_review_sheets"],1)
+        self.assertEqual(summary["multi_issue_cost_sheets"],1)
+        self.assertEqual(summary["reason_occurrences"]["non_numeric_cost"],2)
+        self.assertEqual(summary["unverified_header_sheets_by_unit"],{"hectare":1,"tonne":1})
+        self.assertEqual(summary["layer_occurrences"],{"variavel":1,"operacional":2,"total":1})
+        self.assertNotIn("residual",str(summary))
 
     def test_coffee_stage_and_livestock_disposition(self):
         rows=modern()

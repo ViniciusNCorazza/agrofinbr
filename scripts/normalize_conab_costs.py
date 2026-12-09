@@ -111,6 +111,28 @@ def unique(items, reason):
     return items[0]
 
 
+def cost_header_unit(label):
+    """Classify explicit units; a suffix is not a complete mass declaration."""
+    token = norm(label).strip("()").replace(" ", "")
+    if token in ("R$/60KG", "CUSTO/60KG", "CUSTO/SACO(JUTA)-60KG"):
+        return "sc60kg"
+    if token in ("R$/T", "R$/TON", "R$/TONELADA"):
+        return "tonne"
+    if token in ("R$/SC", "R$/SACA"):
+        return "sack_mass_unspecified"
+    if token in ("R$/HA", "CUSTOPORHA"):
+        return "hectare"
+    if token.startswith(("R$/", "CUSTO/")):
+        return "other_cost_unit"
+    return None
+
+
+def header_unit_evidence(rows):
+    return [{"cell": cell(r, c), "unit": unit}
+            for r, row in enumerate(rows[:20]) for c, value in enumerate(row)
+            if (unit := cost_header_unit(value)) is not None]
+
+
 def header(rows):
     candidates = []
     for r, row in enumerate(rows[:20]):
@@ -124,7 +146,7 @@ def header(rows):
             (isinstance(v,str) and re.fullmatch(r"(?:SC|SCS)\s*-?\s*(?:DE\s+)?60\s*KG/HA",norm(v)) is not None)
             for rr in rows[:r] for j,v in enumerate(rr))
         sacks = [i for i, t in enumerate(labels)
-                 if t == "R$/60KG" or t.startswith("CUSTO/") and t.endswith("60KG")
+                 if cost_header_unit(row[i]) == "sc60kg"
                  or mass_declared and t in ("R$/SC","R$/SACA")]
         if len(hectares) != 1 or len(sacks) != 1:
             continue
@@ -135,7 +157,10 @@ def header(rows):
         if end is not None and 0 < h < s < end:
             # Bands are bounded by explicit header labels, not inferred values.
             candidates.append((r, h, s, end))
-    r, h, s, end = unique(candidates, "unverified_cost_columns")
+    need(len(candidates) == 1, "unverified_cost_columns",
+         {"unit_headers": header_unit_evidence(rows),
+          "matching_header_rows": [candidate[0] + 1 for candidate in candidates]})
+    r, h, s, end = candidates[0]
     need(any(norm(v) == "DISCRIMINACAO" for row in rows[max(0,r-2):r+1] for v in row),
          "missing_discrimination_header")
     return r, h, s, end
@@ -283,51 +308,117 @@ def band(row, lo, hi, r):
         raise Review(str(e), {"cell": cell(r,j), "value_type": type(v).__name__}) from e
 
 
+def collect_cost_layers(rows, r, h, s, end, meta):
+    """Inspect both columns of every layer independently, retaining first-error order."""
+    issues = []
+    values = {}
+
+    def add(reason, details, layer=None, unit=None):
+        issue = {"reason": reason, "details": details}
+        if layer is not None:
+            issue["layer"] = layer
+        if unit is not None:
+            issue["unit"] = unit
+        issues.append(issue)
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        sacks = D(meta["productivity_kg_ha"]) / 60
+        # Preserve the established reconciliation tolerance, without adjustment.
+        tolerance = D(".02") + D(".01") / sacks
+        for key, prefix in LAYER.items():
+            matches = [(i, row) for i, row in enumerate(rows[r+1:], r+1)
+                       if any(norm(v) == prefix or norm(v).startswith(prefix+" (") for v in row[:h])]
+            if len(matches) != 1:
+                add("missing_or_repeated_"+key,
+                    {"layer": key, "matching_rows": [i+1 for i, _ in matches]}, key)
+                continue
+            i, row = matches[0]
+            cells = {}
+            amounts = {}
+            for unit, lo, hi in (("brl_ha", h, s), ("brl_sc60kg", s, end)):
+                try:
+                    amounts[unit], cells[unit] = band(row, lo, hi, i)
+                except Review as exc:
+                    add(str(exc), exc.details, key, unit)
+            if len(amounts) != 2:
+                continue
+            residual = amounts["brl_ha"] / sacks - amounts["brl_sc60kg"]
+            if abs(residual) > tolerance:
+                add("inconsistent_unit_"+key,
+                    {"layer": key, "cells": cells,
+                     "productivity_cells": meta["metadata_cells"]["productivity"],
+                     "residual_brl_sc60kg": str(residual),
+                     "tolerance_brl_sc60kg": str(tolerance)}, key)
+            values[key] = {**{unit: str(value) for unit, value in amounts.items()},
+                           "cells": cells}
+    if len(values) == len(LAYER):
+        for unit in ("brl_ha", "brl_sc60kg"):
+            a, b, c = (D(values[k][unit]) for k in LAYER)
+            if not 0 <= a <= b <= c or c <= 0:
+                add("invalid_cost_layer_order",
+                    {"cells": {k: values[k]["cells"][unit] for k in LAYER}}, unit=unit)
+    return values, issues
+
+
 def normalize_sheet(rows, name, source, url, sha, cutoff):
-    if norm(name)=="INDICE":
-        return {"sheet":name,"status":"index"}
+    if norm(name) == "INDICE":
+        return {"sheet": name, "status": "index"}
     if source not in CROPS:
-        return {"sheet":name,"status":"review","reason":"livestock_monthly_layout_not_normalized"}
+        return {"sheet": name, "status": "review", "reason": "livestock_monthly_layout_not_normalized"}
     try:
-        need(bool(rows),"empty_sheet")
-        r,h,s,end=header(rows)
-        meta=header_metadata(rows,r,source,cutoff)
-        kg=D(meta["productivity_kg_ha"])
-        values={}
-        with localcontext() as ctx:
-            ctx.prec=40
-            sacks=kg/60
-            # Source cells can be rounded independently. Accept <= R$0.02/sack
-            # plus one cent/ha converted to sacks; never alter source values.
-            tolerance=D(".02")+D(".01")/sacks
-            for key,prefix in LAYER.items():
-                matches=[(i,row) for i,row in enumerate(rows[r+1:],r+1)
-                         if any(norm(v)==prefix or norm(v).startswith(prefix+" (") for v in row[:h])]
-                need(len(matches) == 1, "missing_or_repeated_"+key,
-                     {"layer": key, "matching_rows": [i+1 for i,_ in matches]})
-                i,row=matches[0]
-                ha,ha_cell=band(row,h,s,i)
-                per_sack,sack_cell=band(row,s,end,i)
-                residual=ha/sacks-per_sack
-                need(abs(residual)<=tolerance,"inconsistent_unit_"+key,
-                     {"layer": key, "cells": {"brl_ha": ha_cell, "brl_sc60kg": sack_cell},
-                      "productivity_cells": meta["metadata_cells"]["productivity"],
-                      "residual_brl_sc60kg": str(residual),
-                      "tolerance_brl_sc60kg": str(tolerance)})
-                values[key]={"brl_ha":str(ha),"brl_sc60kg":str(per_sack),
-                             "cells":{"brl_ha":ha_cell,"brl_sc60kg":sack_cell}}
-        for unit in ("brl_ha","brl_sc60kg"):
-            a,b,c=(D(values[k][unit]) for k in LAYER)
-            need(0<=a<=b<=c and c>0,"invalid_cost_layer_order")
+        need(bool(rows), "empty_sheet")
+        r,h,s,end = header(rows)
+        meta = header_metadata(rows,r,source,cutoff)
+        values, issues = collect_cost_layers(rows,r,h,s,end,meta)
+        if issues:
+            # No accepted cost payload is exposed for a quarantined worksheet.
+            result = {"sheet": name, "status": "review", "reason": issues[0]["reason"],
+                      "review_issues": issues}
+            if issues[0]["details"] is not None:
+                result["review_details"] = issues[0]["details"]
+            return result
         return {"sheet":name,"status":"accepted_local","source_group":source,"source_url":url,
                 "source_sha256":sha,"column_headers":{"brl_ha":cell(r,h),"brl_sc60kg":cell(r,s)},
                 **meta,"costs":values}
     except Review as e:
         result={"sheet":name,"status":"review","reason":str(e)}
         if e.details is not None:
-            # Kept in the explicitly local report, not printed to CI logs.
             result["review_details"]=e.details
         return result
+
+
+def summarize_review_diagnostics(dispositions):
+    """Aggregate counts only; never emit raw cell values or residuals to logs."""
+    reason_counts = Counter()
+    layer_counts = Counter()
+    unit_counts = Counter()
+    header_counts = Counter()
+    multi_issue_sheets = 0
+    cost_review_sheets = 0
+    for d in dispositions:
+        if d["status"] != "review":
+            continue
+        issues = d.get("review_issues")
+        if issues:
+            cost_review_sheets += 1
+            multi_issue_sheets += len(issues) > 1
+            for issue in issues:
+                reason_counts[issue["reason"]] += 1
+                if "layer" in issue:
+                    layer_counts[issue["layer"]] += 1
+                if "unit" in issue:
+                    unit_counts[issue["unit"]] += 1
+        else:
+            reason_counts[d["reason"]] += 1
+        for unit in {x["unit"] for x in d.get("review_details", {}).get("unit_headers", [])}:
+            header_counts[unit] += 1
+    return {"reason_occurrences": dict(reason_counts),
+            "layer_occurrences": dict(layer_counts),
+            "unit_occurrences": dict(unit_counts),
+            "unverified_header_sheets_by_unit": dict(header_counts),
+            "cost_review_sheets": cost_review_sheets,
+            "multi_issue_cost_sheets": multi_issue_sheets}
 
 
 def workbook_rows(raw):
@@ -398,6 +489,8 @@ def audit(source,cutoff):
             "use":"local only; no public redistribution authorized by this script"}
     assert len(dispositions)==sum(counts.values())
     print("COST_NORMALIZATION_SUMMARY",json.dumps(result,ensure_ascii=False),flush=True)
+    print("COST_REVIEW_DIAGNOSTICS",json.dumps({"source":source,
+          **summarize_review_diagnostics(dispositions)},ensure_ascii=False),flush=True)
     for d in dispositions:
         print("SHEET_DISPOSITION",json.dumps([d["sheet"],d["status"],d.get("reason")],ensure_ascii=False))
     return {"audit":result,"sheets":dispositions}

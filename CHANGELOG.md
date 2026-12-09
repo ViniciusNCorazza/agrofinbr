@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Validate all 12 Conab workbooks after the first historical-label revision: unchanged source hashes, 985 accepted local records and 723 reviews. Restrict 60 kg cost headers to verified forms (reject ambiguous suffixes such as 160 kg), inspect all independently readable cost layers and both units before quarantining, and log aggregate diagnostic counts without exposing cell values. Preserve original primary reason ordering and local-only detailed reports; no acceptance of tonne or unspecified sack units.
+
 - Review the historical Conab normalization failures across all 12 workbooks. Recognize explicitly spelled-out harvest ordinals and effective-cost report headings observed in source layouts, retain report type in possible duplicate identities, and attach local-only worksheet cell diagnostics for cost-band ambiguity, nonnumeric values, missing layers and reconciliation errors. Preserve cost acceptance tolerance, original values, quarantine, and no redistribution; new source-run results pending.
 
 - Introduce repository-owned continuity documentation: agent rules, current architecture, prioritized roadmap, handoff, test evidence and source register; add a checkout-only documentation integrity test to existing unittest discovery and link the system from README. No change to calculations, datasets or package version.
