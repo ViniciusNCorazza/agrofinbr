@@ -748,6 +748,7 @@ async function main() {
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
+    const marketDeepLinks=new Set();
     for(const width of [320,360,390,768,1280]){
       console.log("Starting responsive viewport "+width+"px.");
       await cdp.send("Emulation.setDeviceMetricsOverride",{width,height:850,deviceScaleFactor:1,mobile:width<=390});
@@ -766,12 +767,20 @@ async function main() {
         if(width===360)for(const href of audit.links){
           const [target,fragment]=href.split("#");
           const content=await fs.readFile(path.join(__dirname,"../docs",target||name),"utf8");
-          if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
+          if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment&&target==="mercado.html")marketDeepLinks.add(fragment);else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
         }
       }
       loadTimes.sort((a,b)=>a-b);
       console.log("Responsive viewport "+width+"px: "+docPages.length+" pages, labelled controls, unique IDs and no page overflow. Local navigation median "+Math.round(loadTimes[Math.floor(loadTimes.length/2)])+" ms; maximum "+Math.round(loadTimes.at(-1))+" ms (runner-specific; includes CDP).");
     }
+    // Product hashes on the market page are interpreted by its router, not HTML IDs.
+    // Verify every distinct linked product in the actual document, not just its markup.
+    assert.ok(marketDeepLinks.has("algodao_pluma"),"cotton deep link missing from audit");
+    for(const product of marketDeepLinks){
+      await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#"+product);
+      assert.equal(await evalJS("document.getElementById('product').value"),product,"invalid market deep link "+product);
+    }
+    console.log("Market activity deep links: "+marketDeepLinks.size+" selected the expected product.");
     await cdp.send("Emulation.clearDeviceMetricsOverride");
     // Actual Tab key events on representative modules, not synthetic focus().
     // Check visible focus targets and body text contrast; not a full WCAG audit.
