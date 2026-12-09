@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-smffsQ2soK9dK3l3wTLJ5m8QzoZ3GewlOfOBkBMfJsM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XAzxuRsUJp5h05mMvTwkHzSbnobatVtFTWsCghPmFFE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--paper:#fff;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}main{max-width:1080px;margin:auto;padding:28px 20px 48px}h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.9rem}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,textarea,select{width:100%;border:1px solid #91a99a;border-radius:8px;padding:10px;font:inherit;color:inherit;background:white}textarea{resize:vertical;min-height:160px}button{border:1px solid var(--accent);background:var(--accent);color:white;padding:10px 15px;font:inherit;font-weight:600;border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:white}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 8px}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #90b49d;outline-offset:3px}.error{color:var(--loss);min-height:1.5em;font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}caption{text-align:left;font-weight:600;margin-bottom:6px}.negative{color:var(--loss)}details{margin-top:14px}summary{font-weight:600;cursor:pointer}.chartrow{display:grid;grid-template-columns:85px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.track{position:relative;height:22px;background:#edf3ed;border-radius:4px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #90a096}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.chartrow strong{text-align:right;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:12px}footer{font-size:.88rem;color:var(--muted);margin-top:20px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:70px 1fr 100px;font-size:.8rem}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:9px;padding:4px}}
 </style></head><body><main>
 <nav aria-label="Ferramentas"><a href="index.html">Agricultura e cenários</a><a href="pecuaria.html">Pecuária de corte e leite</a> · <a href="liquidez.html">Liquidez sazonal e dívidas</a> · <a href="risco.html">Risco Monte Carlo</a> · <a href="painel.html">Painel agrofinanceiro</a></nav>
@@ -29,7 +29,7 @@
 <div class="field"><label for="seasonal-interval">Intervalo entre amortizações</label><select id="seasonal-interval"><option value="1">Mensal</option><option value="3">Trimestral</option><option value="6">Semestral</option><option value="12" selected>Anual</option></select></div>
 <div class="field"><label for="seasonal-count">Número de amortizações de principal</label><input id="seasonal-count" type="number" min="1" max="120" step="1" required value="3"></div>
 <div class="field"><label for="seasonal-grace">Juros antes da primeira amortização</label><select id="seasonal-grace"><option value="at_first_payment">Acumular até o primeiro pagamento</option><option value="monthly">Pagar juros mensalmente</option></select></div><div class="field"><label for="release-month">Mês relativo de liberação no orçamento de 12 meses</label><input id="release-month" type="number" min="1" max="12" step="1" value="1" required></div><div class="field"><label for="disbursement">Incluir o valor liberado no caixa?</label><select id="disbursement"><option value="">Escolha antes de exportar</option><option value="include">Sim, é uma nova entrada</option><option value="exclude">Não, já incluído no caixa ou em outro lançamento</option></select></div><div class="field"><label for="release-date">Mês de liberação no cronograma completo (AAAA-MM)</label><input id="release-date" type="month" min="1900-01" max="2199-12" value="2026-01"></div>
-</div><div class="actions"><button type="submit">Calcular parcelas sazonais</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p id="seasonal-error" class="error" role="alert"></p></form><div id="seasonal-result" aria-live="polite"></div><p class="muted note">Amortizações iguais do principal, juros efetivos compostos por meses inteiros entre pagamentos. Na carência mensal, juros são pagos antes da primeira amortização. Após ela, pague os juros nas datas de amortização. Não inclui tarifas, IOF, seguros, liberação em etapas ou indexação. Valores antes do arredondamento contratual. Confira os vencimentos reais e informe as parcelas no <a href="liquidez.html">fluxo de caixa</a> sem duplicar dívidas.</p></section>
+</div><div class="actions"><button type="submit">Calcular parcelas sazonais</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p id="seasonal-error" class="error" role="alert"></p></form><div id="seasonal-result" aria-live="polite"></div><p class="muted note">Amortizações iguais do principal, juros efetivos compostos por meses inteiros entre pagamentos. Na carência mensal, juros são pagos antes da primeira amortização. Após ela, pague os juros nas datas de amortização. Não inclui tarifas, IOF, seguros, liberação em etapas ou indexação. Não simula inadimplência, multas, juros de mora ou renegociação. Valores antes do arredondamento contratual. Confira os vencimentos reais e informe as parcelas no <a href="liquidez.html">fluxo de caixa</a> sem duplicar dívidas.</p></section>
 <footer><p>Modelos simplificados: não são propostas de crédito nem previsões de retorno. A demonstração utiliza ponto flutuante, enquanto a biblioteca Python usa Decimal. “—” representa indicador indefinido ou não calculado.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/investment.md">Metodologia e código</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Feedback sem dados pessoais</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main><script>
 "use strict";
@@ -89,9 +89,23 @@ function seasonalCredit(principal,annualRate,first,interval,count,grace="at_firs
  const total_interest=rows.reduce((a,r)=>a+r.interest,0);
  return {principal,annual_effective_rate_pct:annualRate,first_principal_month:first,interval_months:interval,principal_installments:count,grace_interest:grace,total_interest,total_paid:principal+total_interest,payments:rows};
 }
+// Round the shortest decimal representation of a finite nonnegative Number.
+// BigInt avoids binary multiplication shifting a decimal half-cent below .5.
+// Derived floating-point amounts remain approximations; this is not a
+// decimal amortization engine or a contractual final-payment adjustment.
+function paymentCents(value){
+ bounded(value,0,1e12);
+ const match=/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(value));
+ if(!match)throw new RangeError("Valor monetário inválido.");
+ const fraction=match[2]||"", shift=2+Number(match[3]||0)-fraction.length;
+ const coefficient=BigInt(match[1]+fraction);
+ if(shift>=0)return coefficient*10n**BigInt(shift);
+ const divisor=10n**BigInt(-shift);
+ return coefficient/divisor+(2n*(coefficient%divisor)>=divisor?1n:0n);
+}
 function creditCash(r,start,choice){
  if(!Number.isInteger(start)||start<1||start>12||!["include","exclude"].includes(choice))throw new RangeError("Escolha o mês de liberação e se o principal entra no caixa.");
- const cents=v=>{bounded(v,0,1e12);return BigInt(Math.round(v*100));},rows=Array.from({length:12},()=>({debt:0n,funding:0n}));
+ const cents=paymentCents,rows=Array.from({length:12},()=>({debt:0n,funding:0n}));
  if(choice==="include")rows[start-1].funding=cents(r.principal);
  let later=0n,count=0;
  for(const payment of r.payments){const due=start+payment.month-1,v=cents(payment.payment);if(due<=12){rows[due-1].debt+=v;if(rows[due-1].debt>100000000000000n)throw new RangeError("Dívida mensal acima do limite do CSV.");}else{later+=v;count++;}}
@@ -104,7 +118,7 @@ function datedSchedule(r,start,choice){
  if(!match||match[0]!==start||!["include","exclude"].includes(choice))throw new RangeError("Escolha mês de liberação e inclusão do valor liberado.");
  const begin=Number(match[1])*12+Number(match[2])-1,count=r.payments.at(-1).month;
  const amounts=Array.from({length:count},()=>[0n,0n]);
- const toCent=v=>{bounded(v,0,1e12);return BigInt(Math.round(v*100));};
+ const toCent=paymentCents;
  if(choice==="include")amounts[0][1]=toCent(r.principal);
  for(const row of r.payments)amounts[row.month-1][0]+=toCent(row.payment);
  const text=n=>{if(n>100000000000000n)throw new RangeError("Lançamento acima do limite.");return (n/100n)+"."+(n%100n).toString().padStart(2,"0");};
@@ -195,5 +209,5 @@ if(typeof document!=="undefined"){
   f.addEventListener("submit",e=>{e.preventDefault();render();});f.addEventListener("input",invalidate);f.addEventListener("change",invalidate);f.addEventListener("reset",()=>setTimeout(render,0));render();
  }
 }
-if(typeof module!=="undefined")module.exports={parseFlows,investment,compare,financing,investmentCsv,financingCsv,seasonalCredit,seasonalCsv,creditCash,datedSchedule};
+if(typeof module!=="undefined")module.exports={parseFlows,investment,compare,financing,investmentCsv,financingCsv,seasonalCredit,seasonalCsv,creditCash,datedSchedule,paymentCents};
 </script></body></html>

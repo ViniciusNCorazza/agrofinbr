@@ -7,6 +7,7 @@ months and one disbursement is assumed at month zero.
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from .economics import _amounts
+from .finance import _nonnegative
 
 D = Decimal
 
@@ -48,7 +49,10 @@ def seasonal_credit(principal, annual_effective_rate_pct, first_principal_month:
     No fees, insurance, IOF, indexation, rebates, default, daily accrual,
     or additional drawdowns. Values before rounding to currency cents.
     """
-    p,rate = _amounts(principal,annual_effective_rate_pct)
+    p, = _amounts(principal)
+    # A percentage is not a monetary amount; retain the monetary floor
+    # for principal only and accept finite nonnegative rates up to 100%.
+    rate, = _nonnegative(annual_effective_rate_pct)
     if not 0 < p <= D("1e12") or rate > 100:
         raise ValueError("Principal > 0 and <= 1e12; annual rate <= 100%.")
     for v,lo,hi in ((first_principal_month,1,60),(interval_months,1,12),
@@ -63,12 +67,23 @@ def seasonal_credit(principal, annual_effective_rate_pct, first_principal_month:
         raise ValueError("Invalid grace interest mode.")
     with localcontext() as ctx:
         ctx.prec=40
-        factor = D(1)+rate/100
+        fraction = rate/100
         previous=0
         rows=[]
         def interest(balance,elapsed):
-            power = factor**(D(elapsed)/12)
-            return balance*(power-1)
+            if not fraction:
+                return D(0)
+            # At extremely small rates the first-order term is accurate
+            # to working precision, even for the maximum grace of 60 months.
+            if fraction < D("1e-42"):
+                return balance*fraction*elapsed/12
+            # Guard digits prevent cancellation when subtracting 1 from
+            # a compound growth factor extremely close to 1.
+            with localcontext() as work:
+                work.prec = 40 + max(0, -fraction.adjusted())
+                growth = (1+fraction)**(D(elapsed)/12)-1
+                result = balance*growth
+            return +result
         if grace_interest=="monthly":
             for month in range(1,first_principal_month):
                 i=interest(p,1)

@@ -66,3 +66,22 @@ assert.match(dated,/2026-12,52000\.00,0\.00/);
 assert.match(dated,/2027-12,48000\.00,0\.00/);
 assert.match(dated,/2028-12,44000\.00,0\.00/);
 assert.equal(dated.trim().split("\n").length,37);
+
+// Positive small rates must not disappear through cancellation.
+for(const tiny of [1e-12,1e-30,1e-45]){
+ const result=seasonalCredit(120000,tiny,12,12,1);
+ const expected=120000*tiny/100;
+ assert.ok(result.total_interest>0);
+ assert.ok(Math.abs(result.total_interest/expected-1)<1e-12);
+}
+
+const {paymentCents,creditCash,datedSchedule}=context.module.exports;
+for(const [v,c] of [[1.005,101n],[1.015,102n],[2.675,268n],[0.0049,0n],[0.005,1n],[1e-8,0n],[1e12,100000000000000n]]){
+ assert.equal(paymentCents(v),c);
+ const mock={principal:v,payments:[{month:1,payment:v}]};
+ assert.equal(creditCash(mock,1,"include").rows[0].debt,c);
+ assert.equal(creditCash(mock,1,"include").rows[0].funding,c);
+ const repr=(c/100n)+"."+(c%100n).toString().padStart(2,"0");
+ assert.ok(datedSchedule(mock,"2026-01","include").includes("2026-01,"+repr+","+repr+"\n"));
+}
+for(const v of [-1,Infinity,NaN,1e13])assert.throws(()=>paymentCents(v));

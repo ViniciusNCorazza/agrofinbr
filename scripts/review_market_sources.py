@@ -74,21 +74,48 @@ def normalize_csv(product,raw,*,as_of=None):
     assert sum(s.observations for s in reports)==len(rows)-1
     return data
 
-def crosscheck(data):
+def crosscheck(data, snapshot=None):
+    """Compare exact product/market/unit/level/frequency and matching weeks.
+
+    The panel and bulletin can share original CONAB data; agreement is a
+    consistency check, not independent corroboration. Divergences >5% are
+    descriptive review flags, not automatic corrections or data exclusions.
+    """
     from pathlib import Path
     from datetime import date,timedelta
     from decimal import Decimal
     from statistics import median
-    page=(Path(__file__).resolve().parents[1]/"docs/mercado.html").read_text(encoding="utf-8")
-    old=json.JSONDecoder().raw_decode(page.split("const SNAPSHOT=",1)[1])[0]
-    lookup={(r[0],r[1],r[2]):{d:Decimal(v) for d,v in r[6]} for r in old[1] if r[5]=="conab_siagro"}
+    from agrofinbr.market import summarize_market
+    if snapshot is None:
+        page=(Path(__file__).resolve().parents[1]/"docs/mercado.html").read_text(encoding="utf-8")
+        snapshot=json.JSONDecoder().raw_decode(page.split("const SNAPSHOT=",1)[1])[0]
+    summarize_market(data)
+    summarize_market(snapshot)
+    lookup={tuple(r[:5]):{d:Decimal(v) for d,v in r[6]} for r in snapshot[1]
+            if r[3:6]==["producer","weekly","conab_siagro"]}
     deviations=[]
+    series=[]
     for r in data[1]:
-        matches=lookup.get(tuple(r[:3]),{})
+        if r[3:6]!=["producer","weekly","conab_painel"]:
+            continue
+        matches=lookup.get(tuple(r[:5]),{})
+        values=[]
         for day,v in r[6]:
-            end=(date.fromisoformat(day)+timedelta(days=4)).isoformat()
-            if end in matches:deviations.append(abs(Decimal(v)/matches[end]-1)*100)
-    return {"overlaps":len(deviations),"median_abs_pct":float(median(deviations)) if deviations else None,"max_abs_pct":float(max(deviations)) if deviations else None}
+            start=date.fromisoformat(day)
+            if start.weekday()!=0:
+                raise ValueError("Panel observation must start on Monday.")
+            end=(start+timedelta(days=4)).isoformat()
+            if end in matches:
+                values.append(abs(Decimal(v)/matches[end]-1)*100)
+        if values:
+            deviations.extend(values)
+            series.append({"product":r[0],"market":r[1],"unit":r[2],"overlaps":len(values),
+                           "median_abs_pct":float(median(values)),"max_abs_pct":float(max(values)),
+                           "over_5pct":sum(v>5 for v in values)})
+    return {"overlaps":len(deviations),"median_abs_pct":float(median(deviations)) if deviations else None,
+            "max_abs_pct":float(max(deviations)) if deviations else None,
+            "over_5pct":sum(v>5 for v in deviations),"series":series}
+
 
 def revision_diff(candidate):
     """Compare incoming rolling files with accepted archive without mutation.

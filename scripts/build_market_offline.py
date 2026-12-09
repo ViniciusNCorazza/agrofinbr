@@ -51,6 +51,7 @@ def render_local_market(template, history, ipca, *, as_of=None):
         raise ValueError("Unexpected script structure.")
     hash_value=base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode("ascii")
     output,n=re.subn(r"script-src 'sha256-[^']+'","script-src 'sha256-"+hash_value+"'",output)
+    output=output.replace("connect-src 'self'","connect-src 'none'")
     if n!=1 or "connect-src 'none'" not in output:
         raise ValueError("Unexpected browser security policy.")
     return output

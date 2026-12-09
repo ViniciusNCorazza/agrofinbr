@@ -69,3 +69,94 @@ The five source-review jobs passed: 9,808 rows of 15 candidate CSVs; 803 eggs re
 A read-only weekly GitHub Actions review is configured, active only once the workflow is present on the default branch. It compares incoming rows with the retained archive, reports new and revised observations, points absent from the rolling source that must be retained, and quarantines. It does not publish, commit, overwrite or imply that an unlicensed feed is available. Review source terms and exact changes before release. Full long-run data exceeds a single import; use activity-specific partitions until a reviewed partitioned archive is implemented.
 
 The 07/12/2026 Conab monitoring report supplies observed national planting/harvest progress for five crop groups. The public page also embeds all 388 verified post-Real IPCA index months through October 2026. DERAL remains local. Full Conab exports and B3 distribution rights remain unresolved.
+
+## Ampliação com os históricos oficiais do CEPEA (08/12/2026)
+
+Os dois XLS oficiais do [CEPEA/ESALQ — café](https://cepea.org.br/br/indicador/cafe.aspx) foram baixados diretamente e conferidos no [GitHub Actions](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48202674180). A licença declarada é [CC BY-NC 4.0](https://cepea.esalq.usp.br/br/licenca-de-uso-de-dados.aspx). Apenas reprodução não comercial com atribuição; não se aplica MIT aos preços. O leitor xlrd encontrou inconsistência na estrutura OLE; a recuperação em modo somente leitura foi validada por cabeçalho, sequência de datas, tipo e precisão dos valores, contagem integral, ausência de duplicatas e comparação de valores de 04/09/2026 com a página original. Os valores não foram estimados. Arábica: 7537 datas (1996-09-02 a 2026-12-08). Robusta: 6203 datas (2001-11-08 a 2026-12-08), 106 registros zerados excluídos. Cada data fornece BRL e USD por saca de 60 kg, sem conversão. Total: 27.480 valores em quatro séries. Com as bases anteriores, 226 séries e 37.732 observações. O navegador agora permite 60 mil pontos agregados, mantendo 30 mil por arquivo. Todos os pontos do recorte são desenhados em caminhos SVG compactos, sem amostragem. O padrão para café escolhe o histórico CEPEA em BRL, mas a série MG Conab permanece selecionável. Sazonalidade continua exigindo 12 meses observados. FAOSTAT foi inspecionada, mas não integrada nesta rodada: unidades e comparabilidade devem ser revisadas (especialmente café); não usar flags de estimação/imputação. Pink Sheet é internacional, não preço do produtor brasileiro e não foi misturada à base. Ainda faltam as demais séries completas de CEPEA, a exportação integral Conab, permissões DERAL/B3 e verificação de outras fontes. Não há preços fictícios.
+
+## Revisão de cobertura e validação de 09/12/2026
+
+### Cobertura das 29 opções sem histórico público
+
+| Categoria | Evidência e decisão |
+|---|---|
+| Boi magro | DERAL PR: 372 preços, R$/cabeça. |
+| Amendoim em casca | DERAL PR: 357 preços, R$/25 kg. |
+| Café beneficiado | DERAL PR: 236 preços, R$/saca de 60 kg; tipo não especificado. |
+| Café em coco | DERAL PR: 372 preços, R$/kg/renda, sem conversão. |
+| Aveia | DERAL PR: 361 preços, R$/saca de 60 kg. |
+| Centeio | DERAL PR: 154 preços, R$/saca de 60 kg. |
+| Batata lisa | DERAL PR: 282 preços R$/50 kg e 23 R$/25 kg, séries separadas. |
+| Beterraba | DERAL PR: 372 preços, R$/23 kg. |
+| Cebola | DERAL PR: 288 preços, R$/20 kg. |
+| Cenoura | DERAL PR: 372 preços, R$/23 kg. |
+| Chuchu | DERAL PR: 372 preços, R$/22 kg. |
+| Couve-flor | DERAL PR: 372 preços, R$/dúzia. |
+| Repolho | DERAL PR: 372 preços, R$/28 kg. |
+| Tomate | DERAL PR: 372 preços, R$/23 kg. |
+| Abacate | DERAL PR: 372 preços, R$/20 kg. |
+| Banana nanica/caturra | DERAL PR: 371 preços, R$/22 kg. |
+| Erva-mate verde | DERAL PR: 240 preços, R$/arroba. |
+| Fumo estufa | DERAL PR: 229 preços, R$/arroba. |
+| Fumo galpão | DERAL PR: 194 preços, R$/arroba. |
+| Casulo de primeira | DERAL PR: 372 preços, R$/kg. |
+| Ovo grande | DERAL PR: 372 preços, R$/30 dúzias. |
+| Ovo médio | DERAL PR: 372 preços, R$/30 dúzias. |
+| Vaca em pé | DERAL PR: 144 preços, R$/arroba. |
+| Diesel | Doze planilhas agregadas oficiais da ANP baixadas e inspecionadas; conversão e integração pendentes. |
+| Açúcar refinado | Buscar exportação específica no portal Conab ou CEPEA; não substituir por cristal. |
+| Laranja indústria | Buscar histórico específico Conab/CEPEA; não substituir por laranja genérica. |
+| Laranja in natura | Buscar histórico específico Conab/CEPEA/Prohort; distinguir atacado de produtor. |
+| Farelo de soja | Buscar preços de venda da indústria na Conab e arquivo estruturado; não usar preço do grão ou volume de produção. |
+| Outro produto | Categoria reservada a arquivos locais, sem série pública própria por definição. |
+
+Os 23 históricos DERAL da tabela foram conferidos na execução
+[48207465160](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48207465160).
+O arquivo completo contém 38 séries e 12.345 observações, incluindo outras
+categorias já cobertas. Mantido para uso local até confirmar condições de
+redistribuição. [Metodologia e arquivos DERAL](https://www.agricultura.pr.gov.br/deral/precos).
+
+O [Prohort/Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort)
+oferece preços das Ceasas, não preços recebidos pelo produtor. A
+[página de arquivos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/arquivos-de-dados)
+publica CSV diário de 08/10/2026 a 04/12/2026, além de arquivos mensais
+de setembro e outubro, durante a indisponibilidade dos sistemas.
+Inspecionar variedade, unidade, entreposto, tipo de preço, datas, permissões
+e arquivo histórico anterior; não anunciar o recorte como histórico integral.
+O [portal Conab](https://consultaprecosdemercado.conab.gov.br/) autoriza
+reprodução atribuída, veda comercialização e limita consultas interativas
+a quatro semanas. Não contornar esse limite.
+
+### Diesel ANP
+
+[Origem oficial, atualização 04/12/2026](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos).
+Na execução [48282911379](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48282911379),
+12/12 arquivos XLSX (Brasil, regiões, estados, semanal e mensal, períodos
+anteriores e posteriores a 2013) foram baixados e inspecionados com SHA-256.
+O script de auditoria limita tamanho/expansão e origem HTTPS. As planilhas
+nacionais mais antigas começam em julho de 2001 (mensal) e maio de 2004
+(semanal); as séries posteriores distinguem OLEO DIESEL de OLEO DIESEL S10.
+Não confundir o diesel histórico genérico com uma especificação atual,
+nem misturar frequência, praça, revenda e distribuição. Usar os preços médios
+publicados, não recalcular médias de postos. Verificar período inicial/final,
+metodologia de ponderação, campos ausentes, duplicatas, precisão e unidade R$/L.
+Municípios ainda não foram auditados. A reutilização de dados públicos federais
+é prevista no [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm);
+o rodapé do portal ANP menciona CC BY-ND 3.0. Documentar o fundamento de
+reutilização dos dados específicos, distinto de textos e material editorial,
+antes de republicar uma versão transformada.
+
+### Testes e desempenho
+
+A execução [48282699201](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48282699201)
+confirmou 6.672 campos em 417 séries Python/JavaScript e 90/90 combinações
+página/largura (18 páginas em 320, 360, 390, 768 e 1280 px).
+Falhou depois na interpretação do fragmento de seção relacoes, corrigida
+no commit f0feff1. A nova auditoria Chromium percorre cada série e verifica
+quantidade de pontos SVG, cotação, unidade, data, seletor e sazonalidade.
+Otimizações do gráfico preservam todos os pontos: resumo em uma passagem,
+sazonalidade por acumuladores, paginação sem copiar o histórico inteiro,
+formatação de coordenadas uma vez. Os testes comparam 2.085 combinações
+de série/recorte à implementação anterior. A validação do último commit
+e a medição de desempenho ainda são necessárias; não publicar ou alegar
+ganho de velocidade somente com base na revisão do algoritmo.

@@ -1,0 +1,26 @@
+name: Discover published CEPEA price files
+on:
+  push:
+    paths:
+      - 'scripts/discover_cepea_prices.py'
+      - '.github/workflows/discover-cepea-prices.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        product: [acucar, algodao, arroz, bezerro, boi, citros, etanol, feijao, frango, leite, milho, mandioca, ovinos, ovos, soja, suino, tilapia, trigo, hortifruti]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python scripts/discover_cepea_prices.py ${{ matrix.product }}

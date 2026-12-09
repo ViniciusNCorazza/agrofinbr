@@ -84,6 +84,41 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual(r.activities[0].summary, r.activities[1].summary)
         self.assertAlmostEqual(r.summary.sample_stddev, 2*r.activities[0].summary.sample_stddev)
 
+    def test_packed_storage_matches_previous_list_algorithm(self):
+        from math import fsum
+        from agrofinbr.risk import _Generator, _outcome, _summary
+        a = RiskAssumptions(Triangular(0, 100, 200), Triangular(50, 100, 160),
+                            Triangular(10, 35, 60), Triangular(1000, 2000, 5000), -.6)
+        items = [PortfolioActivity("A", a, 0), PortfolioActivity("B", a, .5),
+                 PortfolioActivity("C", a, 1)]
+        shared = Triangular(100, 150, 300)
+        target = 5000
+        n = 503
+        for seed in (1, 17, 42, 4294967295):
+            with self.subTest(seed=seed):
+                rng = _Generator(seed)
+                values = [[] for _ in items]
+                totals = []
+                negative = 0
+                for _ in range(n):
+                    common = tuple(rng.next() for _ in range(5))
+                    row = []
+                    for activity, series in zip(items, values):
+                        ranks = common if rng.next() < activity.common_shock_weight else tuple(rng.next() for _ in range(5))
+                        outcome = _outcome(activity.assumptions, ranks)
+                        series.append(outcome)
+                        row.append(outcome)
+                    totals.append(fsum(row) - shared._at(rng.next()))
+                    negative += any(v < 0 for v in row)
+                r = simulate_portfolio_risk(items, shared_cost=shared, target_result=target,
+                                            samples=n, seed=seed)
+                self.assertEqual(r.summary, _summary(totals))
+                self.assertEqual(tuple(x.summary for x in r.activities),
+                                 tuple(_summary(v) for v in values))
+                self.assertEqual(r.fraction_any_activity_negative, negative/n)
+                self.assertEqual(r.fraction_below_target, sum(v<target for v in totals)/n)
+                self.assertEqual(r.generator, "xorshift32-portfolio-v1")
+
     def test_invalid(self):
         a = PortfolioActivity("A", assumptions())
         for weight in (-1, 1.1, True, float("nan")):

@@ -49,6 +49,8 @@ def sgs(series: int | str, start: date | str, end: date | str, *, timeout: float
             raise DataSourceError("Unexpected SGS response; check the series code and interval.")
         for row in raw:
             try:
+                if not isinstance(row, dict) or not isinstance(row.get("data"), str) or not isinstance(row.get("valor"), str):
+                    raise ValueError("Unexpected SGS field types.")
                 d = datetime.strptime(row["data"], "%d/%m/%Y").date()
                 v = Decimal(row["valor"])
                 if not v.is_finite() or not current <= d <= last:

@@ -52,3 +52,29 @@ const replaced=merge(parsed,component,"crop");
 assert.equal(JSON.stringify(merge(replaced,component,"crop")),JSON.stringify(replaced));
 assert.equal(replaced[5].receipts,900000);assert.equal(replaced[0].debt,500);
 assert.throws(()=>merge(parsed,parsed,"crop"));
+
+const {cashText}=context.module.exports;
+const zero={receipts:0,operating:0,taxes:0,capital:0,debt:0,funding:0};
+const cancellation=[{...zero,receipts:.3,operating:.1,debt:.2},...Array.from({length:11},()=>({...zero}))];
+const exactZero=calc(cancellation,0,0);
+assert.equal(exactZero.closing,0);
+assert.equal(exactZero.min,0);
+assert.equal(exactZero.minMonth,0);
+assert.equal(exactZero.monthsBelow.length,0);
+assert.equal(cashText(exactZero,"closing"),"0.00");
+const half=stress([{...zero,receipts:.01,operating:.01},...cancellation.slice(1)],0,0,-50,0)[1];
+assert.equal(cashText(half.rows[0],"net"),"-0.01");
+assert.equal(cashText(half,"closing"),"-0.01");
+assert.equal(half.minMonth,1);
+const large=calc(Array.from({length:12},()=>({...zero,receipts:999999999999.99})),0,0);
+assert.equal(cashText(large,"closing"),"11999999999999.88");
+assert.ok(toCsv([exactZero,half]).includes("Estresse;1;0,00;0,01;0,01;0,00;0,00;0,00;0,00;-0,01;-0,01;-0,01;0,01"));
+if(process.argv.includes("--parity")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ const output=cases.map(c=>{
+  const reports=stress(c.months,c.opening,c.reserve,c.receiptShock,c.costShock);
+  return {csv:toCsv(reports),reports:reports.map(r=>({minMonth:r.minMonth,monthsBelow:r.monthsBelow,
+    coverage:r.coverage,values:Object.fromEntries(["opening","reserve",...["receipts","operating","taxes","capital","debt","funding"],"available","afterDebt","closing","min","shortfall","required","gap"].map(k=>[k,cashText(r,k)]))}))};
+ });
+ console.log("Cashflow parity: "+JSON.stringify(output));
+}

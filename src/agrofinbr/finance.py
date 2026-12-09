@@ -57,7 +57,14 @@ def loan_payment(principal, monthly_rate_pct, months: int) -> Decimal:
     with localcontext() as ctx:
         ctx.prec = 40
         rate = r / 100
-        return +(p * rate / (1 - (1 + rate) ** (-months)))
+        # Avoid cancellation when 1 + rate is nearly indistinguishable from 1.
+        # Below this threshold the correction is smaller than working precision.
+        if rate * months < Decimal("1e-40"):
+            return +(p / months)
+        ctx.prec = 40 + max(0, -rate.adjusted())
+        result = p * rate / (1 - (1 + rate) ** (-months))
+        ctx.prec = 40
+        return +result
 
 
 def real_return(nominal_pct, inflation_pct) -> Decimal:

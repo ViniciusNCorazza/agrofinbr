@@ -92,9 +92,17 @@ def validate_b3_row(product, market, unit, kind, frequency, source, points):
 
 def normalized_market_csv(text, *, as_of=None):
     """Read an explicit semicolon-delimited, unquoted UTF-8 market CSV."""
-    if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_BYTES:
+    if not isinstance(text, str) or len(text) > MAX_BYTES:
         raise ValueError("Market CSV exceeds 2 MiB.")
-    lines = text.removeprefix("\ufeff").splitlines()
+    try:
+        if len(text.encode("utf-8")) > MAX_BYTES:
+            raise ValueError("Market CSV exceeds 2 MiB.")
+    except UnicodeEncodeError:
+        raise ValueError("Market CSV must be valid UTF-8.") from None
+    text = text.removeprefix("\ufeff").replace("\r\n", "\n")
+    if any(ord(c) < 32 and c not in "\n\t" or c in "\x7f\x85\u2028\u2029" for c in text):
+        raise ValueError("Invalid CSV line endings or control characters.")
+    lines = text.split("\n")
     if not lines or lines[0] != CSV_HEADER:
         raise ValueError("Use the documented normalized CSV header.")
     groups = defaultdict(list)
@@ -225,16 +233,20 @@ def ipca_from_sidra(raw, *, as_of=None):
     if header.get("D2C")!="Variável (Código)" or header.get("D3C")!="Mês (Código)" or header.get("D1C")!="Brasil (Código)":
         raise ValueError("Unexpected SIDRA dimensions.")
     values={}
+    seen=set()
     for r in raw[1:]:
-        if r.get("D1C")!="1" or r.get("D2C")!="2266":
+        if not isinstance(r,dict) or r.get("D1C")!="1" or r.get("D2C")!="2266":
             raise ValueError("Unexpected SIDRA territory/variable.")
         m=r.get("D3C","")
-        if not re.fullmatch(r"[0-9]{6}",m):
+        if not isinstance(m,str) or not re.fullmatch(r"[0-9]{6}",m):
             raise ValueError("Invalid IPCA period.")
         month=m[:4]+"-"+m[4:]
+        date.fromisoformat(month+"-01")
         if month < "1994-07":
             continue
-        _date(month+"-01")
+        if month in seen:
+            raise ValueError("Duplicated IPCA month, including missing observations.")
+        seen.add(month)
         v=r.get("V")
         # SIDRA uses non-numeric symbols for unavailable observations.
         # Never fill these months or treat them as zero.
@@ -276,6 +288,8 @@ def real_prices(points, indices, reference_month):
     convention of taking the preceding month's index. Missing index months
     return None and are never extrapolated.
     """
+    if reference_month not in indices:
+        raise ValueError("Reference month has no IPCA index; choose an available month.")
     ref=_price(indices[reference_month])
     with localcontext() as ctx:
         ctx.prec=40

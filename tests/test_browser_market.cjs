@@ -14,7 +14,7 @@ assert.ok(Object.keys(CATALOG).length>=25);
 assert.throws(()=>parse('{"foo":1}',"2026-12-08"));
 const invalid=JSON.parse(JSON.stringify(SNAPSHOT));invalid[1][0][6].push(["2026-12-09","1"]);assert.throws(()=>summarize(invalid,"2026-12-08"));
 assert.ok(html.includes("script-src 'sha256-"+crypto.createHash("sha256").update(script,"utf8").digest("base64")+"'"));
-assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
+assert.ok(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|eval|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 const keys=["product","market","unit","kind","frequency","source","observations","first_date","latest_date","latest","previous","change_pct","minimum","maximum","mean","age_days"];
 console.log("Market parity: "+JSON.stringify([SNAPSHOT,data.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
 
@@ -45,6 +45,7 @@ assert.throws(()=>ratioPoints(boi,extra.find(s=>s.product==="milho"&&s.market===
 const cattle=cattleIndicators(SLAUGHTER,"2026-12-08");assert.equal(cattle.length,118);assert.equal(cattle.at(-1).quarter,"2026-Q2");assert.equal(cattle.at(-1).total,10721343);assert.ok(Math.abs(cattle.at(-1).share_pct-49.044583313862825)<1e-10);assert.ok(Math.abs(cattle.at(-1).rolling_yoy_share_pp-1.463647441540409)<1e-10);
 const badCattle=JSON.parse(JSON.stringify(SLAUGHTER));badCattle[1].push(badCattle[1][0]);assert.throws(()=>cattleIndicators(badCattle,"2026-12-08"));
 console.log("Expanded source data, exact-date ratio and IBGE historical indicators passed.");
+console.log("Supplemental parity: "+JSON.stringify([SUPPLEMENTAL,extra.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
 
 const {cropProgress}=ctx.module.exports;
 assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
@@ -53,3 +54,81 @@ assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;202
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
 const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
 const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);
+
+const {CEPEA_HISTORY,CEPEA_HISTORY_META}=ctx.module.exports;
+const coffee=summarize(CEPEA_HISTORY,"2026-12-08");
+assert.equal(coffee.length,4);
+assert.deepEqual(Array.from(coffee,x=>x.observations),[7537,7537,6203,6203]);
+assert.deepEqual(Array.from(coffee,x=>x.latest),[1641.64,286.98,846.21,147.93]);
+assert.equal(coffee[0].first_date,"1996-09-02");
+assert.ok(coffee.every(s=>s.latest_date==="2026-12-08"&&s.points.every(p=>p.value>0)));
+assert.ok(coffee.every(s=>seasonality(s.points).every(m=>m.years>=20&&m.index!==null)));
+assert.equal(CEPEA_HISTORY_META[1][4],106);
+assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-08").reduce((n,s)=>n+s.observations,0),37732);
+assert.equal(coffee[0].points.find(p=>p.date==="2026-09-04").value,1659.93);
+assert.equal(coffee[2].points.find(p=>p.date==="2026-09-04").value,976.71);
+console.log("CEPEA historical source: 4 series, 27480 original positive prices, seasonal coverage and aggregate validation passed.");
+console.log("CEPEA parity: "+JSON.stringify([CEPEA_HISTORY,coffee.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
+
+const {ARCHIVE_FILES,validateArchive}=ctx.module.exports;
+const index=JSON.parse(fs.readFileSync(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
+assert.deepEqual(JSON.parse(JSON.stringify(ARCHIVE_FILES)),index.files);
+assert.equal((script.match(/\bfetch\(/g)||[]).length,1);
+assert.ok(script.includes('credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"'));
+assert.ok(html.includes("connect-src 'self'"));
+const archiveKeys=new Set(),archiveSummaries=[];
+let archiveCount=0;
+for(const entry of ARCHIVE_FILES){
+ const parsed=validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08");
+ for(const s of parsed){assert.ok(!archiveKeys.has(s.key));archiveKeys.add(s.key);archiveCount+=s.observations;}
+ archiveSummaries.push([entry.file,parsed.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]);
+}
+assert.equal(archiveCount,271480);assert.equal(archiveKeys.size,191);
+assert.equal(archiveSummaries.length,31);
+console.log("Archive validated: "+archiveCount+" prices in "+archiveKeys.size+" independent series.");
+console.log("Archive parity: "+JSON.stringify(archiveSummaries));
+
+// Public coverage includes every catalog entry, without inventing prices.
+const completeCatalog=Object.keys(CATALOG),archiveProducts=new Set(ARCHIVE_FILES.map(x=>x.product));
+const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08"))];
+const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
+assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
+for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
+console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");
+
+// Independent reference implementations for the optimized chart inputs.
+// Compare all published series and five cutoffs, not only the defaults.
+const {newestPage}=ctx.module.exports;
+function referenceSeason(points){
+ const years=new Map(),months=Array.from({length:12},()=>[]);
+ for(const p of points){
+  const y=p.date.slice(0,4),m=Number(p.date.slice(5,7))-1;
+  if(!years.has(y))years.set(y,Array.from({length:12},()=>[]));
+  years.get(y)[m].push(p.value);
+ }
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ for(const a of years.values()){
+  if(a.some(x=>!x.length))continue;
+  const v=a.map(mean),avg=mean(v);v.forEach((x,i)=>months[i].push(100*x/avg));
+ }
+ return months.map((a,i)=>({month:i+1,years:a.length,index:a.length?mean(a):null}));
+}
+let recuts=0;
+for(const s of totalPublic){
+ for(const days of [0,30,90,365,1825]){
+  const actual=windowed(s,days);
+  const points=days?s.points.filter(p=>p.time>=s.points.at(-1).time-days*86400000):s.points;
+  const values=Array.from(points,p=>p.value);
+  assert.equal(actual.observations,points.length,s.key);
+  assert.equal(actual.minimum,Math.min(...values),s.key);
+  assert.equal(actual.maximum,Math.max(...values),s.key);
+  assert.equal(actual.mean,values.reduce((a,b)=>a+b,0)/values.length,s.key);
+  assert.equal(JSON.stringify(seasonality(actual.points)),JSON.stringify(referenceSeason(points)),s.key);
+  const lastPage=Math.floor((points.length-1)/100);
+  for(const page of new Set([0,Math.floor(lastPage/2),lastPage,lastPage+1])){
+   assert.equal(JSON.stringify(newestPage(points,page)),JSON.stringify(points.slice().reverse().slice(page*100,(page+1)*100)),s.key);
+  }
+  recuts++;
+ }
+}
+console.log("Chart regression: "+recuts+" complete-series/cutoff combinations match the reference seasonality, pagination and statistics.");
