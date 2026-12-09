@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GnctPRKfSRr5HddMTquviDWPMXaVTs43vx5tOPibbtM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="COE, COT, CT, depreciação e orçamento parcial agropecuário."><title>AgroFinBR | Custos econômicos</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JKlyq4+UxcUF4mdsnBo2IeQmZkasZ5WuzqzLTkQbQ7Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="COE, COT, CT, depreciação e orçamento parcial agropecuário."><title>AgroFinBR | Custos econômicos</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:28px 20px 44px}nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px}a{color:var(--accent)}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics,.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input{width:100%;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white;font:inherit}button{font:inherit;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:9px 14px;cursor:pointer}button.secondary{background:white;color:var(--accent)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.muted,footer{font-size:.9rem;color:var(--muted)}.metric{border:1px solid var(--line);border-radius:9px;padding:12px}.metric strong{font-size:1.2rem;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.note{border-left:3px solid var(--accent);padding-left:12px}a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.actions{display:none}.panel{break-inside:avoid}}.scroll{overflow-x:auto}.scroll table{border-collapse:collapse;width:100%;font-size:.9rem}.scroll th,.scroll td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}.scroll button{font-size:.85rem;white-space:nowrap}select{width:100%;min-width:0;padding:9px;border:1px solid #91a99a;border-radius:8px;background:white;color:inherit;font:inherit}select:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}.ref-check{display:flex;align-items:center;gap:9px;margin:10px 0}.ref-check input{width:auto}.ref-legend{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}.ref-legend span{display:flex;align-items:center;gap:6px}.ref-dot{display:inline-block;width:10px;height:10px;border-radius:50%}.ref-dot.var{background:#2563eb}.ref-dot.op{background:#b45309}.ref-dot.tot{background:#236b45}#ref-chart{width:100%;height:auto}#ref-detail{margin-top:20px}#ref-meta{overflow-wrap:anywhere}#ref-explorer,#ref-detail{min-width:0;max-width:100%}.scroll table{min-width:620px}#ref-detail h3{margin-top:24px}#ref-price-result,#ref-scenario,#ref-credit{margin:12px 0}input[type=file]{max-width:100%;font-size:.9rem}button:disabled{opacity:.5;cursor:default}
 </style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="index.html">Agricultura</a><a href="pecuaria.html">Pecuária</a><a href="investimentos.html">Investimentos</a><a href="liquidez.html">Liquidez</a><a href="risco.html">Risco</a></nav>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Custos econômicos da atividade rural</h1><p>Separe desembolsos operacionais, depreciação, remuneração do gestor e custos de oportunidade. Os valores iniciais são fictícios; os cálculos são locais.</p></header>
@@ -242,14 +242,34 @@ if(typeof document!=="undefined"){
    const td=el("td"),b=el("button","Selecionar","secondary");b.type="button";b.setAttribute("aria-label","Selecionar "+r.sheet+" "+r.month);b.addEventListener("click",()=>{selectedRef=r;renderReference(true);get("ref-meta").setAttribute("tabindex","-1");get("ref-meta").focus();});td.append(b);tr.append(td);body.append(tr);
   }table.append(body);target.append(table);
  }
+// BEGIN CHART AXES v1
+function niceAxis(min,max,target=5){
+ if(!Number.isFinite(min)||!Number.isFinite(max)||min>max)throw new RangeError("Escala inválida.");
+ if(min===max){
+  const padding=Math.max(Math.abs(min)*0.05,0.01),value=min;
+  min=value>=0?Math.max(0,value-padding):value-padding;
+  max=value<=0&&value!==0?Math.min(0,value+padding):value+padding;
+ }
+ const raw=Math.max(0.01,(max-min)/target),power=10**Math.floor(Math.log10(raw));
+ const step=[1,2,2.5,5,10].map(n=>n*power).map(n=>[n,Number(n.toFixed(2))]).find(([n,r])=>r>=raw*(1-1e-12)&&Math.abs(n-r)<=Math.max(1e-12,n*1e-12))[1];
+ let first=Math.floor(min/step),last=Math.ceil(max/step);
+ const tick=i=>Number((i*step).toFixed(2));
+ while(tick(first)>min)first--;
+ while(tick(last)<max)last++;
+ if(first===last)last++;
+ const ticks=Array.from({length:last-first+1},(_,i)=>tick(first+i));
+ return {min:ticks[0],max:ticks[ticks.length-1],ticks};
+}
+function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFractionDigits:2});}
+// END CHART AXES v1
  function renderRefChart(){
   const root=get("ref-chart");root.replaceChildren();get("ref-history").hidden=true;if(!selectedRef)return;
   const group=comparableCosts(filtered,selectedRef),months=new Set(group.map(r=>r.month));if(months.size<2)return;
   const unit=get("ref-unit").value,colors=["#2563eb","#b45309","#236b45"];
   const idx=m=>Number(m.slice(0,4))*12+Number(m.slice(5)),lo=idx(group[0].month),hi=idx(group.at(-1).month);
-  const max=Math.max(...group.flatMap(r=>COST_LAYERS.map(l=>r.costs[l][unit])),1);
+  const axis=niceAxis(0,group.reduce((max,r)=>Math.max(max,...COST_LAYERS.map(l=>r.costs[l][unit])),0.01)),max=axis.max;
   function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(text!==undefined)e.textContent=text;root.append(e);return e;}
-  for(let i=0;i<=4;i++){const y=225-i*50;svg("line",{x1:82,y1:y,x2:618,y2:y,stroke:"#dbe4dc"});svg("text",{x:76,y:y+4,"text-anchor":"end",fill:"currentColor","font-size":10},refFmt(max*i/4));}
+  for(const v of axis.ticks){const y=225-200*v/max;svg("line",{x1:82,y1:y,x2:618,y2:y,stroke:"#dbe4dc"});svg("text",{x:76,y:y+4,"text-anchor":"end",fill:"currentColor","font-size":10,"data-axis-tick":"y"},formatAxisTick(v));}
   for(const [j,l] of COST_LAYERS.entries())for(const r of group){
    const p=svg("circle",{cx:82+536*(idx(r.month)-lo)/(hi-lo),cy:225-200*r.costs[l][unit]/max,r:3.6,fill:colors[j],opacity:.85});
    const title=document.createElementNS("http://www.w3.org/2000/svg","title");title.textContent=r.month+" · "+l+" · "+fmt(r.costs[l][unit]);p.append(title);
