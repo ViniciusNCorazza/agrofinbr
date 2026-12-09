@@ -630,7 +630,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('quote-source').hidden"),false);
     assert.match(await evalJS("document.getElementById('quote-source-link').href"),/desempenho_de_mercado40-2\.pdf$/);
     assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
-    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),30);
+    assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),30);
     assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
     await evalJS("document.getElementById('real-mode').value='real';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-10/);
@@ -641,7 +641,15 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('price-report').hidden"),true);
     await evalJS("document.getElementById('product').value='leite';document.getElementById('product').dispatchEvent(new Event('change'));true");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/2,68/);
-    assert.equal(await evalJS("document.querySelectorAll('#chart circle').length"),27);
+    assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),27);
+    await evalJS("document.getElementById('product').value='cafe';document.getElementById('product').dispatchEvent(new Event('change'));true");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/1\.641,64/);
+    assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),7537);
+    assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
+    assert.match(await evalJS("document.getElementById('quote-source-link').href"),/cepea\.org\.br\/br\/indicador\/series\/cafe\.aspx\?id=23$/);
+    await evalJS("document.getElementById('product').value='cafe_robusta';document.getElementById('product').dispatchEvent(new Event('change'));true");
+    assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),6203);
+    assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
     // Activity-specific entry and a selected farm structure.
     await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href+"#trigo");
     await waitFor(()=>evalJS("document.getElementById('product')?.value==='trigo'"),"market activity deep link");
