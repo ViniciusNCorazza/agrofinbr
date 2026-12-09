@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (0.18 development; no package publication)
+
+- Integrate historical price profiles, exact-period return correlations, regional Conab cost reference exploration and local selected-reference transfer to Safra and Liquidez (PRs #7 and #8). Preserve original data and explicit confirmation; no public redistribution of cost workbooks.
+- Standardize adaptive chart scales across market, hedge and cost pages (PR #9), with unique pt-BR tick labels and at most two decimal places, keeping original observations and computations. Validated 10,011 ranges and 417 series; 18 pages at five viewport widths.
+- Require B3 source and futures settlement kind together in Python and browser imports. Serialize local price/IPCA imports and preserve the prior IPCA on rejected input. Revalidate current reference fragments and the reviewed target before applying prices across calculators. Preserve the nominal as-of date in real-price summaries. Regression checks cover synthetic inputs only; combined CI required before integration.
+
 ## 0.17.0 (prepared for manual publication)
 
 - Preserve 550 official bulletin observations and add 9,702 attributed noncommercial CONAB-derived observations from 15 reviewed intermediary CSV files, totaling 222 separately identified series. Keep material discrepancies and questionable units quarantined.

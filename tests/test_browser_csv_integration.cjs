@@ -810,6 +810,74 @@ async function main() {
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
     await evalJS("document.getElementById('unit').value='kg';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('price').value")),1);
+    // Same-document navigation: never apply a stale or unreviewed reference.
+    const fragment=(...row)=>"#ref="+encodeURIComponent(JSON.stringify(row));
+    for(const [file,field,first,next,expected] of [
+      ["safra","price",["milho","MG","BRL/sc60kg","producer","weekly","local","2026-11-30","60"],["milho","MG","BRL/sc60kg","producer","weekly","local","2026-11-30","90"],90],
+      ["pecuaria","beef-price",["boi","MG","BRL/@","producer","weekly","local","2026-11-30","300"],["boi","MG","BRL/@","producer","weekly","local","2026-11-30","320"],320],
+      ["hedge","future_entry",["boi","BGIF27","BRL/@","future_settlement","daily","b3","2026-12-04","310"],["boi","BGIF27","BRL/@","future_settlement","daily","b3","2026-12-04","340"],340]
+    ]){
+      await navigate(pathToFileURL(path.join(__dirname,"../docs/"+file+".html")).href);
+      if(file==="safra")await evalJS("document.getElementById('unit').value='sc';document.getElementById('unit').dispatchEvent(new Event('change',{bubbles:true}));true");
+      if(file==="hedge")await evalJS("document.getElementById('contract').value='BGI';document.getElementById('contract').dispatchEvent(new Event('change',{bubbles:true}));true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference').hidden"),file+" cleared reference");
+      const before=await evalJS("document.getElementById("+JSON.stringify(field)+").value");
+      await evalJS("location.hash="+JSON.stringify(fragment(...first))+";true");
+      await waitFor(()=>evalJS("!document.getElementById('market-reference').hidden&&!document.getElementById('market-reference-apply').disabled"),file+" first reference");
+      assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
+      // Change the fragment and click in the same task, including browsers
+      // that dispatch popstate synchronously during the assignment.
+      await evalJS("location.hash="+JSON.stringify(fragment(...next))+";document.getElementById('market-reference-apply').click();true");
+      assert.equal(await evalJS("document.getElementById("+JSON.stringify(field)+").value"),before);
+      await waitFor(()=>evalJS("!document.getElementById('market-reference-apply').disabled&&document.getElementById('market-reference-info').textContent.includes("+JSON.stringify(next[7]+" "+next[2])+")"),file+" updated reference");
+      await evalJS("document.getElementById('market-reference-apply').click();true");
+      assert.equal(Number(await evalJS("document.getElementById("+JSON.stringify(field)+").value")),expected,file+" confirmed updated price");
+      await evalJS("location.hash='#ref=invalid';true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference-apply').disabled"),file+" invalid reference");
+      await evalJS("location.hash='#other';true");
+      await waitFor(()=>evalJS("document.getElementById('market-reference').hidden"),file+" removed reference");
+      assert.equal(Number(await evalJS("document.getElementById("+JSON.stringify(field)+").value")),expected);
+    }
+    console.log("Chromium references: three calculators reject stale confirmation and refresh valid, invalid and removed fragments.");
+    // Synthetic inputs only; hold a file read open deterministically.
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/mercado.html")).href);
+    await waitFor(()=>evalJS("document.getElementById('coverage-total').textContent.includes('observações')"),"market import controls");
+    const putMarketFile=async(id,name,body)=>evalJS(`(()=>{
+      const input=document.getElementById(${JSON.stringify(id)}),dt=new DataTransfer();
+      dt.items.add(new File([${JSON.stringify(body)}],${JSON.stringify(name)}));input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));return true;
+    })()`);
+    const indexBefore=await evalJS("document.getElementById('ipca-status').textContent");
+    await evalJS("window.originalFileText=File.prototype.text;File.prototype.text=function(){if(this.name==='held-ipca.json')return new Promise(resolve=>window.releaseHeld=resolve);return window.originalFileText.call(this);};true");
+    await putMarketFile("ipca-file","held-ipca.json","ignored by controlled test reader");
+    await waitFor(()=>evalJS("typeof window.releaseHeld==='function'"),"deferred IPCA read");
+    assert.equal(await evalJS("['market-file','ipca-file','reset'].every(id=>document.getElementById(id).disabled)"),true);
+    const heldCoverage=await evalJS("document.getElementById('coverage-total').textContent");
+    await putMarketFile("market-file","blocked.csv","invalid concurrent input");
+    await evalJS("document.getElementById('reset').dispatchEvent(new Event('click'));true");
+    assert.equal(await evalJS("document.getElementById('coverage-total').textContent"),heldCoverage);
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),indexBefore);
+    await evalJS("window.releaseHeld(JSON.stringify(['agrofinbr-ipca-v1',[['2026-10','7000']]]));true");
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled"),"IPCA import release");
+    await evalJS("File.prototype.text=window.originalFileText;delete window.originalFileText;delete window.releaseHeld;true");
+    const customIndex=await evalJS("document.getElementById('ipca-status').textContent");
+    assert.match(customIndex,/1 meses.*2026-10/);
+    await putMarketFile("ipca-file","bad-ipca.json","not JSON");
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('índice anterior preservado')"),"reject bad IPCA");
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),customIndex);
+    const marketHeader="product;market;unit;kind;frequency;source;date;price\n";
+    const badMarket=marketHeader+"boi;BGIF27;BRL/@;future_settlement;daily;local;2026-12-04;320\n";
+    await putMarketFile("market-file","wrong-source.csv",badMarket);
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('fonte B3')"),"reject mislabelled future");
+    assert.equal(await evalJS("document.getElementById('coverage-total').textContent"),heldCoverage);
+    const goodMarket=marketHeader+"boi;BGIF27;BRL/@;future_settlement;daily;b3;2026-12-04;320\n"+"boi;BGIG27;BRL/@;future_settlement;daily;b3;2026-12-04;325\n";
+    await putMarketFile("market-file","valid-futures.csv",goodMarket);
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&!document.getElementById('future-panel').hidden"),"valid synthetic B3 curve");
+    assert.equal(await evalJS("document.querySelectorAll('#future-plots svg circle').length"),2);
+    assertAxisLabels(await evalJS("("+visibleAxisLabels.toString()+")()"),"valid synthetic B3 curve");
+    await evalJS("document.getElementById('reset').click();true");
+    assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),indexBefore);
+    assert.equal(await evalJS("document.getElementById('future-panel').hidden"),true);
+    console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
     const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);

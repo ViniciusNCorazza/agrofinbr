@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YxvsTOZEwojHWTkR593FspSpxwu94gPnQ3c7q8p0i58='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgroFinBR | Orçamento de safra</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jUiEg1WoltPJW6go4JpdFM6V+DWkAIl3CkVjrG4Gf0Q='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AgroFinBR | Orçamento de safra</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:26px 20px 44px}a{color:var(--accent)}nav{display:flex;flex-wrap:wrap;gap:15px}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;margin:12px 0}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:600;font-size:.9rem}input,select{width:100%;font:inherit;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white}button{background:var(--accent);color:white;font:inherit;font-weight:600;border:1px solid var(--accent);padding:9px 14px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.muted,footer{color:var(--muted);font-size:.9rem}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}summary{cursor:pointer;font-weight:600;margin:12px 0}[hidden]{display:none!important}input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #8eaf98;outline-offset:3px}@media(max-width:540px){main{padding:16px 12px}.panel{padding:14px}}@media print{body{background:white}.actions,nav{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:10px;padding:4px}}
 </style></head><body><main><nav aria-label="Ferramentas"><a href="painel.html">Painel agrofinanceiro</a><a href="index.html">Orçamento genérico</a><a href="custos.html">Custos detalhados</a><a href="liquidez.html">Fluxo de caixa</a><a href="hedge.html">Hedge e proteção de preço</a><a href="mercado.html">Preços e ciclos</a><a href="atividades.html">Atividades</a><a href="projeto.html#farm-builder">Minha fazenda</a></nav><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1>Minha safra vai dar resultado?</h1><p>Calcule quanto precisa produzir e por quanto vender para cobrir os custos. Os valores iniciais são fictícios, não preços atuais. Use uma cultura, uma safra e valores em reais.</p></header>
 <section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a href="mercado.html">Voltar ao mercado</a></section>
@@ -28,7 +28,7 @@ function refDecode(hash,asOf=refToday()){
  refAssert(["conab_siagro","conab_painel","deral","cepea","ibge","b3","local"].includes(source)&&["producer","physical_indicator","local","future_settlement"].includes(kind)&&["daily","weekly","monthly","annual","irregular"].includes(frequency));
  refAssert(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>="1990-01-01"&&Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date&&date<=asOf);
  refAssert(/^[0-9]{1,9}(?:\.[0-9]{1,6})?$/.test(price)&&Number(price)>0&&Number(price)<=100000000&&(Object.hasOwn(refMass,unit)||["BRL/@","BRL/L","BRL/cabeca"].includes(unit)));
- if(source==="b3"||kind==="future_settlement"){const m=/^(BGI|CCM)([FGHJKMNQUVXZ])([0-9]{2})$/.exec(market);refAssert(source==="b3"&&kind==="future_settlement"&&frequency==="daily"&&m&&((m[1]==="BGI"&&product==="boi"&&unit==="BRL/@")||(m[1]==="CCM"&&product==="milho"&&unit==="BRL/sc60kg")));refAssert(date.slice(0,7)<=("20"+m[3]+"-"+String("FGHJKMNQUVXZ".indexOf(m[2])+1).padStart(2,"0")));}
+ if(source==="b3"||kind==="future_settlement"){const m=/^(BGI|CCM)([FGHJKMNQUVXZ])([0-9]{2})$/.exec(market);refAssert(source==="b3"&&kind==="future_settlement"&&frequency==="daily"&&m&&((m[1]==="BGI"&&product==="boi"&&unit==="BRL/@")||(m[1]==="CCM"&&product==="milho"&&unit==="BRL/sc60kg")));refAssert(date>="2000-01-01"&&date.slice(0,7)<=("20"+m[3]+"-"+String("FGHJKMNQUVXZ".indexOf(m[2])+1).padStart(2,"0")));}
  return {product,market,unit,kind,frequency,source,date,price};
 }
 function refTarget(r,page,unit){
@@ -41,11 +41,37 @@ function refTarget(r,page,unit){
  refAssert(false);
 }
 function refPanel(get,choose,apply){
- if(!location.hash.startsWith("#ref="))return;get("market-reference").hidden=false;
- try{const r=refDecode(location.hash);get("market-reference-info").textContent=[r.product,r.market,r.date,r.price+" "+r.unit,r.source,r.kind,r.frequency].join(" · ")+" · Origem declarada, não autenticada. Valor nominal, não cotação ao vivo.";
- const refresh=()=>{try{const t=choose(r);get("market-reference-preview").textContent="Preço a preencher: "+t.value+" na unidade atual do campo. Nenhum outro valor será alterado.";get("market-reference-apply").disabled=false;}catch(e){get("market-reference-preview").textContent=e.message;get("market-reference-apply").disabled=true;}};
- get("market-reference-apply").addEventListener("click",()=>{try{apply(choose(r));get("market-reference-preview").textContent="Referência aplicada. Confira as demais premissas e o resultado.";}catch(e){get("market-reference-preview").textContent=e.message;}});document.addEventListener("change",refresh);refresh();
- }catch(e){get("market-reference-info").textContent=e.message;get("market-reference-apply").disabled=true;}
+ const panel=get("market-reference"),button=get("market-reference-apply"),info=get("market-reference-info"),preview=get("market-reference-preview");
+ let reviewed=null,navTimer=null;
+ function refresh(){
+  if(navTimer!==null)return;
+  reviewed=null;button.disabled=true;info.textContent="";preview.textContent="";
+  const hash=location.hash;panel.hidden=!hash.startsWith("#ref=");
+  if(panel.hidden)return;
+  try{
+   const r=refDecode(hash);
+   info.textContent=[r.product,r.market,r.date,r.price+" "+r.unit,r.source,r.kind,r.frequency].join(" · ")+" · Origem declarada, não autenticada. Valor nominal, não cotação ao vivo.";
+   const t=choose(r);preview.textContent="Preço a preencher: "+t.value+" na unidade atual do campo. Nenhum outro valor será alterado.";
+   reviewed={hash,id:t.id,value:t.value};button.disabled=false;
+  }catch(e){preview.textContent=e instanceof RangeError?e.message:"Referência inválida.";}
+ }
+ button.addEventListener("click",()=>{
+  try{
+   refAssert(!panel.hidden&&!button.disabled&&reviewed&&reviewed.hash===location.hash);
+   const t=choose(refDecode(location.hash));
+   refAssert(t.id===reviewed.id&&t.value===reviewed.value);
+   apply(t);preview.textContent="Referência aplicada. Confira as demais premissas e o resultado.";
+  }catch(e){refresh();if(!panel.hidden)preview.textContent+=" "+(e instanceof RangeError?e.message:"Não foi possível aplicar a referência.")+" Confira a referência e confirme novamente.";}
+ });
+ // popstate can run synchronously during fragment navigation. Invalidate
+ // before any same-task click, then present the new reference on a new task.
+ function onNavigation(){
+  if(reviewed?.hash===location.hash)return;
+  reviewed=null;button.disabled=true;
+  if(navTimer!==null)clearTimeout(navTimer);
+  navTimer=setTimeout(()=>{navTimer=null;refresh();},0);
+ }
+ document.addEventListener("change",refresh);window.addEventListener("hashchange",onNavigation);window.addEventListener("popstate",onNavigation);refresh();
 }
 // END MARKET REFERENCE v1
 

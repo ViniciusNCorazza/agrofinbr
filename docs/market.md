@@ -223,3 +223,36 @@ Os dois XLS oficiais do [CEPEA/ESALQ — café](https://cepea.org.br/br/indicado
 Os sete XLS completos de feijão e mandioca foram recuperados no [teste de fontes](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48206893267). Foram adicionadas 55.317 observações positivas, mantendo separadas as 116 séries novas por praça, tipo, classe e condição de pagamento. Células vazias/zero não foram convertidas em preço; prazos de pagamento (dias) não foram tratados como preços. Unidades confirmadas nos indicadores [feijão](https://cepea.org.br/br/indicador/feijao.aspx) (R$/saca de 60 kg) e [mandioca](https://cepea.org.br/br/indicador/mandioca.aspx) (raiz e fécula R$/t; farinha R$/saca de 50 kg). Fonte CEPEA/ESALQ, uso não comercial CC BY-NC 4.0. Total público estático: 309.212 observações em 417 séries, 31 arquivos adicionais e os históricos anteriores. Não confundir a contagem de observações com datas ou preços nacionais únicos.
 
 O catálogo mantém produtos sem série para importação local, porém oculta gráficos de sazonalidade sem 12 meses observados em um ano, relações de troca sem datas compatíveis, curva B3 sem ajustes, indicadores indefinidos e blocos de avaliação sem evidência específica. Valores iguais a zero em indicadores calculados não são tratados como ausência. O painel regional não exibe linhas totalmente vazias; a seção de atividades continua acessível quando oferece simuladores reais. Para dados não encontrados, links oficiais de Conab, DERAL, CEPEA e ANP são indicados, sem presumir que a cotação existe ou que há autorização de redistribuição. Acesso comercial, exportação completa Conab e direitos de redistribuição DERAL/B3 continuam pendentes.
+
+
+## Integridade das importações e referências — desenvolvimento 0.18
+
+A validação de metadados exige que a origem `b3` e o nível comercial
+`future_settlement` ocorram juntos, tanto no Python quanto no navegador.
+Ticker, produto, moeda, unidade, frequência diária e limites de data
+continuam obrigatórios. O limite pelo mês de vencimento é uma triagem
+estrutural; não confirma a data exata do último pregão, a existência do
+contrato, a licença dos dados ou a autenticidade de um ajuste.
+Consulte o [calendário oficial da B3](https://www.b3.com.br/pt_br/solucoes/plataformas/puma-trading-system/para-participantes-e-traders/calendario-de-negociacao/vencimentos/calendario-de-vencimentos-de-contratos-agropecuarios/).
+Nenhum ajuste fictício foi incorporado à base.
+
+As importações locais de preços e IPCA são mutuamente exclusivas durante
+a leitura assíncrona. Restaurar fica bloqueado até concluir a operação;
+se o arquivo IPCA for rejeitado, o índice válido anterior e sua origem
+continuam visíveis. O carregamento público sob demanda conserva o controle
+de geração existente. A correção real conserva a data de avaliação da
+série nominal. As calculadoras Safra, Pecuária e Hedge revalidam o
+fragmento da URL ao mudar a navegação e antes de aplicar o preço. A
+navegação invalida imediatamente a confirmação anterior e só reapresenta
+a nova referência em uma tarefa posterior do navegador, inclusive se
+popstate for síncrono. Uma referência diferente ou incompatível exige
+nova confirmação; nenhum
+outro campo é preenchido por esse mecanismo.
+
+Referências técnicas: [OWASP — Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),
+[MDN — Blob.text](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)
+e [MDN — hashchange](https://developer.mozilla.org/en-US/docs/Web/API/Window/hashchange_event).
+Os dados e os limites existentes permanecem inalterados. Casos sintéticos
+são usados exclusivamente nos testes. Próximas etapas: exportação nominal
+completa por série, calendário exato de vencimentos somente com fonte
+verificada, novas fontes licenciadas e cobertura de produtos sem preços.
