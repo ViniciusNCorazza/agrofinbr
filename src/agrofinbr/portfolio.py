@@ -1,4 +1,5 @@
 """Exploratory multi-activity operating-result risk with explicit shared shocks."""
+from array import array
 from dataclasses import dataclass
 from itertools import islice
 from math import fsum
@@ -71,8 +72,11 @@ def simulate_portfolio_risk(activities, *, shared_cost=None, target_result=0,
         raise ValueError("Shared cost must be a Triangular distribution.")
     target = _number(target_result, -1e27, 1e27)
     n, rng = _sample_count(samples), _Generator(seed)
-    outcomes = [[] for _ in items]
-    portfolio = []
+    # Store binary64 outcomes densely, rather than one Python float object
+    # per activity per draw. Keep the generator order, sums and summary
+    # algorithm unchanged; sorted() materializes only one series at a time.
+    outcomes = [array("d") for _ in items]
+    portfolio = array("d")
     any_negative = below = 0
     for _ in range(n):
         common = tuple(rng.next() for _ in range(5))

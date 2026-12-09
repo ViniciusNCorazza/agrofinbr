@@ -46,3 +46,5 @@ A validação da taxa sazonal é independente do piso monetário do principal, e
 - Exibição monetária e CSV usam o mesmo arredondamento HALF_UP a partir dos valores exatos. Linhas arredondadas podem não somar ao total arredondado, pois o cálculo não arredonda antecipadamente.
 - Testes incluem cancelamento exato, meio centavo negativo e valores elevados. A CI compara 303 orçamentos em dois cenários, campos monetários a centavos, mês mínimo e meses abaixo da reserva com Python Decimal.
 - Tabelas largas do orçamento e dos saldos têm região rotulada e foco por teclado visível. Não constitui auditoria WCAG completa.
+
+A simulação conjunta passa a armazenar os resultados em vetores compactos de números binários de 64 bits, mantendo gerador, ordem dos sorteios, fórmula e estatísticas. Um teste compara todas as estatísticas com o algoritmo anterior (listas) em quatro sementes. O ganho de memória deve ser verificado pelo benchmark, sem prometer aceleração.
