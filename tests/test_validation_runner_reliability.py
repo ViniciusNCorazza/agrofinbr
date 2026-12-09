@@ -13,6 +13,7 @@ from urllib.error import HTTPError, URLError
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import inspect_conab_costs as conab
+import inspect_deral_history as deral_hist
 import check_browser_smoke as smoke
 
 
@@ -90,6 +91,94 @@ class BrowserRunnerTests(unittest.TestCase):
                 with self.assertRaises(type(error)):
                     smoke.render_page("chrome",Path(directory),"index.html")
                 self.assertEqual(run.call_count,expected)
+
+
+class DeralHistoricalRunnerTests(unittest.TestCase):
+    URL = deral_hist.URL
+    XLS_BYTES = deral_hist.DERAL_MAGIC + b"sample-workbook"
+
+    def _response(self, data=None, *, url=None):
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = self.URL if url is None else url
+        response.read.return_value = self.XLS_BYTES if data is None else data
+        return response
+
+    def test_fetch_deral_bytes_retries_transient_and_rejects_bad_responses(self):
+        failure = URLError(OSError(errno.ENETUNREACH, "network"))
+        with patch.object(deral_hist, "urlopen", side_effect=[failure, self._response()]) as fetch, \
+             patch.object(deral_hist.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(deral_hist.fetch_deral_bytes(), self.XLS_BYTES)
+            self.assertEqual(fetch.call_count, 2)
+            sleep.assert_called_once_with(1)
+
+        with patch.object(deral_hist, "urlopen", side_effect=URLError(TimeoutError("timed out"))) as fetch, \
+             patch.object(deral_hist.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(URLError):
+                deral_hist.fetch_deral_bytes()
+            self.assertEqual(fetch.call_count, 3)
+            self.assertEqual([c.args for c in sleep.call_args_list], [(1,), (2,)])
+
+        for status, headers in ((403, {}), (404, {}), (429, {}), (503, {"Retry-After": "60"})):
+            with self.subTest(status=status), \
+                 patch.object(deral_hist, "urlopen", side_effect=HTTPError(self.URL, status, "stop", headers, None)) as fetch, \
+                 patch.object(deral_hist.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(HTTPError):
+                    deral_hist.fetch_deral_bytes()
+                fetch.assert_called_once()
+                sleep.assert_not_called()
+
+        for bad_resp in (
+            self._response(url="https://example.com/other.xls"),
+            self._response(data=b"not-an-xls"),
+            self._response(data=deral_hist.DERAL_MAGIC + b"x" * 20, url=self.URL),
+        ):
+            limit = 16 if bad_resp.read.return_value.endswith(b"x" * 20) else deral_hist.MAX_BYTES
+            with patch.object(deral_hist, "urlopen", return_value=bad_resp) as fetch, \
+                 patch.object(deral_hist.time, "sleep") as sleep:
+                with self.assertRaises(ValueError):
+                    deral_hist.fetch_deral_bytes(limit=limit)
+                fetch.assert_called_once()
+                sleep.assert_not_called()
+
+    def test_fetch_ipca_with_retry_behavior(self):
+        err503 = HTTPError("https://apisidra.ibge.gov.br/", 503, "unavailable", {}, None)
+        with patch.object(deral_hist.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            calls = [0]
+            def flaky():
+                calls[0] += 1
+                if calls[0] == 1:
+                    raise err503
+                return ["agrofinbr-ipca-v1", [["2026-10", "7000"]]]
+            self.assertEqual(deral_hist.fetch_ipca_with_retry(fetch=flaky)[0], "agrofinbr-ipca-v1")
+            sleep.assert_called_once_with(1)
+
+        with patch.object(deral_hist.time, "sleep") as sleep, contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(ValueError):
+                deral_hist.fetch_ipca_with_retry(fetch=lambda: (_ for _ in ()).throw(ValueError("bad sidra")))
+            sleep.assert_not_called()
+
+    def test_render_local_viewer_retries_once_on_timeout_with_fresh_profile(self):
+        completed = subprocess.CompletedProcess([], 0, "<html>ok</html>", "")
+        with patch.object(deral_hist.subprocess, "run", side_effect=[subprocess.TimeoutExpired("chrome", 35), completed]) as run, \
+             contextlib.redirect_stderr(io.StringIO()):
+            self.assertIs(deral_hist.render_local_viewer("chrome", "<html></html>"), completed)
+            self.assertEqual(run.call_count, 2)
+            profiles = [next(x for x in c.args[0] if x.startswith("--user-data-dir=")) for c in run.call_args_list]
+            self.assertNotEqual(*profiles)
+            self.assertEqual([c.kwargs["timeout"] for c in run.call_args_list], [35, 35])
+
+        for error, count in (
+            (subprocess.TimeoutExpired("chrome", 35), 2),
+            (subprocess.CalledProcessError(1, "chrome"), 1),
+            (OSError(errno.ENOENT, "not found"), 1),
+        ):
+            with self.subTest(error=type(error).__name__), \
+                 patch.object(deral_hist.subprocess, "run", side_effect=error) as run, \
+                 contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(type(error)):
+                    deral_hist.render_local_viewer("chrome", "<html></html>")
+                self.assertEqual(run.call_count, count)
 
 
 if __name__=="__main__":
