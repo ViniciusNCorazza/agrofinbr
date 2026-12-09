@@ -318,11 +318,12 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#ref-chart-table tbody tr').length"),50);
     console.log("Cost chart: distinct markers, exact values, missing-state clearing and 51-row pagination passed.");
 
-    // Reopen the original test file; save only the selected reference and
-    // import the exact download in both recipient pages.
-    await evalJS("document.getElementById('ref-files').value='';true");
+    // Restore the previous nonmatching filter before reimporting the original
+    // fixture; the pagination test intentionally used a different filter.
+    await evalJS("document.getElementById('ref-tech').value='inexistente';document.getElementById('ref-tech').dispatchEvent(new Event('input'));document.getElementById('ref-files').value='';true");
+    assert.equal(await evalJS("document.querySelectorAll('#ref-table tbody tr').length"),0);
     await putReferenceFile("ref-files",refLocalPath);
-    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===0&&document.getElementById('ref-status').textContent.includes('referências aceitas')"),"reference import with previous filter");
+    await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===0&&document.getElementById('ref-status').textContent.startsWith('2 referências aceitas')&&document.getElementById('ref-tech').value==='inexistente'"),"reference import with previous filter");
     await evalJS("document.getElementById('ref-tech').value='';document.getElementById('ref-tech').dispatchEvent(new Event('input'));true");
     await waitFor(()=>evalJS("document.querySelectorAll('#ref-table tbody tr').length===2"),"reset technology filter");
     await evalJS("document.querySelector('#ref-table tbody button').click();document.getElementById('ref-export-selected').click();true");
@@ -1054,6 +1055,65 @@ async function main() {
       });
     }
     console.log("Chromium market test server closed; starting responsive layout checks.");
+    // Check real CSS bar geometry against independently parsed displayed values.
+    // Default fixtures and zero/invalid states only; never use private data.
+    const barSnapshot=async(root,scaleId)=>evalJS(`(()=>{
+      const root=document.querySelector(${JSON.stringify(root)}),note=document.getElementById(${JSON.stringify(scaleId)});
+      if(!root||!note)return null;
+      return {description:root.getAttribute("aria-describedby"),scale:note.textContent,rows:[...root.querySelectorAll(".track")].map(track=>{
+        const bar=track.querySelector(".bar"),label=track.nextElementSibling;
+        return {value:label.textContent,width:parseFloat(bar.style.width),left:parseFloat(bar.style.left||"0"),loss:bar.classList.contains("loss"),zero:!!track.querySelector(".zero"),color:getComputedStyle(bar).backgroundColor};
+      })};
+    })()`);
+    const brl=s=>Number(s.replace(/[^0-9.,-]/g,"").replace(/\./g,"").replace(",","."));
+    const assertBarGeometry=(snapshot,diverging,rows,scaleId)=>{
+      assert.ok(snapshot&&snapshot.description.split(" ").includes(scaleId),"bar chart accessible scale");
+      assert.equal(snapshot.rows.length,rows);
+      const values=snapshot.rows.map(row=>brl(row.value)),max=Math.max(1,...values.map(Math.abs));
+      assert.ok(values.every(Number.isFinite));
+      const format=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+      assert.ok(snapshot.scale.includes(format(max)),"scale maximum matches data");
+      if(diverging)assert.ok(snapshot.scale.includes(format(-max)),"scale minimum matches data");
+      const close=(a,b)=>assert.ok(Math.abs(a-b)<=Math.max(.001,2/max),"bar geometry mismatch: "+a+" vs "+b);
+      snapshot.rows.forEach((row,index)=>{
+        const value=values[index],width=Math.abs(value)/max*(diverging?50:100);
+        close(row.width,width);close(row.left,diverging?(value<0?50-width:50):0);
+        assert.equal(row.zero,diverging);
+        assert.equal(row.loss,value<0);
+      });
+    };
+    const openPage=async file=>{await navigate("about:blank");await navigate(pathToFileURL(path.join(__dirname,"../docs",file)).href);};
+    await openPage("index.html");
+    await waitFor(()=>evalJS("!document.getElementById('budget-comparison').hidden"),"budget bars");
+    assertBarGeometry(await barSnapshot("#chart","chart-scale"),true,6,"chart-scale");
+    await editField("#quantity","0");await editField("#fixed","0");
+    assertBarGeometry(await barSnapshot("#chart","chart-scale"),true,6,"chart-scale");
+    assert.ok(await evalJS("document.getElementById('chart-scale').textContent.includes('Todos os resultados são zero')&&document.querySelectorAll('#metrics .metric').length===3&&!document.getElementById('budget-metrics-note').hidden"));
+    await editField("#quantity","-1");
+    assert.ok(await evalJS("document.getElementById('budget-comparison').hidden&&document.getElementById('chart-scale').textContent===''"));
+    await openPage("investimentos.html");
+    await waitFor(()=>evalJS("!!document.getElementById('investment-chart')"),"investment bars");
+    assertBarGeometry(await barSnapshot("#investment-chart","investment-chart-scale"),true,2,"investment-chart-scale");
+    await editField("#discount","10");
+    assert.ok(await evalJS("!document.getElementById('investment-chart')"),"stale investment chart must disappear");
+    await evalJS("document.getElementById('investment').requestSubmit();true");
+    assertBarGeometry(await barSnapshot("#investment-chart","investment-chart-scale"),true,2,"investment-chart-scale");
+    await openPage("liquidez.html");
+    await waitFor(()=>evalJS("!document.getElementById('cash-chart-panel').hidden"),"cash bars");
+    assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");
+    await editField("#opening","0");
+    assert.ok(await evalJS("document.getElementById('cash-chart-panel').hidden&&document.getElementById('cash-chart-scale').textContent===''"));
+    await evalJS("document.getElementById('budget').requestSubmit();true");
+    assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");
+    await openPage("maquinas.html");
+    await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine bars");
+    assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
+    await editField("#residual_value","400000");
+    assert.ok(await evalJS("document.getElementById('machine-chart-panel').hidden&&document.getElementById('machine-chart-scale').textContent===''"));
+    await evalJS("document.getElementById('machine-form').reset();true");
+    await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine chart reset");
+    assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
+    console.log("CSS bar chart audit: budget, investment, cash and machinery scale, direction, geometry, zero and stale states passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

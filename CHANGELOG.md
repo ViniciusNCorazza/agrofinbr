@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Restore the nonmatching cost-reference filter explicitly after the synthetic pagination scenario and require confirmation of the original two-row file before export checks. Add shared monetary scale, visual legends, sign/direction and invalid or stale chart handling to the budget, investment, cash and machinery bars; omit undefined budget metrics with an explanation. Test bar geometry against rendered values and zero/stale states in Chromium; preserve model code and data.
+
 - Confirm offline viewer repair with 300 unit tests, installed distribution, real DERAL/IPCA and synthetic Chromium output on a6dc2ea. Improve charts: distinguish comparable cost layers using actual shapes as well as color, expose every original point and cell in a bounded 50-row table, hide undefined cost cards with explanation, add matching market stroke legends and descriptions without changing market scripts, and hide stale risk panels until a valid simulation with an explicit shared scale. Add browser regression cases; preserve all original observations and models.
 
 - Fix offline market viewer regression from the additional accessibility script: validate the original CSP and script digests, permit only the reviewed helper, preserve it byte-for-byte, replace only model data, regenerate its hash and enforce connect-src 'none'. Add negative template tests and an end-to-end generated synthetic offline page in the browser suite. Record approved ANP aggregate validation (77,467 observations, 132 series, 66 partitions, 33 geographies) and unchanged Conab baseline; no redistribution.

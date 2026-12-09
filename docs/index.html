@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zkIVFutiVtWyAKolLka5opOzArmX/TdedBJhICplGEs='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0MS6JVKMAnol1ElmLH1+OVRmIm38aYCe3fI73gBcKdI='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Calculadora agrofinanceira gratuita e offline. Simule custos, produtividade, margens e cenários de risco.">
 <title>AgroFinBR | Calculadora de orçamento rural</title>
@@ -12,6 +12,8 @@
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
 #skip-main{position:absolute;top:.75rem;left:.75rem;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:1000}#skip-main:focus{width:auto;height:auto;max-width:calc(100% - 1.5rem);overflow:visible;clip-path:none;white-space:normal;padding:.75rem 1rem;border:2px solid #20382c;border-radius:.4rem;background:#fff;color:#20382c;text-decoration:underline;outline:3px solid #20382c;outline-offset:2px}#conteudo-principal{scroll-margin-top:1rem}#conteudo-principal:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media print{#skip-main{display:none}}
+
+.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0;max-width:100%}.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}.chart-sample.loss-sample{background:#a33135}.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}.chart-sample.stress-sample{background:#64778f}.chart-sample.own-sample{background:#5c9274}.chart-sample.custom-sample{background:#73869b}.chart-scale-note{overflow-wrap:anywhere;margin:.5rem 0;color:var(--muted);font-size:.9rem}.chartrow>* , .barrow>*{min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><main>
@@ -38,8 +40,8 @@
 <p id="error" class="error" role="alert"></p>
 </form>
 <noscript><p>Esta calculadora precisa de JavaScript local ativado. Nenhum serviço externo é necessário.</p></noscript>
-<section class="panel" aria-labelledby="base-title"><h2 id="base-title">3. Resultado base</h2><div id="metrics" class="metrics" aria-live="polite"></div></section>
-<section class="panel"><h2>4. Comparação de cenários</h2><p class="muted">Resultado operacional (R$). O eixo central é zero; perdas à esquerda, ganhos à direita.</p><div id="chart"></div><div class="scroll"><table><caption>Resultados de hipóteses independentes sobre a mesma base</caption><thead><tr><th scope="col">Cenário</th><th scope="col">Receita</th><th scope="col">Custo total</th><th scope="col">Resultado</th><th scope="col">Margem (%)</th><th scope="col">Equilíbrio/un.</th><th scope="col">Diferença da base</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar CSV (planilha)</button></div></section>
+<section class="panel" aria-labelledby="base-title"><h2 id="base-title">3. Resultado base</h2><div id="metrics" class="metrics" aria-live="polite"></div><p id="budget-metrics-note" class="muted" role="status" hidden></p></section>
+<section class="panel" id="budget-comparison" hidden><h2>4. Comparação de cenários</h2><p class="muted">Resultado operacional (R$). O eixo central é zero; perdas à esquerda, ganhos à direita.</p><div class="chart-key" id="chart-key" aria-label="Legenda do gráfico"><span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Negativo (esquerda)</span><span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span><span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Positivo (direita)</span></div><p class="chart-scale-note" id="chart-scale"></p><div id="chart" role="group" aria-label="Resultado operacional por cenário" aria-describedby="chart-key chart-scale"></div><div class="scroll"><table><caption>Resultados de hipóteses independentes sobre a mesma base</caption><thead><tr><th scope="col">Cenário</th><th scope="col">Receita</th><th scope="col">Custo total</th><th scope="col">Resultado</th><th scope="col">Margem (%)</th><th scope="col">Equilíbrio/un.</th><th scope="col">Diferença da base</th></tr></thead><tbody id="rows"></tbody></table></div><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar CSV (planilha)</button></div></section>
 <footer><p>Resultado operacional = quantidade × (preço − custo variável unitário) − custo fixo. Margem = resultado / receita × 100. Preço de equilíbrio = custo total / quantidade. Valores indefinidos aparecem como “—”.</p><p>Esta demonstração usa números de ponto flutuante e arredonda a apresentação; a biblioteca Python utiliza Decimal. Não inclui impostos, dívidas ou outros custos não informados. Não substitui avaliação profissional.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código-fonte e documentação</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main>
 <script>
@@ -90,9 +92,11 @@ if(typeof document!=="undefined"){
    const base=current[0],metrics=get("metrics"),chart=get("chart"),rows=get("rows");
    metrics.replaceChildren();chart.replaceChildren();rows.replaceChildren();
    for(const [label,value] of [["Receita",display(base.revenue)],["Custo total",display(base.cost)],["Resultado",display(base.result)],["Margem",base.margin===null?"—":display(base.margin,false)+"%"],["Preço de equilíbrio",display(base.breakEven)]]){
-    const m=element("div",undefined,"metric");m.append(element("span",label,"muted"),element("strong",value));metrics.append(m);
+    if(value==="—")continue;const m=element("div",undefined,"metric");m.append(element("span",label,"muted"),element("strong",value));metrics.append(m);
    }
+   const note=get("budget-metrics-note");note.textContent=[base.margin===null?"Margem percentual indisponível sem receita positiva.":"",base.breakEven===null?"Preço de equilíbrio indisponível sem quantidade positiva.":""].filter(Boolean).join(" ");note.hidden=!note.textContent;
    const max=Math.max(1,...current.map(r=>Math.abs(r.result)));
+   get("chart-scale").textContent="Escala comum: "+display(-max)+" a "+display(max)+"; zero no centro. "+(current.every(r=>r.result===0)?"Todos os resultados são zero.":"Cada barra representa o resultado do cenário.");
    for(const r of current){
     const row=element("div",undefined,"chartrow"),track=element("div",undefined,"track"),zero=element("div",undefined,"zero"),bar=element("div",undefined,"bar"+(r.result<0?" loss":""));
     const width=Math.abs(r.result)/max*50;
@@ -103,8 +107,8 @@ if(typeof document!=="undefined"){
     for(const [val,money] of [[r.revenue,true],[r.cost,true],[r.result,true],[r.margin,false],[r.breakEven,true],[r.difference,true]])tr.append(element("td",display(val,money)));
     rows.append(tr);
    }
-   get("error").textContent="";dl.disabled=false;
-  }catch(e){get("error").textContent=e.message;dl.disabled=true;current=[];get("metrics").replaceChildren();get("chart").replaceChildren();get("rows").replaceChildren();}
+   get("budget-comparison").hidden=false;get("error").textContent="";dl.disabled=false;
+  }catch(e){get("error").textContent=e.message;dl.disabled=true;current=[];get("budget-comparison").hidden=true;get("chart-scale").textContent="";get("budget-metrics-note").textContent="";get("budget-metrics-note").hidden=true;get("metrics").replaceChildren();get("chart").replaceChildren();get("rows").replaceChildren();}
  }
  form.addEventListener("submit",e=>{e.preventDefault();render();});
  form.addEventListener("input",render);
