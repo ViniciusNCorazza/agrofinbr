@@ -4,9 +4,9 @@ Revisão: 2026-12-09. A estratégia, critérios de qualidade e evolução histó
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
 | --- | --- | --- | --- |
-| R01 | P0 | Em revisão | Integrar auditoria [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) após checks do HEAD e revisão; verificar main, não apenas a branch. Resolver relação com PR #5 sem duplicar correções. |
-| R02 | P0 | Implementado (branch) | Manter os sete documentos de continuidade e validação de presença/links no CI existente; revisar o novo HEAD antes de considerar integrado. |
-| R03 | P1 | Pendente | Normalizar as 724 abas em revisão dos 12 arquivos Conab (984 aceitas, 12 índices, 1.720 abas na última execução). Classificar cada leiaute, unidade, local e safra; registrar rejeições justificadas sem relaxar reconciliação. |
+| R01 | P0 | Checks do PR aprovados; integração pendente | Integrar auditoria [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) após checks do HEAD e revisão; verificar main, não apenas a branch. Resolver relação com PR #5 sem duplicar correções. |
+| R02 | P0 | Implementado e validado no HEAD 830d917 (branch) | Manter os sete documentos de continuidade e validação de presença/links no CI existente; revisar o novo HEAD antes de considerar integrado. |
+| R03 | P1 | Em andamento (branch empilhada) | Classificação dos 724 casos históricos concluída por motivo primário; tratar variantes explícitas de safra/relatório e adicionar diagnóstico local de células. Revalidar os 12 arquivos com o modelo JS; comparar hashes, disposições e contagens. Depois investigar divergências monetárias e demais metadados sem relaxar reconciliação. |
 | R04 | P1 | Pendente | Ampliar custos às demais culturas e pecuária, inclusive arquivos de sociobiodiversidade pertinentes. Inventariar edições e deduplicar semanticamente com evidência; leitores específicos para unidades pecuárias. |
 | R05 | P1 | Pendente | Validar diesel ANP: 12 arquivos, 77.467 observações individualmente verificadas conforme README. Validar conjunto, sobreposições, frequências e unidades, termos de reutilização e municípios; publicar só se autorizado. |
 | R06 | P1 | Pendente / dependências externas | Investigar as 29 categorias sem preços, todas as séries de cada produto e históricos integrais; priorizar fontes oficiais/licenciadas. Solicitações Conab/DERAL/B3 estão em minuta; não presumir envio ou permissão. |

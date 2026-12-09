@@ -182,6 +182,58 @@ class CostNormalizationTests(unittest.TestCase):
         rows[6][2]=38868 # untyped number is not automatically an Excel date
         self.assertEqual(run(rows,"soja")["reason"],"unknown_reference_date")
 
+    def test_written_harvest_and_explicit_effective_report(self):
+        rows=legacy()
+        rows[1][0]="CUSTO DE PRODUÇÃO EFETIVO"
+        rows[2][0]="MILHO 2ª SAFRA - PLANTIO DIRETO"
+        rows[3][0]="SEGUNDA SAFRA - 2006/2007"
+        result=run(rows,"milho2")
+        self.assertEqual(result["status"],"accepted_local")
+        self.assertEqual(result["harvest"],"SEGUNDA SAFRA - 2006/2007")
+        self.assertEqual(result["report_type"],["CUSTO DE PRODUÇÃO EFETIVO"])
+        self.assertEqual(result["metadata_cells"]["harvest"],"A4")
+        self.assertEqual(result["metadata_cells"]["report"],["A2"])
+        for label in ("PRIMEIRA SAFRA","TERCEIRA SAFRA"):
+            rows[3][0]=label+" - 2006/2007"
+            self.assertEqual(run(rows,"milho2")["harvest"],rows[3][0])
+        rows[3][0]="QUARTA SAFRA - 2006/2007"
+        self.assertEqual(run(rows,"milho2")["reason"],"ambiguous_harvest")
+        rows[3][0]="SEGUNDA SAFRA - 2006/2007"
+        rows[1][0]="CUSTO DE PRODUÇÃO EFETIVOTESTE"
+        self.assertEqual(run(rows,"milho2")["reason"],"missing_report_type")
+        rows[1][0]="CUSTO DE PRODUÇÃO EFETIVO - AGRICULTURA EMPRESARIAL"
+        rows[2][0]="MILHO"
+        self.assertEqual(run(rows,"milho2")["reason"],"missing_technical_system")
+
+    def test_local_review_details_preserve_quarantine(self):
+        rows=modern()
+        rows[7][2]=31
+        result=run(rows)
+        self.assertEqual(result["status"],"review")
+        self.assertEqual(result["reason"],"inconsistent_unit_variavel")
+        self.assertNotIn("costs",result)
+        details=result["review_details"]
+        self.assertEqual(details["cells"],{"brl_ha":"B8","brl_sc60kg":"C8"})
+        self.assertEqual(details["productivity_cells"],["A6"])
+        from decimal import Decimal
+        self.assertEqual(Decimal(details["residual_brl_sc60kg"]),Decimal("-1"))
+        self.assertEqual(Decimal(details["tolerance_brl_sc60kg"]),Decimal(".0201"))
+        rows=modern()
+        rows[9][1]="not numeric"
+        self.assertEqual(run(rows)["review_details"],{"cell":"B10","value_type":"str"})
+        rows=modern()
+        rows[9][1]=None
+        details=run(rows)["review_details"]
+        self.assertEqual(details,{"row":10,"band_start":"B10","band_end":"B10","nonblank_cells":[]})
+        rows=modern()
+        rows.append(rows[-1][:])
+        self.assertEqual(run(rows)["review_details"],{"layer":"total","matching_rows":[10,11]})
+        rows=modern()
+        rows[9][2]=50.02
+        self.assertEqual(run(rows)["status"],"accepted_local")
+        rows[9][2]=50.021
+        self.assertEqual(run(rows)["status"],"review")
+
     def test_coffee_stage_and_livestock_disposition(self):
         rows=modern()
         rows[1][0]="AGRICULTURA EMPRESARIAL - CAFÉ - CULTIVO SEMI ADENSADO"

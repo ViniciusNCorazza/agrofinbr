@@ -16,6 +16,10 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 
 Cobertura estática total documentada: 309.212 observações em 417 séries, 34 das 63 opções; 29 categorias sem histórico. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
 
+## Revisão da fonte Conab em andamento (09/12)
+
+Foram consultados os logs dos 12 arquivos da execução 48295907233 e o leiaute oficial registrado anteriormente para milho2. As duas variantes de cabeçalho são explícitas, não uma inferência de safra ou tipo de relatório. A contagem 984/724 continua a última baseline confirmada; novo resultado depende do workflow de normalização. Diagnósticos detalhados permanecem somente no relatório JSON local, sem distribuição de dados adicionais. [Auditoria e evidências](docs/conab-costs-audit.md).
+
 ## Procedimento para qualquer fonte nova/alterada
 
 1. Registrar provedor, URL primária, data de coleta/publicação/referência, licença e uso permitido, versão/hash bruto, arquivo/aba/célula ou identificador, produto, praça, unidade, moeda, nível comercial, frequência, período, método e limitações.

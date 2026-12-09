@@ -338,3 +338,32 @@ também passaram. Fixtures sintéticas existem apenas nos testes,
 não na base de mercado. As alterações desta quinta revisão permanecem
 em branch separada até checks finais e revisão. Não houve publicação
 PyPI nem redistribuição pública de custos.
+
+
+## Sexta revisão: classificação integral da quarentena e variantes explícitas (09/12/2026)
+
+A leitura dos 12 logs da [execução 48295907233](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295907233) confirmou os motivos primários das 724 abas em revisão, sem alterar os dados:
+
+| Motivo | Abas |
+|---|---:|
+| Inconsistência unidade: variável / operacional / total | 224 / 61 / 19 |
+| Custo não numérico | 160 |
+| Localidade não verificada / ausente | 55 / 31 |
+| Etapa do café não declarada | 47 |
+| Colunas de custo não verificadas | 44 |
+| Sistema técnico ausente | 35 |
+| Produtividade ambígua | 15 |
+| Leiaute pecuário não normalizado | 12 |
+| Total ausente ou repetido | 11 |
+| Safra ambígua | 7 |
+| Cultura incompatível | 2 |
+| Tipo de relatório ausente | 1 |
+| Total | 724 |
+
+Um motivo primário por aba, não contagem de todos os erros. Os 304 erros de reconciliação não justificam aumentar a tolerância. Custos não numéricos não viram zero.
+
+No [log de inspeção milho2](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48289422840/job/148252664307), o SHA-256 do arquivo é o mesmo do log de normalização [milho2](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295907233/job/148275109612). A aba Francisco Beltrão-PR-2019 declara "SEGUNDA SAFRA - 2019/2019"; P. do Leste-MT-1998 declara "CUSTO DE PRODUÇÃO EFETIVO". São rótulos explícitos, antes rejeitados pelo reconhecimento de metadados. O novo leitor reconhece também primeira/terceira por extenso e preserva o texto original, sem assumir que a safra é a do nome do arquivo. Custo efetivo permanece distinto do estimado; o título sozinho não comprova sistema produtivo. Identidade de candidatos a duplicidade inclui o tipo de relatório, em alinhamento com os grupos do painel. Não há deduplicação automática.
+
+Para as abas com erro em banda/célula, camada ausente/repetida ou reconciliação, o relatório local inclui review_details com endereços/linhas, tipo de célula e, quando aplicável, residual assinado em R$/sc60kg e tolerância aplicada. Mantém status review; não gera referência utilizável, não muda a tolerância nem imprime valores adicionais nos logs. Cabeçalho com produtividade em "ha" sem kg, região sem município comprovado, ausência de etapa ou custos não reconciliados continuam exigindo revisão.
+
+Os testes sintéticos cobrem aceitação de variantes e rejeições; a nova execução dos 12 arquivos deve comparar hashes, disposições, contagens e leitura JS. Não declarar novos números antes da evidência. Nenhuma planilha ou custo adicional foi publicado.

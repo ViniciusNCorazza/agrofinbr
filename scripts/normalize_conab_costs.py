@@ -27,12 +27,16 @@ CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE"
 
 
 class Review(ValueError):
-    """Expected source ambiguity, not a programming error."""
+    """Expected source ambiguity; optional local diagnostic, never acceptance."""
+
+    def __init__(self, reason, details=None):
+        super().__init__(reason)
+        self.details = details
 
 
-def need(ok, reason):
+def need(ok, reason, details=None):
     if not ok:
-        raise Review(reason)
+        raise Review(reason, details)
 
 
 def norm(v):
@@ -141,7 +145,7 @@ def header_metadata(rows, r, source, cutoff):
     fields = [(i, j, v) for i, row in enumerate(rows[:r]) for j, v in enumerate(row) if not blank(v)]
     texts = [(i,j,v) for i,j,v in fields if isinstance(v, str)]
     harvest_candidates=[(i,j,v) for i,j,v in texts
-                        if re.match(r"^(?:[123]A\s+)?SAFRA\b",norm(v))
+                        if re.match(r"^(?:(?:[123]A|PRIMEIRA|SEGUNDA|TERCEIRA)\s+)?SAFRA\b",norm(v))
                         and re.search(r"\b(?:19|20)\d{2}\b",v)]
     harvest_groups={norm(v):(i,j,v) for i,j,v in reversed(harvest_candidates)}
     harvest=unique(list(harvest_groups.values()),"ambiguous_harvest")
@@ -171,7 +175,7 @@ def header_metadata(rows, r, source, cutoff):
     need(uf in UFS and municipality.strip() and not any(c in municipality for c in ("(",")",",","/",";")),"unverified_location")
     technical=[(i,j,v.strip()) for i,j,v in texts
                if re.search(r"\b(PLANTIO|CULTIVO|TECNOLOGIA|CONVENCIONAL|IRRIGAD[OA]|SEQUEIRO|MECANIZAD[OA]|AGRICULTURA|TRANSGENIC[OA]S?|OGM|PD|SISTEMA DE PRODUCAO)\b",norm(v))
-               and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:","CUSTO DE PRODUCAO ESTIMADO"))]
+               and not norm(v).startswith(("ETAPA DE CULTIVO:","CICLO DE CULTURA:","CUSTO DE PRODUCAO ESTIMADO","CUSTO DE PRODUCAO EFETIVO"))]
     # An enterprise heading alone is not a technical production system.
     need(bool(technical),"missing_technical_system")
     crop_texts=[(i,j,v.strip()) for i,j,v in texts if re.search(r"\b"+CROPS[source]+r"\b",norm(v))]
@@ -179,7 +183,8 @@ def header_metadata(rows, r, source, cutoff):
     if source in ("arabica","conilon"):
         other="CONILON" if source=="arabica" else "ARABICA"
         need(not any(re.search(r"\b"+other+r"\b",norm(v)) for _,_,v in crop_texts),"coffee_variety_conflict")
-    report=[(i,j,v.strip()) for i,j,v in texts if norm(v).startswith(("TIPO DO RELATORIO:","CUSTO DE PRODUCAO ESTIMADO"))]
+    report=[(i,j,v.strip()) for i,j,v in texts if norm(v).startswith(("TIPO DO RELATORIO:","CUSTO DE PRODUCAO ESTIMADO"))
+            or re.match(r"^CUSTO DE PRODUCAO EFETIVO(?:$|\s+-\s+)", norm(v))]
     need(bool(report),"missing_report_type")
     stages=[]
     for i,j,v in texts:
@@ -268,8 +273,14 @@ def header_metadata(rows, r, source, cutoff):
 
 def band(row, lo, hi, r):
     entries=[(j,row[j]) for j in range(lo,min(hi,len(row))) if not blank(row[j])]
-    j,v=unique(entries,"ambiguous_cost_value")
-    return number(v),cell(r,j)
+    need(len(entries) == 1, "ambiguous_cost_value",
+         {"row": r + 1, "band_start": cell(r, lo),
+          "band_end": cell(r, hi - 1), "nonblank_cells": [cell(r, j) for j, _ in entries]})
+    j,v=entries[0]
+    try:
+        return number(v),cell(r,j)
+    except Review as e:
+        raise Review(str(e), {"cell": cell(r,j), "value_type": type(v).__name__}) from e
 
 
 def normalize_sheet(rows, name, source, url, sha, cutoff):
@@ -292,10 +303,17 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
             for key,prefix in LAYER.items():
                 matches=[(i,row) for i,row in enumerate(rows[r+1:],r+1)
                          if any(norm(v)==prefix or norm(v).startswith(prefix+" (") for v in row[:h])]
-                i,row=unique(matches,"missing_or_repeated_"+key)
+                need(len(matches) == 1, "missing_or_repeated_"+key,
+                     {"layer": key, "matching_rows": [i+1 for i,_ in matches]})
+                i,row=matches[0]
                 ha,ha_cell=band(row,h,s,i)
                 per_sack,sack_cell=band(row,s,end,i)
-                need(abs(ha/sacks-per_sack)<=tolerance,"inconsistent_unit_"+key)
+                residual=ha/sacks-per_sack
+                need(abs(residual)<=tolerance,"inconsistent_unit_"+key,
+                     {"layer": key, "cells": {"brl_ha": ha_cell, "brl_sc60kg": sack_cell},
+                      "productivity_cells": meta["metadata_cells"]["productivity"],
+                      "residual_brl_sc60kg": str(residual),
+                      "tolerance_brl_sc60kg": str(tolerance)})
                 values[key]={"brl_ha":str(ha),"brl_sc60kg":str(per_sack),
                              "cells":{"brl_ha":ha_cell,"brl_sc60kg":sack_cell}}
         for unit in ("brl_ha","brl_sc60kg"):
@@ -305,7 +323,11 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
                 "source_sha256":sha,"column_headers":{"brl_ha":cell(r,h),"brl_sc60kg":cell(r,s)},
                 **meta,"costs":values}
     except Review as e:
-        return {"sheet":name,"status":"review","reason":str(e)}
+        result={"sheet":name,"status":"review","reason":str(e)}
+        if e.details is not None:
+            # Kept in the explicitly local report, not printed to CI logs.
+            result["review_details"]=e.details
+        return result
 
 
 def workbook_rows(raw):
@@ -366,7 +388,7 @@ def audit(source,cutoff):
     # human review instead of silently deduplicating or averaging.
     identity=lambda d:(d["source_group"],d["municipality"],d["uf"],d["harvest"],
                       d["reference_month"],tuple(d["technical_description"]),
-                      tuple(d["crop_description"]),tuple(d["calculation_basis"]),
+                      tuple(d["crop_description"]),tuple(d["calculation_basis"]),tuple(d["report_type"]),
                       d["cultivation_stage"],d["productivity_kg_ha"])
     ids=Counter(identity(d) for d in accepted)
     duplicate_candidates=sum(n for n in ids.values() if n>1)

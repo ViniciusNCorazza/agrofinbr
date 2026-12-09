@@ -2,6 +2,10 @@
 
 Último levantamento: 2026-12-09. Base inspecionada: [main 4ea83711](https://github.com/ViniciusNCorazza/agrofinbr/commit/4ea83711e39e1225698ecc0da65555355a9ab978); desenvolvimento: [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11), base documental [cd57e1a2](https://github.com/ViniciusNCorazza/agrofinbr/commit/cd57e1a2e05474a3ccc3e02307923fa603064581). Revalide HEAD e status antes de usar este registro. A versão de desenvolvimento é 0.18; o metadado em [pyproject.toml](pyproject.toml) ainda é 0.17.0. Não equivale a uma versão publicada. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) também estava aberto, com conflitos reportados pela API; comparar diffs antes de integrar ou reaproveitar. Não pressupor merge de branches.
 
+## Revisão de continuidade e custos (09/12/2026)
+
+O HEAD documental [830d917](https://github.com/ViniciusNCorazza/agrofinbr/commit/830d917b0c14e88527b517ef5cb7599a3462742d) passou nos quatro workflows de PR (ver [TESTS.md](TESTS.md)); PR #11 permanece aberto e a main ainda não mudou. PR #5 permanece com conflitos. A etapa R03 trabalha em branch empilhada `feature/conab-cost-review-018`, derivada do HEAD documental, sem merge ou publicação. Foi auditada a execução histórica das 12 fontes: 724 revisões, incluindo 304 inconsistências de unidade e 160 custos não numéricos. Variantes explícitas de safra por extenso e relatório efetivo observadas no arquivo milho2 foram tratadas; diagnósticos locais indicam células e divergência sem aceitar a aba. Contagens posteriores dependem da nova execução real. [Auditoria de custos](docs/conab-costs-audit.md).
+
 ## Finalidade e arquitetura
 
 Biblioteca experimental de análise agrofinanceira brasileira, CLI e calculadoras estáticas locais; não é feed em tempo real, recomendação financeira ou análise de crédito certificada. [README.md](README.md) descreve uso e módulos.

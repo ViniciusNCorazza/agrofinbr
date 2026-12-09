@@ -1,6 +1,6 @@
 # Handoff — retomar o desenvolvimento
 
-Última revisão: 2026-12-09. Repositório: https://github.com/ViniciusNCorazza/agrofinbr. Branch de continuidade desta etapa: audit/technical-functional-018, [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11). Base antes deste commit documental: cd57e1a2e05474a3ccc3e02307923fa603064581. Main observada: 4ea83711e39e1225698ecc0da65555355a9ab978. Não são hashes do futuro HEAD; confira o estado real antes de escrever. Se o PR já tiver sido integrado, retome da main atual e abra uma branch apropriada; não ressuscite a branch antiga.
+Última revisão: 2026-12-09. Repositório: https://github.com/ViniciusNCorazza/agrofinbr. Branch desta etapa: feature/conab-cost-review-018, derivada de audit/technical-functional-018 ([PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11)). Base antes desta alteração: 830d917b0c14e88527b517ef5cb7599a3462742d. Não misturar a nova etapa de custos com a auditoria já validada. Main observada: 4ea83711e39e1225698ecc0da65555355a9ab978. Não são hashes do futuro HEAD; confira o estado real antes de escrever. Se o PR já tiver sido integrado, retome da main atual e abra uma branch apropriada; não ressuscite a branch antiga.
 
 ## Retomada em qualquer conversa/agente
 
@@ -25,10 +25,10 @@ Para a branch da auditoria, com Node disponível, rode também `python scripts/c
 
 ## Ponto exato de retomada
 
-- A auditoria técnica anterior está no [relatório](docs/auditoria-tecnica-2026-12-09.md). O HEAD anterior da auditoria tinha os quatro workflows principais concluídos com sucesso segundo GitHub Actions; não transfira esse status para o novo commit.
-- Nesta etapa: sistema documental permanente, links para referências existentes, entrada no changelog e teste de presença/links executado pela suite existente. Nenhum cálculo, série, versão ou dado de produção alterado. A verificação de CI do novo HEAD deve ser consultada, e não inferida.
-- Próximo passo P0: conferir checks do HEAD documental; se falhar, corrigir somente o problema comprovado; revisar a integração do PR #11 e evitar duplicar o PR #5.
-- Próximo trabalho P1: começar R03/R04 pela lista de disposições e casos rejeitados da [auditoria Conab](docs/conab-costs-audit.md), comparar cada novo leiaute com células originais e preservar a reconciliação. R05/R06: diesel e fontes das categorias sem preços, com as restrições de [DATA_SOURCES.md](DATA_SOURCES.md).
+- O HEAD 830d917 do PR #11 passou nos quatro workflows do PR; consultar [TESTS.md](TESTS.md). Não foi integrado à main; PR #5 segue aberto com conflitos. Não transferir resultados ao novo HEAD ou fazer merge automático.
+- R03: [auditoria Conab](docs/conab-costs-audit.md) contém o diagnóstico histórico por motivo e evidências de cabeçalhos no arquivo milho2. O normalizador agora trata ordinais escritos e custo efetivo; relatórios locais ganham detalhes de células e residual. Nenhum dado de produção, tolerância monetária ou versão foi alterado. A nova contagem de aceitas/rejeitadas não está confirmada.
+- Próxima ação: consultar Actions do HEAD desta branch, em especial Normalize official Conab costs locally (12 jobs), Unit tests e Browser calculator checks. Conferir logs de COST_NORMALIZATION_SUMMARY e SHEET_DISPOSITION, hashes com a execução 48295907233, contagens e motivo de cada alteração de disposição; verificar os novos testes. Se hashes mudarem, não atribuir diferenças automaticamente ao código.
+- No checkout, executar `python -m unittest discover -s tests -p 'test_conab_cost_normalization.py' -v`. Para os dados reais, usar comandos e dependências do workflow `.github/workflows/normalize-conab-costs.yml`; relatórios somente em diretório local temporário, remover após teste. Não publicar seus valores. Prosseguir R03 com os 304 erros históricos de reconciliação e 160 custos não numéricos, investigando célula a célula; R04/R05/R06 depois.
 - Para normalização, veja os comandos, dependências opcionais, limites de uso local e relatórios existentes na auditoria. Não publique planilhas nem valores não validados.
 
 ## Critério de encerramento de uma etapa

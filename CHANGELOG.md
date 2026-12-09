@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Review the historical Conab normalization failures across all 12 workbooks. Recognize explicitly spelled-out harvest ordinals and effective-cost report headings observed in source layouts, retain report type in possible duplicate identities, and attach local-only worksheet cell diagnostics for cost-band ambiguity, nonnumeric values, missing layers and reconciliation errors. Preserve cost acceptance tolerance, original values, quarantine, and no redistribution; new source-run results pending.
+
 - Introduce repository-owned continuity documentation: agent rules, current architecture, prioritized roadmap, handoff, test evidence and source register; add a checkout-only documentation integrity test to existing unittest discovery and link the system from README. No change to calculations, datasets or package version.
 
 - Add independent static inventory checks for every published page, local navigation and anchor resolution, script syntax, content-security-policy hashes, duplicate IDs and explicit labels. Cover the activity directory in initial Chromium rendering, synchronize all market catalog anchors and broaden browser CI triggers to all package modules, scripts and tests.
