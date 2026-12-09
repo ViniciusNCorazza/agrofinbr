@@ -45,6 +45,7 @@ assert.throws(()=>ratioPoints(boi,extra.find(s=>s.product==="milho"&&s.market===
 const cattle=cattleIndicators(SLAUGHTER,"2026-12-08");assert.equal(cattle.length,118);assert.equal(cattle.at(-1).quarter,"2026-Q2");assert.equal(cattle.at(-1).total,10721343);assert.ok(Math.abs(cattle.at(-1).share_pct-49.044583313862825)<1e-10);assert.ok(Math.abs(cattle.at(-1).rolling_yoy_share_pp-1.463647441540409)<1e-10);
 const badCattle=JSON.parse(JSON.stringify(SLAUGHTER));badCattle[1].push(badCattle[1][0]);assert.throws(()=>cattleIndicators(badCattle,"2026-12-08"));
 console.log("Expanded source data, exact-date ratio and IBGE historical indicators passed.");
+console.log("Supplemental parity: "+JSON.stringify([SUPPLEMENTAL,extra.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]));
 
 const {cropProgress}=ctx.module.exports;
 assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
