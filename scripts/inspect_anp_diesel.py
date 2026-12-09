@@ -11,7 +11,7 @@ from collections import Counter
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-from openpypyxl import load_workbook
+from openpyxl import load_workbook
 
 BASE = ("https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/"
         "precos/precos-revenda-e-de-distribuicao-combustiveis/shlp/")
