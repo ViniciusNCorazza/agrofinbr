@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Fast-forward integrate `feature/form-clarity-r08` (`27e1580`, confirmed 3/3 GREEN in GitHub Actions: Browser `48565749016`, Privacy `48565749753`, Unit `48565749117`) into `main` with maintainer authorization (`7371c14..27e1580`), bringing Cycles 27–28 thematic `.field-group` form chunking across all 8 long-form calculators to `main` and GitHub Pages without altering `pyproject.toml` `0.17.0` or publishing to PyPI; sync `HANDOFF.md`, `PROJECT_STATE.md`, `ROADMAP.md`, and `CHANGELOG.md` post-merge and clean up the merged branch.
+
 - Cycle 28 (`feature/form-clarity-r08`, `R08`): extend thematic `.field-group` form chunking with explanatory hints to `docs/decisoes.html` (`1A`–`1B` insurance, `2A`–`2C` protection), `docs/maquinas.html` (`2A`–`2C` machinery cost & usage), `docs/planejamento.html` (`1A`–`1C` linear optimization, `2A`–`2C` land payments), and `docs/projeto.html` (wizard groups + `2A`–`2B` period & assumptions), editing HTML/CSS only while keeping every `<script>`, CSP `sha256` hash, DOM ID, calculation, and `comparar.html` model sync intact.
 
 - Cycle 27 (`feature/form-clarity-r08`, `R08`): organize long calculator forms into thematic `.field-group` cards with explanatory hints across `docs/custos.html` (`1A`–`1D` for COE/COT/CT), `docs/investimentos.html` (`2A`–`2B` for financing + dated export, `3A`–`3B` for seasonal credit + cash export), and `docs/pecuaria.html` (`1A`–`1D` beef, `2A`–`2B` quick dairy, `3A`–`3C` detailed dairy via `setup()`), recalculating `docs/pecuaria.html` CSP `sha256` digest while preserving all calculation logic, DOM IDs, attributes, 2-decimal formatting, and zero-script hashes on `custos.html` and `investimentos.html`.
