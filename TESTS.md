@@ -392,6 +392,19 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
   - Inspeção visual por captura em Chrome headless (`1280x900` e `390x844`): layout desktop da sidebar, hero, cards e blocos agrupados sem cortes; em `390px` no Windows nativo o `--screenshot` recorta janela mínima do SO (~500px), ficando a matriz CDP exata (`320`/`360`/`390`/`768`/`1280`) e paridades CJS a cargo do workflow remoto `Browser calculator checks`.
 
+## CI 3/3 verde em `9579b91` + Fase 2 do redesign visual (`safra`, `pecuaria`, `liquidez`, `investimentos`, `custos`, `mercado` — 10/12/2026)
+
+- **CI confirmado no GitHub Actions para `9579b91c43a4dd363278377b5af027c35b5112b5` (Fase 1):** **3/3 suites `completed/success`**:
+  - [Browser calculator checks (`48548696481`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48548696481) (90 viewports `320`–`1280` px, 18 páginas de teclado/contraste e paridades CJS): aprovado.
+  - [Unit tests (`48548696589`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48548696589) e [Privacy (`48548696502`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48548696502): aprovados.
+- **Escopo alterado na Fase 2 (sobre `9579b91`):** [docs/safra.html](docs/safra.html), [docs/pecuaria.html](docs/pecuaria.html), [docs/liquidez.html](docs/liquidez.html), [docs/investimentos.html](docs/investimentos.html), [docs/custos.html](docs/custos.html), [docs/mercado.html](docs/mercado.html) (preservando `SKIP_HASH` intacto para `build_market_offline.py`) e documentos de continuidade.
+- **Executado localmente após alterações funcionais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **395/395 testes aprovados** (30,128s; inclui `test_data_and_site_integrity.py` e `test_market_offline.py`).
+  - `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados** (0,036s).
+  - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
+  - Capturas desktop (`1280x900`) de `safra.html`, `mercado.html` e `investimentos.html` em Chrome headless inspecionadas visualmente sem quebras de layout ou contraste.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), workflow `inspect-deral-history.yml` e `normalize-conab-costs.yml` após o push desta Fase 2.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
