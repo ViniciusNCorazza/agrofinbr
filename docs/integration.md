@@ -112,3 +112,7 @@ Os subcomandos `agrofinbr whole-farm <arquivo.json>` e `agrofinbr financial-diag
 ## 9. Relatórios imprimíveis para risco Monte Carlo e orçamento de safra
 
 Os subcomandos `agrofinbr risk` e `agrofinbr crop-season` (equivalentes a [Risco](https://viniciusncorazza.github.io/agrofinbr/risco.html) e [Safra](https://viniciusncorazza.github.io/agrofinbr/safra.html)) aceitam `--html` e `--title` opcional para gerar `risk_report_html` e `crop_season_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#risk-chart`/`#crop-chart` em escala comum e formatação pt-BR em 2 casas decimais).
+
+## 10. Relatórios imprimíveis para liquidez mensal e mecanização
+
+Os subcomandos `agrofinbr liquidity` e `agrofinbr machinery` (equivalentes a [Liquidez](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) e [Máquinas](https://viniciusncorazza.github.io/agrofinbr/maquinas.html)) aceitam `--html` e `--title` opcional para gerar `liquidity_report_html` e `machinery_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, gráficos `#liquidity-chart`/`#machinery-chart` em escala comum, alerta de capacidade horária em mecanização e formatação pt-BR em 2 casas decimais).

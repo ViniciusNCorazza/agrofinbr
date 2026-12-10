@@ -1,9 +1,14 @@
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 from decimal import Decimal as D
 from io import StringIO
 from contextlib import redirect_stdout
-from agrofinbr import compare_machinery, field_capacity
+import agrofinbr
+from agrofinbr import compare_machinery, field_capacity, machinery_report_html
 from agrofinbr.cli import main
 
 
@@ -76,3 +81,63 @@ class MachineryTests(unittest.TestCase):
     def test_small_valid_capital_intermediate(self):
         r=compare_machinery("1e-12",0,1,100,1,custom_cost_per_hour=1)
         self.assertEqual(r.annual_capital_cost,D("5e-13"))
+
+    def test_machinery_report_html_and_validation(self):
+        args = dict(
+            annual_other_fixed_costs=10000, fuel_litres_per_hour=15, fuel_price_per_litre=6,
+            repairs_per_hour=25, lubricants_per_hour=5, labor_per_hour=30,
+            custom_cost_per_hour=250, custom_fixed_cost=2000, maximum_own_hours=700,
+        )
+        ok_res = compare_machinery(300000, 60000, 10, 8, 500, **args)
+        html = machinery_report_html(ok_res)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="machinery-chart"', html)
+        self.assertIn("R$ 123.400,00", html)
+        self.assertIn("464,00 h", html)
+        self.assertNotIn('class="warn"', html)
+
+        over_res = compare_machinery(300000, 60000, 10, 8, 800, **args)
+        over_html = machinery_report_html(over_res)
+        self.assertIn('class="warn"', over_html)
+        self.assertIn("800,00 h", over_html)
+
+        equal_zero = compare_machinery(0, 0, 1, 0, 0, labor_per_hour=100, custom_cost_per_hour=100)
+        eq_html = machinery_report_html(equal_zero, title='Máq <script>alert(1)</script>')
+        self.assertIn("Todos os custos anuais são R$ 0,00.", eq_html)
+        self.assertIn("Curvas idênticas", eq_html)
+        self.assertIn("Não aplicável", eq_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", eq_html)
+        self.assertNotIn("<script>", eq_html)
+
+        with self.assertRaises(ValueError):
+            machinery_report_html("not-machinery")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                machinery_report_html(equal_zero, title=bad_title)
+
+    def test_machinery_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+        args = [
+            sys.executable, "-m", "agrofinbr", "machinery",
+            "300000", "60000", "10", "8", "500",
+            "--annual-other-fixed-costs", "10000", "--fuel-litres-per-hour", "15",
+            "--fuel-price-per-litre", "6", "--repairs-per-hour", "25",
+            "--lubricants-per-hour", "5", "--labor-per-hour", "30",
+            "--custom-cost-per-hour", "250", "--custom-fixed-cost", "2000",
+        ]
+        html_proc = subprocess.run(
+            args + ["--html", "--title", "Colhedora 2026"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(html_proc.returncode, 0, html_proc.stderr.decode("utf-8", "replace"))
+        html_out = html_proc.stdout.decode("utf-8")
+        self.assertIn("Colhedora 2026", html_out)
+        self.assertIn("R$ 123.400,00", html_out)
+
+        title_err = subprocess.run(args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(title_err.returncode, 0)
+        self.assertIn("--title requires --html", title_err.stderr.decode("utf-8", "replace"))

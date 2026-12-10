@@ -14,6 +14,8 @@ from .reporting import (
     financial_diagnosis_report_html,
     risk_report_html,
     crop_season_report_html,
+    liquidity_report_html,
+    machinery_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -128,7 +130,10 @@ def main(argv=None):
     liquidity.add_argument("--reserve", default="0")
     liquidity.add_argument("--receipts-shock", default="-20")
     liquidity.add_argument("--cost-shock", default="15")
-    liquidity.add_argument("--csv", action="store_true", help="Write both monthly scenario reports")
+    liquidity_fmt = liquidity.add_mutually_exclusive_group()
+    liquidity_fmt.add_argument("--csv", action="store_true", help="Write both monthly scenario reports")
+    liquidity_fmt.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    liquidity.add_argument("--title", help="Optional report title (requires --html)")
     regional = sub.add_parser("regional", help="Two-year regional IBGE benchmark")
     regional.add_argument("product", choices=REGIONAL_PRODUCTS)
     regional.add_argument("geography_code")
@@ -175,6 +180,8 @@ def main(argv=None):
         machinery.add_argument("--"+key,default="0")
     machinery.add_argument("--custom-cost-per-hour",required=True)
     machinery.add_argument("--maximum-own-hours")
+    machinery.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    machinery.add_argument("--title", help="Optional report title (requires --html)")
     land = sub.add_parser("land-payments", help="Compare economic land-use payments")
     for key in ("area_ha","yield_per_ha","unit_price","nonland_cost_per_ha"):
         land.add_argument(key)
@@ -386,11 +393,16 @@ def main(argv=None):
             _write_utf8(budget_template_csv())
             return 0
         elif args.command == "liquidity":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             reports = liquidity_stress(read_budget_csv(args.path), args.opening_cash,
                                        args.reserve, receipts_change_pct=args.receipts_shock,
                                        operating_costs_change_pct=args.cost_shock)
             if args.csv:
                 _write_utf8(liquidity_csv(reports))
+                return 0
+            if args.html:
+                _write_utf8(liquidity_report_html(reports["base"], reports["stress"], title=args.title))
                 return 0
             result = {name: asdict(report) for name, report in reports.items()}
         elif args.command == "regional":
@@ -428,10 +440,18 @@ def main(argv=None):
                 _write_utf8(financial_diagnosis_report_html(diag, title=args.title))
                 return 0
             result = asdict(diag)
-        elif args.command in ("field-capacity", "machinery"):
-            inputs = {k:v for k,v in vars(args).items() if k!="command"}
-            result = asdict(field_capacity(**inputs) if args.command=="field-capacity"
-                            else compare_machinery(**inputs))
+        elif args.command == "field-capacity":
+            inputs = {k: v for k, v in vars(args).items() if k != "command"}
+            result = asdict(field_capacity(**inputs))
+        elif args.command == "machinery":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            inputs = {k: v for k, v in vars(args).items() if k not in ("command", "html", "title")}
+            res = compare_machinery(**inputs)
+            if args.html:
+                _write_utf8(machinery_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "land-payments":
             result = asdict(compare_land_payments(args.area_ha,args.yield_per_ha,args.unit_price,
                             args.nonland_cost_per_ha,target_per_ha=args.target_per_ha,

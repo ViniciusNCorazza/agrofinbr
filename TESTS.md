@@ -266,6 +266,21 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização DOM de `risk_report_html` e `crop_season_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#risk-chart` e `#crop-chart`, cartões `.metric` e tabelas pt-BR em 2 casas decimais): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
 
+## CI 13/13 verde em `e8570d8` + relatórios HTML de liquidez e máquinas (Ciclo 18, 09/12/2026)
+
+- **CI confirmado no GitHub Actions para `e8570d8681652f9d5afde9391639e440bbadeb95` (PR #13):** **13/13 checks `completed/success` em todas as 7 suites acionadas**:
+  - [Privacy push (`48434207282`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434207282) e [Privacy PR (`48434214992`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434214992): aprovados.
+  - [Browser calculator checks push (`48434207375`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434207375) e [PR (`48434214924`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434214924): aprovados.
+  - [Unit tests push (`48434207715`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434207715) e [Unit tests PR (`48434214862`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434214862): Python 3.10–3.13 aprovados (8/8 jobs).
+  - [Build and validate distribution (`48434214915`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48434214915): aprovado.
+- **Escopo alterado no Ciclo 18 (base `e8570d8`):** [reporting.py](src/agrofinbr/reporting.py) (`liquidity_report_html`, `machinery_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `liquidity` e `machinery`), [test_cashflow.py](tests/test_cashflow.py), [test_machinery.py](tests/test_machinery.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **348/348 testes aprovados** (inclui 4 novos testes em `test_cashflow.py` e `test_machinery.py`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `liquidity_report_html` e `machinery_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#liquidity-chart` e `#machinery-chart`, alerta de capacidade e tabelas pt-BR em 2 casas decimais): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

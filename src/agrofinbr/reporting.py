@@ -2,11 +2,13 @@
 from collections.abc import Sequence
 from decimal import Decimal, localcontext
 from html import escape
+from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
 from .crop import CropSeasonComparison
 from .diagnosis import FinancialDiagnosis
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
+from .machinery import MachineryComparison
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
@@ -1266,4 +1268,308 @@ def crop_season_report_html(comparison: CropSeasonComparison, *, title: str | No
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Separe claramente apuração econômica (COE/COT/CT) de cronograma de recebimentos e pagamentos.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def liquidity_report_html(
+    base: LiquidityReport,
+    stress: LiquidityReport | None = None,
+    *,
+    title: str | None = None,
+) -> str:
+    """Render a standalone printable HTML report for 12-month cash liquidity and debt coverage."""
+    if not isinstance(base, LiquidityReport):
+        raise ValueError("Expected LiquidityReport.")
+    if stress is not None and not isinstance(stress, LiquidityReport):
+        raise ValueError("Expected LiquidityReport for stress.")
+    heading = _validate_report_title(title, "Liquidez sazonal e cobertura de dívida (12 meses)")
+
+    def _months_list(months):
+        return "Nenhum" if not months else ", ".join(str(m) for m in months)
+
+    def _opt_cov(v):
+        return "Não aplicável" if v is None else _number(v)
+
+    summary_specs = (
+        ("Caixa inicial", lambda r: _money(r.opening_cash)),
+        ("Reserva mínima declarada", lambda r: _money(r.minimum_reserve)),
+        ("Recebimentos", lambda r: _money(r.receipts)),
+        ("Custos operacionais", lambda r: _money(r.operating_costs)),
+        ("Impostos / retiradas", lambda r: _money(r.taxes_withdrawals)),
+        ("Investimentos", lambda r: _money(r.capital_spending)),
+        ("Caixa antes da dívida", lambda r: _money(r.cash_before_debt)),
+        ("Serviço da dívida", lambda r: _money(r.debt_service)),
+        ("Financiamentos / aportes", lambda r: _money(r.financing_inflows)),
+        ("Caixa final (mês 12)", lambda r: _money(r.closing_cash)),
+        ("Menor saldo no período", lambda r: _money(r.minimum_cash)),
+        ("Mês do menor saldo (0 = inicial)", lambda r: str(r.minimum_cash_month)),
+        ("Meses abaixo da reserva", lambda r: _months_list(r.months_below_reserve)),
+        ("Maior insuficiência frente à reserva", lambda r: _money(r.maximum_reserve_shortfall)),
+        ("Caixa inicial mínimo para manter reserva", lambda r: _money(r.required_opening_cash)),
+        ("Cobertura simplificada da dívida", lambda r: _opt_cov(r.coverage_ratio)),
+    )
+
+    if stress is None:
+        summary_headers = ("Indicador de caixa", "Base")
+        summary_rows = tuple((label, fn(base)) for label, fn in summary_specs)
+        scale_note, chart_rows = _signed_bar_rows_and_scale(
+            tuple((f"Mês {r.month}", r.closing_cash) for r in base.rows)
+        )
+        chart_key_html = (
+            '<div class="chart-key" id="chart-key" aria-label="Legenda dos saldos">'
+            '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Saldo positivo</span>'
+            '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Saldo negativo</span>'
+            '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+            '</div>'
+        )
+        chart_header_html = ""
+        monthly_headers = ("Mês", "Recebimentos", "Operacional", "Serviço dívida", "Fluxo líquido", "Saldo base", "Insuficiência")
+        monthly_rows = tuple(
+            (
+                str(r.month),
+                _money(r.receipts),
+                _money(r.operating_costs),
+                _money(r.debt_service),
+                _money(r.net_cash_flow),
+                _money(r.closing_cash),
+                _money(r.reserve_shortfall),
+            )
+            for r in base.rows
+        )
+    else:
+        summary_headers = ("Indicador de caixa", "Base", "Estresse")
+        summary_rows = tuple((label, fn(base), fn(stress)) for label, fn in summary_specs)
+        with localcontext() as ctx:
+            ctx.prec = 40
+            all_closing = [r.closing_cash for r in base.rows] + [r.closing_cash for r in stress.rows]
+            all_zero = all(v == 0 for v in all_closing)
+            scale = Decimal(1) if all_zero else max(abs(v) for v in all_closing)
+            scale_note = (
+                "Todos os saldos são R$ 0,00."
+                if all_zero
+                else f"Escala comum: {_money(-scale)} a {_money(scale)}; zero no centro."
+            )
+
+            def _bar_cell(val: Decimal, *, is_stress: bool) -> str:
+                width = float(abs(val) / scale * 50)
+                left = 50 - width if val < 0 else 50
+                cls = "bar loss" if val < 0 else ("bar stress" if is_stress else "bar")
+                return (
+                    '<div class="barcell">'
+                    f'<div class="track" aria-hidden="true"><div class="zero"></div>'
+                    f'<div class="{cls}" style="left:{left:.6f}%;width:{width:.6f}%"></div></div>'
+                    f'<span class="value">{escape(_money(val))}</span></div>'
+                )
+
+            chart_rows = [
+                f'<div class="chartrow dual"><span>Mês {b_row.month}</span>'
+                f'{_bar_cell(b_row.closing_cash, is_stress=False)}'
+                f'{_bar_cell(s_row.closing_cash, is_stress=True)}</div>'
+                for b_row, s_row in zip(base.rows, stress.rows)
+            ]
+        chart_key_html = (
+            '<div class="chart-key" id="chart-key" aria-label="Legenda dos saldos">'
+            '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Base positivo</span>'
+            '<span class="chart-key-item"><span class="chart-sample stress-sample" aria-hidden="true"></span>Estresse positivo</span>'
+            '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Negativo (ambos)</span>'
+            '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+            '</div>'
+        )
+        chart_header_html = '<div class="chartrow dual"><span></span><strong>Base</strong><strong>Estresse</strong></div>'
+        monthly_headers = ("Mês", "Recebimentos", "Operacional", "Serviço dívida", "Fluxo líquido", "Saldo base", "Saldo estresse", "Insuficiência estresse")
+        monthly_rows = tuple(
+            (
+                str(b_row.month),
+                _money(b_row.receipts),
+                _money(b_row.operating_costs),
+                _money(b_row.debt_service),
+                _money(b_row.net_cash_flow),
+                _money(b_row.closing_cash),
+                _money(s_row.closing_cash),
+                _money(s_row.reserve_shortfall),
+            )
+            for b_row, s_row in zip(base.rows, stress.rows)
+        )
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1120px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.stress-sample{background:#64778f}.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:80px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow.dual{grid-template-columns:72px 1fr 1fr}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}'
+        '.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.82rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow.dual{gap:6px;grid-template-columns:56px 1fr 1fr}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · orçamento mensal em regime de caixa · sem refinanciamento automático</p></header>',
+        '<p class="note">Projeção exclusivamente pelo regime de caixa em 12 meses. Novos financiamentos não compõem a geração operacional antes da dívida.</p>',
+    ]
+
+    parts.append('<section><h2>1. Resumo anual de liquidez</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Resumo anual de liquidez e cobertura">')
+    parts.append(_table(summary_headers, summary_rows))
+    parts.append('</div></section>')
+
+    parts.append('<section><h2>2. Saldo de caixa ao fim de cada mês (12 meses)</h2>')
+    parts.append(chart_key_html)
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(chart_header_html)
+    parts.append(
+        '<div id="liquidity-chart" role="group" aria-label="Saldo de caixa mensal" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>'
+    )
+    parts.append('<h3>Detalhamento mensal</h3>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento mensal de entradas, saídas e saldos">')
+    parts.append(_table(monthly_headers, monthly_rows))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Simulação em regime de caixa; não substitui análise contratual ou de crédito.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def machinery_report_html(comparison: MachineryComparison, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report comparing annual machinery ownership and custom hire."""
+    if not isinstance(comparison, MachineryComparison):
+        raise ValueError("Expected MachineryComparison.")
+    heading = _validate_report_title(title, "Máquinas: frota própria vs. terceirização")
+
+    if comparison.identical_cost_curves:
+        eq_label = "Curvas idênticas"
+    elif comparison.equal_cost_hours is None:
+        eq_label = "Sem ponto de equilíbrio"
+    else:
+        eq_label = _number(comparison.equal_cost_hours) + " h"
+
+    cards = (
+        ("Horas anuais", _number(comparison.annual_hours) + " h"),
+        ("Custo anual própria", _money(comparison.ownership_annual_cost)),
+        ("Custo anual terceirizada", _money(comparison.custom_annual_cost)),
+        ("Diferença (própria − terceirizada)", _money(comparison.difference_owned_minus_custom)),
+        ("Custo/hora própria", "Não aplicável" if comparison.ownership_cost_per_hour is None else _money(comparison.ownership_cost_per_hour)),
+        ("Custo/hora terceirizada", _money(comparison.custom_cost_per_hour)),
+        ("Horas de equilíbrio", eq_label),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        max_cost = max(comparison.ownership_annual_cost, comparison.custom_annual_cost)
+        if max_cost == 0:
+            scale_note = "Todos os custos anuais são R$ 0,00."
+            bars_spec = (("Custo anual própria", Decimal(0), 0.0, "own"), ("Custo anual terceirizada", Decimal(0), 0.0, "custom"))
+        else:
+            scale_note = f"Escala comum: R$ 0,00 a {_money(max_cost)}."
+            bars_spec = (
+                ("Custo anual própria", comparison.ownership_annual_cost, float(comparison.ownership_annual_cost / max_cost * 100), "own"),
+                ("Custo anual terceirizada", comparison.custom_annual_cost, float(comparison.custom_annual_cost / max_cost * 100), "custom"),
+            )
+
+    bars_html = "".join(
+        f'<div class="chartrow"><span>{escape(lbl)}</span>'
+        f'<div class="barcell"><div class="track" aria-hidden="true"><div class="fill {cls}" style="width:{w:.6f}%"></div></div>'
+        f'<span class="value">{escape(_money(amt))}</span></div></div>'
+        for lbl, amt, w, cls in bars_spec
+    )
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--own:#236b45;--custom:#64778f;--warn:#9a5b13}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.warn{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none}'
+        '.chart-sample.own{background:var(--own)}.chart-sample.custom{background:var(--custom)}'
+        '.chartrow{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}'
+        '.fill.own{background:var(--own)}.fill.custom{background:var(--custom)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · análise econômica simplificada de mecanização</p></header>',
+        '<p class="note">Comparação econômica em base anual para trabalho equivalente. Não incorpora financiamento bancário implícito, efeito tributário ou disponibilidade de caixa.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Comparação anual (Própria vs. Terceirizada)</h2><div class="metrics">{cards_html}</div>')
+    if comparison.ownership_feasible_by_hours is False:
+        parts.append(
+            f'<p class="warn">Atenção: as horas anuais informadas ({escape(_number(comparison.annual_hours))} h) '
+            f'excedem o limite máximo próprio declarado ({escape(_number(comparison.maximum_own_hours))} h).</p>'
+        )
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda dos custos anuais">'
+        '<span class="chart-key-item"><span class="chart-sample own" aria-hidden="true"></span>Frota própria</span>'
+        '<span class="chart-key-item"><span class="chart-sample custom" aria-hidden="true"></span>Serviço terceirizado</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="machinery-chart" role="group" aria-label="Comparação do custo anual entre frota própria e terceirização" aria-describedby="chart-key chart-scale">'
+        + bars_html
+        + '</div></section>'
+    )
+
+    parts.append('<section><h2>2. Composição dos custos anuais e horários</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Composição dos custos da frota própria e terceirizada">')
+    parts.append(_table(
+        ("Componente", "Valor"),
+        (
+            ("Depreciação anual", _money(comparison.annual_depreciation)),
+            ("Capital médio da máquina", _money(comparison.average_machine_capital)),
+            ("Custo de capital anual", _money(comparison.annual_capital_cost)),
+            ("Outros custos fixos anuais", _money(comparison.annual_other_fixed_costs)),
+            ("Custo fixo total (própria)", _money(comparison.ownership_fixed_cost)),
+            ("Combustível por hora", _money(comparison.fuel_per_hour)),
+            ("Outros custos operacionais por hora", _money(comparison.other_operating_cost_per_hour)),
+            ("Custo variável por hora (própria)", _money(comparison.ownership_variable_per_hour)),
+            ("Custo fixo terceirizada", _money(comparison.custom_fixed_cost)),
+            ("Custo por hora terceirizada", _money(comparison.custom_cost_per_hour)),
+            ("Limite máximo de horas próprias", "Não informado" if comparison.maximum_own_hours is None else _number(comparison.maximum_own_hours) + " h"),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Compare serviços com desempenho operacional, janela e qualidade equivalentes.</p></footer></body></html>')
     return "\n".join(parts)
