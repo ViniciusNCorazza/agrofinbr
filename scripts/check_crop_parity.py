@@ -38,4 +38,13 @@ assert len(sched_actual)==12==len(sched_expected)
 for js_pair,py_row in zip(sched_actual,sched_expected):
     assert [int(js_pair[0]),int(js_pair[1])]==[int(py_row.receipts*100),int(py_row.operating_costs*100)]
     count+=2
+edge_prefix="Scheduled cash boundary reference: "
+edge_actual=json.loads(next(s[len(edge_prefix):] for s in run.stdout.splitlines() if s.startswith(edge_prefix)))
+edge_expected=scheduled_crop_cash_budget("999999999999.99","123456789.12",
+    receipt_schedule={1:"0.000001",12:"99.999999"},
+    operating_schedule={2:"33.333333",3:"33.333333",4:"33.333334"})
+assert len(edge_actual)==12==len(edge_expected)
+for js_pair,py_row in zip(edge_actual,edge_expected):
+    assert [int(js_pair[0]),int(js_pair[1])]==[int(py_row.receipts*100),int(py_row.operating_costs*100)]
+    count+=2
 print(f"Python/JavaScript crop budget parity: {count} fields agree.")

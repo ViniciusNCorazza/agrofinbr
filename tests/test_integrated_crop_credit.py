@@ -1,6 +1,8 @@
 """Tests for multi-month crop scheduling and economic-to-cash integration."""
 from contextlib import redirect_stderr, redirect_stdout
 from decimal import Decimal as D, localcontext
+from fractions import Fraction
+from random import Random
 from io import StringIO
 import json
 import os
@@ -70,6 +72,62 @@ class IntegratedCropCreditTests(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 scheduled_crop_cash_budget(100, 50, **(valid | {"receipt_schedule": bad}))
+
+    def test_scheduled_cash_conserves_cents_under_low_precision(self):
+        kwargs = dict(receipt_schedule={1: "50", 12: "50"},
+                      operating_schedule={2: "33.333333", 3: "33.333333", 4: "33.333334"})
+        expected = scheduled_crop_cash_budget("999999999999.99", "123456789.12", **kwargs)
+        for precision in (6, 7, 28):
+            with self.subTest(precision=precision), localcontext() as ctx:
+                ctx.prec = precision
+                actual = scheduled_crop_cash_budget("999999999999.99", "123456789.12", **kwargs)
+                self.assertEqual(actual, expected)
+        self.assertEqual(expected[0].receipts, D("500000000000.00"))
+        self.assertEqual(expected[11].receipts, D("499999999999.99"))
+        self.assertEqual(sum(x.receipts for x in expected), D("999999999999.99"))
+        self.assertEqual(sum(x.operating_costs for x in expected), D("123456789.12"))
+        self.assertEqual(parse_budget_csv(budget_csv(expected)), expected)
+
+    def test_monthly_shares_exact_browser_resolution(self):
+        season = crop_season(10, 50, 100, 3000)
+        for bad in ({1: "100", 2: "1e-70"},
+                    {1: "99.9999999", 2: "0.0000001"},
+                    {1: "1e-999999999", 2: "99.999999"}):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    scheduled_crop_cash_budget(100, 50, receipt_schedule=bad,
+                                               operating_schedule={1: 100})
+                with self.assertRaises(ValueError):
+                    integrated_crop_credit_plan(season, receipt_schedule=bad,
+                                                operating_payment_schedule={1: 100})
+        valid = scheduled_crop_cash_budget("1000000", 0,
+                    receipt_schedule={1: "0.000001", 12: "99.999999"},
+                    operating_schedule={1: 100})
+        self.assertEqual(valid[0].receipts, D("0.01"))
+        self.assertEqual(valid[11].receipts, D("999999.99"))
+
+    def test_allocation_against_exact_rational_invariants(self):
+        rng = Random(20261210)
+        for _ in range(250):
+            cents = rng.randrange(100000000000001)
+            cuts = sorted(rng.sample(range(1, 100000000), 3))
+            weights = [b-a for a,b in zip([0]+cuts, cuts+[100000000])]
+            shares = {i: D(w).scaleb(-6) for i,w in enumerate(weights, 1)}
+            rows = scheduled_crop_cash_budget(D(cents).scaleb(-2), 0,
+                       receipt_schedule=shares, operating_schedule={1: 100})
+            actual = [int(row.receipts * 100) for row in rows[:4]]
+            exact = [Fraction(cents*w, 100000000) for w in weights]
+            self.assertEqual(sum(actual), cents)
+            self.assertTrue(all(abs(Fraction(a)-b) < 1 for a,b in zip(actual,exact)))
+            self.assertEqual(sum(row.receipts for row in rows[4:]), 0)
+            # Independently compare all pairwise remainder priorities.
+            floors = [x.numerator // x.denominator for x in exact]
+            for i,a in enumerate(actual):
+                if a > floors[i]:
+                    for j,b in enumerate(actual):
+                        if b == floors[j]:
+                            self.assertGreaterEqual((exact[i]-floors[i], -i),
+                                                    (exact[j]-floors[j], -j))
 
     def test_integrated_crop_credit_partial_horizon_and_noncash_separation(self):
         season = crop_season(

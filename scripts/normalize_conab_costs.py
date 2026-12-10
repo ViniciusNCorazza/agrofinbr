@@ -24,7 +24,7 @@ MONTHS = {m: i for i, names in enumerate(("JAN JANEIRO","FEV FEVEREIRO","MAR MAR
 LAYER = {"variavel": "CUSTO VARIAVEL", "operacional": "CUSTO OPERACIONAL", "total": "CUSTO TOTAL"}
 CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE",
          "trigo": "TRIGO", "sorgo": "SORGO", "aveia": "AVEIA",
-         "cevada": "CEVADA", "canola": "CANOLA", "girassol": "GIRASSOL"}
+         "cevada": "CEVADA", "canola": "CANOLA", "girassol": "GIRASSOL", "mamona": "MAMONA"}
 
 
 class Review(ValueError):
@@ -117,6 +117,8 @@ def cost_header_unit(label):
     token = norm(label).strip("()").replace(" ", "")
     if token in ("R$/60KG", "CUSTO/60KG", "CUSTO/SACO(JUTA)-60KG"):
         return "sc60kg"
+    if token in ("R$/50KG", "CUSTO/50KG"):
+        return "sc50kg"
     if token in ("R$/T", "R$/TON", "R$/TONELADA"):
         return "tonne"
     if token in ("R$/SC", "R$/SACA"):
@@ -152,10 +154,12 @@ def _participation_end_col(rows, r, labels, start_after):
     )
 
 
-def _header_row_columns(rows, r, row, target):
+def _header_row_columns(rows, r, row, target, *, explicit_exclusive=False):
     labels = [norm(v).strip("()").replace(" ", "") for v in row]
     hectares = [i for i, t in enumerate(labels) if t in ("R$/HA", "CUSTOPORHA")]
-    mass_declared = target == "sc60kg" and _has_sack_mass_declaration(rows, r)
+    # Exclusive mode (e.g. mamona with 50-kg and 60-kg layouts) accepts only
+    # explicit 60-kg headers, never a sack abbreviation.
+    mass_declared = target == "sc60kg" and not explicit_exclusive and _has_sack_mass_declaration(rows, r)
     product_columns = [
         i for i, t in enumerate(labels)
         if cost_header_unit(row[i]) == target
@@ -164,7 +168,7 @@ def _header_row_columns(rows, r, row, target):
     return labels, hectares, product_columns
 
 
-def classify_header_rejection(rows, target="sc60kg", matching_rows=()):
+def classify_header_rejection(rows, target="sc60kg", matching_rows=(), *, explicit_exclusive=False):
     """Classify why a cost table header failed verification without exposing cell values."""
     if len(matching_rows) > 1:
         return ["multiple_matching_header_rows"]
@@ -173,7 +177,8 @@ def classify_header_rejection(rows, target="sc60kg", matching_rows=()):
     for r, row in enumerate(rows[:20]):
         if not any(cost_header_unit(v) in target_units for v in row):
             continue
-        labels, hectares, product_columns = _header_row_columns(rows, r, row, target)
+        labels, hectares, product_columns = _header_row_columns(
+            rows, r, row, target, explicit_exclusive=explicit_exclusive)
         if target == "sc60kg" and not product_columns and any(
             cost_header_unit(v) == "sack_mass_unspecified" for v in row
         ):
@@ -186,7 +191,7 @@ def classify_header_rejection(rows, target="sc60kg", matching_rows=()):
             causes.add("multiple_product_columns")
         if len(hectares) == 1 and len(product_columns) == 1:
             h, s = hectares[0], product_columns[0]
-            if target == "tonne" and any(
+            if (target == "tonne" or explicit_exclusive) and any(
                 cost_header_unit(v) is not None for i, v in enumerate(row) if i not in (h, s)
             ):
                 causes.add("extra_monetary_column_same_row")
@@ -198,17 +203,18 @@ def classify_header_rejection(rows, target="sc60kg", matching_rows=()):
     return sorted(causes) if causes else ["no_target_unit_header"]
 
 
-def header(rows, target="sc60kg"):
+def header(rows, target="sc60kg", *, explicit_exclusive=False):
     need(target in ("sc60kg", "tonne"), "unsupported_cost_unit")
     candidates = []
     for r, row in enumerate(rows[:20]):
         # Only explicit 60-kg units, or a sack abbreviation whose mass is
         # explicitly stated in a separate product-unit/productivity header.
-        labels, hectares, product_columns = _header_row_columns(rows, r, row, target)
+        labels, hectares, product_columns = _header_row_columns(
+            rows, r, row, target, explicit_exclusive=explicit_exclusive)
         if len(hectares) != 1 or len(product_columns) != 1:
             continue
         h, s = hectares[0], product_columns[0]
-        if target == "tonne" and any(cost_header_unit(v) is not None
+        if (target == "tonne" or explicit_exclusive) and any(cost_header_unit(v) is not None
                                      for i, v in enumerate(row) if i not in (h, s)):
             # Multiple monetary columns need a separately verified layout.
             continue
@@ -220,7 +226,8 @@ def header(rows, target="sc60kg"):
     need(len(candidates) == 1, "unverified_cost_columns",
          {"unit_headers": header_unit_evidence(rows),
           "matching_header_rows": matching_rows,
-          "rejection_causes": classify_header_rejection(rows, target, matching_rows)})
+          "rejection_causes": classify_header_rejection(
+              rows, target, matching_rows, explicit_exclusive=explicit_exclusive)})
     r, h, s, end = candidates[0]
     need(any(norm(v) == "DISCRIMINACAO" for row in rows[max(0,r-2):r+1] for v in row),
          "missing_discrimination_header")
@@ -533,7 +540,9 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
         return {"sheet": name, "status": "review", "reason": "livestock_monthly_layout_not_normalized"}
     try:
         need(bool(rows), "empty_sheet")
-        r,h,s,end = header(rows)
+        # Mamona has documented 50-kg and 60-kg layouts in one workbook.
+        # Accept only explicit, unambiguous 60-kg headers; never re-label 50 kg.
+        r,h,s,end = header(rows, explicit_exclusive=source=="mamona")
         meta = header_metadata(rows,r,source,cutoff)
         values, issues = collect_cost_layers(rows,r,h,s,end,meta)
         if issues:

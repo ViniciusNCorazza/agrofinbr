@@ -104,5 +104,19 @@ for(const page of ["safra.html","liquidez.html"]){
  assert.throws(()=>c.module.exports.readSelectedCost(serialized,"2023-12"));
  assert.ok(src.includes("script-src 'sha256-"+crypto.createHash("sha256").update(sc,"utf8").digest("base64")+"'"));
 }
+// Synthetic mamona reference: no automatic producer-price mapping.
+const mamona=costFixture();
+mamona.audit.source="mamona";
+for(const row of mamona.sheets)if(row.status==="accepted_local"){row.source_group="mamona";row.crop_description=["MAMONA"];}
+const mamonaParsed=parseCostReport(JSON.stringify(mamona),"2026-12");
+assert.equal(mamonaParsed.rows.length,4);
+assert.equal(mamonaParsed.rows[0].sourceGroup,"mamona");
+assert.equal(matchedCostPrices(mamonaParsed.rows[0],eligible).length,0);
+const mamonaPortable=JSON.stringify(portableCostReport(mamonaParsed.rows[0]));
+for(const page of ["safra.html","liquidez.html"]){
+ const src=fs.readFileSync(path.join(__dirname,"../docs",page),"utf8");
+ const sc=src.match(/<script>([\s\S]*?)<\/script>/)[1],c={module:{exports:{}}};vm.runInNewContext(sc,c);
+ assert.equal(c.module.exports.readSelectedCost(mamonaPortable,"2026-12").sourceGroup,"mamona");
+}
 console.log("Portable Conab reference roundtrip, original decimal strings, parser parity and private-field exclusion passed.");
 console.log("Cost reference parity:",JSON.stringify({accepted:parsedCosts.rows.length,review:parsedCosts.review,filtered_carira_plantio:filterCosts(parsedCosts.rows,{...allFilters,city:"Carira",tech:"plantio"}).length,cohort:comparableCosts(parsedCosts.rows,ref).length,matched_price:matched[0].value,matched_date:matched[0].date,scenario,portable_total_ha:single.sheets[0].costs.total.brl_ha,portable_productivity:single.sheets[0].productivity_kg_ha}));

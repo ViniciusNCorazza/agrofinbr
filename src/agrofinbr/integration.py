@@ -16,6 +16,7 @@ from .seasonal_credit import SeasonalCredit
 
 D = Decimal
 CENT = D(".01")
+SHARE_STEP = D(".000001")
 
 
 def _cent(value, *, round_input=False):
@@ -141,7 +142,13 @@ def _validate_schedule(schedule, *, require_full: bool) -> tuple[tuple[int, Deci
             pct = _d(share)
             if not 0 < pct <= 100:
                 raise ValueError("Schedule shares must be positive percentages up to 100.")
-            items.append((m, pct))
+            # Match the browser's six-decimal percentage resolution.
+            # Reject rather than round so an over-100% total cannot be hidden,
+            # and keep rational allocation denominators bounded.
+            normalized = pct.quantize(SHARE_STEP)
+            if normalized != pct:
+                raise ValueError("Schedule shares must be exact to six decimal places.")
+            items.append((m, normalized))
         items.sort(key=lambda pair: pair[0])
         total = sum((pct for _, pct in items), D(0))
         if require_full and total != 100:
@@ -174,20 +181,25 @@ def scheduled_crop_cash_budget(receipts, operating_payments, *,
     """Allocate 12-month cash receipts and operating payments using explicit monthly shares.
 
     Both schedules must map calendar months (1..12) to positive percentages
-    summing to 100. Leftover cents go to largest remainders (ties to earliest
-    month). Other budget columns are zero.
+    summing to 100, exact to six decimal places. Leftover cents go to
+    largest remainders (ties to earliest month). Other budget columns are zero.
     """
     rev, cost = _cent(receipts), _cent(operating_payments)
     r_items = _validate_schedule(receipt_schedule, require_full=True)
     c_items = _validate_schedule(operating_schedule, require_full=True)
-    r_map = _allocate_cents(int(rev * 100), r_items)
-    c_map = _allocate_cents(int(cost * 100), c_items)
-    rows = tuple(
-        CashMonth(r_map.get(m, D("0.00")), c_map.get(m, D("0.00")))
-        for m in range(1, 13)
-    )
-    budget_csv(rows)
-    return rows
+    # Decimal multiplication and division use the active context. Protect
+    # the conversion to integer cents and the allocation back to currency
+    # from the caller's precision, including amounts near the CSV limit.
+    with localcontext() as ctx:
+        ctx.prec = 40
+        r_map = _allocate_cents(int(rev * 100), r_items)
+        c_map = _allocate_cents(int(cost * 100), c_items)
+        rows = tuple(
+            CashMonth(r_map.get(m, D("0.00")), c_map.get(m, D("0.00")))
+            for m in range(1, 13)
+        )
+        budget_csv(rows)
+        return rows
 
 
 @dataclass(frozen=True)

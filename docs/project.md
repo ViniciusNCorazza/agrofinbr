@@ -121,6 +121,17 @@ O CSV tem cabeçalho `mes,servico_divida,financiamentos_aportes`, meses AAAA-MM 
 
 No navegador, a calculadora sazonal exporta o cronograma datado após escolha da liberação e do mês de calendário. O projeto oferece leitura, prévia por exercício e confirmação de substituição. Períodos não consecutivos são rejeitados. A data de calendário e o mês relativo da exportação de 12 meses são entradas independentes; confira a correspondência.
 
+### Financiamento mensal SAC ou Price no mesmo projeto
+
+Em [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html), escolha **um** sistema, mês de liberação e inclusão/exclusão do principal na exportação opcional. Recalcule, confira o primeiro/último mês, número de parcelas, soma arredondada e entrada de caixa, então importe o CSV datado no projeto. Não importe os dois sistemas como se fossem contratos simultâneos. Alterar uma premissa invalida o resultado anterior. A exportação é local e usa o mesmo esquema do crédito sazonal.
+
+```bash
+agrofinbr dated-financing 24000 1 24 --method SAC --release-start 2026-07 --disbursement include > cronograma-sac.csv
+agrofinbr apply-debt-schedule projeto.json cronograma-sac.csv credito_1 > atualizado.json
+```
+
+Os números acima são fictícios. A API `financing_dated_schedule_csv(financing_schedule(...), release_start, include_disbursement=True/False)` exporta uma única simulação. Primeiro mês = liberação no início e primeira prestação no fim; não equivale a liberação no final do mês. Prazo até 600 meses, datas 1900–2199, lançamentos até R$ 1 trilhão; arredondamento individual HALF_UP a centavos. O navegador utiliza valores derivados em ponto flutuante, não um motor contratual Decimal; pode haver diferença em fronteiras de arredondamento. O Python preserva a precisão da exportação mesmo sob contexto Decimal reduzido, também no crédito sazonal. Preserve contratos reais e confirme os vencimentos; não há transporte automático de caixa nem cálculo de CET.
+
 ## Alternativas completas da propriedade
 
 Use o envelope separado [estudo comparativo](study.md) para combinar até quatro projetos V1/V2 e premissas opcionais de risco e continuidade. O formato do caixa permanece inalterado e os resultados dos módulos não são adicionados automaticamente a ele.

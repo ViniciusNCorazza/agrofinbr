@@ -22,7 +22,7 @@ def _flows(values: Iterable) -> tuple[Decimal, ...]:
     flows = tuple(_d(v) for v in islice(values, MAX_PERIODS + 2))
     if not 2 <= len(flows) <= MAX_PERIODS + 1:
         raise ValueError("Provide time-zero cash flow and 1 to 600 subsequent periods.")
-    if any(abs(v) > D("1e24") for v in flows):
+    if any(v.copy_abs() > D("1e24") for v in flows):
         raise ValueError("Cash flow magnitude must not exceed 1e24.")
     return flows
 
@@ -128,7 +128,9 @@ def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentRe
     flows, rate = _flows(cash_flows), _discount(discount_rate_pct)
     with localcontext() as ctx:
         ctx.prec = 40
-        factor = 1 / (1 + rate / 100)
+        # Add before division so a valid rate extremely close to -100%
+        # cannot round to -1 and produce a spurious zero denominator.
+        factor = D(100) / (D(100) + rate)
         power = D(1)
         cumulative = D(0)
         discounted_cumulative = D(0)

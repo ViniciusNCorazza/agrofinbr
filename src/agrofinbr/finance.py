@@ -56,10 +56,10 @@ def loan_payment(principal, monthly_rate_pct, months: int) -> Decimal:
     p, r = _nonnegative(principal, monthly_rate_pct)
     if isinstance(months, bool) or not isinstance(months, int) or months < 1:
         raise ValueError("months must be a positive integer")
-    if r == 0:
-        return p / months
     with localcontext() as ctx:
         ctx.prec = 40
+        if r == 0:
+            return p / months
         rate = r / 100
         # Avoid cancellation when 1 + rate is nearly indistinguishable from 1.
         # Below this threshold the correction is smaller than working precision.
@@ -92,10 +92,17 @@ def compound_return(period_rates_pct) -> Decimal:
     with localcontext() as ctx:
         ctx.prec = 40
         acc = Decimal(0)
+        total_loss = False
         for rate in period_rates_pct:
             r = _d(rate)
             if r < -100:
                 raise ValueError("Percentage change cannot be less than -100%.")
-            g = r / 100
-            acc = acc + g + acc * g
+            # A zero growth factor is absorbing. Keep validating later
+            # rates, but never recover a zero base through cancellation.
+            if r == -100:
+                total_loss = True
+                acc = Decimal(-1)
+            elif not total_loss:
+                g = r / 100
+                acc = acc + g + acc * g
         return acc * 100

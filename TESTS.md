@@ -2,6 +2,54 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — energia e unidades ambíguas
+
+Base `fd3d707`, árvore com as alterações desta rodada, Linux e Python 3.12.14. `PYTHONPATH=src python -m unittest discover -s tests`: 382 testes aprovados. Novas regressões cobrem energia direta com material rateado, reprovação quando o volume diário deixa de corroborar a razão energética, dois cabeçalhos ambíguos e cenário sem rubrica positiva. Executado o leitor nas 12 edições com hashes do inventário. Preservadas as 174 conciliações anteriores. Uma recomputação separada usando Decimal e as células B7/B25/B36/B49/B54 em cada ano conferiu os 18 custos unitários de Unaí e os seis valores unitários de energia. Para o novo SHA, consultar o workflow de navegador do PR #14.
+
+## 2026-12-10 — referência de Patos de Minas e ampliação estadual
+
+Linux, Python 3.12.14, xlrd 2.0.1; árvore sobre `d9cb065`. `PYTHONPATH=src python -m unittest discover -s tests`: 379 testes aprovados. Cobertos o diagnóstico com razão única e duração plausível ou excessiva, a identificação de material de ordenha rateado pelo transporte e as coordenadas reais em cabeçalho abreviado. Rodado `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json` sobre as 12 edições com hashes do inventário. Comparação das 222 disposições por arquivo e aba com a rodada anterior preservou as 157 conciliações e acrescentou 17. Conferir regressão de navegador do SHA no PR #14.
+
+## 2026-12-10 — reconciliação por rubrica
+
+Árvore de trabalho sobre `e3d0e36`, Linux, Python 3.12.14, xlrd 2.0.1. `PYTHONPATH=src python -m unittest discover -s tests` passou 376 testes. O teste sintético cobre fração de 75%, 365 dias, divergência no custo total por litro, duração impossível e índice com ressalva. Execução real do leitor sobre 12 XLS: 222 abas, 157 conciliações, 54 em revisão adicional e 11 índices. Conferidos o denominador e o multiplicador em cache das fórmulas em cinco abas. As demais conciliações são numéricas. A regressão completa de navegador do novo SHA é executada no Actions do PR #14.
+
+## 2026-12-10 — base do PR #14 e diagnóstico de leite
+
+Base `0d65183`, Python 3.12.14, Linux. `PYTHONPATH=src python -m unittest discover -s tests` passou 371 testes. No Actions, oito workflows de push/PR aprovados, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283442), [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283425) e [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) (13 jobs). A soma dos 13 registros COST_NORMALIZATION_SUMMARY do mesmo run resulta em 1.747 abas. O SHA-256 de mamona foi conferido no log e corrigido na documentação.
+
+Árvore com o novo leitor sobre essa base: 373 testes Python aprovados com o mesmo comando. Leitura real das 12 edições com `python scripts/inspect_conab_dairy.py ARQUIVO.xls`. Comandos Node de modelos, estrutura e paridades do browser-demo executados na rodada. Mercado: 417 séries e 309.212 observações. Chromium local falhou no smoke de atividades.html e bloqueou navegação file:// na integração CSV (ERR_BLOCKED_BY_ADMINISTRATOR). Consultar Actions para a regressão do novo SHA. Nenhuma alteração em HTML, CSP ou nas calculadoras.
+
+Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+
+## Continuidade 10/12 — mamona
+
+O primeiro CI de `5f546e3` ([unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535073580), Python 3.12: 371 testes, uma falha; [normalização](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535062655) interrompida no teste sintético anterior à leitura real) detectou expectativa antiga `other_cost_unit` para `CUSTO / 50 kg`. A classificação diagnóstica intencional agora é `sc50kg`; ajustada a expectativa e acrescentada variante `R$/50 KG`, mantendo assertions de status review, motivo unverified_cost_columns, coordenada e ausência de costs. Nenhum critério de aceitação mudou. CI do commit corretivo pendente.
+
+HEAD anterior `247c5d89f8e2b7610499b71e035bd0c70ce6ccef` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984389) (368 testes no log Python 3.13), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984239), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984183) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984305) success; três workflows push também success. Evidência exclusiva desse SHA.
+
+Evidência real anterior: [catálogo Conab 48295318823, job 148273065757](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757), mamona 27 abas, SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3fc3ddedb6762f81fb5921cfa4738ba5`; 12 ocorrências de cabeçalhos de 60 kg e 14 de 50 kg, sem aceitação inferida. Adicionados três testes Python sintéticos de mamona para unidade explícita e concorrente, massa ausente, produto e reconciliação, importação portátil e ausência de mapeamento de preço. Ampliado teste JS de referência portátil em três páginas. Atualizados hashes CSP das três páginas após confirmar anteriores. Nova matriz de 13 jobs; execução integral local não realizada. Validar resultados novos, hashes e contagens em Actions, incluindo regressão das 18 páginas; nenhuma alteração nos dados históricos incorporados.
+
+## Continuidade 10/12 — financiamento mensal e projeto
+
+HEAD anterior `2aa4c61b7895e766068840f245e6d62eda884ef1` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819763) (363 testes no log Python 3.13, quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819884) (107 campos de safra, 18 páginas, 90 cenários de viewport, 417 séries e gerador offline sintético), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819814) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819758) success; três workflows push também success. Evidência exclusiva desse SHA.
+
+Reprodução isolada com Python Decimal: `D(0)+D("1000000000.12")` sob prec=6 retorna 1.00000E+9; contexto 40 preserva centavos. Novo serializador formata cada prestação diretamente com HALF_UP. `git ls-remote` falhou por DNS; não houve execução integral local. Cinco testes novos em [test_debt_schedule.py](tests/test_debt_schedule.py): invariância sazonal, SAC atravessando exercícios e cauda futura, PRICE com oráculo de valor presente, limites e CLI. Paridade compara CSV exato em dois cenários (36 linhas de três campos), Chromium exporta SAC e importa em projeto, verifica cauda e invalidação. CSP recalculado após verificar hash anterior. CI do novo SHA pendente, inclusive regressão de todas as 18 páginas e gerador offline. Sem novos dados externos.
+
+## Continuidade 10/12 — distribuição mensal de safra
+
+PR #14, HEAD anterior `cefef69e6ef760be89d0d8941f9a45826f2ce216`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655489) (360 testes no log Python 3.13; quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655349) (18 páginas, 90 viewports, 417 séries, 83 campos de paridade de safra), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655390) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655424) success. Também passaram os três workflows push. Evidência exclusiva desse SHA, não do novo commit.
+
+Reprodução local isolada (Python Decimal/Fraction e Node Intl.NumberFormat): com precisão 6, o valor 999999999999,99 convertido pelo código anterior produz 100000000000000 centavos em vez de 99999999999999; contexto 40 preserva o inteiro correto. Soma 100 + 1e-70 arredonda para 100 sob precisão 40; nova validação rejeita participação sem resolução de seis casas. Interface anterior arredondava 99,999999% para 100%; novo texto explícito. 500 distribuições inteiras sintéticas conferidas por conservação e desvio inferior a um centavo via Fraction em cálculo isolado, não suíte do repositório.
+
+Três novos testes em [test_integrated_crop_credit.py](tests/test_integrated_crop_credit.py) (inclui 250 distribuições com oráculo racional); ampliados [teste JS](tests/test_browser_crop.cjs), [paridade](scripts/check_crop_parity.py) e [integração Chromium](tests/test_browser_csv_integration.cjs). Hash CSP SHA-256 antigo conferido antes de calcular o novo. Execução integral local não realizada: git ls-remote falhou por DNS. CI do novo SHA pendente; deve executar unittest, paridade, site inteiro e gerador offline conforme AGENTS.md.
+
+## Auditoria de 10/12 — main após integração
+
+Base `8505bcea3cc8958e2980cb8cac5631d3289564b7`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733299) quatro versões Python, 354 testes no log 3.13; [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733292), [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733426) e [Pages](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528731338) success. Commit `ba43f1477f0dcf9b39b246cfd8702b804e6fb867`: [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291166), [BCB/IBGE](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291134), [Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291100), [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291208), [ANP](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291256) success. A comparação ba43f14..8505bce altera somente CHANGELOG, HANDOFF, PROJECT_STATE e ROADMAP.
+
+Reprodução local de expressões isoladas N01–N03 com Decimal/Fraction, não execução integral do repositório (DNS indisponível). Adicionados seis testes de [limites numéricos](tests/test_numeric_boundaries.py); CI novo pendente no momento da escrita. Com checkout: `python -m unittest discover -s tests -p 'test_numeric_boundaries.py' -v`, suíte integral e workflow browser-demo. Evidência, escopo e limitações: [auditoria de 10/12](docs/auditoria-tecnica-2026-12-10.md).
+
 ## Como reproduzir
 
 Na raiz do checkout, com Python 3.10–3.13 para a matriz CI:

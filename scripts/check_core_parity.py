@@ -10,6 +10,7 @@ from agrofinbr import (
     evaluate_investment,
     feedlot_budget,
     financing_schedule,
+    financing_dated_schedule_csv,
     stress_test,
 )
 
@@ -208,11 +209,26 @@ def verify_investment(data) -> int:
     return count
 
 
+def verify_dated_financing(data) -> int:
+    expected = {
+        "sac": financing_dated_schedule_csv(financing_schedule(24000, 1, 24, "SAC"),
+                                             "2026-07", include_disbursement=True),
+        "price": financing_dated_schedule_csv(financing_schedule(12000, 1, 12, "PRICE"),
+                                               "2026-12", include_disbursement=False),
+    }
+    count = 0
+    for key, csv in expected.items():
+        assert data[key] == csv, (key, data[key], csv)
+        count += 3 * (len(csv.splitlines()) - 1)
+    return count
+
+
 def main() -> None:
     total = (
         verify_budget(extract("test_browser_demo.cjs", "Core budget reference: "))
         + verify_livestock(extract("test_browser_livestock.cjs", "Core livestock reference: "))
         + verify_investment(extract("test_browser_investment.cjs", "Core investment reference: "))
+        + verify_dated_financing(extract("test_browser_investment.cjs", "Dated fixed financing reference: "))
     )
     print(f"Python/JavaScript core parity: {total} fields agree.")
 

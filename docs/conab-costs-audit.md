@@ -406,3 +406,93 @@ O leitor de arquivos oficiais agora tenta até três vezes apenas em erros trans
 ## Revisão de apresentação dos pontos de custo
 
 Mantém o grupo comparável, os meses reais, a unidade selecionada e cada observação original, sem criar série contínua. Variável: círculo azul; operacional: quadrado ocre; total: losango verde. A legenda reproduz as formas e cores reais, e a ordem de desenho dos símbolos maiores para menores ajuda a distinguir camadas com custo igual. A tabela acessível, 50 referências por página, lista mês, safra, aba, origem (hash abreviado, completo no título) e strings decimais originais por camada com célula; alternar a unidade recomeça a paginação. Quando não houver pelo menos dois meses comparáveis, ocultar gráfico/tabela; ao limpar ou remover seleção, limpar os resultados. Critérios e valores da normalização não mudaram. Testes sintéticos verificam duas referências e grupo de 51, formas, células, unidade, páginas e ausência. A aprovação depende do novo CI.
+
+## Ampliação controlada — mamona (10/12/2026)
+
+O [log da auditoria oficial de catálogo de 09/12](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757) abriu o [arquivo de mamona 2008–2025](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/serie-historica-custos-mamona-2008-a-2025.xlsx/view), SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3fc3ddedb6762f81fb5921cfa4738ba5`, 27 abas. Identificou 12 ocorrências de cabeçalho explicitamente por 60 kg (3 R$/60 KG + 1 CUSTO / 60KG + 4 CUSTO / 60 KG + 4 CUSTO / SACO (JUTA) - 60 KG) e 14 de R$/50 KG. Ocorrências não equivalem a referências reconciliadas ou abas aceitas. Há 26 rótulos de custo variável, 26 operacional e 23 total. Nova leitura restrita à unidade explícita de 60 kg e R$/ha, sem coluna concorrente no cabeçalho; 50 kg, massa indefinida, divergências, unidade não comprovada ou metadados faltantes permanecem review. Não converter monetariamente custos de 50 kg nem deduzir produtividade ou preço. A classificação diagnóstica `sc50kg` não habilita aceitação dessa unidade. Aumentada a matriz de normalização local para 13 fontes; Custos/Safra/Liquidez e o leitor Python passam a reconhecer mamona. Não há mapeamento automático para uma série de preços. Nenhuma redistribuição ou publicação de planilha; novas contagens serão registradas somente após execução real e verificação de hash/disposições. Baseline 1.086/622/12 permanece a última contagem confirmada.
+
+O primeiro CI de `5f546e3` ([unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535073580), Python 3.12: 371 testes, uma falha; [normalização](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535062655) interrompida no teste sintético anterior à leitura real) detectou expectativa antiga `other_cost_unit` para `CUSTO / 50 kg`. A classificação diagnóstica intencional agora é `sc50kg`; ajustada a expectativa e acrescentada variante `R$/50 KG`, mantendo assertions de status review, motivo unverified_cost_columns, coordenada e ausência de costs. Nenhum critério de aceitação mudou. CI do commit corretivo pendente.
+
+## Leite estadual
+
+Consulta de 2026-12-10. As 12 edições do [catálogo oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/pecuarios/bovinocultura-de-leite/bovinocultura-de-leite) totalizam 222 abas. O leitor específico reconhece 168 layouts de custo estimado, 11 índices e mantém outras 43 abas em revisão (20 produto/método, 12 cabeçalhos, 10 localidade, 1 mês). O relatório local preserva município, UF, mês de referência, litros/dia e células das três camadas originais de custo. A coluna anual se refere à atividade e a unitária ao leite. Comprovar o rateio, a duração da produção e o sistema declarado no índice antes de qualquer reconciliação. Nenhuma referência foi aceita ou transferida. Executar `python scripts/inspect_conab_dairy.py ARQUIVO.xls` com xlrd. A opção `--output` grava os valores somente em um novo arquivo local.
+
+| Arquivo oficial | Abas | SHA-256 |
+| --- | ---: | --- |
+| serie_historica_leite_ce_2015-2025.xls | 12 | `a6fc8e8e5dd13aa3627bcaa03bdfaa66e832efcea505986fcfc15f81d78f6cda` |
+| serie_historica_leite_go_2014-2025.xls | 13 | `19cee0c71cfb5163d106241f532f1c4bfe3b5a8bfb32aeb75176565b61015bcd` |
+| serie_historica_leite_ma_2024-2025.xls | 3 | `59d8967b4feccf69a365edb3c4b3dc3e4622fd1a9bc7ba81d8e5d2b3c40ed600` |
+| serie_historica_leite_mg_2014-2025-1.xls | 74 | `fb96f4f31f80c70384a824197444eb9baad51e9cbd3aa9bd4cd7251b11bf7039` |
+| serie_historica_leite_pa_2024-2025.xls | 3 | `7628c0e9540b071b2c63af552dcf393be3cfd651d0c30d9cbe9763b856de51a6` |
+| serie_historica_leite_pe_2023-2025.xls | 4 | `234ffb2fa7e7b57ceba443731db086ccefae9182eb53e4b9958831f9755a395b` |
+| serie_historica_leite_pr_2018-2025.xls | 20 | `c8acd61fbb8e483c772b6f5d6ffff87a5b1f10d36b0120b767dd739e896f6521` |
+| serie_historica_leite_rn_2015-2018.xls | 4 | `6fa050b73db5b1a782dc94f2ce6558a0d60709a1e6e1ede0e3be8380c9afa2cc` |
+| serie_historica_leite_ro_2014-2025.xls | 13 | `e9fcdcb4e3db376a7c71511ef8467e9a0aae8da27d7161032432806e6aa751f1` |
+| serie_historica_leite_rs_2014-2025.xls | 37 | `c4d8c8c7398e4da3a5f3bd05d5b552de496047b7b1b04c673770bad795bc8fc4` |
+| serie_historica_leite_sc_2014-2025.xls | 13 | `68494d3b0e6fd8abfb13fee983c35e31846f7017d3e82b5b6bfe5030585197a4` |
+| serie_historica_leite_sp_2014-2025.xls | 26 | `03c0b4adc51adfa251d1d0fedaecdc3307b78b7ac4409d8bbc0ac0dcd39599b2` |
+
+Em separado, a [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) do commit `0d65183` registrou 1.095 aceitas localmente, 639 em revisão e 13 índices. Mamona contribuiu com 9/17/1 nas mesmas categorias. O diagnóstico leiteiro acima constitui outro recorte.
+
+## Reconciliacao do leite
+
+Em 2026-12-10 foram confrontados os 12 XLS oficiais do inventário acima. No índice de Goiás, a linha 10 classifica Orizona como agricultura familiar de 2014 a 2025. A classificação identifica o tipo de empreendimento. Pastagem, confinamento, suplementação e dias efetivos de lactação exigem documentação específica.
+
+**Como reproduzir.** Executar `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output revisao.json`. O relatório preserva custos, células e cálculos intermediários para uso local. Em cada aba compatível, as somas B32/B35/B36/B42/B47/B48/B49/B53/B54 e as correspondentes em C devem coincidir com suas parcelas dentro de meio centavo em R$/ano e 0,00000001 R$/L. B refere-se à atividade e C ao leite. Para um insumo exclusivo do leite positivo (material de ordenha ou transporte), B/C fornece o volume anual implícito. Divide-se pelo volume diário da B7 para obter os dias equivalentes. Em uma rubrica compartilhada positiva, C × volume anual / B fornece a fração atribuível ao leite. Confere-se cada rubrica, incluindo energia diretamente atribuída ou rateada conforme a aba. Valores que não diferenciam esses tratamentos ficam indeterminados. Custos, produtividade e fórmulas externas não são atualizados pelo leitor.
+
+**Orizona.** Nas 12 abas não há registros de fórmulas de célula BIFF8. A reconstrução com as células B23/C23 (material de ordenha) e as rubricas compartilhadas confirma 365 dias equivalentes em cada base anual. Em 2014–2016 o volume diário é 168,666… L e a fração compartilhada é 65%; em 2017–2025, 406 L e 85%. Energia acompanha a fração compartilhada. As despesas específicas recebem atribuição integral, portanto aplicar um único percentual ao custo total gera diferença. Não se infere o motivo econômico da mudança de perfil de custos a partir desses números.
+
+**Conferência independente das fórmulas.** Em cinco abas, a fórmula BIFF8 de C12 multiplica B12 pelo valor da referência externa absoluta C51 e divide pelo da referência externa absoluta C6. As referências podem apontar para abas externas distintas. Os valores numéricos em cache (SUPBOOK/EXTERNSHEET e XCT/CRN, sem abrir links externos) confirmam os fatores e volumes abaixo. C23/C24 dividem o gasto anual pelo volume sem aplicar o fator. C25 (energia) é direta nas quatro primeiras linhas e rateada na última. O volume dividido pela produção diária da B7 dá 365 em cada uma. As fórmulas não identificam o critério econômico que deu origem ao multiplicador.
+
+| Aba com fórmula | Fração compartilhada | Volume anual em cache (L) |
+| --- | ---: | ---: |
+| Pompéu-MG-2020 | 0,9076279774 | 559.362,5 |
+| Prata-MG-2021 | 0,7874060367 | 96.725 |
+| Prata-MG-2025 | 0,80 | 91.250 |
+| Buíque-PE-2024 | 0,80 | 88.147,5 |
+| Passo Fundo-RS-2020 | 0,85 | 169.725 |
+
+**Cobertura.** Todas as 157 conciliações reproduzem 365 dias equivalentes à precisão de quatro casas. A classificação por empreendimento só é atribuída quando o cabeçalho da aba ou o índice coincide com município, UF e período sem conflito. Em Prata, a nota do índice marca mudança em 2025; o leitor deixa o perfil anterior em aberto se a aba não o informa. Em Patos de Minas (2025), o volume implícito resultaria em 375,86 dias; a aba permanece em revisão. Outros bloqueios incluem unidades anuais ambíguas, ausência de item exclusivo positivo e divergência no transporte ou energia. A falta de uma âncora impede identificar separadamente o percentual e o volume. A [norma geral 30.302](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-302_norma_metodologia_de_custo_de_producao.pdf/view) consultada não fornece as memórias anuais desses painéis.
+
+| UF | Abas (inclui índices) | Conciliação numérica | Dessas, empreendimento identificado |
+| --- | ---: | ---: | ---: |
+| CE | 12 | 4 | 4 |
+| GO | 13 | 12 | 12 |
+| MA | 3 | 0 | 0 |
+| MG | 74 | 58 | 52 |
+| PA | 3 | 0 | 0 |
+| PE | 4 | 3 | 3 |
+| PR | 20 | 17 | 14 |
+| RN | 4 | 4 | 0 |
+| RO | 13 | 11 | 4 |
+| RS | 37 | 17 | 17 |
+| SC | 13 | 6 | 6 |
+| SP | 26 | 25 | 25 |
+
+## Patos de Minas em 2025
+
+Reconsulta em 2026-12-10. O [XLS oficial de Minas Gerais](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/pecuarios/bovinocultura-de-leite/serie_historica_leite_mg_2014-2025-1.xls/view) conservou o hash do inventário. O índice classifica Patos de Minas como agricultura familiar em 2014–2025. Na aba de março de 2025, B7 traz 986,458333… L/dia. Em B23/C23, material de ordenha, R$ 7.248,92/ano divididos por R$ 0,0195509053…/L dão 370.771,57738 em unidades de volume. B24 e C24 (transporte) valem zero. A aba não contém registros de fórmula de célula BIFF8 nem notas de célula que identifiquem o denominador anual ou a fração.
+
+**Interpretação.** Em 2014–2018, B7 informava 140 L/dia, o material de ordenha e o transporte sustentavam 51.100 L/ano e as rubricas compartilhadas tinham fração de 80%. Em 2019–2024, B7 passou a 539,583333… L/dia, com 196.947,9167 L/ano e rateio variável por período. Em 2025, todas as 25 rubricas positivas reproduzem a mesma razão entre valor anual da atividade e valor por litro do leite. As duas colunas fecham separadamente em todas as nove somas verificadas, inclusive no custo total (B54/C54). Se V é o volume anual e f a fração atribuída ao leite, as colunas identificam V/f. Tomar f=1 transforma a razão em volume e implica 375,86137 dias ao dividi-la por B7. Fixar 365 dias implica 360.057,29167 L e f=97,110273%. Ambas são hipóteses matemáticas. Usar o percentual ou a produção do ano anterior como correção alteraria a fonte. A referência continua em revisão.
+
+Conferido também o [consolidado do Portal de Informações](https://portaldeinformacoes.conab.gov.br/downloads/arquivos/CustoProducao.txt), SHA-256 `762c53afdf5b69660b9d7c1c4fd88ed222dc80d50e3905a519ad3bfbe813d987`. Dos 1.542 registros, nenhum é de leite ou de Patos de Minas. Falta um registro primário de volume anual ou de rateio para identificar os dois parâmetros separadamente.
+
+**Outras abas.** O leitor usa transporte positivo como item integral de referência e testa o material de ordenha separadamente. Com transporte zerado, testa a hipótese de material integral. A conciliação exige a conferência das demais rubricas e subtotais. O tratamento do material pode variar por painel. Entraram 14 abas com transporte integral e material rateado: Unaí-MG (2014–2019), Teutônia-RS (2014–2016) e São Miguel do Oeste-SC (2014–2018). As variações explícitas de cabeçalho permitiram mais três: Passos-MG e São Miguel do Oeste-SC em 2025 e Jaru-RO em 2023 (produção diária em B6 e custo total da atividade em B53). As 17 novas conciliações dão 365 dias equivalentes. Resultado atual: 174 conciliações numéricas, 37 pendências e 11 índices. As 37 compreendem 15 unidades ambíguas, 13 casos sem rubrica de referência positiva, 6 divergências em energia, uma data, uma identificação de produto/método e Patos de Minas 2025.
+
+## Energia em Unaí e unidades ambíguas
+
+Reconsulta em 2026-12-10. Os quatro arquivos oficiais de MG, CE, PR e RS coincidem com os hashes registrados acima. Nas seis abas de Unaí de 2020–2025, B10 indica R$/ano, C10 indica R$/l e B7 informa 178,785 L/dia. Transporte (B24/C24) está zerado. Material de ordenha (B23/C23) tem o mesmo rateio das despesas compartilhadas. Usá-lo como despesa integral induzia 456,25 dias e uma divergência em C25. Energia e combustível (B25/C25) reproduzem 65.256,525 L, equivalentes a 365 dias em todos os seis anos. O leitor só usa essa rubrica alternativa com transporte zerado, energia positiva nas duas colunas e confirmação numérica pelo volume diário. Verifica cada item, os nove subtotais nas duas colunas e a presença de razões distintas.
+
+Aplicando 100% à energia e 80% às demais despesas positivas, o custo do leite em cada camada se obtém por `[0,80 × (custo anual da atividade − energia anual) + energia anual] / 65.256,525`. As 18 comparações contra C36, C49 e C54 tiveram diferença absoluta inferior a 0,000000000001 R$/L com os valores não arredondados. Nos seis anos a energia foi conferida diretamente contra C25. As abas trazem valores, sem fórmula BIFF8 de célula; as notas existentes dizem respeito a capatazia ou seguro. As participações são reconstruídas numericamente. O índice do arquivo indica agricultura familiar. O mesmo teste fechou Santa Luzia-MA (2024–2025) e Ijuí-RS (2017–2021), cada qual com sua própria participação. Há 187 conciliações numéricas e 24 abas de custos pendentes além dos 11 índices.
+
+**Unidade da coluna da atividade.** Em todas as 15 abas, C10 declara R$/l para o leite. Para B10, onze dizem R$/l; em quatro, o rótulo R$ omite o período. Nenhuma dessas 15 abas contém fórmula de célula ou nota identificando uma unidade anual para B. As edições anteriores do município e o fechamento dos valores permitem testar hipóteses. O relatório conserva o texto original, coordenadas e o resultado condicional em `if_activity_column_is_annual`, separado das referências com unidade anual expressa.
+
+| Município | Período | B10 | Resultado supondo B anual |
+| --- | --- | --- | --- |
+| Passo Fundo-RS | 2022–2025 | R$ | Quatro fechamentos a 365 dias, 85% compartilhados. O painel de 2021 declara R$/ano e o de 2020 contém fórmulas. |
+| Ijuí-RS | 2022–2025 | R$/l | Quatro fechamentos com energia integral, 365 dias e 85%. Em 2021 B10 declara R$/ano. |
+| Teutônia-RS | 2022–2024 | R$/l | Três fechamentos com 365 dias; 85% em 2022 e 2024 e cerca de 84,8153% em 2023. Em 2021 B10 declara R$/ano. |
+| Castro-PR | 2022 | R$/l | Fechamento com 365 dias e cerca de 92,9562%. As abas de 2021 e 2023 declaram R$/ano. |
+| Morada Nova-CE | 2023–2025 | R$/l | Três abas com ordenha, transporte e energia zerados. Mesmo supondo B anual, os valores identificam apenas uma razão comum. Fixar também 365 dias implica 80%. B7 mudou frente a 2022. |
+
+A classificação de todas as 15 permanece em revisão. Exigir confirmação da unidade e do período na memória correspondente antes de utilizar B como custo anual.

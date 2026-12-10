@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
+
+Patos de Minas (2025): conferidos a edição estadual oficial de MG e o arquivo geral CustoProducao.txt do Portal de Informações. O segundo traz 1.542 registros e nenhum registro de leite. Hash, origem e limites de inferência na [auditoria de Patos de Minas](docs/conab-costs-audit.md#patos-de-minas-em-2025).
+
+Levantamento leiteiro de 2026-12-10. Os resultados de reconciliação usam as 12 edições identificadas pelos hashes registrados no [inventário](docs/conab-costs-audit.md#leite-estadual). As evidências distinguem fórmulas com operandos em cache, reconstrução numérica e perfil do empreendimento.
+
+Leite estadual, consulta de 2026-12-10. O diagnóstico lê as planilhas oficiais para revisão local. Cobertura por arquivo, integridade e limites metodológicos na [auditoria](docs/conab-costs-audit.md#leite-estadual).
+
 Revisão: 2026-12-09, conforme documentação e inventário versionados. Este índice distingue dados públicos incorporados, acesso sob demanda, importação local e candidatos não autorizados/validados. Metodologias, referências de arquivo, hashes e quarentenas permanecem nos documentos específicos. Não constitui parecer jurídico nem comprovação de atualização das fontes nesta data.
 
 | Fonte | Situação e recorte documentado | Metodologia, direitos e limitações |
@@ -7,7 +15,7 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 | [Conab — preços](https://consultaprecosdemercado.conab.gov.br/) | 550 observações de 30 boletins e 9.702 via Painel Commodities (10.252 no total). | Atribuição e uso não comercial conforme condições documentadas; Painel exige atribuição dupla. Recorte, não exportação integral; respeitar limites do portal. [Método](docs/market.md). |
 | [Painel Commodities](https://painelcommodities.com.br/dados/) | Intermediário de dados Conab, 15 CSV revisados, séries separadas. | Identificar provedor original e intermediário, divergências e frequências; não tratar como fonte independente. [Decisões](docs/market-data-017.md). |
 | [CEPEA/ESALQ](https://cepea.org.br/) | 298.960 observações na base histórica estática, incluindo 31 arquivos normalizados e séries anteriores. | CC BY-NC 4.0 conforme documentação da fonte, atribuição e uso não comercial; sem MIT sobre dados. Índice com SHA-256 normalizado no PR #11; acesso opcional agrobr local. [Método](docs/market.md). |
-| [Conab — custos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/) | Importação local: 12 arquivos normalizados, 1.086 abas aceitas, 622 em revisão, 12 índices. Inventário ampliado: 48 arquivos agrícolas/3.786 abas, 18 pecuários/503 abas, 37 de sociobiodiversidade/1.851 abas (incluem edições e índices). | Não são séries independentes nem custos incorridos. Preservar safra, município, sistema, produtividade, unidade, mês, etapa, célula e hash; metodologia Conab não equivale automaticamente a COE/COT. Redistribuição não autorizada pelo projeto. [Auditoria](docs/conab-costs-audit.md). |
+| [Conab — custos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/) | Importação local: 13 arquivos processados na matriz de normalização, 1.095 abas aceitas localmente, 639 em revisão, 13 índices. Inventário ampliado: 48 arquivos agrícolas/3.786 abas, 18 pecuários/503 abas, 37 de sociobiodiversidade/1.851 abas (incluem edições e índices). | Não são séries independentes nem custos incorridos. Preservar safra, município, sistema, produtividade, unidade, mês, etapa, célula e hash; metodologia Conab não equivale automaticamente a COE/COT. Redistribuição não autorizada pelo projeto. [Auditoria](docs/conab-costs-audit.md). |
 | [IBGE SIDRA](https://sidra.ibge.gov.br/) | API sob demanda; acervo incorporado: 388 meses IPCA (1737, variável 2266, 1994-07 a 2026-10), 118 trimestres de abate bovino (1092, 1997-Q1 a 2026-Q2); dados regionais conforme documentação. | Preservar unidade/dimensão e ausência. Preço real só com índice compatível; IPCA não mede inflação específica agro. [Mercado](docs/market.md), [regional](docs/regional.md). |
 | [BCB SGS](https://www3.bcb.gov.br/sgspub/) | Consulta pública sob demanda: Selic, IPCA mensal, câmbio e indicadores de crédito, conforme README. | Conferir ficha/licença de cada série (inclusive ODbL quando aplicável), datas e unidade; não somar estoques. [Crédito](docs/credit.md), [README](README.md). |
 | [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos) | 37 abas mensais do arquivo revisado, 38 séries, 12.345 observações positivas (1995–2025); conversão local. | Não redistribuir sem confirmação específica; manter ruptura de unidade da batata e separar variedades. [Decisões](docs/market-data-017.md). |
@@ -15,6 +23,14 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 | [B3 UP2DATA](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/) | Contratos/importação local, sem feed público autorizado de ajustes históricos. | Obter acesso e termos específicos; preservar ticker, vencimento, moeda e unidade, distinguir preço físico de ajuste futuro; sem scraping ou credenciais no projeto. [Mercado](docs/market.md), [hedge](docs/hedge.md). |
 
 Cobertura estática total documentada: 309.212 observações em 417 séries, 34 das 63 opções; 29 categorias sem histórico. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
+
+## Mamona — extensão local de 10/12
+
+[Arquivo oficial 2008–2025](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/serie-historica-custos-mamona-2008-a-2025.xlsx/view), aberto na [auditoria de catálogo](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757): SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3fc3ddedb6762f81fb5921cfa4738ba5`, 27 abas, ocorrências de cabeçalhos 60 kg (12) e 50 kg (14). Incluído na nova matriz de normalização local, não se presume aceitação; unidade 50 kg não convertida. Contagens anteriores não se alteram até validação real. Nenhuma autorização adicional de redistribuição, nenhum dado incorporado. [Método](docs/conab-costs-audit.md).
+
+## Verificação de execução em 10/12
+
+No commit `ba43f14`, os jobs [Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291100) (12/12), [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291208) (38 séries/12.345 observações DERAL, 388 meses IPCA, gerador offline), [ANP](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291256) (12 inspeções e combinado) e [BCB/IBGE](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291134) concluíram success. Sem nova aquisição independente nesta rodada, sem alteração de dados incorporados, cobertura publicada ou permissões. Referência: [auditoria 10/12](docs/auditoria-tecnica-2026-12-10.md).
 
 ## Revisão da fonte Conab em andamento (09/12)
 

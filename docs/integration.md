@@ -84,6 +84,10 @@ agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-sh
 agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-share 6:30 --operating-share 1:50 --operating-share 2:30 --html > plano-integrado.html
 ```
 
+### Precisão da distribuição mensal
+
+As duas APIs de cronograma aceitam participações positivas exatas a seis casas decimais de percentual (zeros são omitidos no mapa Python, mas permitidos nos 12 campos do navegador). Valores fora dessa resolução são rejeitados, nunca arredondados; representações Decimal numericamente equivalentes com zeros finais são aceitas no Python. No modo integral, a soma deve ser exatamente 100%; no plano integrado parcial, deve ser maior que zero e até 100%. A conversão e alocação de centavos não dependem da precisão Decimal do chamador. No navegador, as somas mostram até seis casas decimais e o estado de cada coluna, diferentemente dos valores monetários de duas casas, para não apresentar 99,999999% como 100%.
+
 ## 5. Referências locais Conab × preços compatíveis ao produtor (Python e CLI)
 
 Para analisar localmente os relatórios JSON gerados por [normalize_conab_costs.py](../scripts/normalize_conab_costs.py) e cruzá-los com séries de mercado validadas sem converter custos econômicos em fluxo de caixa nem misturar unidades ou localidades:
@@ -128,3 +132,11 @@ Os subcomandos `agrofinbr feedlot` e `agrofinbr dairy` (equivalentes a [Pecuári
 ## 13. Relatórios imprimíveis para orçamento econômico, orçamento parcial, uso da terra e planejamento linear
 
 Os subcomandos `agrofinbr economics`, `agrofinbr partial-budget`, `agrofinbr land-payments` e `agrofinbr optimize-plan` (equivalentes a [Economia](https://viniciusncorazza.github.io/agrofinbr/index.html#economia), [Comparações](https://viniciusncorazza.github.io/agrofinbr/comparar.html) e [Planejamento](https://viniciusncorazza.github.io/agrofinbr/planejamento.html)) aceitam `--html` e `--title` opcional para gerar `economics_report_html`, `partial_budget_report_html`, `leasing_report_html` e `planning_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#economics-chart`, `#partial-budget-chart`, `#leasing-chart` e `#planning-chart` em escala comum quando aplicáveis, conversão racional exata para 2 casas decimais no planejamento e tratamento explícito de inviabilidade ou ausência de propostas sem gráficos vazios).
+
+## Integração de financiamentos mensais no projeto
+
+`financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.
+
+## Referências locais de mamona
+
+O catálogo de referências locais Conab passa a reconhecer mamona para relatórios estritamente reconciliados em R$/ha e R$/sc60kg. A unidade original de 50 kg fica em revisão; não existe cruzamento de preço automático nem alteração de fonte incorporada. Consulte [auditoria de custos](conab-costs-audit.md).
