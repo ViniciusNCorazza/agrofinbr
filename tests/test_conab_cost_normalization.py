@@ -274,7 +274,8 @@ class CostNormalizationTests(unittest.TestCase):
             self.assertEqual(run(rows)["status"],"accepted_local",label)
         for label,unit in (("CUSTO / 160 kg","other_cost_unit"),
                            ("CUSTO / 260 kg","other_cost_unit"),
-                           ("CUSTO / 50 kg","other_cost_unit"),
+                           ("CUSTO / 50 kg","sc50kg"),
+                           ("R$/50 KG","sc50kg"),
                            ("(R$/T)","tonne"),
                            ("R$/sc","sack_mass_unspecified")):
             rows=modern()

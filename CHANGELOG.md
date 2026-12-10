@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Align the pre-existing 50-kg diagnostic expectation with the intentionally more specific `sc50kg` classification introduced in `5f546e3`; add the observed R$/50 KG spelling to the rejection test, preserving all quarantine and no-cost assertions. Record the first failing CI and rerun the complete suites.
+
 - Confirm all seven CI workflows for `247c5d8`; extend local Conab normalization to the verified 2008–2025 mamona archive (27 catalog-inspected worksheets), using only unambiguous explicit 60-kg and hectare costs. Keep 50-kg and ambiguous headers under review, add diagnostic unit classification, Python and shared browser portable-reference support, and a thirteenth real source job. No inferred market mapping, no published cost data; new CI pending.
 
 - Confirm all seven CI workflows on `2aa4c61`, then extend local project integration to fixed-rate PRICE/SAC financing: `financing_dated_schedule_csv`, explicit `dated-financing` CLI and optional single-system dated export from Investments with calendar and disbursement selection. Share the dated schedule serializer with seasonal credit and fix context-dependent cent loss. Add five Python regression tests (including an independent annuity oracle), exact CSV parity and Chromium download/import/project regression; update CSP and continuity documents. New CI pending; no data or release changes.
