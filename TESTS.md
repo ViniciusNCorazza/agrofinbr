@@ -2,6 +2,10 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — Ciclo 27 (`feature/form-clarity-r08`)
+
+Base `7371c14` (`main`), Windows, Python 3. `python scripts/check_privacy.py`: 281 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,037s. `PYTHONPATH=src python -m unittest discover -s tests -v`: **395/395** testes aprovados em 29,639s (incluindo `test_data_and_site_integrity.py` com hash CSP recalculado de `docs/pecuaria.html` e hashes preservados em `docs/custos.html` e `docs/investimentos.html`). Capturas desktop (`1280x900`) em Chromium headless inspecionadas visualmente para `custos.html`, `investimentos.html` e `pecuaria.html` sem recortes nem erros de renderização. Acompanhar `Browser calculator checks` da branch no Actions.
+
 ## 2026-12-10 — energia e unidades ambíguas
 
 Base `fd3d707`, árvore com as alterações desta rodada, Linux e Python 3.12.14. `PYTHONPATH=src python -m unittest discover -s tests`: 382 testes aprovados. Novas regressões cobrem energia direta com material rateado, reprovação quando o volume diário deixa de corroborar a razão energética, dois cabeçalhos ambíguos e cenário sem rubrica positiva. Executado o leitor nas 12 edições com hashes do inventário. Preservadas as 174 conciliações anteriores. Uma recomputação separada usando Decimal e as células B7/B25/B36/B49/B54 em cada ano conferiu os 18 custos unitários de Unaí e os seis valores unitários de energia. Para o novo SHA, consultar o workflow de navegador do PR #14.
