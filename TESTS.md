@@ -1,6 +1,12 @@
 # Testes e evidências — AgroFinBR
 
-Atualização documental: 2026-12-09. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+
+## Auditoria de 10/12 — main após integração
+
+Base `8505bcea3cc8958e2980cb8cac5631d3289564b7`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733299) quatro versões Python, 354 testes no log 3.13; [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733292), [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733426) e [Pages](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528731338) success. Commit `ba43f1477f0dcf9b39b246cfd8702b804e6fb867`: [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291166), [BCB/IBGE](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291134), [Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291100), [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291208), [ANP](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291256) success. A comparação ba43f14..8505bce altera somente CHANGELOG, HANDOFF, PROJECT_STATE e ROADMAP.
+
+Reprodução local de expressões isoladas N01–N03 com Decimal/Fraction, não execução integral do repositório (DNS indisponível). Adicionados seis testes de [limites numéricos](tests/test_numeric_boundaries.py); CI novo pendente no momento da escrita. Com checkout: `python -m unittest discover -s tests -p 'test_numeric_boundaries.py' -v`, suíte integral e workflow browser-demo. Evidência, escopo e limitações: [auditoria de 10/12](docs/auditoria-tecnica-2026-12-10.md).
 
 ## Como reproduzir
 
