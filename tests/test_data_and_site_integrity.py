@@ -229,3 +229,55 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
 
             for field_name, digits in re.findall(r"(minimumFractionDigits|maximumFractionDigits)\s*:\s*(\d+)", raw):
                 self.assertLessEqual(int(digits), 2, f"{path.name} display {field_name}={digits} exceeds 2 decimals")
+
+    def test_all_18_pages_accessibility_structure(self) -> None:
+        from html.parser import HTMLParser
+
+        class A11yAudit(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__()
+                self.headings: list[int] = []
+                self.btns_no_type = 0
+                self.ids: list[str] = []
+                self.imgs_no_alt = 0
+                self.navs_no_label = 0
+                self.svgs_no_a11y = 0
+                self.in_script = False
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                if tag == "script":
+                    self.in_script = True
+                    return
+                if self.in_script:
+                    return
+                d = dict(attrs)
+                if tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+                    self.headings.append(int(tag[1]))
+                if "id" in d and d["id"] is not None:
+                    self.ids.append(d["id"])
+                if tag == "button" and "type" not in d:
+                    self.btns_no_type += 1
+                if tag == "img" and "alt" not in d:
+                    self.imgs_no_alt += 1
+                if tag == "nav" and "aria-label" not in d and "aria-labelledby" not in d:
+                    self.navs_no_label += 1
+                if tag == "svg" and d.get("aria-hidden") != "true" and "aria-label" not in d and "aria-labelledby" not in d:
+                    self.svgs_no_a11y += 1
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag == "script":
+                    self.in_script = False
+
+        html_files = sorted(DOCS.glob("*.html"))
+        self.assertEqual(len(html_files), 18)
+        for path in html_files:
+            audit = A11yAudit()
+            audit.feed(path.read_text(encoding="utf-8"))
+            skips = [(audit.headings[i], audit.headings[i + 1]) for i in range(len(audit.headings) - 1) if audit.headings[i + 1] > audit.headings[i] + 1]
+            dups = sorted({x for x in audit.ids if audit.ids.count(x) > 1})
+            self.assertEqual(skips, [], f"{path.name} skipped heading levels: {skips}")
+            self.assertEqual(dups, [], f"{path.name} duplicate DOM IDs: {dups}")
+            self.assertEqual(audit.btns_no_type, 0, f"{path.name} has <button> without explicit type")
+            self.assertEqual(audit.imgs_no_alt, 0, f"{path.name} has <img> without alt")
+            self.assertEqual(audit.navs_no_label, 0, f"{path.name} has <nav> without aria-label/labelledby")
+            self.assertEqual(audit.svgs_no_a11y, 0, f"{path.name} has <svg> without aria-hidden/label")

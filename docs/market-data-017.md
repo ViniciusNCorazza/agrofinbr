@@ -174,3 +174,8 @@ O conversor local agora valida serialização e reimportação Python dentro dos
 A [execução 48314537768](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48314537768) do dcd4c8e concluiu os 12 jobs individuais e o combinado: ANP_VALIDATED_TOTAL 66 132 77467; ANP_PARTITION_BROWSER_VALIDATION confirmou 66 partições, 132 séries, 77.467 observações e 33 geografias. São referências locais, não observações publicadas adicionais. Não inclui municípios. Condições de reutilização continuam distintas da validação técnica.
 
 O workflow 48314537732 confirmou fontes DERAL/IPCA até o gerador HTML, que rejeitou o novo auxiliar de navegação por exigir um único script. Correção preserva o script auxiliar revisado e seu hash, verifica a política original, recalcula somente o hash do modelo com dados, mantém connect-src none. Testes sintéticos do HTML em navegador e unitários novos exigem aprovação do próximo HEAD; nenhum dado da base foi alterado.
+
+### Revisão de licenciamento R05/R06 (10/12/2026)
+
+- **ANP Diesel:** a licença padrão `CC BY-ND 3.0` do portal Gov.br veda redistribuir obras derivadas sem autorização específica; as 12 planilhas agregadas e eventuais recortes municipais permanecem restritos ao uso local (`scripts/normalize_anp_diesel.py`), sem publicação em `docs/market-data/`.
+- **CEPEA/ESALQ (`CC BY-NC 4.0`):** indicadores de **Laranja Indústria** e **Açúcar Cristal** (sem misturar com açúcar refinado) permanecem candidatos imediatos para aquisição oficial auditada em fluxo futuro, respeitando a atribuição obrigatória e o uso não comercial.
