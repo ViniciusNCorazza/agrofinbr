@@ -2,6 +2,10 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — correção de `Animal-dias` em `docs/pecuaria.html` (`feature/projeto-example-case`)
+
+Base `b034d34` (`feature/projeto-example-case`), Windows, Python 3. `python scripts/check_privacy.py`: 281 arquivos verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,036s. `PYTHONPATH=src python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py tests/test_livestock.py -v`: 20/20 aprovados em 2,615s (incluindo hash CSP recalculado de `docs/pecuaria.html`).
+
 ## 2026-12-10 — Ciclo 29 (`feature/projeto-example-case`)
 
 Base `fd8b57e` (`main`), Windows, Python 3. `python scripts/check_privacy.py`: 281 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,033s. `PYTHONPATH=src python -m unittest discover -s tests -v`: **395/395** testes aprovados em 25,951s (incluindo `test_data_and_site_integrity.py` com hash CSP recalculado de `docs/projeto.html` e paridade byte a byte com `docs/comparar.html`). `node` indisponível no sandbox Windows local (suíte `Browser calculator checks` executada no GitHub Actions). Captura desktop (`1280x900`) em Chromium headless inspecionada visualmente para `projeto.html#farm-builder`.

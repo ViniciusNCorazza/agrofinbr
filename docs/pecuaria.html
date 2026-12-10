@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d38yjmeKzQQe6eTn0eXa1rVWmmmEN/9biDjPyvoOIfc=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vb1O+96eBzHoPWPghdUtcy8qMJNBrF+cPA8WHISvvgE=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -134,7 +134,12 @@ function bounded(v,min=0,max=1e12){if(typeof v!=="number"||!Number.isFinite(v)||
 function whole(v,min=0){bounded(v,min,1e7);if(!Number.isSafeInteger(v))throw new RangeError("Quantidade de animais e dias deve ser inteira.");return v;}
 function beefCalc(x){
  const n=whole(x.placed,1),s=whole(x.sold),d=whole(x.days,1);if(s>n)throw new RangeError("Cabeças vendidas não podem superar as alojadas.");
- const exposure=x.exposure===null?n*d:bounded(x.exposure,s*d,n*d);if(!Number.isSafeInteger(exposure))throw new RangeError("Animal-dias deve ser inteiro.");
+ let exposure=n*d;
+ if(x.exposure!==null){
+  if(typeof x.exposure!=="number"||!Number.isFinite(x.exposure)||!Number.isSafeInteger(x.exposure))throw new RangeError("Animal-dias deve ser inteiro.");
+  if(x.exposure<s*d||x.exposure>n*d)throw new RangeError("Animal-dias ("+x.exposure+") deve ficar entre "+(s*d)+" (vendidos × dias) e "+(n*d)+" (alojados × dias), ou deixe em branco para cálculo automático.");
+  exposure=x.exposure;
+ }
  const initial=bounded(x.initial,0.000001),gain=bounded(x.gain),yieldPct=bounded(x.yieldPct,0.000001,100);
  const weight=initial+gain*d,carcass=weight*yieldPct/100,arrobas=carcass*s/15;
  const buy=bounded(x.buy)*n,feed=bounded(x.feed)*exposure,other=bounded(x.other)*exposure+bounded(x.fixed),cost=buy+feed+other;
@@ -185,14 +190,19 @@ if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id);
  function setup(id,groups,calc,metrics){
   const form=get(id),inputs={},host=get(id+"-fields");
+  let exposureTouched=false;
   for(const grp of groups){
    const box=el("div",undefined,"field-group"),grid=el("div",undefined,"fields");
    box.append(el("h3",grp.title),el("p",grp.hint,"muted"),grid);
    for(const [key,label,example,min=0,step="any",max=1e12] of grp.fields){
     const wrapper=el("div",undefined,"field"),lab=el("label",label),input=el("input");
-    input.id=id+"-"+key;lab.htmlFor=input.id;input.type="number";input.min=String(min);input.max=String(max);input.step=step;input.defaultValue=String(example);input.required=!["exposure","initialYield"].includes(key);input.autocomplete="off";inputs[key]=input;wrapper.append(lab,input);grid.append(wrapper);
+    input.id=id+"-"+key;lab.htmlFor=input.id;input.type="number";input.min=String(min);input.max=String(max);input.step=step;input.defaultValue=String(example);input.required=!["exposure","initialYield"].includes(key);input.autocomplete="off";if(id==="beef"&&key==="exposure")input.placeholder="Automático (alojados × dias)";inputs[key]=input;wrapper.append(lab,input);grid.append(wrapper);
    }
    host.append(box);
+  }
+  if(id==="beef"&&inputs.exposure){
+   inputs.exposure.addEventListener("input",()=>{exposureTouched=inputs.exposure.value!=="";});
+   for(const k of ["placed","sold","days"])inputs[k].addEventListener("input",()=>{if(!exposureTouched&&inputs.exposure.value!=="")inputs.exposure.value="";});
   }
   function render(){
    const target=get(id+"-results");target.replaceChildren();
@@ -206,7 +216,7 @@ if(typeof document!=="undefined"){
   }
   form.addEventListener("submit",e=>{e.preventDefault();render();});
   form.addEventListener("input",render);
-  form.addEventListener("reset",()=>setTimeout(render,0));
+  form.addEventListener("reset",()=>{exposureTouched=false;setTimeout(render,0);});
   render();
  }
  setup("beef",beefGroups,beefCalc,beefMetrics);

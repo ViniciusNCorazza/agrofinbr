@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Fix `docs/pecuaria.html` beef feedlot `Animal-dias (opcional)` lockup when increasing `Animais alojados` / `Animais vendidos` above 99: automatically clear the untouched `9950` example value (falling back to `alojados × dias`) whenever `placed`, `sold`, or `days` changes (preserving initial `9950` load and `reset()`), add explicit range error message in `beefCalc`, and recalculate CSP `sha256` hash.
+
 - Cycle 29 (`feature/projeto-example-case`, `R08/R09`): add didactic filled example scenario (`#farm-build-example`, covering all 24 crop, livestock, credit, investment, administrative, and tax/withdrawal choices with illustrative cash-flow profiles aligned to Conab, IMEA, Embrapa, and CNA/Senar public reference ranges plus transparent provenance banner `#farm-example-note`) and one-click reset (`#farm-clear-values`, zeroing all monthly cells in the active period so users can enter their own farm data) inside `#farm-builder` in `docs/projeto.html`, recalculating CSP `sha256` while preserving `#farm-build` empty-structure behavior and `comparar.html` pre-DOM `CASH MODEL` parity byte-for-byte.
 
 - Fast-forward integrate `feature/form-clarity-r08` (`27e1580`, confirmed 3/3 GREEN in GitHub Actions: Browser `48565749016`, Privacy `48565749753`, Unit `48565749117`) into `main` with maintainer authorization (`7371c14..27e1580`), bringing Cycles 27–28 thematic `.field-group` form chunking across all 8 long-form calculators to `main` and GitHub Pages without altering `pyproject.toml` `0.17.0` or publishing to PyPI; sync `HANDOFF.md`, `PROJECT_STATE.md`, `ROADMAP.md`, and `CHANGELOG.md` post-merge and clean up the merged branch.
