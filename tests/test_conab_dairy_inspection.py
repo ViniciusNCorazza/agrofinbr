@@ -103,6 +103,41 @@ class ReconciliationTests(unittest.TestCase):
                 self.assertEqual(Decimal(scenario["annual_litres"]), daily * 365)
                 self.assertEqual(Decimal(scenario["common_fraction"]), Decimal(daily) / 10)
 
+    def test_energy_direct_and_milking_material_allocated(self):
+        rows = self.schedule()
+        rows[23][1:] = [0, 0]
+        rows[22][2], rows[24][2] = 1.5, 2
+        for i, parts in SUMS.items():
+            rows[i-1][1:] = [sum(rows[j-1][c] for j in parts) for c in (1, 2)]
+        result = reconcile(rows, Decimal("10"))
+        self.assertEqual(result["volume_anchor"], "B25/C25")
+        self.assertEqual(result["energy_treatment"], "direct")
+        self.assertEqual(result["milking_material_treatment"], "allocated")
+        self.assertEqual(Decimal(result["shared_cost_fraction"]), Decimal("0.75"))
+        self.assertEqual(reconcile(rows, Decimal("9"))["status"], "review")
+
+    def test_unit_hypothesis_cannot_promote_an_ambiguous_header(self):
+        for label in ["R$", "R$/l"]:
+            rows = self.schedule()
+            rows[:10] = fixture()[:10]
+            rows[9][1] = label
+            report = inspect_sheet("Exemplo", rows, date(2025, 1, 1))
+            self.assertEqual(report["reason"], "unknown_cost_columns")
+            self.assertEqual(report["activity_unit_label"], label)
+            self.assertNotIn("reported_costs", report)
+            self.assertEqual(report["if_activity_column_is_annual"]["status"], "numerically_reconciled")
+
+    def test_zero_specific_costs_keep_calendar_scenario_conditional(self):
+        rows = self.schedule()
+        for i in (23, 24, 25):
+            rows[i-1][1:] = [0, 0]
+        for i, parts in SUMS.items():
+            rows[i-1][1:] = [sum(rows[j-1][c] for j in parts) for c in (1, 2)]
+        result = reconcile(rows, Decimal("10"))
+        self.assertEqual(result["reason"], "missing_positive_allocation_anchor")
+        self.assertEqual(Decimal(result["uniform_ratio_scenario"]["common_fraction"]), Decimal("0.75"))
+        self.assertNotIn("annual_litres_implied", result)
+
     def test_profile_dates_and_change_note(self):
         rows = [["Tipo de Empreendimento", "Município", "UF", "Período"],
                 ["Agricultura Familiar", "Exemplo", "GO", "2014 a 2025"],

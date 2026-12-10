@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Reconcile energy as a direct milk cost where the annual-to-unit ratio independently matches 365 days of reported daily output. Expose conditional diagnostics for ambiguous activity-column units in local reports.
+
 - Diagnose dairy sheets where a common cost ratio leaves volume and allocation underdetermined. Reconcile transport and milking-material treatments separately and preserve source coordinates for abbreviated headers.
 
 - Reconcile annual dairy activity costs and per-litre milk costs by line item in local Conab reports. Preserve period-specific enterprise evidence and quarantine inconsistent volumes.

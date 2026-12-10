@@ -1,5 +1,7 @@
 # Fontes de dados — registro permanente
 
+Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
+
 Patos de Minas (2025): conferidos a edição estadual oficial de MG e o arquivo geral CustoProducao.txt do Portal de Informações. O segundo traz 1.542 registros e nenhum registro de leite. Hash, origem e limites de inferência na [auditoria de Patos de Minas](docs/conab-costs-audit.md#patos-de-minas-em-2025).
 
 Levantamento leiteiro de 2026-12-10. Os resultados de reconciliação usam as 12 edições identificadas pelos hashes registrados no [inventário](docs/conab-costs-audit.md#leite-estadual). As evidências distinguem fórmulas com operandos em cache, reconstrução numérica e perfil do empreendimento.

@@ -1,6 +1,6 @@
 # Estado do projeto — AgroFinBR
 
-Leite na branch do PR #14: 174 de 211 abas de custos reconciliadas numericamente, 154 delas com tipo de empreendimento identificado; 37 pendentes, além de 11 índices. Patos de Minas 2025 permanece em revisão. Ver a [auditoria de Patos de Minas](docs/conab-costs-audit.md#patos-de-minas-em-2025).
+Leite na branch do PR #14: 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
 
 A branch do PR #14 reconcilia os dois conjuntos de custos por rubrica em 157 abas leiteiras e conserva as demais disposições. O resultado é diagnóstico local. [Evidências por UF](docs/conab-costs-audit.md#reconciliacao-do-leite).
 

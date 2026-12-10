@@ -1,5 +1,9 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-10 — energia e unidades ambíguas
+
+Base `fd3d707`, árvore com as alterações desta rodada, Linux e Python 3.12.14. `PYTHONPATH=src python -m unittest discover -s tests`: 382 testes aprovados. Novas regressões cobrem energia direta com material rateado, reprovação quando o volume diário deixa de corroborar a razão energética, dois cabeçalhos ambíguos e cenário sem rubrica positiva. Executado o leitor nas 12 edições com hashes do inventário. Preservadas as 174 conciliações anteriores. Uma recomputação separada usando Decimal e as células B7/B25/B36/B49/B54 em cada ano conferiu os 18 custos unitários de Unaí e os seis valores unitários de energia. Para o novo SHA, consultar o workflow de navegador do PR #14.
+
 ## 2026-12-10 — referência de Patos de Minas e ampliação estadual
 
 Linux, Python 3.12.14, xlrd 2.0.1; árvore sobre `d9cb065`. `PYTHONPATH=src python -m unittest discover -s tests`: 379 testes aprovados. Cobertos o diagnóstico com razão única e duração plausível ou excessiva, a identificação de material de ordenha rateado pelo transporte e as coordenadas reais em cabeçalho abreviado. Rodado `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json` sobre as 12 edições com hashes do inventário. Comparação das 222 disposições por arquivo e aba com a rodada anterior preservou as 157 conciliações e acrescentou 17. Conferir regressão de navegador do SHA no PR #14.

@@ -40,7 +40,24 @@ def reconcile(rows, daily, offset=0):
         # A positive transport charge anchors direct milk costs. If transport
         # is zero, test the direct milking-material hypothesis instead.
         anchor = next((i for i in (24, 23) if all(costs[i])), None)
+        # Energy is direct in some Conab panels. Use it in the absence
+        # of transport only when its own quotient confirms the daily volume
+        # over 365 days and milking material supplies no such quotient.
+        if costs[24] == (0, 0) and all(costs[25]):
+            energy_days = costs[25][0] / costs[25][1] / daily
+            if abs(energy_days - 365) <= Decimal("0.00000001"):
+                if anchor is None or costs[anchor][0] / costs[anchor][1] / daily > Decimal("366.00000001"):
+                    anchor = 25
         shared = next((i for i in (13, 12, 14, 17, 18) if all(costs[i])), None)
+        if not anchor and shared:
+            # A calendar scenario is all that a single cost ratio supports.
+            annual_volume = daily * 365
+            fraction = costs[shared][1] * annual_volume / costs[shared][0]
+            if 0 < fraction <= 1 and all(abs(costs[i][0] * fraction / annual_volume - costs[i][1])
+                                         <= Decimal("0.00000001") for i in ITEMS):
+                return {"status": "review", "reason": "missing_positive_allocation_anchor",
+                        "uniform_ratio_scenario": {"assumed_days": 365, "annual_litres": str(annual_volume),
+                                                   "common_fraction": str(fraction)}}
         need(anchor and shared, "missing_positive_allocation_anchor")
         volume = costs[anchor][0] / costs[anchor][1]
         share = costs[shared][1] * volume / costs[shared][0]
@@ -128,6 +145,14 @@ def inspect_sheet(name, rows, cutoff, profiles=()):
         daily = number(rows[6+offset][1])
         need(daily > 0, "missing_daily_volume")
         headings = [[norm(v) for v in row[1:3]] for row in rows[7+offset:10+offset]]
+        if headings[:2] == [["ATIVIDADE", "LEITE"], ["LEITEIRA", ""]] and headings[2] in (
+                ["R$", "R$/L"], ["R$/L", "R$/L"]):
+            record.update(reason="unknown_cost_columns", municipality=city, uf=uf[1],
+                          reference_month=month, litres_day=str(daily),
+                          activity_unit_label=rows[9+offset][1], milk_unit_label=rows[9+offset][2],
+                          activity_unit_cell=cell(9+offset, 1), milk_unit_cell=cell(9+offset, 2),
+                          if_activity_column_is_annual=reconcile(rows, daily, offset))
+            return record
         need(headings == [["ATIVIDADE", "LEITE"], ["LEITEIRA", ""], ["R$/ANO", "R$/L"]],
              "unknown_cost_columns")
         costs = {}
