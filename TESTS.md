@@ -296,6 +296,17 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Renderização DOM de `investment_report_html` e `financing_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#investment-chart` e `#financing-chart`, cartões `.metric` e tabelas pt-BR em 2 casas decimais): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions após o push.
 
+## Relatórios HTML pecuários `feedlot` e `dairy` (Ciclo 20, 09/12/2026)
+
+- **Status do CI anterior (`855315a`):** consulta aos checks do GitHub Actions não concluída nesta rodada por limite de cota do subagente de navegador (HTTP 429) e limite da API pública do GitHub sem autenticação (HTTP 403); mantém-se `3fecfa7` (**13/13**) sobre `ce41fdd` (**26/26**) como última base com CI confirmado.
+- **Escopo alterado no Ciclo 20 (base `855315a`):** [reporting.py](src/agrofinbr/reporting.py) (`feedlot_report_html`, `dairy_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `feedlot` e `dairy`), [test_livestock.py](tests/test_livestock.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas.
+- **Executado localmente após as alterações finais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **354/354 testes aprovados** (inclui 3 novos testes em `test_livestock.py`).
+  - `python -m unittest discover -s tests -p test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados**.
+  - `python scripts/check_privacy.py`: aprovado sem violações.
+  - Renderização DOM de `feedlot_report_html` e `dairy_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#feedlot-chart` e `#dairy-chart`, cartões `.metric` e tabelas pt-BR em 2 casas decimais): aprovada.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions para `855315a` e para o novo HEAD após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

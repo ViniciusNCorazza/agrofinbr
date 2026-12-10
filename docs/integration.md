@@ -120,3 +120,7 @@ Os subcomandos `agrofinbr liquidity` e `agrofinbr machinery` (equivalentes a [Li
 ## 11. Relatórios imprimíveis para investimentos e financiamento (PRICE / SAC)
 
 Os subcomandos `agrofinbr investment` e `agrofinbr financing` (equivalentes a [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html)) aceitam `--html` (mutuamente exclusivo com `--csv`) e `--title` opcional para gerar `investment_report_html` e `financing_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#investment-chart`/`#financing-chart` em escala comum e tabelas pt-BR em 2 casas decimais).
+
+## 12. Relatórios imprimíveis para pecuária de corte e leite (`feedlot` e `dairy`)
+
+Os subcomandos `agrofinbr feedlot` e `agrofinbr dairy` (equivalentes a [Pecuária](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html)) aceitam `--html` e `--title` opcional para gerar `feedlot_report_html` (arroba de carcaça fixa em 15 kg) e `dairy_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#feedlot-chart`/`#dairy-chart` em escala comum e formatação pt-BR em 2 casas decimais).

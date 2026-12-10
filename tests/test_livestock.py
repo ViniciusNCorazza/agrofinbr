@@ -1,10 +1,15 @@
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
 from decimal import Decimal as D, localcontext
 from io import StringIO
 
-from agrofinbr import feedlot_budget, dairy_budget
+import agrofinbr
+from agrofinbr import feedlot_budget, dairy_budget, feedlot_report_html, dairy_report_html
 from agrofinbr.cli import main
 
 BEEF = dict(heads_placed=100, heads_sold=99, days=100, initial_weight_kg=360,
@@ -109,3 +114,102 @@ class LivestockTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(main(args), 0)
         self.assertEqual(D(json.loads(out.getvalue())["operating_result"]), D("63880.36"))
+
+    def test_feedlot_report_html_and_validation(self):
+        ok_res = feedlot_budget(**BEEF)
+        html = feedlot_report_html(ok_res)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="feedlot-chart"', html)
+        self.assertIn("R$ 63.880,36", html)
+        self.assertIn("1.851,30 @", html)
+        self.assertIn("bar loss", html)
+
+        no_sales = feedlot_budget(**(BEEF | {"heads_sold": 0, "animal_days": 5000}))
+        ns_html = feedlot_report_html(no_sales)
+        self.assertIn("Não aplicável", ns_html)
+
+        zero_res = feedlot_budget(
+            heads_placed=10, heads_sold=0, days=10, initial_weight_kg=300,
+            daily_gain_kg=0, carcass_yield_pct=50, purchase_price_per_head=0,
+            feed_cost_per_head_day=0, other_cost_per_head_day=0, other_lot_cost=0,
+            sale_price_per_arroba=0,
+        )
+        zero_html = feedlot_report_html(zero_res, title='Boi <script>alert(1)</script>')
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zero_html)
+        self.assertNotIn("<script>", zero_html)
+
+        with self.assertRaises(ValueError):
+            feedlot_report_html("not-feedlot")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                feedlot_report_html(ok_res, title=bad_title)
+
+    def test_dairy_report_html_and_validation(self):
+        ok_res = dairy_budget(**DAIRY)
+        html = dairy_report_html(ok_res)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="dairy-chart"', html)
+        self.assertIn("R$ 17.500,00", html)
+        self.assertIn("30.000,00 L / 29.000,00 L", html)
+        self.assertIn("bar loss", html)
+
+        zero_res = dairy_budget(
+            days=30, average_lactating_cows=0, liters_produced=0, liters_sold=0,
+            milk_price_per_liter=0, feed_cost=0, other_cost=0, fixed_cost=0, other_revenue=0,
+        )
+        zero_html = dairy_report_html(zero_res, title='Leite <script>alert(1)</script>')
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+        self.assertIn("Não aplicável", zero_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zero_html)
+        self.assertNotIn("<script>", zero_html)
+
+        with self.assertRaises(ValueError):
+            dairy_report_html("not-dairy")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                dairy_report_html(ok_res, title=bad_title)
+
+    def test_livestock_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+
+        beef_args = [
+            sys.executable, "-m", "agrofinbr", "feedlot",
+            "100", "99", "100", "360", "1.5", "55", "3000", "12", "2", "10000", "280",
+            "--sale-deduction-pct", "1", "--animal-days", "9950",
+        ]
+        beef_proc = subprocess.run(
+            beef_args + ["--html", "--title", "Lote Boi 2026"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(beef_proc.returncode, 0, beef_proc.stderr.decode("utf-8", "replace"))
+        beef_out = beef_proc.stdout.decode("utf-8")
+        self.assertIn("Lote Boi 2026", beef_out)
+        self.assertIn("R$ 63.880,36", beef_out)
+
+        beef_err = subprocess.run(beef_args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(beef_err.returncode, 0)
+        self.assertIn("--title requires --html", beef_err.stderr.decode("utf-8", "replace"))
+
+        dairy_args = [
+            sys.executable, "-m", "agrofinbr", "dairy",
+            "30", "50", "30000", "29000", "2.50", "30000", "12000", "15000", "--other-revenue", "2000",
+        ]
+        dairy_proc = subprocess.run(
+            dairy_args + ["--html", "--title", "Ordenha Mês 2026"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(dairy_proc.returncode, 0, dairy_proc.stderr.decode("utf-8", "replace"))
+        dairy_out = dairy_proc.stdout.decode("utf-8")
+        self.assertIn("Ordenha Mês 2026", dairy_out)
+        self.assertIn("R$ 17.500,00", dairy_out)
+
+        dairy_err = subprocess.run(dairy_args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(dairy_err.returncode, 0)
+        self.assertIn("--title requires --html", dairy_err.stderr.decode("utf-8", "replace"))

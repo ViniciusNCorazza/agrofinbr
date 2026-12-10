@@ -9,6 +9,7 @@ from .diagnosis import FinancialDiagnosis
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .investment import FinancingResult, InvestmentResult
+from .livestock import DairyResult, FeedlotResult
 from .machinery import MachineryComparison
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
@@ -1799,4 +1800,225 @@ def financing_report_html(result: FinancingResult, *, title: str | None = None) 
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Confira CET, IOF, seguros e arredondamento com a instituição financeira.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def feedlot_report_html(result: FeedlotResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a single-cycle beef feedlot budget."""
+    if not isinstance(result, FeedlotResult):
+        raise ValueError("Expected FeedlotResult.")
+    heading = _validate_report_title(title, "Orçamento de confinamento / engorda bovina")
+
+    def _opt_money(v):
+        return "Não aplicável" if v is None else _money(v)
+
+    def _opt_pct(v):
+        return "Não aplicável" if v is None else f"{_number(v)}%"
+
+    cards = (
+        ("Cabeças alojadas / vendidas", f"{result.heads_placed} / {result.heads_sold}"),
+        ("Perda / mortalidade", f"{_number(result.loss_pct)}%"),
+        ("Arrobas vendidas (15 kg carcaça)", f"{_number(result.arrobas_sold)} @"),
+        ("Receita líquida", _money(result.net_revenue)),
+        ("Custo total", _money(result.total_cost)),
+        ("Resultado operacional", _money(result.operating_result)),
+        ("Resultado por cabeça alojada", _money(result.result_per_placed_head)),
+        ("Margem s/ receita líquida", _opt_pct(result.margin_pct_of_net_revenue)),
+        ("Custo por arroba vendida", _opt_money(result.cost_per_sold_arroba)),
+        ("Preço bruto de equilíbrio (R$/@)", _opt_money(result.break_even_gross_price_per_arroba)),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Receita líquida", result.net_revenue),
+        ("Custo total", -result.total_cost),
+        ("Resultado operacional", result.operating_result),
+    ))
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · orçamento determinístico de ciclo único em confinamento · arroba de carcaça = 15 kg</p></header>',
+        '<p class="note">Considera arroba de carcaça equivalente a 15 kg (não peso vivo) e apenas os custos informados pelo usuário.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Indicadores zootécnicos e econômicos</h2><div class="metrics">{cards_html}</div>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda do balanço do lote">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Entrada / resultado positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Custo / resultado negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="feedlot-chart" role="group" aria-label="Comparação entre receita líquida, custo total e resultado operacional" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div></section>'
+    )
+
+    parts.append('<section><h2>2. Desempenho físico e composição de custos</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento zootécnico e financeiro do lote">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            ("Dias-animal acumulados", str(result.animal_days)),
+            ("Peso vivo final por cabeça vendida (kg)", _number(result.final_live_weight_kg_per_sold_head)),
+            ("Ganho vivo total por cabeça (kg)", _number(result.live_gain_kg_per_sold_head)),
+            ("Ganho médio diário (kg/dia)", _number(result.average_daily_gain_kg)),
+            ("Carcaça por cabeça vendida (kg)", _number(result.carcass_kg_per_sold_head)),
+            ("Aquisição de animais", _money(result.purchase_cost)),
+            ("Alimentação", _money(result.feed_cost)),
+            ("Outros custos variáveis", _money(result.other_variable_cost)),
+            ("Custos fixos / do lote", _money(result.other_lot_cost)),
+            ("Receita bruta", _money(result.gross_revenue)),
+            ("Deduções de venda", _money(result.sale_deductions)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Arroba de carcaça fixa em 15 kg; apenas as categorias informadas entram no custo.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def dairy_report_html(result: DairyResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a dairy production period budget."""
+    if not isinstance(result, DairyResult):
+        raise ValueError("Expected DairyResult.")
+    heading = _validate_report_title(title, "Orçamento da pecuária leiteira")
+
+    def _opt_money(v):
+        return "Não aplicável" if v is None else _money(v)
+
+    def _opt_pct(v):
+        return "Não aplicável" if v is None else f"{_number(v)}%"
+
+    def _opt_num(v, unit=""):
+        return "Não aplicável" if v is None else _number(v) + unit
+
+    cards = (
+        ("Período", f"{result.days} dias"),
+        ("Vacas em lactação (média)", _number(result.average_lactating_cows)),
+        ("Leite produzido / vendido", f"{_number(result.liters_produced)} L / {_number(result.liters_sold)} L"),
+        ("Receita total", _money(result.total_revenue)),
+        ("Custo total", _money(result.total_cost)),
+        ("Resultado operacional", _money(result.operating_result)),
+        ("Margem s/ receita total", _opt_pct(result.margin_pct_of_total_revenue)),
+        ("Custo por litro vendido", _opt_money(result.cost_per_liter_sold)),
+        ("Resultado por litro vendido", _opt_money(result.result_per_liter_sold)),
+        ("Preço de equilíbrio do leite (R$/L)", _opt_money(result.break_even_milk_price_per_liter)),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Receita total", result.total_revenue),
+        ("Custo total", -result.total_cost),
+        ("Resultado operacional", result.operating_result),
+    ))
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · orçamento determinístico por período na pecuária leiteira</p></header>',
+        '<p class="note">Totais do período declarado, sem variação automática de estoques, compras de leite ou depreciação implícita.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Indicadores produtivos e econômicos</h2><div class="metrics">{cards_html}</div>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda do balanço do leite">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Receita / resultado positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Custo / resultado negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="dairy-chart" role="group" aria-label="Comparação entre receita total, custo total e resultado operacional" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div></section>'
+    )
+
+    parts.append('<section><h2>2. Produção, receitas e estrutura de custos</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento produtivo e financeiro do leite">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            ("Percentual comercializado", _opt_pct(result.marketed_pct)),
+            ("Produção por vaca/dia (L)", _opt_num(result.liters_produced_per_cow_day)),
+            ("Venda diária (L/dia)", _number(result.liters_sold_per_day)),
+            ("Receita do leite", _money(result.milk_revenue)),
+            ("Outras receitas", _money(result.other_revenue)),
+            ("Custo de alimentação", _money(result.feed_cost)),
+            ("Alimentação por litro vendido", _opt_money(result.feed_cost_per_liter_sold)),
+            ("Outros custos variáveis", _money(result.other_cost)),
+            ("Custos fixos", _money(result.fixed_cost)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. O preço de equilíbrio desconta outras receitas e possui piso em zero.</p></footer></body></html>')
     return "\n".join(parts)

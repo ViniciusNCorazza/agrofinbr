@@ -18,6 +18,8 @@ from .reporting import (
     machinery_report_html,
     investment_report_html,
     financing_report_html,
+    feedlot_report_html,
+    dairy_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -101,12 +103,16 @@ def main(argv=None):
         beef.add_argument(x)
     beef.add_argument("--sale-deduction-pct", default="0")
     beef.add_argument("--animal-days", type=int)
+    beef.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    beef.add_argument("--title", help="Optional report title (requires --html)")
     dairy = sub.add_parser("dairy", help="Milk production and period budget")
     dairy.add_argument("days", type=int)
     for x in ("average_lactating_cows", "liters_produced", "liters_sold",
               "milk_price_per_liter", "feed_cost", "other_cost", "fixed_cost"):
         dairy.add_argument(x)
     dairy.add_argument("--other-revenue", default="0")
+    dairy.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    dairy.add_argument("--title", help="Optional report title (requires --html)")
     invest = sub.add_parser("investment", help="Periodic cash flow, NPV, conventional IRR and payback")
     invest.add_argument("discount_rate_pct")
     invest.add_argument("cash_flows", nargs="+")
@@ -372,8 +378,15 @@ def main(argv=None):
                 return 0
             result = [asdict(row) for row in rows]
         elif args.command in ("feedlot", "dairy"):
-            inputs = {k: v for k, v in vars(args).items() if k != "command"}
-            result = asdict(feedlot_budget(**inputs) if args.command == "feedlot" else dairy_budget(**inputs))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            inputs = {k: v for k, v in vars(args).items() if k not in ("command", "html", "title")}
+            res = feedlot_budget(**inputs) if args.command == "feedlot" else dairy_budget(**inputs)
+            if args.html:
+                fn = feedlot_report_html if args.command == "feedlot" else dairy_report_html
+                _write_utf8(fn(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "investment":
             if args.title is not None and not args.html:
                 raise ValueError("--title requires --html.")
