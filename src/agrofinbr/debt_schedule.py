@@ -1,7 +1,8 @@
 """Explicit local dated debt schedules for multi-period project planning."""
 from copy import deepcopy
 from decimal import Decimal, ROUND_HALF_UP, localcontext
-from pathlib import Path
+from .finance import _d
+from .investment import FinancingResult
 from .project import (_period, _code, _money, _local_text, analyze_project,
                       SCHEMA_V1, SCHEMA_V2)
 from .seasonal_credit import SeasonalCredit
@@ -61,29 +62,67 @@ def parse_debt_schedule(text):
     return tuple(out)
 
 
+def _dated_schedule_csv(principal, payments, release_start, *, include_disbursement):
+    if not isinstance(include_disbursement, bool):
+        raise ValueError("Choose explicitly whether to include the disbursement.")
+    start = _index(release_start)
+    if not 1 <= len(payments) <= 600:
+        raise ValueError("Invalid schedule length.")
+    previous = 0
+    for row in payments:
+        if type(row.month) is not int or not previous < row.month <= 600:
+            raise ValueError("Payment months must be unique and increasing, from 1 to 600.")
+        previous = row.month
+    count = previous
+    _label(start + count - 1)  # Reject dates beyond the supported calendar.
+
+    def amount(value):
+        value = _d(value)
+        if not 0 <= value <= D("1e12"):
+            raise ValueError("Payment or funding exceeds the supported CSV amount.")
+        return _format(value)
+
+    # Format each payment directly, avoiding arithmetic under the caller's
+    # Decimal context. The modeled schedules have one payment per due month.
+    rows = [["0.00", "0.00"] for _ in range(count)]
+    if include_disbursement:
+        rows[0][1] = amount(principal)
+    for row in payments:
+        rows[row.month - 1][0] = amount(row.payment)
+    text = HEADER + "\n" + "\n".join(
+        f"{_label(start+i)},{paid},{funded}"
+        for i, (paid, funded) in enumerate(rows)) + "\n"
+    parse_debt_schedule(text)
+    return text
+
+
 def seasonal_schedule_csv(report, release_start, *, include_disbursement):
-    """Export all relative payments to calendar months (month 1 = release month).
+    """Export seasonal payments to calendar months (month 1 = release month).
 
     Round each simulated payment to cents. Preserve original contractual
     schedules separately. Only the new loan's release is an inflow.
     """
-    if not isinstance(report,SeasonalCredit) or not isinstance(include_disbursement,bool):
-        raise ValueError("Expected seasonal credit and explicit release choice.")
-    start=_index(release_start)
-    if not report.payments or not 1<=report.payments[-1].month<=600:
-        raise ValueError("Invalid schedule length.")
-    count=report.payments[-1].month
-    rows=[[D(0),D(0)] for _ in range(count)]
-    if include_disbursement:
-        rows[0][1]=report.principal
-    for p in report.payments:
-        if not isinstance(p.month,int) or not 1<=p.month<=count:
-            raise ValueError("Invalid payment month.")
-        rows[p.month-1][0]+=p.payment
-    text=HEADER+"\n"+"\n".join(
-        f"{_label(start+i)},{_format(a)},{_format(b)}" for i,(a,b) in enumerate(rows))+"\n"
-    parse_debt_schedule(text)
-    return text
+    if not isinstance(report, SeasonalCredit):
+        raise ValueError("Expected seasonal credit.")
+    return _dated_schedule_csv(report.principal, report.payments, release_start,
+                               include_disbursement=include_disbursement)
+
+
+def financing_dated_schedule_csv(report, release_start, *, include_disbursement):
+    """Export ONE PRICE or SAC schedule in the project's dated CSV format.
+
+    Assume release at the start of the selected month and installment 1
+    at its end. Each modeled payment is rounded HALF_UP to cents; this is
+    not a contractual final-installment adjustment. Include principal only
+    if it is new cash not already accounted for. No automatic carry-forward.
+    """
+    if (not isinstance(report, FinancingResult) or report.method not in ("PRICE", "SAC")
+            or type(report.months) is not int or not 1 <= report.months <= 600
+            or len(report.installments) != report.months
+            or any(row.month != i for i, row in enumerate(report.installments, 1))):
+        raise ValueError("Expected one complete PRICE or SAC financing schedule.")
+    return _dated_schedule_csv(report.principal, report.installments, release_start,
+                               include_disbursement=include_disbursement)
 
 
 def apply_debt_schedule(data, code, text):

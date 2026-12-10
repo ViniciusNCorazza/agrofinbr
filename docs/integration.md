@@ -128,3 +128,7 @@ Os subcomandos `agrofinbr investment` e `agrofinbr financing` (equivalentes a [I
 ## 12. Relatórios imprimíveis para pecuária de corte e leite (`feedlot` e `dairy`)
 
 Os subcomandos `agrofinbr feedlot` e `agrofinbr dairy` (equivalentes a [Pecuária](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html)) aceitam `--html` e `--title` opcional para gerar `feedlot_report_html` (arroba de carcaça fixa em 15 kg) e `dairy_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#feedlot-chart`/`#dairy-chart` em escala comum e formatação pt-BR em 2 casas decimais).
+
+## Integração de financiamentos mensais no projeto
+
+`financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.

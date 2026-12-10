@@ -1,8 +1,13 @@
 import unittest
-from decimal import Decimal as D
+from decimal import Decimal as D, localcontext, ROUND_HALF_UP
+from contextlib import redirect_stdout, redirect_stderr
+from dataclasses import replace
+from io import StringIO
 from copy import deepcopy
 from agrofinbr import (seasonal_credit, seasonal_schedule_csv, apply_debt_schedule,
-                       parse_debt_schedule, analyze_project)
+                       parse_debt_schedule, analyze_project, financing_schedule,
+                       financing_dated_schedule_csv)
+from agrofinbr.cli import main
 from test_project import sample
 
 
@@ -41,3 +46,85 @@ class DebtScheduleTests(unittest.TestCase):
         self.assertEqual(sum(x[2] for x in rows),0)
         # Row-level simulated payment rounding, not contractual final adjustment.
         self.assertEqual(sum(x[1] for x in rows),D("99.99"))
+
+    def test_seasonal_export_invariant_under_decimal_context(self):
+        report = seasonal_credit("1000000000.12", 0, 1, 1, 1)
+        expected = seasonal_schedule_csv(report, "2026-01", include_disbursement=True)
+        with localcontext() as ctx:
+            ctx.prec = 6
+            self.assertEqual(seasonal_schedule_csv(report, "2026-01",
+                                                   include_disbursement=True), expected)
+        self.assertIn("2026-01,1000000000.12,1000000000.12", expected)
+
+    def test_sac_dated_project_integration(self):
+        report = financing_schedule(24000, 1, 24, "SAC")
+        csv = financing_dated_schedule_csv(report, "2026-07", include_disbursement=True)
+        rows = parse_debt_schedule(csv)
+        self.assertEqual(len(rows), 24)
+        self.assertIn("2026-07,1240.00,24000.00", csv)
+        self.assertIn("2028-06,1010.00,0.00", csv)
+        original = sample()
+        updated = apply_debt_schedule(original, "credito_1", csv)
+        result = analyze_project(updated)
+        a, b = result.periods
+        self.assertEqual(a.known_future_debt_service, D("19710.00"))
+        self.assertEqual(b.known_future_debt_service, D("6210.00"))
+        self.assertEqual(b.base.debt_service, D("13500.00"))
+        self.assertEqual(b.base.closing_cash, D("186500.00"))
+        self.assertEqual(a.base.debt_service, D("19290.00"))  # 7290 + existing 12000
+        self.assertEqual(a.base.financing_inflows, D("34000.00"))
+        self.assertEqual(updated, apply_debt_schedule(updated, "credito_1", csv))
+        self.assertEqual(original[0], "agrofinbr-project-v1")
+        self.assertEqual(a.base.debt_service, a.stress.debt_service)
+        self.assertEqual(b.base.debt_service, b.stress.debt_service)
+
+    def test_price_dated_and_explicit_disbursement(self):
+        report = financing_schedule(12000, 1, 12, "PRICE")
+        include = financing_dated_schedule_csv(report, "2026-12", include_disbursement=True)
+        exclude = financing_dated_schedule_csv(report, "2026-12", include_disbursement=False)
+        inc, exc = parse_debt_schedule(include), parse_debt_schedule(exclude)
+        self.assertEqual(len(inc), 12)
+        self.assertIn("2027-11,", include)
+        self.assertEqual(inc[0][2], D(12000))
+        self.assertTrue(all(x[2] == 0 for x in exc))
+        self.assertEqual([x[:2] for x in inc], [x[:2] for x in exc])
+        with localcontext() as ctx:
+            ctx.prec = 50
+            # Independent annuity present-value identity, then payment rounding.
+            discount_sum = sum((D("1.01") ** -i for i in range(1, 13)), D(0))
+            payment = (D(12000) / discount_sum).quantize(D(".01"), rounding=ROUND_HALF_UP)
+        self.assertTrue(all(x[1] == payment for x in inc))
+        with localcontext() as ctx:
+            ctx.prec = 6
+            self.assertEqual(financing_dated_schedule_csv(report, "2026-12",
+                                                          include_disbursement=True), include)
+
+    def test_dated_financing_boundaries(self):
+        report = financing_schedule(60000, 0, 600, "SAC")
+        self.assertEqual(len(parse_debt_schedule(financing_dated_schedule_csv(
+            report, "2150-01", include_disbursement=False))), 600)
+        for bad_date in ("2150-02", "2026-13", "1899-12"):
+            with self.subTest(date=bad_date), self.assertRaises(ValueError):
+                financing_dated_schedule_csv(report, bad_date, include_disbursement=True)
+        for bad_choice in (None, 1, "include"):
+            with self.subTest(choice=bad_choice), self.assertRaises(ValueError):
+                financing_dated_schedule_csv(report, "2026-01", include_disbursement=bad_choice)
+        for bad_report in (seasonal_credit(100, 0, 1, 1, 1),
+                           replace(report, installments=report.installments[:-1]),
+                           replace(report, installments=(replace(report.installments[0], month=True),)
+                                   + report.installments[1:])):
+            with self.assertRaises(ValueError):
+                financing_dated_schedule_csv(bad_report, "2026-01", include_disbursement=True)
+        with self.assertRaises(ValueError):
+            financing_dated_schedule_csv(financing_schedule("1000000000000", 100, 1, "SAC"),
+                                          "2026-01", include_disbursement=True)
+
+    def test_dated_financing_cli(self):
+        args = ["dated-financing", "24000", "1", "24", "--method", "SAC",
+                "--release-start", "2026-07", "--disbursement", "include"]
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(main(args), 0)
+        self.assertEqual(out.getvalue(), financing_dated_schedule_csv(
+            financing_schedule(24000, 1, 24, "SAC"), "2026-07", include_disbursement=True))
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()), self.assertRaises(SystemExit):
+            main(args[:4] + args[6:])  # Missing explicit financing method.

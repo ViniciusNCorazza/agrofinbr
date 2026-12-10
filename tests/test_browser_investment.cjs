@@ -86,3 +86,17 @@ for(const [v,c] of [[1.005,101n],[1.015,102n],[2.675,268n],[0.0049,0n],[0.005,1n
 }
 for(const v of [-1,Infinity,NaN,1e13])assert.throws(()=>paymentCents(v));
 console.log("Core investment reference:", JSON.stringify({inv: x, sac, price}));
+
+const {financingDatedSchedule}=context.module.exports;
+const fixedSac=financingDatedSchedule(financing(24000,1,24,"SAC"),"2026-07","include");
+const fixedPrice=financingDatedSchedule(financing(12000,1,12,"PRICE"),"2026-12","exclude");
+assert.match(fixedSac,/2026-07,1240\.00,24000\.00/);
+assert.match(fixedSac,/2028-06,1010\.00,0\.00/);
+assert.equal(fixedSac.trim().split("\n").length,25);
+assert.match(fixedPrice,/2027-11,[0-9]+\.[0-9]{2},0\.00/);
+assert.ok(fixedPrice.trim().split("\n").slice(1).every(x=>x.endsWith(",0.00")));
+assert.throws(()=>financingDatedSchedule(sac,"2199-12","include"));
+assert.throws(()=>financingDatedSchedule(sac,"2026-01",""));
+assert.throws(()=>financingDatedSchedule({...sac,rows:[]},"2026-01","include"));
+assert.throws(()=>financingDatedSchedule(financing(1e12,100,1,"SAC"),"2026-01","include"));
+console.log("Dated fixed financing reference:",JSON.stringify({sac:fixedSac,price:fixedPrice}));

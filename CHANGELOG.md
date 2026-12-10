@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Confirm all seven CI workflows on `2aa4c61`, then extend local project integration to fixed-rate PRICE/SAC financing: `financing_dated_schedule_csv`, explicit `dated-financing` CLI and optional single-system dated export from Investments with calendar and disbursement selection. Share the dated schedule serializer with seasonal credit and fix context-dependent cent loss. Add five Python regression tests (including an independent annuity oracle), exact CSV parity and Chromium download/import/project regression; update CSP and continuity documents. New CI pending; no data or release changes.
+
 - Continue the audit in PR #14 after confirming all CI checks for `cefef69`. Preserve cents in `scheduled_crop_cash_budget` under low caller Decimal precision, align monthly percentages in both crop cash APIs to the browser's six-place resolution, and show exact per-column totals/status in `safra.html` (updated CSP hash). Add three regression tests, a 250-case rational allocation oracle, boundary Python/JS parity, and Chromium invalid-to-valid schedule regression. Document evidence and limitations; new CI pending, no data or release changes.
 
 - Audit the integrated main baseline `8505bce`, confirm Actions/Pages evidence, and add isolated numerical boundary fixes: zero-rate loan precision, absorbing total loss in compounded return, discount denominator near -100%, and exact cash-flow magnitude validation. Add six regression tests with independent rational checks and record scope/limits in `docs/auditoria-tecnica-2026-12-10.md`. New CI pending at documentation time; no source data, version or release changes.

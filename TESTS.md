@@ -2,6 +2,12 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## Continuidade 10/12 — financiamento mensal e projeto
+
+HEAD anterior `2aa4c61b7895e766068840f245e6d62eda884ef1` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819763) (363 testes no log Python 3.13, quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819884) (107 campos de safra, 18 páginas, 90 cenários de viewport, 417 séries e gerador offline sintético), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819814) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819758) success; três workflows push também success. Evidência exclusiva desse SHA.
+
+Reprodução isolada com Python Decimal: `D(0)+D("1000000000.12")` sob prec=6 retorna 1.00000E+9; contexto 40 preserva centavos. Novo serializador formata cada prestação diretamente com HALF_UP. `git ls-remote` falhou por DNS; não houve execução integral local. Cinco testes novos em [test_debt_schedule.py](tests/test_debt_schedule.py): invariância sazonal, SAC atravessando exercícios e cauda futura, PRICE com oráculo de valor presente, limites e CLI. Paridade compara CSV exato em dois cenários (36 linhas de três campos), Chromium exporta SAC e importa em projeto, verifica cauda e invalidação. CSP recalculado após verificar hash anterior. CI do novo SHA pendente, inclusive regressão de todas as 18 páginas e gerador offline. Sem novos dados externos.
+
 ## Continuidade 10/12 — distribuição mensal de safra
 
 PR #14, HEAD anterior `cefef69e6ef760be89d0d8941f9a45826f2ce216`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655489) (360 testes no log Python 3.13; quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655349) (18 páginas, 90 viewports, 417 séries, 83 campos de paridade de safra), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655390) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655424) success. Também passaram os três workflows push. Evidência exclusiva desse SHA, não do novo commit.

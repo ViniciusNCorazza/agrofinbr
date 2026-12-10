@@ -4,6 +4,7 @@ from dataclasses import asdict
 import json
 import sys
 from .hedge import hedge_scenario
+from .debt_schedule import financing_dated_schedule_csv
 from .reporting import (
     project_report_html,
     integrated_crop_plan_html,
@@ -293,6 +294,13 @@ def main(argv=None):
     dated.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
     dated.add_argument("--release-start",required=True)
     dated.add_argument("--disbursement",choices=("include","exclude"),required=True)
+    fixed_dated = sub.add_parser("dated-financing", help="Complete dated PRICE or SAC payment CSV")
+    fixed_dated.add_argument("principal")
+    fixed_dated.add_argument("monthly_rate_pct")
+    fixed_dated.add_argument("months", type=int)
+    fixed_dated.add_argument("--method", choices=("PRICE", "SAC"), required=True)
+    fixed_dated.add_argument("--release-start", required=True)
+    fixed_dated.add_argument("--disbursement", choices=("include", "exclude"), required=True)
     apply = sub.add_parser("apply-debt-schedule", help="Replace a credit code across contiguous project periods")
     apply.add_argument("project")
     apply.add_argument("schedule")
@@ -589,6 +597,11 @@ def main(argv=None):
             r=seasonal_credit(args.principal,args.annual_effective_rate_pct,args.first_principal_month,
                               args.interval_months,args.principal_installments,grace_interest=args.grace_interest)
             _write_utf8(seasonal_schedule_csv(r,args.release_start,include_disbursement=args.disbursement=="include"))
+            return 0
+        elif args.command == "dated-financing":
+            r = financing_schedule(args.principal, args.monthly_rate_pct, args.months, args.method)
+            _write_utf8(financing_dated_schedule_csv(r, args.release_start,
+                                                    include_disbursement=args.disbursement == "include"))
             return 0
         elif args.command == "apply-debt-schedule":
             _write_utf8(project_json(apply_debt_schedule(read_project(args.project),args.code,
