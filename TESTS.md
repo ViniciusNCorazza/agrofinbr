@@ -1,5 +1,9 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-10 — referência de Patos de Minas e ampliação estadual
+
+Linux, Python 3.12.14, xlrd 2.0.1; árvore sobre `d9cb065`. `PYTHONPATH=src python -m unittest discover -s tests`: 379 testes aprovados. Cobertos o diagnóstico com razão única e duração plausível ou excessiva, a identificação de material de ordenha rateado pelo transporte e as coordenadas reais em cabeçalho abreviado. Rodado `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json` sobre as 12 edições com hashes do inventário. Comparação das 222 disposições por arquivo e aba com a rodada anterior preservou as 157 conciliações e acrescentou 17. Conferir regressão de navegador do SHA no PR #14.
+
 ## 2026-12-10 — reconciliação por rubrica
 
 Árvore de trabalho sobre `e3d0e36`, Linux, Python 3.12.14, xlrd 2.0.1. `PYTHONPATH=src python -m unittest discover -s tests` passou 376 testes. O teste sintético cobre fração de 75%, 365 dias, divergência no custo total por litro, duração impossível e índice com ressalva. Execução real do leitor sobre 12 XLS: 222 abas, 157 conciliações, 54 em revisão adicional e 11 índices. Conferidos o denominador e o multiplicador em cache das fórmulas em cinco abas. As demais conciliações são numéricas. A regressão completa de navegador do novo SHA é executada no Actions do PR #14.

@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Diagnose dairy sheets where a common cost ratio leaves volume and allocation underdetermined. Reconcile transport and milking-material treatments separately and preserve source coordinates for abbreviated headers.
+
 - Reconcile annual dairy activity costs and per-litre milk costs by line item in local Conab reports. Preserve period-specific enterprise evidence and quarantine inconsistent volumes.
 
 - Inspect local Conab dairy estimates with cell-level annual activity and per-litre milk costs. Record the 12 state archives and close the pending mamona normalization audit.

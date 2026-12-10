@@ -65,6 +65,44 @@ class ReconciliationTests(unittest.TestCase):
         rows[53][2] += 0.01
         self.assertEqual(reconcile(rows, Decimal("10"))["reason"], "subtotal_mismatch_C54")
 
+    def test_shorter_header_preserves_source_coordinates(self):
+        rows = self.schedule()
+        rows[:10] = fixture()[:10]
+        del rows[2]
+        result = inspect_sheet("Exemplo", rows, date(2025, 1, 1))
+        self.assertEqual(result["volume_cell"], "B6")
+        self.assertEqual(result["reported_costs"]["CUSTO TOTAL"]["annual_cell"], "B53")
+        self.assertEqual(result["reconciliation"]["volume_anchor"], "B23/C23")
+        rows[52][2] += 0.01
+        result = inspect_sheet("Exemplo", rows, date(2025, 1, 1))
+        self.assertEqual(result["reconciliation"]["reason"], "subtotal_mismatch_C53")
+
+    def test_transport_anchors_allocated_milking_material(self):
+        rows = self.schedule()
+        rows[22][2] = 1.5
+        for i, parts in SUMS.items():
+            rows[i-1][2] = sum(rows[j-1][2] for j in parts)
+        result = reconcile(rows, Decimal("10"))
+        self.assertEqual(result["volume_anchor"], "B24/C24")
+        self.assertEqual(result["milking_material_treatment"], "allocated")
+        self.assertEqual(Decimal(result["shared_cost_fraction"]), Decimal("0.75"))
+
+    def test_common_ratio_does_not_identify_the_volume_or_fraction(self):
+        rows = self.schedule()
+        for i in ITEMS:
+            rows[i-1][2] = 2
+        for i, parts in SUMS.items():
+            rows[i-1][2] = sum(rows[j-1][2] for j in parts)
+        for daily, reason in [(9, "implied_days_exceed_year"), (10, "uniform_ratio_only")]:
+            with self.subTest(daily=daily):
+                result = reconcile(rows, Decimal(daily))
+                self.assertEqual(result["reason"], reason)
+                self.assertEqual(result["status"], "review")
+                self.assertNotIn("annual_litres_implied", result)
+                scenario = result["uniform_ratio_scenario"]
+                self.assertEqual(Decimal(scenario["annual_litres"]), daily * 365)
+                self.assertEqual(Decimal(scenario["common_fraction"]), Decimal(daily) / 10)
+
     def test_profile_dates_and_change_note(self):
         rows = [["Tipo de Empreendimento", "Município", "UF", "Período"],
                 ["Agricultura Familiar", "Exemplo", "GO", "2014 a 2025"],

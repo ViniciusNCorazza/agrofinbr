@@ -22,48 +22,63 @@ TOTAL_LABELS = {32: "TOTAL DAS DESPESAS DE CUSTEIO", 35: "TOTAL DAS DESPESAS FIN
 ITEMS = (*range(12, 32), 34, *range(38, 42), *range(44, 47), 51, 52)
 
 
-def reconcile(rows, daily):
+def reconcile(rows, daily, offset=0):
     """Test the item-level allocation model without presupposing a calendar."""
     try:
-        need(len(rows) >= 54 and all(len(row) >= 3 for row in rows[11:54]), "unknown_schedule")
+        need(len(rows) >= 54 + offset and all(len(row) >= 3 for row in rows[11+offset:54+offset]), "unknown_schedule")
         for i, label in TOTAL_LABELS.items():
-            need(norm(rows[i-1][0]).split("(")[0].strip() == label, "unknown_schedule")
+            need(norm(rows[i-1+offset][0]).split("(")[0].strip() == label, "unknown_schedule")
         for i, label in [(23, "MATERIAL DE ORDENHA"), (24, "TRANSPORTE DO LEITE"),
                          (25, "ENERGIA E COMBUSTIVEL"), (13, "SERVICOS ESPECIALIZADOS")]:
-            need(norm(rows[i-1][0]) == label, "unknown_allocation_item")
-        costs = {i: (number(rows[i-1][1]), number(rows[i-1][2])) for i in (*ITEMS, *SUMS)}
+            need(norm(rows[i-1+offset][0]) == label, "unknown_allocation_item")
+        costs = {i: (number(rows[i-1+offset][1]), number(rows[i-1+offset][2])) for i in (*ITEMS, *SUMS)}
         for i, parts in SUMS.items():
             for col in (0, 1):
                 residual = abs(costs[i][col] - sum(costs[j][col] for j in parts))
                 need(residual <= (Decimal("0.005") if col == 0 else Decimal("0.00000001")),
-                     "subtotal_mismatch_" + cell(i-1, col+1))
-        # Use a strictly positive milk-specific item and a distinct shared
-        # item. Then check every remaining item against those two parameters.
-        anchor = next((i for i in (23, 24) if all(costs[i])), None)
+                     "subtotal_mismatch_" + cell(i-1+offset, col+1))
+        # A positive transport charge anchors direct milk costs. If transport
+        # is zero, test the direct milking-material hypothesis instead.
+        anchor = next((i for i in (24, 23) if all(costs[i])), None)
         shared = next((i for i in (13, 12, 14, 17, 18) if all(costs[i])), None)
         need(anchor and shared, "missing_positive_allocation_anchor")
         volume = costs[anchor][0] / costs[anchor][1]
         share = costs[shared][1] * volume / costs[shared][0]
         need(0 < share <= Decimal("1.0000000001"), "unverified_allocation_fraction")
-        energy = "indeterminate"
+        treatments = {}
         for i in ITEMS:
             annual, unit = costs[i]
             def matches(factor):
                 return abs(annual * factor / volume - unit) <= Decimal("0.00000001")
-            if i == 25:
+            if i in (23, 25):
                 direct, allocated = matches(1), matches(share)
-                need(direct or allocated, "allocation_mismatch_C25")
+                need(direct or allocated, f"allocation_mismatch_C{i+offset}")
+                treatments[i] = "indeterminate"
                 if direct != allocated:
-                    energy = "direct" if direct else "allocated"
+                    treatments[i] = "direct" if direct else "allocated"
             else:
-                need(matches(1 if i in (23, 24) else share), f"allocation_mismatch_C{i}")
+                need(matches(1 if i == 24 else share), f"allocation_mismatch_C{i+offset}")
         days = volume / daily
-        if days > Decimal("366.00000001"):
-            return {"status": "review", "reason": "implied_days_exceed_year", "days_equivalent": str(days)}
+        # With a single ratio, rescaling volume and allocation together
+        # reproduces every cost. Subtotal agreement cannot identify either.
+        uniform = all(abs(costs[i][0] / volume - costs[i][1]) <= Decimal("0.00000001") for i in ITEMS)
+        exceeds_year = days > Decimal("366.00000001")
+        if uniform or exceeds_year:
+            diagnostic = {"status": "review",
+                          "reason": "implied_days_exceed_year" if exceeds_year else "uniform_ratio_only",
+                          "days_equivalent": str(days), "direct_item_cell_ratio": f"B{anchor+offset}/C{anchor+offset}",
+                          "litres_if_item_fully_allocated": str(volume)}
+            if uniform:
+                hypothetical_volume = daily * 365
+                diagnostic["uniform_ratio_scenario"] = {
+                    "assumed_days": 365, "annual_litres": str(hypothetical_volume),
+                    "common_fraction": str(hypothetical_volume / volume),
+                    "positive_items": sum(all(costs[i]) for i in ITEMS)}
+            return diagnostic
         return {"status": "numerically_reconciled", "annual_litres_implied": str(volume),
                 "days_equivalent": str(days), "shared_cost_fraction": str(share),
-                "volume_anchor": f"B{anchor}/C{anchor}", "shared_anchor": f"C{shared}/B{shared}",
-                "energy_treatment": energy}
+                "volume_anchor": f"B{anchor+offset}/C{anchor+offset}", "shared_anchor": f"C{shared+offset}/B{shared+offset}",
+                "energy_treatment": treatments[25], "milking_material_treatment": treatments[23]}
     except Review as exc:
         return {"status": "review", "reason": str(exc)}
 
@@ -99,37 +114,40 @@ def inspect_sheet(name, rows, cutoff, profiles=()):
         product = re.fullmatch(r"(?:LEITE|PRODUTO: LEITE BOVINO|PRODUTO AGROPECUARIO: LEITE CRU BOVINO)(?: - (AGRICULTURA FAMILIAR|AGRICULTURA EMPRESARIAL))?", norm(rows[1][0]))
         need(title and product,
              "unknown_product_or_method")
-        municipality = re.fullmatch(r"MUNICIPIO:\s*(.+)", norm(rows[3][0]))
-        uf_text = {"UF: CEARA": "UF: CE", "UF: PARANA": "UF: PR"}.get(norm(rows[4][0]), norm(rows[4][0]))
+        # Some editions omit the standalone year before the municipality.
+        offset = -1 if norm(rows[2][0]).startswith("MUNICIPIO:") else 0
+        municipality = re.fullmatch(r"MUNICIPIO:\s*(.+)", norm(rows[3+offset][0]))
+        uf_text = {"UF: CEARA": "UF: CE", "UF: PARANA": "UF: PR", "UF: MINAS GERAIS": "UF: MG"}.get(norm(rows[4+offset][0]), norm(rows[4+offset][0]))
         uf = re.fullmatch(r"UF:\s*([A-Z]{2})", uf_text)
         need(municipality and uf, "unknown_location")
-        need(len(rows[5]) >= 2 and norm(rows[5][0]) == "A PRECOS DE:", "unknown_reference_month")
-        month = date_month(rows[5][1], cutoff)
-        need(len(rows[6]) >= 3 and norm(rows[6][0]) == "PRODUCAO DE LEITE"
-             and norm(rows[6][2]) in ("L/DIA", "LITROS DE LEITE CRU/DIA"), "unknown_production_basis")
-        daily = number(rows[6][1])
+        need(len(rows[5+offset]) >= 2 and norm(rows[5+offset][0]) == "A PRECOS DE:", "unknown_reference_month")
+        city = municipality[1].removesuffix(" - " + uf[1])
+        month = date_month(rows[5+offset][1], cutoff)
+        need(len(rows[6+offset]) >= 3 and norm(rows[6+offset][0]) in ("PRODUCAO DE LEITE", "PRODUCAO DE LEITE:")
+             and norm(rows[6+offset][2]) in ("L/DIA", "LITROS DE LEITE CRU/DIA"), "unknown_production_basis")
+        daily = number(rows[6+offset][1])
         need(daily > 0, "missing_daily_volume")
-        headings = [[norm(v) for v in row[1:3]] for row in rows[7:10]]
+        headings = [[norm(v) for v in row[1:3]] for row in rows[7+offset:10+offset]]
         need(headings == [["ATIVIDADE", "LEITE"], ["LEITEIRA", ""], ["R$/ANO", "R$/L"]],
              "unknown_cost_columns")
         costs = {}
-        for index, row in enumerate(rows[10:], 10):
+        for index, row in enumerate(rows[10+offset:], 10+offset):
             label = norm(row[0]).split("(")[0].strip() if row else ""
             if label in LAYER.values():
                 need(len(row) >= 3 and label not in costs, "ambiguous_cost_layer")
                 costs[label] = {"activity_brl_year": str(number(row[1])), "milk_brl_l": str(number(row[2])),
                                 "annual_cell": cell(index, 1), "per_litre_cell": cell(index, 2)}
         need(len(costs) == len(LAYER), "missing_cost_layer")
-        record.update(municipality=municipality[1], uf=uf[1], reference_month=month,
-                      litres_day=str(daily), volume_cell="B7", reported_costs=costs,
+        record.update(municipality=city, uf=uf[1], reference_month=month,
+                      litres_day=str(daily), volume_cell=cell(6+offset, 1), reported_costs=costs,
                       reason="annual_volume_and_milk_cost_allocation_unverified")
-        result = reconcile(rows, daily)
+        result = reconcile(rows, daily, offset)
         record["reconciliation"] = result
         if result["status"] == "numerically_reconciled":
             record["reason"] = "numerically_reconciled_review"
         year = int(month[:4])
-        candidates = [(norm(profile), "Índice!" + ref) for city, state, start, end, profile, ref in profiles
-                      if city == municipality[1] and state == uf[1] and start <= year <= end]
+        candidates = [(norm(profile), "Índice!" + ref) for indexed_city, state, start, end, profile, ref in profiles
+                      if indexed_city == city and state == uf[1] and start <= year <= end]
         candidates.extend((value, ref) for value, ref in [(title[1], "A1"), (product[1], "A2")] if value)
         if len({profile for profile, _ in candidates}) == 1:
             record["enterprise_type"] = candidates[0][0]
