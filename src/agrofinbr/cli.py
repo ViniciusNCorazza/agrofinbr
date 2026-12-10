@@ -16,6 +16,8 @@ from .reporting import (
     crop_season_report_html,
     liquidity_report_html,
     machinery_report_html,
+    investment_report_html,
+    financing_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -108,13 +110,19 @@ def main(argv=None):
     invest = sub.add_parser("investment", help="Periodic cash flow, NPV, conventional IRR and payback")
     invest.add_argument("discount_rate_pct")
     invest.add_argument("cash_flows", nargs="+")
-    invest.add_argument("--csv", action="store_true", help="Export numeric cash-flow rows")
+    invest_fmt = invest.add_mutually_exclusive_group()
+    invest_fmt.add_argument("--csv", action="store_true", help="Export numeric cash-flow rows")
+    invest_fmt.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    invest.add_argument("--title", help="Optional report title (requires --html)")
     financing = sub.add_parser("financing", help="Monthly PRICE or SAC amortization schedule")
     financing.add_argument("principal")
     financing.add_argument("monthly_rate_pct")
     financing.add_argument("months", type=int)
     financing.add_argument("--method", choices=("PRICE", "SAC"), default="PRICE")
-    financing.add_argument("--csv", action="store_true", help="Export monthly installments")
+    financing_fmt = financing.add_mutually_exclusive_group()
+    financing_fmt.add_argument("--csv", action="store_true", help="Export monthly installments")
+    financing_fmt.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    financing.add_argument("--title", help="Optional report title (requires --html)")
     risk = sub.add_parser("risk", help="Monte Carlo single-activity operating result")
     for field in ("quantity", "price", "variable-cost", "fixed-cost"):
         risk.add_argument("--" + field, nargs=3, required=True, metavar=("LOW", "MODE", "HIGH"))
@@ -367,15 +375,25 @@ def main(argv=None):
             inputs = {k: v for k, v in vars(args).items() if k != "command"}
             result = asdict(feedlot_budget(**inputs) if args.command == "feedlot" else dairy_budget(**inputs))
         elif args.command == "investment":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             report = evaluate_investment(args.cash_flows, args.discount_rate_pct)
             if args.csv:
                 _write_utf8(investment_csv(report))
                 return 0
+            if args.html:
+                _write_utf8(investment_report_html(report, title=args.title))
+                return 0
             result = asdict(report)
         elif args.command == "financing":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             report = financing_schedule(args.principal, args.monthly_rate_pct, args.months, args.method)
             if args.csv:
                 _write_utf8(financing_csv(report))
+                return 0
+            if args.html:
+                _write_utf8(financing_report_html(report, title=args.title))
                 return 0
             result = asdict(report)
         elif args.command == "risk":

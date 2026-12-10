@@ -8,6 +8,7 @@ from .crop import CropSeasonComparison
 from .diagnosis import FinancialDiagnosis
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
+from .investment import FinancingResult, InvestmentResult
 from .machinery import MachineryComparison
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
@@ -1572,4 +1573,230 @@ def machinery_report_html(comparison: MachineryComparison, *, title: str | None 
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Compare serviços com desempenho operacional, janela e qualidade equivalentes.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+_IRR_STATUS_LABELS = {
+    "ok": "Calculada",
+    "no_initial_outflow": "Sem desembolso inicial",
+    "nonconventional_cash_flows": "Fluxos não convencionais",
+    "no_positive_inflows": "Sem entradas positivas",
+    "outside_numeric_range": "Fora da faixa numérica",
+}
+
+
+def investment_report_html(result: InvestmentResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for periodic cash-flow investment analysis."""
+    if not isinstance(result, InvestmentResult):
+        raise ValueError("Expected InvestmentResult.")
+    heading = _validate_report_title(title, "Avaliação de investimento agropecuário")
+
+    irr_label = _IRR_STATUS_LABELS.get(result.irr_status, result.irr_status)
+    irr_display = (
+        f"{_number(result.internal_rate_of_return_pct)}%"
+        if result.internal_rate_of_return_pct is not None
+        else f"Não aplicável ({irr_label})"
+    )
+
+    def _opt_payback(v):
+        return "Não recupera" if v is None else f"{_number(v)} períodos"
+
+    cards = (
+        ("Taxa de desconto efetiva", f"{_number(result.discount_rate_pct)}%"),
+        ("Períodos", str(result.periods)),
+        ("VPL (Valor Presente Líquido)", _money(result.net_present_value)),
+        ("TIR (Taxa Interna de Retorno)", irr_display),
+        ("Payback simples", _opt_payback(result.simple_payback_periods)),
+        ("Payback descontado", _opt_payback(result.discounted_payback_periods)),
+        ("Fluxo acumulado nominal", _money(result.final_cash_flow)),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    scale_note, chart_rows = _signed_bar_rows_and_scale((
+        ("Fluxo nominal acumulado", result.final_cash_flow),
+        ("VPL (fluxo descontado)", result.net_present_value),
+    ))
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        '<p>AgroFinBR · fluxo de caixa periódico, VPL, TIR e payback</p></header>',
+        '<p class="note">Modelo determinístico simplificado com taxa de desconto efetiva por período. '
+        'Não inclui tributos implícitos, capital de giro, valor residual automático ou tarifas de financiamento.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Indicadores de viabilidade</h2><div class="metrics">{cards_html}</div>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda dos fluxos acumulados">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Resultado positivo</span>'
+        '<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>Resultado negativo</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="investment-chart" role="group" aria-label="Comparação entre fluxo acumulado nominal e VPL" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div></section>'
+    )
+
+    parts.append('<section><h2>2. Cronograma de fluxos de caixa</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela periódica de fluxos nominais e descontados">')
+    parts.append(_table(
+        ("Período", "Fluxo nominal", "Fluxo descontado", "Acumulado nominal", "Acumulado descontado"),
+        tuple(
+            (
+                str(r.period),
+                _money(r.cash_flow),
+                _money(r.discounted_cash_flow),
+                _money(r.cumulative_cash_flow),
+                _money(r.cumulative_discounted_cash_flow),
+            )
+            for r in result.rows
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Fluxos não convencionais podem não admitir TIR única; examine o perfil completo do VPL.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def financing_report_html(result: FinancingResult, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for PRICE or SAC loan amortization."""
+    if not isinstance(result, FinancingResult):
+        raise ValueError("Expected FinancingResult.")
+    heading = _validate_report_title(title, "Simulação de financiamento (PRICE / SAC)")
+
+    cards = (
+        ("Sistema de amortização", result.method),
+        ("Principal financiado", _money(result.principal)),
+        ("Taxa efetiva mensal", f"{_number(result.monthly_rate_pct)}%"),
+        ("Prazo", f"{result.months} meses"),
+        ("Juros totais", _money(result.total_interest)),
+        ("Total pago", _money(result.total_paid)),
+        ("1ª parcela", _money(result.installments[0].payment)),
+        ("Última parcela", _money(result.installments[-1].payment)),
+    )
+    cards_html = "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        max_val = max(result.principal, result.total_interest)
+        scale_note = f"Escala comum: R$ 0,00 a {_money(max_val)}."
+        bars_spec = (
+            ("Principal financiado", result.principal, float(result.principal / max_val * 100), "principal"),
+            ("Juros totais", result.total_interest, float(result.total_interest / max_val * 100), "interest"),
+        )
+
+    bars_html = "".join(
+        f'<div class="chartrow"><span>{escape(lbl)}</span>'
+        f'<div class="barcell"><div class="track" aria-hidden="true"><div class="fill {cls}" style="width:{w:.6f}%"></div></div>'
+        f'<span class="value">{escape(_money(amt))}</span></div></div>'
+        for lbl, amt, w, cls in bars_spec
+    )
+
+    parts = [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        ':root{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--interest:#b45309}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none}'
+        '.chart-sample.principal{background:var(--accent)}.chart-sample.interest{background:var(--interest)}'
+        '.chartrow{display:grid;grid-template-columns:180px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px}'
+        '.fill.principal{background:var(--accent)}.fill.interest{background:var(--interest)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1>'
+        f'<p>AgroFinBR · cronograma mensal sistema {escape(result.method)} · taxa fixa</p></header>',
+        '<p class="note">Simulação com liberação integral no momento zero, parcelas mensais sem carência, correção ou tarifas. '
+        'Valores calculados antes do arredondamento bancário de cobrança e não representam CET contratual.</p>',
+    ]
+
+    parts.append(f'<section><h2>1. Resumo do financiamento</h2><div class="metrics">{cards_html}</div>')
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda da composição do financiamento">'
+        '<span class="chart-key-item"><span class="chart-sample principal" aria-hidden="true"></span>Principal amortizado</span>'
+        '<span class="chart-key-item"><span class="chart-sample interest" aria-hidden="true"></span>Juros acumulados</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="financing-chart" role="group" aria-label="Comparação entre principal financiado e juros totais" aria-describedby="chart-key chart-scale">'
+        + bars_html
+        + '</div></section>'
+    )
+
+    parts.append('<section><h2>2. Cronograma mensal de parcelas</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela mensal de amortização, juros e saldo devedor">')
+    parts.append(_table(
+        ("Mês", "Saldo inicial", "Amortização", "Juros", "Parcela", "Saldo final"),
+        tuple(
+            (
+                str(r.month),
+                _money(r.opening_balance),
+                _money(r.amortization),
+                _money(r.interest),
+                _money(r.payment),
+                _money(r.closing_balance),
+            )
+            for r in result.installments
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Confira CET, IOF, seguros e arredondamento com a instituição financeira.</p></footer></body></html>')
     return "\n".join(parts)

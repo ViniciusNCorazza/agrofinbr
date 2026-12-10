@@ -116,3 +116,7 @@ Os subcomandos `agrofinbr risk` e `agrofinbr crop-season` (equivalentes a [Risco
 ## 10. Relatórios imprimíveis para liquidez mensal e mecanização
 
 Os subcomandos `agrofinbr liquidity` e `agrofinbr machinery` (equivalentes a [Liquidez](https://viniciusncorazza.github.io/agrofinbr/liquidez.html) e [Máquinas](https://viniciusncorazza.github.io/agrofinbr/maquinas.html)) aceitam `--html` e `--title` opcional para gerar `liquidity_report_html` e `machinery_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, gráficos `#liquidity-chart`/`#machinery-chart` em escala comum, alerta de capacidade horária em mecanização e formatação pt-BR em 2 casas decimais).
+
+## 11. Relatórios imprimíveis para investimentos e financiamento (PRICE / SAC)
+
+Os subcomandos `agrofinbr investment` e `agrofinbr financing` (equivalentes a [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html)) aceitam `--html` (mutuamente exclusivo com `--csv`) e `--title` opcional para gerar `investment_report_html` e `financing_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#investment-chart`/`#financing-chart` em escala comum e tabelas pt-BR em 2 casas decimais).

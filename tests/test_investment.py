@@ -1,11 +1,25 @@
 import csv
 import json
+import os
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout
 from decimal import Decimal as D
 from io import StringIO
 
-from agrofinbr import evaluate_investment, compare_investments, financing_schedule, loan_payment, investment_csv, financing_csv
+import agrofinbr
+from agrofinbr import (
+    evaluate_investment,
+    compare_investments,
+    financing_schedule,
+    loan_payment,
+    investment_csv,
+    financing_csv,
+    investment_report_html,
+    financing_report_html,
+)
 from agrofinbr.cli import main
 
 
@@ -135,3 +149,104 @@ class InvestmentTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(main(["financing", "12000", "1", "12", "--method", "SAC", "--csv"]), 0)
         self.assertEqual(out.getvalue(), financing_csv(loan))
+
+    def test_investment_report_html_and_validation(self):
+        ok_res = evaluate_investment([-1000, 550, 605], 10)
+        html = investment_report_html(ok_res)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="investment-chart"', html)
+        self.assertIn("10,00%", html)
+        self.assertIn("R$ 155,00", html)
+
+        nonconv = evaluate_investment([-100, 230, -132], 10)
+        nc_html = investment_report_html(nonconv)
+        self.assertIn("Não aplicável (Fluxos não convencionais)", nc_html)
+        self.assertIn("-R$ 2,00", nc_html)
+
+        zero_res = evaluate_investment([0, 0], 0)
+        zero_html = investment_report_html(zero_res, title='Inv <script>alert(1)</script>')
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+        self.assertIn("Não recupera", zero_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zero_html)
+        self.assertNotIn("<script>", zero_html)
+
+        with self.assertRaises(ValueError):
+            investment_report_html("not-an-investment")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                investment_report_html(ok_res, title=bad_title)
+
+    def test_financing_report_html_and_validation(self):
+        sac = financing_schedule(12000, 1, 12, "SAC")
+        sac_html = financing_report_html(sac)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", sac_html)
+        self.assertIn('id="chart-key"', sac_html)
+        self.assertIn('id="chart-scale"', sac_html)
+        self.assertIn('id="financing-chart"', sac_html)
+        self.assertIn("SAC", sac_html)
+        self.assertIn("R$ 12.000,00", sac_html)
+        self.assertIn("R$ 780,00", sac_html)
+
+        zero_rate = financing_schedule(12000, 0, 12, "PRICE")
+        zr_html = financing_report_html(zero_rate, title='Fin <script>alert(1)</script>')
+        self.assertIn("PRICE", zr_html)
+        self.assertIn("R$ 0,00", zr_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zr_html)
+        self.assertNotIn("<script>", zr_html)
+
+        with self.assertRaises(ValueError):
+            financing_report_html("not-a-financing")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                financing_report_html(sac, title=bad_title)
+
+    def test_investment_and_financing_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+
+        inv_proc = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "investment", "--html", "--title", "Armazém Grãos 2026", "10", "--", "-1000", "550", "605"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(inv_proc.returncode, 0, inv_proc.stderr.decode("utf-8", "replace"))
+        inv_out = inv_proc.stdout.decode("utf-8")
+        self.assertIn("Armazém Grãos 2026", inv_out)
+        self.assertIn("R$ 155,00", inv_out)
+
+        inv_title_err = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "investment", "--title", "Sem HTML", "10", "--", "-1000", "550", "605"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertNotEqual(inv_title_err.returncode, 0)
+        self.assertIn("--title requires --html", inv_title_err.stderr.decode("utf-8", "replace"))
+
+        inv_mutex_err = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "investment", "--csv", "--html", "10", "--", "-1000", "550", "605"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertNotEqual(inv_mutex_err.returncode, 0)
+
+        fin_proc = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "financing", "12000", "1", "12", "--method", "SAC", "--html", "--title", "Custeio Máquinas 2026"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(fin_proc.returncode, 0, fin_proc.stderr.decode("utf-8", "replace"))
+        fin_out = fin_proc.stdout.decode("utf-8")
+        self.assertIn("Custeio Máquinas 2026", fin_out)
+        self.assertIn("R$ 780,00", fin_out)
+
+        fin_title_err = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "financing", "12000", "1", "12", "--title", "Sem HTML"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertNotEqual(fin_title_err.returncode, 0)
+        self.assertIn("--title requires --html", fin_title_err.stderr.decode("utf-8", "replace"))
+
+        fin_mutex_err = subprocess.run(
+            [sys.executable, "-m", "agrofinbr", "financing", "12000", "1", "12", "--csv", "--html"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertNotEqual(fin_mutex_err.returncode, 0)
