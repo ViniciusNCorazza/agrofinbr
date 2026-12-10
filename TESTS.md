@@ -368,6 +368,21 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: aprovado sem violações (**277 arquivos rastreados**).
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e execução remota dos workflows do Actions para o novo HEAD após o push.
 
+## CI 5/5 verde em `84da4f4` (merge PR #14) + correções N05–N09 e `seasonal_credit_report_html` (Ciclo 23, 10/12/2026)
+
+- **CI confirmado no GitHub Actions para `84da4f4ddc1350573634fb4be70f240c064318a8` (`feature/conab-cost-reconciliation-r03`, merge de PR #14 + Ciclo 22):** **5/5 suites `completed/success`**:
+  - [Normalize official Conab costs locally (`48544614852`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614852) (13 fontes Conab incluindo mamona): aprovado.
+  - [Inspect official Conab production costs (`48544614953`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614953): aprovado.
+  - [Browser calculator checks (`48544614876`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614876): aprovado.
+  - [Unit tests (`48544614872`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614872): Python 3.10–3.13 aprovados.
+  - [Privacy and distribution safeguards (`48544614915`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614915): aprovado.
+- **Escopo alterado no Ciclo 23 (sobre `84da4f4`):** [hedge.py](src/agrofinbr/hedge.py), [wholefarm.py](src/agrofinbr/wholefarm.py), [study.py](src/agrofinbr/study.py), [regional.py](src/agrofinbr/regional.py), [reporting.py](src/agrofinbr/reporting.py) (`N05`–`N09` `copy_abs()` e `seasonal_credit_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `seasonal-credit`), [test_numeric_boundaries.py](tests/test_numeric_boundaries.py), [test_seasonal_credit.py](tests/test_seasonal_credit.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas byte a byte.
+- **Executado localmente após alterações funcionais (Windows, Python 3.13.7, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **395/395 testes aprovados** (27,054s; inclui regressões `N05`–`N09` sob `prec=3`/`prec=7` em `test_numeric_boundaries.py` e `seasonal_credit_report_html` + CLI `PYTHONUTF8=0` em `test_seasonal_credit.py`).
+  - `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados** (0,033s).
+  - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e execução remota dos workflows do Actions para o novo HEAD após o push.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.

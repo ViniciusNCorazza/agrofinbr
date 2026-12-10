@@ -29,7 +29,7 @@ def _decimal(value, *, signed=False, places=6, limit=D("1e16")):
             ("-?" if signed else "") + rf"[0-9]{{1,17}}(?:\.[0-9]{{1,{places}}})?", value):
         raise ValueError("Use decimal strings without exponent or grouping.")
     result = D(value)
-    if abs(result) > limit:
+    if result.copy_abs() > limit:
         raise ValueError("Scenario input exceeds supported range.")
     return result
 

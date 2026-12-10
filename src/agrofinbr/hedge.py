@@ -21,7 +21,7 @@ def _decimal(v, signed=False):
     if not re.fullmatch(r"-?[0-9]{1,10}(?:\.[0-9]{1,2})?" if signed else r"[0-9]{1,10}(?:\.[0-9]{1,2})?", s):
         raise ValueError("Use numbers with at most two decimals, without grouping or exponent.")
     n = D(s)
-    if abs(n) > LIMIT:
+    if n.copy_abs() > LIMIT:
         raise ValueError("Input exceeds 1 billion.")
     return n
 

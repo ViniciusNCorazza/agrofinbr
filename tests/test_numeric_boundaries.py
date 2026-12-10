@@ -4,7 +4,11 @@ from decimal import Decimal as D, localcontext
 from fractions import Fraction
 from random import Random
 
-from agrofinbr import compound_return, evaluate_investment, loan_payment
+from agrofinbr import compound_return, evaluate_investment, hedge_scenario, loan_payment
+from agrofinbr.regional import _display as _regional_display
+from agrofinbr.reporting import _money as _report_money
+from agrofinbr.study import _decimal as _study_decimal
+from agrofinbr.wholefarm import _money as _wholefarm_money
 
 
 class NumericBoundaryTests(unittest.TestCase):
@@ -65,3 +69,33 @@ class NumericBoundaryTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     evaluate_investment([amount, 0], 0)
                 self.assertEqual(evaluate_investment([D("1e24"), 0], 0).net_present_value, D("1e24"))
+
+    def test_copy_abs_context_invariance_n05_to_n09(self):
+        with localcontext() as ctx:
+            ctx.prec = 7
+            # N05: hedge._decimal uses copy_abs() against 1e9 limit
+            for bad_other in ("1000000000.01", "-1000000000.01"):
+                with self.assertRaises(ValueError):
+                    hedge_scenario("BGI", "sell", 330, 330, 330, 100, bad_other, 300, 300, 0, 300, 0, 0, 0, 0, 0, 0)
+            self.assertEqual(
+                hedge_scenario("BGI", "sell", 330, 330, 330, 100, "-1000000000", 300, 300, 0, 300, 0, 0, 0, 0, 0, 0).contracts,
+                1,
+            )
+            # N06: wholefarm._money uses copy_abs() against 1e15 limit
+            too_big_wf = D("1000000000000000.01")
+            for amt in (too_big_wf, too_big_wf.copy_negate()):
+                with self.assertRaises(ValueError):
+                    _wholefarm_money(amt, signed=True)
+            # N07: study._decimal uses copy_abs() against 1e16 limit
+            with self.assertRaises(ValueError):
+                _study_decimal("10000000000000000.01")
+            # N08: regional._display uses copy_abs() above 1e30 threshold
+            huge = D("1000000000000000000000000000001")
+            self.assertEqual(_regional_display(huge), "1.0000E+30")
+            self.assertEqual(_regional_display(huge.copy_negate()), "-1.0000E+30")
+
+        with localcontext() as ctx:
+            # N09: reporting._money uses copy_abs() so low caller precision never corrupts formatting
+            ctx.prec = 3
+            self.assertEqual(_report_money(D("12345.67")), "R$ 12.345,67")
+            self.assertEqual(_report_money(D("-12345.67")), "-R$ 12.345,67")

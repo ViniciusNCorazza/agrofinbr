@@ -1,9 +1,14 @@
+import json
+import os
+import subprocess
+import sys
 import unittest
+from contextlib import redirect_stdout
 from decimal import Decimal as D
 from io import StringIO
-from contextlib import redirect_stdout
-import json
-from agrofinbr import seasonal_credit, financing_schedule
+from pathlib import Path
+import agrofinbr
+from agrofinbr import seasonal_credit, financing_schedule, seasonal_credit_report_html
 from agrofinbr.cli import main
 
 
@@ -66,3 +71,45 @@ class SeasonalTests(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             self.assertEqual(main(["seasonal-credit","120000","10","12","12","3"]),0)
         self.assertEqual(D(json.loads(out.getvalue())["total_paid"]),144000)
+
+    def test_seasonal_credit_report_html_and_validation(self):
+        at_first = seasonal_credit(120000, 10, 12, 12, 3)
+        html = seasonal_credit_report_html(at_first)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="seasonal-credit-chart"', html)
+        self.assertIn("Juros acumulados na 1ª parcela", html)
+        self.assertIn("R$ 120.000,00", html)
+        self.assertIn("R$ 24.000,00", html)
+        self.assertIn("R$ 144.000,00", html)
+
+        monthly = seasonal_credit(120000, 0, 3, 3, 2, grace_interest="monthly")
+        m_html = seasonal_credit_report_html(monthly, title='Custeio <script>alert(1)</script>')
+        self.assertIn("Juros mensais na carência", m_html)
+        self.assertIn("0,00%", m_html)
+        self.assertIn("R$ 0,00", m_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", m_html)
+        self.assertNotIn("<script>", m_html)
+
+        with self.assertRaises(ValueError):
+            seasonal_credit_report_html("not-seasonal-credit")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                seasonal_credit_report_html(at_first, title=bad_title)
+
+    def test_seasonal_credit_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+
+        args = [sys.executable, "-m", "agrofinbr", "seasonal-credit", "120000", "10", "12", "12", "3"]
+        proc = subprocess.run(args + ["--html", "--title", "Custeio Sazonal 2026"], env=env, capture_output=True, timeout=15)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+        out = proc.stdout.decode("utf-8")
+        self.assertIn("Custeio Sazonal 2026", out)
+        self.assertIn("R$ 144.000,00", out)
+
+        err = subprocess.run(args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(err.returncode, 0)
+        self.assertIn("--title requires --html", err.stderr.decode("utf-8", "replace"))

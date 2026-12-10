@@ -19,7 +19,7 @@ MAX_TRANSFERS = 1000
 
 def _money(value, *, signed=False):
     v = _d(value)
-    if abs(v) > MAX_AMOUNT or (not signed and v < 0):
+    if v.copy_abs() > MAX_AMOUNT or (not signed and v < 0):
         raise ValueError("Amount outside supported monetary range.")
     with localcontext() as ctx:
         ctx.prec = 40

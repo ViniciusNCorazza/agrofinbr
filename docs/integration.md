@@ -133,6 +133,10 @@ Os subcomandos `agrofinbr feedlot` e `agrofinbr dairy` (equivalentes a [Pecuári
 
 Os subcomandos `agrofinbr economics`, `agrofinbr partial-budget`, `agrofinbr land-payments` e `agrofinbr optimize-plan` (equivalentes a [Economia](https://viniciusncorazza.github.io/agrofinbr/index.html#economia), [Comparações](https://viniciusncorazza.github.io/agrofinbr/comparar.html) e [Planejamento](https://viniciusncorazza.github.io/agrofinbr/planejamento.html)) aceitam `--html` e `--title` opcional para gerar `economics_report_html`, `partial_budget_report_html`, `leasing_report_html` e `planning_report_html` (exportados em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráficos `#economics-chart`, `#partial-budget-chart`, `#leasing-chart` e `#planning-chart` em escala comum quando aplicáveis, conversão racional exata para 2 casas decimais no planejamento e tratamento explícito de inviabilidade ou ausência de propostas sem gráficos vazios).
 
+## 14. Relatório imprimível para crédito rural sazonal (`seasonal-credit`)
+
+O subcomando `agrofinbr seasonal-credit` (equivalente ao bloco de crédito sazonal em [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal)) aceita `--html` e `--title` opcional para gerar `seasonal_credit_report_html` (exportado em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráfico `#seasonal-credit-chart` em escala comum e cronograma completo em formato pt-BR de 2 casas decimais).
+
 ## Integração de financiamentos mensais no projeto
 
 `financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.

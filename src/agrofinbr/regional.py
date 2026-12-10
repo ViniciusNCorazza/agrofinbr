@@ -219,7 +219,7 @@ def _display(value):
         raise ValueError("Expected a finite Decimal indicator.")
     if value == 0:
         value = D(0)
-    if abs(value) > D("1e30"):
+    if value.copy_abs() > D("1e30"):
         return format(value, ".4E")
     out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
     return "0,00" if out == "-0,00" else out

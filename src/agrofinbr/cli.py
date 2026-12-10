@@ -25,6 +25,7 @@ from .reporting import (
     partial_budget_report_html,
     leasing_report_html,
     planning_report_html,
+    seasonal_credit_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -230,6 +231,8 @@ def main(argv=None):
     for key in ("first_principal_month","interval_months","principal_installments"):
         seasonal.add_argument(key,type=int)
     seasonal.add_argument("--grace-interest",choices=("at_first_payment","monthly"),default="at_first_payment")
+    seasonal.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    seasonal.add_argument("--title", help="Optional report title (requires --html)")
     crop_cash = sub.add_parser("crop-cash", help="Explicitly timed crop receipts and operating payments CSV")
     for key in ("receipts","operating_payments"):
         crop_cash.add_argument(key)
@@ -543,7 +546,14 @@ def main(argv=None):
                 return 0
             result = asdict(res)
         elif args.command == "seasonal-credit":
-            result = asdict(seasonal_credit(**{k:v for k,v in vars(args).items() if k!="command"}))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            inputs = {k: v for k, v in vars(args).items() if k not in ("command", "html", "title")}
+            res = seasonal_credit(**inputs)
+            if args.html:
+                _write_utf8(seasonal_credit_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "crop-cash":
             _write_utf8(budget_csv(crop_cash_budget(**{k:v for k,v in vars(args).items() if k!="command"})))
             return 0

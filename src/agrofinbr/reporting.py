@@ -19,6 +19,7 @@ from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
 from .risk import RiskResult
+from .seasonal_credit import SeasonalCredit
 from .succession import SuccessionReport
 from .wholefarm import WholeFarmResult
 
@@ -39,7 +40,7 @@ def _money(value):
     v = _as_decimal(value)
     if v == 0:
         v = Decimal(0)
-    digits = format(abs(v), ",.2f").translate(str.maketrans(",.", ".,"))
+    digits = format(v.copy_abs(), ",.2f").translate(str.maketrans(",.", ".,"))
     return ("-R$ " if v < 0 and digits != "0,00" else "R$ ") + digits
 
 
@@ -2407,4 +2408,65 @@ def planning_report_html(plan: FarmPlan, *, title: str | None = None) -> str:
         parts.append('</div></section>')
 
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Revise limites mínimos/máximos, unidade dos coeficientes e premissas agronômicas.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def seasonal_credit_report_html(credit: SeasonalCredit, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a seasonal rural credit schedule."""
+    if not isinstance(credit, SeasonalCredit):
+        raise ValueError("Expected SeasonalCredit.")
+    heading = _validate_report_title(title, "Cronograma de crédito rural sazonal")
+    grace_label = (
+        "Juros acumulados na 1ª parcela"
+        if credit.grace_interest == "at_first_payment"
+        else "Juros mensais na carência"
+    )
+    cards = (
+        ("Principal financiado", _money(credit.principal)),
+        ("Taxa efetiva anual", f"{_number(credit.annual_effective_rate_pct)}%"),
+        ("1ª amortização", f"Mês {credit.first_principal_month}"),
+        ("Periodicidade", f"{credit.interval_months} mês(es)"),
+        ("Parcelas de principal", str(credit.principal_installments)),
+        ("Juros na carência", grace_label),
+        ("Total de juros", _money(credit.total_interest)),
+        ("Total pago", _money(credit.total_paid)),
+    )
+
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · cronograma ilustrativo de amortização sazonal a taxa fixa",
+        "Valores antes do arredondamento contratual a centavos; não inclui IOF, tarifas, seguros, rebates ou elegibilidade oficial.",
+    )
+    parts.append(f'<section><h2>1. Condições e resumo do financiamento</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.extend(_signed_chart_block(
+        "seasonal-credit-chart",
+        "Legenda dos totais do financiamento",
+        "Principal / juros / total",
+        "Valor negativo",
+        "Comparação entre principal financiado, juros totais e total pago",
+        (
+            ("Principal", credit.principal),
+            ("Total de juros", credit.total_interest),
+            ("Total pago", credit.total_paid),
+        ),
+    ))
+    parts.append('</section><section><h2>2. Cronograma de pagamentos</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela de pagamentos do crédito sazonal">')
+    parts.append(_table(
+        ("Mês", "Meses decorridos", "Saldo inicial", "Juros", "Amortização", "Parcela", "Saldo final"),
+        tuple(
+            (
+                str(r.month),
+                str(r.months_since_previous_payment),
+                _money(r.opening_principal),
+                _money(r.interest),
+                _money(r.amortization),
+                _money(r.payment),
+                _money(r.closing_principal),
+            )
+            for r in credit.payments
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Não substitui CET, contrato bancário ou simulação de fluxo de caixa completo.</p></footer></body></html>')
     return "\n".join(parts)
