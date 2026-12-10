@@ -6,6 +6,7 @@ from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
 from .crop import CropSeasonComparison
+from .decision import FeedBudget, InsuranceScenario
 from .diagnosis import FinancialDiagnosis
 from .economics import EconomicBudget, PartialBudget
 from .hedge import HedgeResult
@@ -2469,4 +2470,104 @@ def seasonal_credit_report_html(credit: SeasonalCredit, *, title: str | None = N
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Não substitui CET, contrato bancário ou simulação de fluxo de caixa completo.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def insurance_report_html(scenario: InsuranceScenario, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a yield insurance simulation."""
+    if not isinstance(scenario, InsuranceScenario):
+        raise TypeError("Expected InsuranceScenario.")
+    heading = _validate_report_title(title, "Relatório de seguro de produtividade")
+    cards = (
+        ("Produtividade garantida", f"{_number(scenario.guaranteed_yield)} un/ha"),
+        ("Déficit de produtividade", f"{_number(scenario.yield_shortfall)} un/ha"),
+        ("Indenização hipotética", _money(scenario.indemnity)),
+        ("Prêmio do produtor", _money(scenario.producer_premium)),
+        ("Resultado sem seguro", _money(scenario.unprotected_result)),
+        ("Resultado com seguro", _money(scenario.protected_result)),
+        ("Efeito líquido do seguro", _money(scenario.incremental_result)),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · simulação hipotética de cobertura de produtividade",
+        "Modelo ilustrativo baseado nas premissas informadas; não é cotação de seguradora, apólice vigente ou garantia de elegibilidade.",
+    )
+    parts.append(f'<section><h2>1. Resultado com e sem seguro</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.extend(_signed_chart_block(
+        "insurance-chart",
+        "Legenda dos resultados do seguro",
+        "Resultado positivo / ganho líquido",
+        "Prejuízo / impacto negativo",
+        "Comparação entre resultado sem seguro, resultado com seguro e efeito líquido",
+        (
+            ("Resultado sem seguro", scenario.unprotected_result),
+            ("Resultado com seguro", scenario.protected_result),
+            ("Efeito líquido", scenario.incremental_result),
+        ),
+    ))
+    parts.append('</section><section><h2>2. Detalhamento do sinistro simulado</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento da simulação de seguro">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            ("Produtividade garantida", f"{_number(scenario.guaranteed_yield)} un/ha"),
+            ("Déficit abaixo da garantia", f"{_number(scenario.yield_shortfall)} un/ha"),
+            ("Indenização bruta (antes de franquia/teto)", _money(scenario.gross_indemnity)),
+            ("Indenização líquida hipotética", _money(scenario.indemnity)),
+            ("Prêmio pago pelo produtor", _money(scenario.producer_premium)),
+            ("Resultado sem seguro", _money(scenario.unprotected_result)),
+            ("Resultado com seguro", _money(scenario.protected_result)),
+            ("Efeito líquido (indenização − prêmio)", _money(scenario.incremental_result)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Confira condições reais da apólice, vistoria e subvenção.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def feed_budget_report_html(budget: FeedBudget, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a livestock feed budget."""
+    if not isinstance(budget, FeedBudget):
+        raise TypeError("Expected FeedBudget.")
+    heading = _validate_report_title(title, "Relatório de custo de alimentação")
+    cp_pct_label = "Não aplicável" if budget.crude_protein_pct_dm is None else f"{_number(budget.crude_protein_pct_dm)}%"
+    unit_cost_label = "Não aplicável" if budget.feed_cost_per_output_unit is None else _money(budget.feed_cost_per_output_unit)
+    cards = (
+        ("Custo total de alimentação", _money(budget.total_feed_cost)),
+        ("Custo por cabeça/dia", _money(budget.cost_per_head_day)),
+        ("Custo por unidade produzida", unit_cost_label),
+        ("Consumo natural", f"{_number(budget.consumed_as_fed_kg_per_head_day)} kg/cab/dia"),
+        ("Compra natural", f"{_number(budget.purchased_as_fed_kg_per_head_day)} kg/cab/dia"),
+        ("Matéria seca", f"{_number(budget.dry_matter_kg_per_head_day)} kg/cab/dia"),
+        ("Proteína bruta (% MS)", cp_pct_label),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · orçamento físico e financeiro de dieta informada",
+        "Cálculo contábil de dieta definida por profissional; não formula rações nem estima exigências nutricionais ou desempenho animal.",
+    )
+    parts.append(f'<section><h2>1. Resumo do período ({escape(_number(budget.animal_days))} animal-dias)</h2><div class="metrics">{_metric_cards_html(cards)}</div></section>')
+    parts.append('<section><h2>2. Composição por ingrediente</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Composição da dieta por ingrediente">')
+    rows = tuple(
+        (
+            f"Ingrediente {i}",
+            f"{_number(line.purchased_kg_per_head_day)} kg",
+            f"{_number(line.dry_matter_kg_per_head_day)} kg",
+            f"{_number(line.crude_protein_kg_per_head_day)} kg",
+            _money(line.cost_per_head_day),
+        )
+        for i, line in enumerate(budget.lines, start=1)
+    ) + (
+        (
+            "Total por cabeça/dia",
+            f"{_number(budget.purchased_as_fed_kg_per_head_day)} kg",
+            f"{_number(budget.dry_matter_kg_per_head_day)} kg",
+            f"{_number(budget.crude_protein_kg_per_head_day)} kg",
+            _money(budget.cost_per_head_day),
+        ),
+    )
+    parts.append(_table(("Item", "Compra/cab/dia", "MS/cab/dia", "PB/cab/dia", "Custo/cab/dia"), rows))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Compra total no período: ' + escape(_number(budget.total_purchased_kg)) + ' kg naturais.</p></footer></body></html>')
     return "\n".join(parts)

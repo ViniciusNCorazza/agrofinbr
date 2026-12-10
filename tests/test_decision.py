@@ -58,3 +58,44 @@ class DecisionTests(unittest.TestCase):
                          (RegionalIndicator(x.metric,x.unit,D(2900),D(3000),None),))
         self.assertEqual(compare_regional_metric(r,x.metric,3600),x)
         with self.assertRaises(ValueError): compare_metric(x.metric,"BRL/ha",1,1)
+
+    def test_insurance_report_html_and_validation(self):
+        from agrofinbr import insurance_report_html
+        report = insurance_report_html(self.insurance(), title="Seguro Soja <Teste>")
+        self.assertIn("default-src 'none'", report)
+        self.assertIn("Seguro Soja &lt;Teste&gt;", report)
+        self.assertIn("id=\"insurance-chart\"", report)
+        self.assertIn("R$ 200.000,00", report)
+        self.assertIn("-R$ 20.000,00", report)
+
+        zero_case = yield_insurance(10, 50, 50, 100, 50000, 80, 100, 0, 0, 0, covered_event=True)
+        zero_html = insurance_report_html(zero_case)
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+
+        with self.assertRaises(TypeError):
+            insurance_report_html("invalid")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            insurance_report_html(self.insurance(), title="Linha\nQuebrada")
+
+    def test_feed_budget_report_html_and_validation(self):
+        from agrofinbr import feed_budget_report_html
+        budget = feed_budget(
+            [FeedIngredient(20, 30, 8, D(".25"), 20), FeedIngredient(5, 90, 18, 2, 0)],
+            3000,
+            60000,
+        )
+        report = feed_budget_report_html(budget, title="Dieta Lote <1>")
+        self.assertIn("default-src 'none'", report)
+        self.assertIn("Dieta Lote &lt;1&gt;", report)
+        self.assertIn("R$ 48.750,00", report)
+        self.assertIn("Ingrediente 1", report)
+        self.assertIn("Ingrediente 2", report)
+
+        no_output = feed_budget([FeedIngredient(0, 0, 0, 0)], 1, 0)
+        na_html = feed_budget_report_html(no_output)
+        self.assertEqual(na_html.count("Não aplicável"), 2)
+
+        with self.assertRaises(TypeError):
+            feed_budget_report_html("invalid")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            feed_budget_report_html(budget, title="   ")

@@ -137,6 +137,10 @@ Os subcomandos `agrofinbr economics`, `agrofinbr partial-budget`, `agrofinbr lan
 
 O subcomando `agrofinbr seasonal-credit` (equivalente ao bloco de crédito sazonal em [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal)) aceita `--html` e `--title` opcional para gerar `seasonal_credit_report_html` (exportado em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráfico `#seasonal-credit-chart` em escala comum e cronograma completo em formato pt-BR de 2 casas decimais).
 
+## 15. Relatórios imprimíveis para seguro de produtividade e custo de alimentação (`insurance_report_html` e `feed_budget_report_html`)
+
+As funções `insurance_report_html(scenario, *, title=None)` e `feed_budget_report_html(budget, *, title=None)` (exportadas em `agrofinbr` a partir de `agrofinbr.reporting`) geram relatórios HTML autônomos e imprimíveis equivalentes aos módulos de seguro e alimentação em [Decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html), com CSP `default-src 'none'`, formatação pt-BR de 2 casas decimais e gráfico em escala comum `#insurance-chart` no seguro.
+
 ## Integração de financiamentos mensais no projeto
 
 `financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.

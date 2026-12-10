@@ -2,6 +2,10 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — Ciclo 32 (`feature/decision-html-reports-and-cepea-audit`)
+
+Base `816534c` (`main`), Windows, Python 3. `python scripts/check_privacy.py`: 282 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados. `PYTHONPATH=src python -m unittest discover -s tests -v`: **404/404** testes aprovados (incluindo `test_insurance_report_html_and_validation` e `test_feed_budget_report_html_and_validation` em `tests/test_decision.py`). Inspeção ao vivo de `scripts/discover_cepea_prices.py`: `citros` sem links anônimos `/indicador/series/`, `acucar` retornando `id=53` e `id=308`.
+
 ## 2026-12-10 — Ciclo 31 (`feature/hardening-r05-r08-r09-r11`)
 
 Base `36ab15a` (`main`), Windows, Python 3. `pyproject.toml` verificado (`version = "0.17.0"`, `dependencies = []`), `python -m agrofinbr --help` verificado. `python scripts/check_privacy.py`: 281 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,032s. `PYTHONPATH=src python -m unittest discover -s tests -v`: **402/402** testes aprovados em 25,857s (incluindo `test_all_18_pages_accessibility_structure` nas 18 páginas e os 6 oráculos de `tests/test_review_protocol_oracles.py`).
