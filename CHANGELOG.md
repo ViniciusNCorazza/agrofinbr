@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Cycle 30 (`feature/polish-remaining-forms-r08`, `R08`): extend thematic `.field-group` cards (including `details.field-group`, `min-width:0;max-width:100%`, and `input[type="file"]{max-width:100%}`) across `docs/propriedade.html`, `docs/continuidade.html`, `docs/safra.html`, and `docs/liquidez.html` (HTML/CSS only, zero `<script>` changes, preserving all CSP `sha256` hashes and `comparar.html` pre-DOM `MODULE MODEL` parity byte-for-byte), bringing all 12 interactive calculator pages onto the unified `.field-group` architecture.
+
 - Fast-forward integrate `feature/projeto-example-case` (`c9e9656`, confirmed 3/3 GREEN in GitHub Actions: Browser `48604585294`, Unit `48604585305`, Privacy `48604585497`) into `main` with maintainer authorization (`fd8b57e..c9e9656`), publishing Cycle 29's didactic filled example scenario & one-click clear in `docs/projeto.html` and the `docs/pecuaria.html` `Animal-dias` lockup fix above 99 sold animals without altering `pyproject.toml` `0.17.0` or publishing to PyPI; sync `HANDOFF.md`, `PROJECT_STATE.md`, `ROADMAP.md`, and `CHANGELOG.md` post-merge and clean up the merged branch.
 
 - Fix `docs/pecuaria.html` beef feedlot `Animal-dias (opcional)` lockup when increasing `Animais alojados` / `Animais vendidos` above 99: automatically clear the untouched `9950` example value (falling back to `alojados × dias`) whenever `placed`, `sold`, or `days` changes (preserving initial `9950` load and `reset()`), add explicit range error message in `beefCalc`, and recalculate CSP `sha256` hash.

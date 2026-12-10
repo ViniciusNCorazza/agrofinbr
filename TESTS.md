@@ -2,6 +2,10 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — Ciclo 30 (`feature/polish-remaining-forms-r08`)
+
+Base `2b6458c` (`main`), Windows, Python 3. Edições apenas de HTML/CSS em `docs/propriedade.html`, `docs/continuidade.html`, `docs/safra.html` e `docs/liquidez.html` (scripts, hashes CSP e paridade com `docs/comparar.html` inalterados). `python scripts/check_privacy.py`: 281 arquivos verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados. `PYTHONPATH=src python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py tests/test_market_offline.py -v`: 9/9 aprovados. Capturas desktop (`1280x900`) e móvel (`520x800`, abaixo do breakpoint `960px`) em Chromium headless inspecionadas visualmente sem recortes nem transbordamento horizontal (Windows headless impõe piso mínimo Win32 de ~500 px em `--window-size`, enquanto o CI Linux testa 320 px / 375 px via CDP `Emulation.setDeviceMetricsOverride`).
+
 ## 2026-12-10 — correção de `Animal-dias` em `docs/pecuaria.html` (`feature/projeto-example-case`)
 
 Base `b034d34` (`feature/projeto-example-case`), Windows, Python 3. `python scripts/check_privacy.py`: 281 arquivos verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,036s. `PYTHONPATH=src python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py tests/test_livestock.py -v`: 20/20 aprovados em 2,615s (incluindo hash CSP recalculado de `docs/pecuaria.html`).
