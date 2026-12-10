@@ -405,6 +405,18 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - Capturas desktop (`1280x900`) de `safra.html`, `mercado.html` e `investimentos.html` em Chrome headless inspecionadas visualmente sem quebras de layout ou contraste.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), workflow `inspect-deral-history.yml` e `normalize-conab-costs.yml` após o push desta Fase 2.
 
+## CI 5/5 verde em `ed6e31f` + Fase 3 do redesign visual — 18/18 páginas concluídas (10/12/2026)
+
+- **CI confirmado no GitHub Actions para `ed6e31f2fd9cc0777d52bd64cc73d08c54e07726` (Fase 2):** **5/5 suites `completed/success`**:
+  - [Browser calculator checks (`48550004324`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48550004324), [Normalize official Conab costs locally (`48550004289`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48550004289), [Inspect and verify official historical data (`48550004391`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48550004391), [Unit tests (`48550004401`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48550004401) e [Privacy (`48550004358`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48550004358): aprovados.
+- **Escopo alterado na Fase 3 (sobre `ed6e31f`):** [docs/propriedade.html](docs/propriedade.html), [docs/projeto.html](docs/projeto.html), [docs/atividades.html](docs/atividades.html), [docs/planejamento.html](docs/planejamento.html), [docs/maquinas.html](docs/maquinas.html), [docs/comparar.html](docs/comparar.html), [docs/decisoes.html](docs/decisoes.html), [docs/risco.html](docs/risco.html), [docs/continuidade.html](docs/continuidade.html) e documentos de continuidade.
+- **Executado localmente após alterações funcionais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **395/395 testes aprovados** (27,307s; inclui validação CSP/links/paridade nas 18/18 páginas e `test_market_offline.py`).
+  - `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados** (0,043s).
+  - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
+  - Capturas desktop (`1280x900`) de `projeto.html`, `comparar.html` e `atividades.html` em Chrome headless inspecionadas visualmente sem quebras de layout ou contraste.
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`) após o push desta Fase 3.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
