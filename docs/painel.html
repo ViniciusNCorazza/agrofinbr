@@ -1,17 +1,83 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X2P8JLBQNKPdsU/pahj0uK8sjjVbVgeJ9o/6sOffg10='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
-:root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 44px}h1{font-size:clamp(2rem,5vw,3rem);margin:8px 0;line-height:1.15}h2{font-size:1.35rem;margin:0 0 12px}h3{font-size:1.04rem;margin:0 0 5px}p{margin:0 0 12px}a{color:var(--accent)}header{margin-bottom:24px}.muted,footer{font-size:.9rem;color:var(--muted)}.tiles,.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.tile{display:block;color:inherit;text-decoration:none;background:white;border:1px solid var(--line);border-radius:12px;padding:17px}.tile:hover{border-color:var(--accent);box-shadow:0 2px 8px #20382c14}.tile span{display:block;color:var(--accent);font-weight:600;margin-top:10px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:20px 0}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,select{width:100%;font:inherit;padding:9px;border:1px solid #91a99a;border-radius:8px;background:white;color:inherit}button{background:var(--accent);color:white;font:inherit;font-weight:600;border:1px solid var(--accent);border-radius:8px;padding:9px 14px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.91rem;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}.note{border-left:3px solid var(--accent);padding-left:12px}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.2rem;overflow-wrap:anywhere}code{overflow-wrap:anywhere;white-space:normal}details{margin-top:12px}summary{cursor:pointer;font-weight:600}[hidden]{display:none!important}@media(max-width:540px){main{padding:18px 12px}.panel{padding:14px}}@media print{body{background:white}.tiles,.actions,input,select{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:10px;padding:4px}}
-
-.entry{padding:23px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;justify-content:space-between}.entry h2{font-size:1.4rem}.entry .cta{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--accent);color:white;text-decoration:none;font-weight:650;align-self:flex-start}.entry p{color:var(--muted)}.hero{background:#153e2e;color:#fff;border-radius:15px;padding:24px 26px}.hero .muted{color:#c8dfce}.topnav{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:14px;font-size:.93rem}.topnav a{font-weight:650}.entrygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quick{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.quick a{background:white;border:1px solid var(--line);padding:12px;border-radius:9px;text-decoration:none;font-weight:600}@media(max-width:660px){.entrygrid,.quick{grid-template-columns:1fr}.hero{padding:20px}}@media print{.entrygrid,.quick,.topnav{display:none}}
-
-/* Shared keyboard shortcut: visible only when focused, no layout shift. */
-#skip-main{position:absolute;top:.75rem;left:.75rem;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:1000}#skip-main:focus{width:auto;height:auto;max-width:calc(100% - 1.5rem);overflow:visible;clip-path:none;white-space:normal;padding:.75rem 1rem;border:2px solid #20382c;border-radius:.4rem;background:#fff;color:#20382c;text-decoration:underline;outline:3px solid #20382c;outline-offset:2px}#conteudo-principal{scroll-margin-top:1rem}#conteudo-principal:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media print{#skip-main{display:none}}
-
-.scroll:focus-visible{outline:3px solid #236b45;outline-offset:1px}
-table{font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:#f7faf8}
-
-.metric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:#fafcfa}.metric strong{font-variant-numeric:tabular-nums}
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><main><nav class="topnav" aria-label="Navegação principal"><a href="painel.html" aria-current="page">Visão geral</a><a href="projeto.html#farm-builder">Minha fazenda</a><a href="atividades.html">Atividades</a><a href="mercado.html">Mercado</a><a href="investimentos.html">Financeiro</a><a href="hedge.html">Proteção</a></nav>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X2P8JLBQNKPdsU/pahj0uK8sjjVbVgeJ9o/6sOffg10=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+:root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+h1{font-size:clamp(1.55rem,4vw,2.35rem);line-height:1.18;margin:4px 0 8px;overflow-wrap:anywhere}
+h2{font-size:1.22rem;line-height:1.3;margin:0 0 12px;overflow-wrap:anywhere}
+h3{font-size:1.02rem;line-height:1.3;margin:0 0 8px;overflow-wrap:anywhere}
+p{max-width:85ch;margin:0 0 12px;overflow-wrap:anywhere}
+.muted,.note{font-size:.9rem;color:var(--muted)}
+.note{border-left:3px solid var(--accent);padding-left:12px}
+.warning{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b;border-radius:0 8px 8px 0}
+.app-shell{display:block;min-height:100vh}
+.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
+.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
+.brand-sub{font-size:.78rem;color:var(--muted)}
+.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
+.nav-drawer>summary::-webkit-details-marker{display:none}
+.nav-group{margin-top:12px}
+.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
+.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
+.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
+.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+main.content{max-width:1120px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
+section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px 16px;align-items:end}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field-group{border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;background:var(--surface-alt)}
+.field-group p.muted{margin-bottom:12px;font-size:.86rem}
+details.field-group>summary{font-weight:700;font-size:.96rem;color:var(--accent);cursor:pointer}
+details.field-group[open]>summary{margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.88rem;min-width:0}
+.field-hint{font-weight:400;font-size:.78rem;color:var(--muted);line-height:1.3}
+input,select{font:inherit;width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:8px;padding:9px 11px;background:var(--surface);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:8px;padding:10px 16px;cursor:pointer}
+button:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
+button.secondary{background:var(--surface);color:var(--accent);border-color:var(--line-strong)}
+button.secondary:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+.metric{background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;overflow-wrap:anywhere}
+.metric span{font-size:.84rem;color:var(--muted)}
+.metric strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--ink)}
+.scroll{overflow-x:auto;max-width:100%;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+th.num,td.num{text-align:right;white-space:nowrap}
+th{background:#edf3ed;font-weight:700}
+tbody tr:nth-child(even){background:#f7faf8}
+tbody tr:hover{background:#eef5f0}
+svg{display:block;width:100%;height:auto;background:#fff}
+summary{font-weight:600;cursor:pointer}
+footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
+[hidden]{display:none!important}
+#skip-main{position:absolute;top:.75rem;left:.75rem;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;z-index:1000}
+#skip-main:focus{width:auto;height:auto;max-width:calc(100% - 1.5rem);overflow:visible;clip-path:none;white-space:normal;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:.4rem;background:#fff;color:var(--ink);text-decoration:underline}
+#conteudo-principal{scroll-margin-top:1rem}
+@media(min-width:960px){
+  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
+  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
+  .nav-drawer>summary{display:none}
+  main.content{padding:26px 32px 52px}
+}
+@media(max-width:540px){section,.panel{padding:14px}}
+@media print{
+  body{background:#fff}
+  .sidebar,.actions,#skip-main{display:none!important}
+  .app-shell{display:block}
+  main.content{padding:0;max-width:none}
+  section,.panel{box-shadow:none;border:none;padding:0}
+  .scroll{overflow:visible}
+  tr,.metric{break-inside:avoid}
+  thead{display:table-header-group}
+}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.tile{display:block;color:inherit;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:var(--shadow)}.tile:hover{border-color:var(--accent);box-shadow:0 3px 12px rgba(27,94,32,.08)}.tile span{display:block;color:var(--accent);font-weight:600;margin-top:10px}.entry{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}.entry h2{font-size:1.3rem}.entry .cta{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:650;align-self:flex-start}.entry p{color:var(--muted)}.hero{background:linear-gradient(135deg,#144818 0%,#1b5e20 100%);color:#fff;border-radius:14px;padding:24px 26px;margin-bottom:16px}.hero .muted{color:#cfe3d3}.entrygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quick{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.quick a{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:9px;text-decoration:none;font-weight:600;box-shadow:var(--shadow)}code{overflow-wrap:anywhere;white-space:normal}details{margin-top:12px}@media(max-width:660px){.entrygrid,.quick{grid-template-columns:1fr}.hero{padding:20px}}@media print{.tiles,.entrygrid,.quick,input,select{display:none}th,td{white-space:normal;font-size:10px;padding:4px}}
+</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html" aria-current="page">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content">
 <header class="hero"><p class="muted">AgroFinBR · Inteligência agrofinanceira</p><h1 id="conteudo-principal" tabindex="-1">Painel agrofinanceiro</h1><p>Planeje uma atividade ou a propriedade inteira. Conab para o mercado físico, B3 para o futuro quando houver dados autorizados. Tudo começa pelo seu objetivo.</p><p class="muted">Código aberto · Arquivos locais · Sem cadastro</p></header><div class="entrygrid"><article class="entry"><div><h2>Minha fazenda</h2><p>Escolha as culturas, criações e módulos complementares. Monte um projeto editável, reúna os orçamentos e veja caixa, dívida e estresse.</p></div><a class="cta" href="projeto.html#farm-builder">Montar minha fazenda</a></article><article class="entry"><div><h2>Analisar uma atividade</h2><p>Encontre o mercado, ciclo produtivo, custos, rentabilidade, crédito e proteção por cultura ou sistema pecuário.</p></div><a class="cta" href="atividades.html">Escolher atividade</a></article></div><div class="quick" aria-label="Atalhos"><a href="mercado.html">Preços, históricos e ciclos</a><a href="mercado.html#relacoes">Relações de troca</a><a href="hedge.html">Proteção de preços</a><a href="comparar.html">Comparar cenários</a></div>
 <section aria-labelledby="tools"><details><summary id="tools">Todas as calculadoras e ferramentas</summary><h2>Comece por uma pergunta prática</h2><p><a href="safra.html">Calcular custos da safra</a> · <a href="pecuaria.html">Calcular custos da pecuária</a> · <a href="liquidez.html">Planejar caixa</a> · <a href="investimentos.html#credito-sazonal">Simular crédito rural</a></p><p class="muted">Comece pela sua pergunta. As ferramentas abaixo funcionam de forma independente ou com arquivos locais e não precisam de cadastro.</p><h3>Inteligência de mercado</h3><div class="tiles"><a class="tile" href="mercado.html"><h3>Preços, históricos e ciclos agropecuários</h3><p>Consulte referências datadas por produto e praça, acompanhe ciclos e importe séries locais. Sem cotações em tempo real.</p><span>Abrir mercado</span></a></div><h3>Comercialização e proteção de preço</h3><div class="tiles"><a class="tile" href="hedge.html"><h3>Como proteger o preço do boi ou do milho?</h3><p>Compare futuros e opções, dimensione contratos e veja impacto na margem e no caixa.</p><span>Simular hedge agropecuário</span></a></div><h3>Planejamento integrado</h3><div class="tiles"><a class="tile" href="comparar.html"><h3>Qual alternativa de caixa funciona melhor?</h3><p>Compare até quatro projetos, reservas e cenários. Salve e imprima localmente.</p><span>Comparar cenários</span></a><a class="tile" href="projeto.html"><h3>Meu projeto de caixa completo</h3><p>Consolide atividades e dívidas, salve e reabra exercícios, compare resultados e imprima o relatório.</p><span>Abrir projeto integrado</span></a></div><p>1. <a href="safra.html#safra-caixa">Planeje recebimentos e pagamentos da safra</a>. 2. <a href="investimentos.html#credito-sazonal">Prepare as parcelas do crédito</a>. 3. <a href="liquidez.html">Combine os CSVs e veja quando falta caixa</a>. Use o mesmo mês inicial e confirme os lançamentos.</p><h3>Modo prático · produtor</h3><div class="tiles"><a class="tile" href="safra.html"><h3>Minha safra vai dar lucro?</h3><p>Área, sacas por hectare, insumos, custo por saca e preço mínimo para cobrir os custos.</p><span>Calcular safra por hectare</span></a>
 <a class="tile" href="pecuaria.html"><h3>Quanto custa produzir carne ou leite?</h3><p>Indicadores produtivos, custo por arroba ou litro e resultado.</p><span>Abrir pecuária</span></a>
@@ -38,7 +104,7 @@ table{font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:#f7f
 <section class="panel" id="value-section" hidden><h2>Comparar valor econômico da produção</h2><p>Use o mesmo produto, ano e conceito da referência regional selecionada. Informe o valor total nominal da produção e o denominador correspondente, não apenas o faturamento recebido ou a margem.</p><form id="value-form"><div class="fields"><div class="field"><label for="value-metric">Indicador regional</label><select id="value-metric"></select></div><div class="field"><label for="farm-production-value">Valor da produção no ano (R$)</label><input id="farm-production-value" type="number" min="0" max="1000000000000" step="any" required autocomplete="off"></div><div class="field"><label for="farm-denominator" id="denominator-label">Quantidade produzida ou área</label><input id="farm-denominator" type="number" min="0.000001" max="1000000000000" step="any" required autocomplete="off"></div></div><p class="muted" id="value-reference"></p><div class="actions"><button type="submit">Comparar com o IBGE</button></div></form><div id="value-results" class="metrics" aria-live="polite"></div><p id="value-status" class="muted" role="status"></p><p class="muted">O valor da produção por unidade é uma razão anual histórica. Não representa necessariamente preço de venda, custo ou lucro. Não há ajuste pela inflação nem controle de diferenças de qualidade, época de comercialização ou tecnologia.</p></section>
 <noscript><p>As ferramentas interativas exigem JavaScript local. Os links de navegação continuam disponíveis.</p></noscript>
 <footer><p>Sem cadastro, telemetria ou persistência de valores pelo código do painel. O provedor de hospedagem e os serviços vinculados têm políticas próprias. Os arquivos locais podem conter informações privadas.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr">Código e documentação</a> · <a href="https://pypi.org/project/agrofinbr/">Biblioteca no PyPI</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
-</main><script>
+</main></div><script>
 "use strict";
 const METRICS = Object.freeze({
  harvested_area_ha:["Área colhida","ha"],
@@ -223,4 +289,6 @@ if(typeof document!=="undefined"){
  render();
 }
 if(typeof module!=="undefined")module.exports={snapshot,parseReport,compareYield,compareProductionValue,source};
+</script><script>
+(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
 </script></body></html>

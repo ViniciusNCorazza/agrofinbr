@@ -383,6 +383,15 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e execução remota dos workflows do Actions para o novo HEAD após o push.
 
+## Fase 1 do redesign visual Agro Institucional Limpo (`hedge.html`, `painel.html`, `index.html` — 10/12/2026)
+
+- **Escopo alterado (sobre `08f6003`):** [docs/hedge.html](docs/hedge.html), [docs/painel.html](docs/painel.html), [docs/index.html](docs/index.html) e documentos de continuidade. Sidebar fixa em 5 pilares (`>= 960px`) + `#nav-drawer` recolhível (`< 960px`), CSS inline `#F4F6F8`/`#FFFFFF`/`#1B5E20`, formulários agrupados (`2A`–`2D` em `hedge.html`) e hashes CSP `sha256` recalculados.
+- **Executado localmente após alterações funcionais (Windows, Python 3.13.7, Chrome headless, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **395/395 testes aprovados** (29,979s; inclui `test_all_18_pages_csp_hashes_links_and_presentation_guards` em `test_data_and_site_integrity.py`).
+  - `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados** (0,035s).
+  - `python scripts/check_privacy.py`: aprovado sem violações (**281 arquivos rastreados**).
+  - Inspeção visual por captura em Chrome headless (`1280x900` e `390x844`): layout desktop da sidebar, hero, cards e blocos agrupados sem cortes; em `390px` no Windows nativo o `--screenshot` recorta janela mínima do SO (~500px), ficando a matriz CDP exata (`320`/`360`/`390`/`768`/`1280`) e paridades CJS a cargo do workflow remoto `Browser calculator checks`.
+
 ## Pendências e critérios
 
 Integração real com BCB/SIDRA conforme [workflow de fontes ao vivo](.github/workflows/live-sources.yml); fixtures não são validação de serviço. Cobertura manual de teclado, zoom, tecnologias assistivas, Firefox/WebKit, dispositivos físicos, todos os caminhos de interação, desempenho real e revisão independente de fórmulas continuam pendentes. Não afirmar conformidade WCAG, ausência de vulnerabilidades ou aprovação agronômica/bancária. Em cada rodada registre: data, SHA, comando e ambiente, resultados (passou/falhou/não executado), evidência, limitações, correção e próximos passos.
