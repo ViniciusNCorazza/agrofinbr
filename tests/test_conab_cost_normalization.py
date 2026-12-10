@@ -2,11 +2,15 @@
 import sys
 import unittest
 from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from normalize_conab_costs import (normalize_sheet, summarize_review_diagnostics,
-                                  normalize_tonne_sheet, native_tonne_report)
+                                  normalize_tonne_sheet, native_tonne_report,
+                                  classify_reconciliation_mismatch,
+                                  classify_productivity_pattern,
+                                  classify_header_rejection)
 from check_conab_tonne_report import validate as validate_native
 
 CUT=date(2026,12,9)
@@ -356,6 +360,94 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(run(rows,"arabica")["cultivation_stage"],"PRODUÇÃO")
         self.assertEqual(run(rows,"frango")["reason"],"livestock_monthly_layout_not_normalized")
         self.assertEqual(run([],"frango","Índice")["status"],"index")
+
+    def test_reconciliation_mismatch_classification_and_summary(self):
+        tol = Decimal("0.0201")
+        near_1x = classify_reconciliation_mismatch(Decimal("3005"), Decimal("30"), Decimal("100"), tol)
+        self.assertEqual(near_1x, {
+            "magnitude_band": "le_0.05",
+            "tolerance_multiple_band": "le_5x",
+            "factor_hint": "near_1x",
+        })
+        near_60x = classify_reconciliation_mismatch(Decimal("3000"), Decimal("1800"), Decimal("100"), tol)
+        self.assertEqual(near_60x["magnitude_band"], "gt_10.00")
+        self.assertEqual(near_60x["tolerance_multiple_band"], "gt_20x")
+        self.assertEqual(near_60x["factor_hint"], "near_60x_or_1_60x")
+        near_1000x = classify_reconciliation_mismatch(Decimal("3000"), Decimal("30000"), Decimal("100"), tol)
+        self.assertEqual(near_1000x["factor_hint"], "near_1000x_or_1_1000x")
+        zero_prod = classify_reconciliation_mismatch(Decimal("3000"), Decimal("0"), Decimal("100"), tol)
+        self.assertEqual(zero_prod["factor_hint"], "zero_product_cost")
+
+        rows = modern()
+        rows[7][2] = 31
+        result = run(rows)
+        self.assertEqual(result["reason"], "inconsistent_unit_variavel")
+        self.assertEqual(result["review_details"]["factor_hint"], "near_1x")
+        summary = summarize_review_diagnostics([result])
+        self.assertEqual(summary["reconciliation_magnitude_bands"], {"le_2.00": 1})
+        self.assertEqual(summary["reconciliation_tolerance_multiples"], {"gt_20x": 1})
+        self.assertEqual(summary["reconciliation_factor_hints"], {"near_1x": 1})
+        self.assertNotIn("residual", str(summary))
+
+    def test_productivity_pattern_classification_and_summary(self):
+        samples = [
+            ("2.500 a 3.000 kg/ha", "range_text"),
+            ("6000,00kg/ha", "number_with_kg_ha_no_space"),
+            ("6000,00 ha", "number_with_ha_only"),
+            ("100 sc/ha", "number_with_sack_unit"),
+            ("6000,00", "plain_decimal_text"),
+            ("a definir", "non_numeric_text"),
+            ("__unsupported_cell_type__", "unsupported_cell_type"),
+            (123, "non_string_type"),
+        ]
+        for raw_val, expected in samples:
+            with self.subTest(raw_val=raw_val):
+                self.assertEqual(classify_productivity_pattern(raw_val), expected)
+
+        rows = modern()
+        rows[5] = ["Produtividade média:", "6000,00 ha", "kg/ha", "", ""]
+        result = run(rows)
+        self.assertEqual(result["reason"], "non_numeric_productivity")
+        self.assertEqual(result["review_details"]["pattern"], "number_with_ha_only")
+        summary = summarize_review_diagnostics([result])
+        self.assertEqual(summary["productivity_review_patterns"], {"number_with_ha_only": 1})
+
+    def test_header_rejection_causes_for_sack_and_native_tonne(self):
+        sack_missing_mass = modern()
+        sack_missing_mass[6][2] = "R$/SC"
+        res_mass = run(sack_missing_mass)
+        self.assertEqual(res_mass["reason"], "unverified_cost_columns")
+        self.assertEqual(res_mass["review_details"]["rejection_causes"], ["sack_mass_not_declared"])
+
+        missing_ha = modern()
+        missing_ha[6][1] = "OUTRO"
+        res_ha = run(missing_ha)
+        self.assertEqual(res_ha["review_details"]["rejection_causes"], ["missing_hectare_column"])
+
+        missing_part = modern()
+        missing_part[6] = ["DISCRIMINAÇÃO", "CUSTO POR HA", "CUSTO / 60 kg", "OUTRO", "OUTRO"]
+        res_part = run(missing_part)
+        self.assertEqual(res_part["review_details"]["rejection_causes"], ["missing_participation_column"])
+
+        extra_money = modern()
+        extra_money[1][0] = "TRIGO - PLANTIO DIRETO"
+        extra_money[5] = ["Produtividade Média: 6,00 t/ha", "Ex-Ant", "", "", ""]
+        extra_money[6][2] = "(R$/T)"
+        extra_money[6].insert(3, "R$/sc")
+        res_tonne = normalize_tonne_sheet(extra_money, "test", "trigo", URL, SHA, CUT, "review")
+        self.assertEqual(res_tonne["reason"], "unverified_cost_columns")
+        self.assertEqual(res_tonne["review_details"]["rejection_causes"], ["extra_monetary_column_same_row"])
+
+        multi = modern()
+        multi.insert(7, list(multi[6]))
+        causes = classify_header_rejection(multi, "sc60kg", [7, 8])
+        self.assertEqual(causes, ["multiple_matching_header_rows"])
+
+        summary = summarize_review_diagnostics([res_mass, res_tonne])
+        self.assertEqual(summary["header_rejection_causes"], {
+            "sack_mass_not_declared": 1,
+            "extra_monetary_column_same_row": 1,
+        })
 
 
 if __name__=="__main__":

@@ -134,42 +134,120 @@ def header_unit_evidence(rows):
             if (unit := cost_header_unit(value)) is not None]
 
 
+def _has_sack_mass_declaration(rows, r):
+    return any(
+        (norm(v).startswith("UNIDADE DE PRODUTO") and j + 2 < len(rr)
+         and rr[j + 1] == 60 and norm(rr[j + 2]) == "KG") or
+        (isinstance(v, str) and re.fullmatch(r"(?:SC|SCS)\s*-?\s*(?:DE\s+)?60\s*KG/HA", norm(v)) is not None)
+        for rr in rows[:r] for j, v in enumerate(rr)
+    )
+
+
+def _participation_end_col(rows, r, labels, start_after):
+    return next(
+        (i for i in range(start_after + 1, len(labels))
+         if labels[i] == "%" or labels[i].startswith("PARTICIPACAO") or
+         (labels[i] == "CIPACAO" and r > 0 and i < len(rows[r - 1]) and norm(rows[r - 1][i]) == "PARTI-")),
+        None,
+    )
+
+
+def _header_row_columns(rows, r, row, target):
+    labels = [norm(v).strip("()").replace(" ", "") for v in row]
+    hectares = [i for i, t in enumerate(labels) if t in ("R$/HA", "CUSTOPORHA")]
+    mass_declared = target == "sc60kg" and _has_sack_mass_declaration(rows, r)
+    product_columns = [
+        i for i, t in enumerate(labels)
+        if cost_header_unit(row[i]) == target
+        or (mass_declared and t in ("R$/SC", "R$/SACA"))
+    ]
+    return labels, hectares, product_columns
+
+
+def classify_header_rejection(rows, target="sc60kg", matching_rows=()):
+    """Classify why a cost table header failed verification without exposing cell values."""
+    if len(matching_rows) > 1:
+        return ["multiple_matching_header_rows"]
+    causes = set()
+    target_units = (target, "sack_mass_unspecified") if target == "sc60kg" else (target,)
+    for r, row in enumerate(rows[:20]):
+        if not any(cost_header_unit(v) in target_units for v in row):
+            continue
+        labels, hectares, product_columns = _header_row_columns(rows, r, row, target)
+        if target == "sc60kg" and not product_columns and any(
+            cost_header_unit(v) == "sack_mass_unspecified" for v in row
+        ):
+            causes.add("sack_mass_not_declared")
+        if len(hectares) == 0:
+            causes.add("missing_hectare_column")
+        elif len(hectares) > 1:
+            causes.add("multiple_hectare_columns")
+        if len(product_columns) > 1:
+            causes.add("multiple_product_columns")
+        if len(hectares) == 1 and len(product_columns) == 1:
+            h, s = hectares[0], product_columns[0]
+            if target == "tonne" and any(
+                cost_header_unit(v) is not None for i, v in enumerate(row) if i not in (h, s)
+            ):
+                causes.add("extra_monetary_column_same_row")
+            end = _participation_end_col(rows, r, labels, s)
+            if end is None:
+                causes.add("missing_participation_column")
+            elif not (0 < h < s < end):
+                causes.add("column_order_unexpected")
+    return sorted(causes) if causes else ["no_target_unit_header"]
+
+
 def header(rows, target="sc60kg"):
     need(target in ("sc60kg", "tonne"), "unsupported_cost_unit")
     candidates = []
     for r, row in enumerate(rows[:20]):
-        labels = [norm(v).strip("()").replace(" ", "") for v in row]
-        hectares = [i for i, t in enumerate(labels) if t in ("R$/HA", "CUSTOPORHA")]
         # Only explicit 60-kg units, or a sack abbreviation whose mass is
         # explicitly stated in a separate product-unit/productivity header.
-        mass_declared=any(
-            (norm(v).startswith("UNIDADE DE PRODUTO") and j+2<len(rr)
-             and rr[j+1]==60 and norm(rr[j+2])=="KG") or
-            (isinstance(v,str) and re.fullmatch(r"(?:SC|SCS)\s*-?\s*(?:DE\s+)?60\s*KG/HA",norm(v)) is not None)
-            for rr in rows[:r] for j,v in enumerate(rr))
-        product_columns = [i for i, t in enumerate(labels)
-                           if cost_header_unit(row[i]) == target
-                           or target == "sc60kg" and mass_declared and t in ("R$/SC","R$/SACA")]
+        labels, hectares, product_columns = _header_row_columns(rows, r, row, target)
         if len(hectares) != 1 or len(product_columns) != 1:
             continue
         h, s = hectares[0], product_columns[0]
         if target == "tonne" and any(cost_header_unit(v) is not None
-                                     for i,v in enumerate(row) if i not in (h,s)):
+                                     for i, v in enumerate(row) if i not in (h, s)):
             # Multiple monetary columns need a separately verified layout.
             continue
-        end = next((i for i in range(s + 1, len(labels))
-                    if labels[i] == "%" or labels[i].startswith("PARTICIPACAO") or
-                    (labels[i]=="CIPACAO" and r>0 and i<len(rows[r-1]) and norm(rows[r-1][i])=="PARTI-")), None)
+        end = _participation_end_col(rows, r, labels, s)
         if end is not None and 0 < h < s < end:
             # Bands are bounded by explicit header labels, not inferred values.
             candidates.append((r, h, s, end))
+    matching_rows = [candidate[0] + 1 for candidate in candidates]
     need(len(candidates) == 1, "unverified_cost_columns",
          {"unit_headers": header_unit_evidence(rows),
-          "matching_header_rows": [candidate[0] + 1 for candidate in candidates]})
+          "matching_header_rows": matching_rows,
+          "rejection_causes": classify_header_rejection(rows, target, matching_rows)})
     r, h, s, end = candidates[0]
     need(any(norm(v) == "DISCRIMINACAO" for row in rows[max(0,r-2):r+1] for v in row),
          "missing_discrimination_header")
     return r, h, s, end
+
+
+def classify_productivity_pattern(value):
+    """Classify unparsed productivity cell shape without exposing raw text."""
+    if value == "__unsupported_cell_type__":
+        return "unsupported_cell_type"
+    if not isinstance(value, str):
+        return "non_string_type"
+    s = value.strip()
+    ns = norm(s)
+    if re.search(r"\d[\d.,]*\s*(?:-|–|—|\bA\b|\bATE\b)\s*\d[\d.,]*", ns):
+        return "range_text"
+    if re.fullmatch(r"[\d.,]+\s*kg\s*/\s*ha", s, re.I):
+        return "number_with_kg_ha_no_space"
+    if re.fullmatch(r"[\d.,]+\s*ha", s, re.I):
+        return "number_with_ha_only"
+    if re.fullmatch(r"[\d.,]+\s*(?:sc|scs|saca|sacas)(?:[\s/-].*)?", s, re.I):
+        return "number_with_sack_unit"
+    if re.fullmatch(r"[\d.,]+\s*[a-zA-Z/%].*", s):
+        return "number_with_other_unit"
+    if re.fullmatch(r"[\d.,]+", s):
+        return "plain_decimal_text"
+    return "non_numeric_text"
 
 
 def header_metadata(rows, r, source, cutoff, *, native_tonne=False):
@@ -289,7 +367,10 @@ def header_metadata(rows, r, source, cutoff, *, native_tonne=False):
                     qty=number(q)
                 except Review as exc:
                     reason="non_numeric_productivity" if str(exc)=="non_numeric_cost" else "invalid_productivity"
-                    raise Review(reason,{"cell":cell(pi,k),"value_type":type(q).__name__}) from exc
+                    details={"cell":cell(pi,k),"value_type":type(q).__name__}
+                    if reason=="non_numeric_productivity":
+                        details["pattern"]=classify_productivity_pattern(q)
+                    raise Review(reason,details) from exc
                 original_unit=str(u).strip()
                 unit=norm(u).replace(" ","")
                 explicit_units=("SCS-60KG/HA","SC-DE60KG/HA","SC-60KG/HA")
@@ -337,6 +418,55 @@ def band(row, lo, hi, r):
         raise Review(str(e), {"cell": cell(r,j), "value_type": type(v).__name__}) from e
 
 
+def classify_reconciliation_mismatch(brl_ha, brl_product, quantity, tolerance):
+    """Bucket a cost-layer unit discrepancy without exposing raw monetary values."""
+    with localcontext() as ctx:
+        ctx.prec = 40
+        diff = abs(brl_ha / quantity - brl_product)
+        if diff <= D("0.05"):
+            magnitude_band = "le_0.05"
+        elif diff <= D("0.10"):
+            magnitude_band = "le_0.10"
+        elif diff <= D("0.50"):
+            magnitude_band = "le_0.50"
+        elif diff <= D("2.00"):
+            magnitude_band = "le_2.00"
+        elif diff <= D("10.00"):
+            magnitude_band = "le_10.00"
+        else:
+            magnitude_band = "gt_10.00"
+
+        mult = diff / tolerance
+        if mult <= 2:
+            tolerance_multiple_band = "le_2x"
+        elif mult <= 5:
+            tolerance_multiple_band = "le_5x"
+        elif mult <= 20:
+            tolerance_multiple_band = "le_20x"
+        else:
+            tolerance_multiple_band = "gt_20x"
+
+        if brl_product == 0:
+            factor_hint = "zero_product_cost"
+        else:
+            ratio = (brl_ha / brl_product) / quantity
+            if D("0.95") <= ratio <= D("1.05"):
+                factor_hint = "near_1x"
+            elif D("9.5") <= ratio <= D("10.5") or D("0.095") <= ratio <= D("0.105"):
+                factor_hint = "near_10x_or_0.1x"
+            elif D("57") <= ratio <= D("63") or D("0.0158") <= ratio <= D("0.0175"):
+                factor_hint = "near_60x_or_1_60x"
+            elif D("950") <= ratio <= D("1050") or D("0.00095") <= ratio <= D("0.00105"):
+                factor_hint = "near_1000x_or_1_1000x"
+            else:
+                factor_hint = "other_factor"
+    return {
+        "magnitude_band": magnitude_band,
+        "tolerance_multiple_band": tolerance_multiple_band,
+        "factor_hint": factor_hint,
+    }
+
+
 def collect_cost_layers(rows, r, h, s, end, meta, *, native_tonne=False):
     """Inspect both columns of every layer independently, retaining first-error order."""
     issues = []
@@ -376,11 +506,15 @@ def collect_cost_layers(rows, r, h, s, end, meta, *, native_tonne=False):
                 continue
             residual = amounts["brl_ha"] / quantity - amounts[product_unit]
             if abs(residual) > tolerance:
+                mismatch = classify_reconciliation_mismatch(
+                    amounts["brl_ha"], amounts[product_unit], quantity, tolerance
+                )
                 add("inconsistent_unit_"+key,
                     {"layer": key, "cells": cells,
                      "productivity_cells": meta["metadata_cells"]["productivity"],
                      "residual_"+product_unit: str(residual),
-                     "tolerance_"+product_unit: str(tolerance)}, key)
+                     "tolerance_"+product_unit: str(tolerance),
+                     **mismatch}, key)
             values[key] = {**{unit: str(value) for unit, value in amounts.items()},
                            "cells": cells}
     if len(values) == len(LAYER):
@@ -462,6 +596,11 @@ def summarize_review_diagnostics(dispositions):
     layer_counts = Counter()
     unit_counts = Counter()
     header_counts = Counter()
+    magnitude_bands = Counter()
+    tolerance_multiples = Counter()
+    factor_hints = Counter()
+    productivity_patterns = Counter()
+    header_rejection_causes = Counter()
     multi_issue_sheets = 0
     cost_review_sheets = 0
     for d in dispositions:
@@ -471,14 +610,29 @@ def summarize_review_diagnostics(dispositions):
         if issues:
             cost_review_sheets += 1
             multi_issue_sheets += len(issues) > 1
+            detail_dicts = []
             for issue in issues:
                 reason_counts[issue["reason"]] += 1
                 if "layer" in issue:
                     layer_counts[issue["layer"]] += 1
                 if "unit" in issue:
                     unit_counts[issue["unit"]] += 1
+                if issue.get("details"):
+                    detail_dicts.append(issue["details"])
         else:
             reason_counts[d["reason"]] += 1
+            detail_dicts = [d["review_details"]] if d.get("review_details") else []
+        for details in detail_dicts:
+            if "magnitude_band" in details:
+                magnitude_bands[details["magnitude_band"]] += 1
+            if "tolerance_multiple_band" in details:
+                tolerance_multiples[details["tolerance_multiple_band"]] += 1
+            if "factor_hint" in details:
+                factor_hints[details["factor_hint"]] += 1
+            if "pattern" in details:
+                productivity_patterns[details["pattern"]] += 1
+            for cause in details.get("rejection_causes", ()):
+                header_rejection_causes[cause] += 1
         for unit in {x["unit"] for x in d.get("review_details", {}).get("unit_headers", [])}:
             header_counts[unit] += 1
     return {"reason_occurrences": dict(reason_counts),
@@ -486,7 +640,12 @@ def summarize_review_diagnostics(dispositions):
             "unit_occurrences": dict(unit_counts),
             "unverified_header_sheets_by_unit": dict(header_counts),
             "cost_review_sheets": cost_review_sheets,
-            "multi_issue_cost_sheets": multi_issue_sheets}
+            "multi_issue_cost_sheets": multi_issue_sheets,
+            "reconciliation_magnitude_bands": dict(magnitude_bands),
+            "reconciliation_tolerance_multiples": dict(tolerance_multiples),
+            "reconciliation_factor_hints": dict(factor_hints),
+            "productivity_review_patterns": dict(productivity_patterns),
+            "header_rejection_causes": dict(header_rejection_causes)}
 
 
 def workbook_rows(raw):
@@ -570,6 +729,8 @@ def audit(source,cutoff,*,include_tonnes=False):
     if include_tonnes:
         sidecar=native_tonne_report(source,url,sha,native)
         print("NATIVE_TONNE_SUMMARY",json.dumps(sidecar["native_audit"],ensure_ascii=False),flush=True)
+        print("NATIVE_TONNE_DIAGNOSTICS",json.dumps({"source":source,
+              **summarize_review_diagnostics(native)},ensure_ascii=False),flush=True)
         report["native_tonne_report"]=sidecar
     return report
 
