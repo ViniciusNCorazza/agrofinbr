@@ -20,6 +20,10 @@ from .reporting import (
     financing_report_html,
     feedlot_report_html,
     dairy_report_html,
+    economics_report_html,
+    partial_budget_report_html,
+    leasing_report_html,
+    planning_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -163,9 +167,13 @@ def main(argv=None):
                 "own-working-capital-opportunity", "land-opportunity"):
         economics.add_argument("--" + key, default="0")
     economics.add_argument("--quantity")
+    economics.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    economics.add_argument("--title", help="Optional report title (requires --html)")
     partial = sub.add_parser("partial-budget", help="Incremental result of a proposed change")
     for key in ("added_revenue", "reduced_costs", "added_costs", "lost_revenue"):
         partial.add_argument(key)
+    partial.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    partial.add_argument("--title", help="Optional report title (requires --html)")
     depreciation = sub.add_parser("depreciation", help="Straight-line economic depreciation")
     for key in ("acquisition_value", "residual_value", "useful_life_years"):
         depreciation.add_argument(key)
@@ -201,8 +209,12 @@ def main(argv=None):
         land.add_argument(key)
     land.add_argument("--target-per-ha",default="0")
     land.add_argument("--offer",action="append",nargs=3,default=[],metavar=("CODE","KIND","AMOUNT"))
+    land.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    land.add_argument("--title", help="Optional report title (requires --html)")
     plan = sub.add_parser("optimize-plan", help="Certified small continuous resource allocation")
     plan.add_argument("path",help="Local UTF-8 JSON file")
+    plan.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    plan.add_argument("--title", help="Optional report title (requires --html)")
     crop = sub.add_parser("crop-season", help="Crop season budget per hectare and marketed unit")
     for key in ("area_ha","sold_yield_per_ha","unit_price","coe_per_ha"):
         crop.add_argument(key)
@@ -446,11 +458,21 @@ def main(argv=None):
                 return 0
             result = asdict(report)
         elif args.command in ("economics", "partial-budget", "depreciation", "capital-cost"):
-            inputs = {k: v for k, v in vars(args).items() if k != "command"}
+            if args.command in ("economics", "partial-budget") and args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            inputs = {k: v for k, v in vars(args).items() if k not in ("command", "html", "title")}
             if args.command == "economics":
-                result = asdict(economic_budget(**inputs))
+                res = economic_budget(**inputs)
+                if args.html:
+                    _write_utf8(economics_report_html(res, title=args.title))
+                    return 0
+                result = asdict(res)
             elif args.command == "partial-budget":
-                result = asdict(partial_budget(**inputs))
+                res = partial_budget(**inputs)
+                if args.html:
+                    _write_utf8(partial_budget_report_html(res, title=args.title))
+                    return 0
+                result = asdict(res)
             elif args.command == "depreciation":
                 result = {"depreciation": straight_line_depreciation(**inputs)}
             else:
@@ -484,11 +506,25 @@ def main(argv=None):
                 return 0
             result = asdict(res)
         elif args.command == "land-payments":
-            result = asdict(compare_land_payments(args.area_ha,args.yield_per_ha,args.unit_price,
-                            args.nonland_cost_per_ha,target_per_ha=args.target_per_ha,
-                            offers=[LandPayment(*v) for v in args.offer]))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            res = compare_land_payments(
+                args.area_ha, args.yield_per_ha, args.unit_price,
+                args.nonland_cost_per_ha, target_per_ha=args.target_per_ha,
+                offers=[LandPayment(*v) for v in args.offer],
+            )
+            if args.html:
+                _write_utf8(leasing_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "optimize-plan":
-            result = asdict(read_farm_plan(args.path))
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            res = read_farm_plan(args.path)
+            if args.html:
+                _write_utf8(planning_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
         elif args.command == "crop-season":
             if args.title is not None and not args.html:
                 raise ValueError("--title requires --html.")

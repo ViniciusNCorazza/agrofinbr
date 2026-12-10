@@ -1,9 +1,15 @@
 import json
+import os
+import subprocess
+import sys
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from decimal import Decimal as D
 from io import StringIO
+from pathlib import Path
+import agrofinbr
 from agrofinbr import (economic_budget, partial_budget,
+                       economics_report_html, partial_budget_report_html,
                        straight_line_depreciation, capital_opportunity_cost)
 from agrofinbr.cli import main
 
@@ -103,3 +109,98 @@ class EconomicsTests(unittest.TestCase):
         self.assertEqual(D(json.loads(out.getvalue())["opportunity_cost"]), 18000)
         with redirect_stderr(StringIO()), redirect_stdout(StringIO()):
             self.assertEqual(main(["economics", "-1", "0"]), 1)
+
+    def test_economics_report_html_and_validation(self):
+        with_qty = economic_budget(
+            500000, 330000, administrative_expenses=15000, working_capital_interest=5000,
+            depreciation=45000, management_remuneration=25000,
+            own_fixed_capital_opportunity=18000, own_working_capital_opportunity=7000,
+            land_opportunity=15000, quantity=10000,
+        )
+        html = economics_report_html(with_qty)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", html)
+        self.assertIn('id="chart-key"', html)
+        self.assertIn('id="chart-scale"', html)
+        self.assertIn('id="economics-chart"', html)
+        self.assertIn("R$ 40.000,00", html)
+        self.assertIn("8,00%", html)
+        self.assertIn("R$ 46,00", html)
+        self.assertIn("bar loss", html)
+
+        no_rev = economic_budget(0, 100)
+        nr_html = economics_report_html(no_rev)
+        self.assertIn("Não aplicável", nr_html)
+        self.assertNotIn("Quantidade", nr_html)
+
+        zero_b = economic_budget(0, 0)
+        z_html = economics_report_html(zero_b, title='Safra <script>alert(1)</script>')
+        self.assertIn("Todos os resultados são R$ 0,00.", z_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", z_html)
+        self.assertNotIn("<script>", z_html)
+
+        with self.assertRaises(ValueError):
+            economics_report_html("not-economics")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                economics_report_html(with_qty, title=bad_title)
+
+    def test_partial_budget_report_html_and_validation(self):
+        pos = partial_budget(20000, 10000, 18000, 5000)
+        pos_html = partial_budget_report_html(pos)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", pos_html)
+        self.assertIn('id="partial-budget-chart"', pos_html)
+        self.assertIn("Incremento positivo", pos_html)
+        self.assertIn("R$ 7.000,00", pos_html)
+        self.assertIn("bar loss", pos_html)
+
+        neg = partial_budget(0, 500, 700, 200)
+        self.assertIn("Incremento negativo", partial_budget_report_html(neg))
+
+        zero_p = partial_budget()
+        z_html = partial_budget_report_html(zero_p, title='Ajuste <script>alert(1)</script>')
+        self.assertIn("Neutro (R$ 0,00)", z_html)
+        self.assertIn("Todos os resultados são R$ 0,00.", z_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", z_html)
+        self.assertNotIn("<script>", z_html)
+
+        with self.assertRaises(ValueError):
+            partial_budget_report_html("not-partial")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                partial_budget_report_html(pos, title=bad_title)
+
+    def test_economics_and_partial_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+
+        econ_args = [
+            sys.executable, "-m", "agrofinbr", "economics", "500000", "330000",
+            "--depreciation", "45000", "--quantity", "10000",
+        ]
+        econ_proc = subprocess.run(
+            econ_args + ["--html", "--title", "Custo Soja 2026"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(econ_proc.returncode, 0, econ_proc.stderr.decode("utf-8", "replace"))
+        econ_out = econ_proc.stdout.decode("utf-8")
+        self.assertIn("Custo Soja 2026", econ_out)
+        self.assertIn("R$ 125.000,00", econ_out)
+
+        econ_err = subprocess.run(econ_args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(econ_err.returncode, 0)
+        self.assertIn("--title requires --html", econ_err.stderr.decode("utf-8", "replace"))
+
+        part_args = [sys.executable, "-m", "agrofinbr", "partial-budget", "20000", "10000", "18000", "5000"]
+        part_proc = subprocess.run(
+            part_args + ["--html", "--title", "Troca Manejo"],
+            env=env, capture_output=True, timeout=15,
+        )
+        self.assertEqual(part_proc.returncode, 0, part_proc.stderr.decode("utf-8", "replace"))
+        part_out = part_proc.stdout.decode("utf-8")
+        self.assertIn("Troca Manejo", part_out)
+        self.assertIn("R$ 7.000,00", part_out)
+
+        part_err = subprocess.run(part_args + ["--title", "Sem HTML"], env=env, capture_output=True, timeout=15)
+        self.assertNotEqual(part_err.returncode, 0)
+        self.assertIn("--title requires --html", part_err.stderr.decode("utf-8", "replace"))

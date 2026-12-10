@@ -1,13 +1,17 @@
+import json
+import os
+import subprocess
+import sys
 import unittest
+from contextlib import redirect_stdout
 from fractions import Fraction as Q
+from io import StringIO
 from itertools import combinations
+from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
-from pathlib import Path
-from contextlib import redirect_stdout
-from io import StringIO
-import json
-from agrofinbr import PlanActivity,ResourceLimit,optimize_farm_plan,read_farm_plan
+import agrofinbr
+from agrofinbr import PlanActivity, ResourceLimit, optimize_farm_plan, planning_report_html, read_farm_plan
 from agrofinbr.cli import main
 
 
@@ -108,3 +112,64 @@ class PlanningTests(unittest.TestCase):
             self.assertEqual(optimize_farm_plan([PlanActivity("a","1.234567",2,[1])],
                                                [ResourceLimit("r",2)]).objective_value,
                              Q(1234567,500000))
+
+    def test_planning_report_html_and_validation(self):
+        acts = [PlanActivity("a", 1200, 100, [1, 2000, 3]), PlanActivity("b", 800, 100, [1, 1000, 5])]
+        resources = [ResourceLimit("land", 100), ResourceLimit("capital", 120000), ResourceLimit("labor", 450)]
+        opt = optimize_farm_plan(acts, resources)
+        opt_html = planning_report_html(opt)
+        self.assertIn("default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'", opt_html)
+        self.assertIn('id="chart-key"', opt_html)
+        self.assertIn('id="chart-scale"', opt_html)
+        self.assertIn('id="planning-chart"', opt_html)
+        self.assertIn("Ótimo certificado", opt_html)
+        # Non-terminating rationals (denominator 7) convert cleanly to pt-BR 2-decimal output.
+        self.assertIn("R$ 87.428,57", opt_html)
+        self.assertIn("21,43", opt_html)
+        self.assertIn("77,14", opt_html)
+
+        infeasible = optimize_farm_plan([PlanActivity("a", -2, 5, [1], 2)], [ResourceLimit("land", 1)])
+        inf_html = planning_report_html(infeasible, title='Plano <script>alert(1)</script>')
+        self.assertIn("Inviável nos mínimos", inf_html)
+        self.assertIn('class="warn"', inf_html)
+        self.assertNotIn('id="planning-chart"', inf_html)
+        self.assertIn("Déficit", inf_html)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", inf_html)
+        self.assertNotIn("<script>", inf_html)
+
+        zero_opt = optimize_farm_plan([PlanActivity("a", 0, 5, [1])], [ResourceLimit("land", 5)])
+        self.assertIn("Todos os resultados são R$ 0,00.", planning_report_html(zero_opt))
+
+        with self.assertRaises(ValueError):
+            planning_report_html("not-plan")
+        for bad_title in ("", "  ", "bad\ntitle", "x" * 141, 123):
+            with self.subTest(bad_title=bad_title), self.assertRaises(ValueError):
+                planning_report_html(opt, title=bad_title)
+
+    def test_planning_cli_html_and_errors(self):
+        env = {**os.environ, "PYTHONUTF8": "0"}
+        env.setdefault("PYTHONPATH", str(Path(agrofinbr.__file__).resolve().parents[1]))
+        env.pop("PYTHONIOENCODING", None)
+
+        data = {
+            "activities": [{"code": "a", "contribution_per_unit": "1000", "maximum_units": 4, "requirements": [3]}],
+            "resources": [{"code": "land", "capacity": 1}],
+        }
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "plan.json"
+            p.write_text(json.dumps(data), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "optimize-plan", str(p), "--html", "--title", "Plano Safra 2026"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr.decode("utf-8", "replace"))
+            out = proc.stdout.decode("utf-8")
+            self.assertIn("Plano Safra 2026", out)
+            self.assertIn("R$ 333,33", out)
+
+            err = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "optimize-plan", str(p), "--title", "Sem HTML"],
+                env=env, capture_output=True, timeout=15,
+            )
+            self.assertNotEqual(err.returncode, 0)
+            self.assertIn("--title requires --html", err.stderr.decode("utf-8", "replace"))

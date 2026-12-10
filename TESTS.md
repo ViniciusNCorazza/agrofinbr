@@ -1,6 +1,6 @@
 # Testes e evidências — AgroFinBR
 
-Atualização documental: 2026-12-09. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
 ## Como reproduzir
 
@@ -306,6 +306,19 @@ Base verificada: `41bdf3c61ff91dd0550bea57ea7d7b9f229a5875` (`feature/site-and-m
   - `python scripts/check_privacy.py`: aprovado sem violações.
   - Renderização DOM de `feedlot_report_html` e `dairy_report_html` em Chrome headless (CSP `default-src 'none'`, gráficos `#feedlot-chart` e `#dairy-chart`, cartões `.metric` e tabelas pt-BR em 2 casas decimais): aprovada.
 - **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e workflows Python 3.10–3.13 no GitHub Actions para `855315a` e para o novo HEAD após o push.
+
+## Integração na `main` (`ba43f14`/`8505bce`), instrumentação R03 (`9f9f1f5`) e relatórios HTML Ciclo 22 (10/12/2026)
+
+- **CI confirmado na `main`:**
+  - `ba43f1477f0dcf9b39b246cfd8702b804e6fb867` (fast-forward `#11 → #12 → #13`): [Normalize Conab (`48528291100`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291100), [Inspect Conab (`48528291050`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291050), [Browser (`48528291166`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291166) e [Audit ANP (`48528291256`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291256) aprovados.
+  - `8505bcea3cc8958e2980cb8cac5631d3289564b7` (sincronização documental na `main`): [Unit tests (`48528733299`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733299), [Package (`48528733292`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733292), [Privacy (`48528733426`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733426) e [GitHub Pages deploy (`48528731338`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528731338) aprovados.
+- **CI confirmado na branch `feature/conab-cost-reconciliation-r03` (`9f9f1f5`):** **4/4 suites `completed/success`**: [Normalize official Conab costs locally (`48530184373`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48530184373), [Unit tests (`48530185004`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48530185004), [Browser (`48530184658`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48530184658) e [Privacy (`48530184450`)](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48530184450). (O download dos logs brutos via API exige autenticação; inspecionar pela interface do Actions.)
+- **Escopo alterado no Ciclo 22 (sobre `9f9f1f5`):** [reporting.py](src/agrofinbr/reporting.py) (`_as_decimal`, `economics_report_html`, `partial_budget_report_html`, `leasing_report_html`, `planning_report_html`), [__init__.py](src/agrofinbr/__init__.py), [cli.py](src/agrofinbr/cli.py) (`--html`/`--title` em `economics`, `partial-budget`, `land-payments` e `optimize-plan`), [test_economics.py](tests/test_economics.py), [test_leasing.py](tests/test_leasing.py), [test_planning.py](tests/test_planning.py), [integration.md](docs/integration.md) e documentos de continuidade. Todas as 18 páginas `docs/*.html` permaneceram inalteradas byte a byte.
+- **Executado localmente após alterações funcionais (Windows, Python 3.13.7, sem Node.js):**
+  - `python -m unittest discover -s tests -v` (`PYTHONPATH=src`): **364/364 testes aprovados** (29,679s; inclui 7 novos testes de relatórios HTML/XSS/CLI em `test_economics.py`, `test_leasing.py` e `test_planning.py`, além dos 3 classificadores R03 de `9f9f1f5`).
+  - `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): **9/9 testes aprovados** (0,036s).
+  - `python scripts/check_privacy.py`: aprovado sem violações (**277 arquivos rastreados**).
+- **Não executado localmente:** matriz Node 22/Chromium CDP (`browser-demo.yml`), instalação de wheel (`package.yml`) e execução remota dos workflows do Actions para o novo HEAD após o push.
 
 ## Pendências e critérios
 

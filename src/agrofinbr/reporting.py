@@ -1,16 +1,20 @@
 """Static printable decision report, with no network calls or active content."""
 from collections.abc import Sequence
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
 from .crop import CropSeasonComparison
 from .diagnosis import FinancialDiagnosis
+from .economics import EconomicBudget, PartialBudget
 from .hedge import HedgeResult
 from .integration import IntegratedCropCreditPlan
 from .investment import FinancingResult, InvestmentResult
+from .leasing import LandUseReport
 from .livestock import DairyResult, FeedlotResult
 from .machinery import MachineryComparison
+from .planning import FarmPlan
 from .project import ProjectReport
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
@@ -19,10 +23,20 @@ from .succession import SuccessionReport
 from .wholefarm import WholeFarmResult
 
 
+def _as_decimal(value) -> Decimal:
+    if isinstance(value, Decimal):
+        return value
+    if isinstance(value, Fraction):
+        with localcontext() as ctx:
+            ctx.prec = 40
+            return Decimal(value.numerator) / Decimal(value.denominator)
+    return Decimal(str(value))
+
+
 def _money(value):
     if value is None:
         return "Não informado"
-    v = value if isinstance(value, Decimal) else Decimal(str(value))
+    v = _as_decimal(value)
     if v == 0:
         v = Decimal(0)
     digits = format(abs(v), ",.2f").translate(str.maketrans(",.", ".,"))
@@ -32,7 +46,7 @@ def _money(value):
 def _number(value):
     if value is None:
         return "Não aplicável"
-    v = value if isinstance(value, Decimal) else Decimal(str(value))
+    v = _as_decimal(value)
     if v == 0:
         v = Decimal(0)
     out = format(v, ",.2f").translate(str.maketrans(",.", ".,"))
@@ -556,14 +570,15 @@ def _signed_bar_rows_and_scale(items: Sequence[tuple[str, Decimal]]) -> tuple[st
     """Build signed horizontal bar rows and common scale text under prec=40."""
     with localcontext() as ctx:
         ctx.prec = 40
-        max_abs = max((abs(val) for _, val in items), default=Decimal(0))
+        coerced = [(label, _as_decimal(val)) for label, val in items]
+        max_abs = max((abs(val) for _, val in coerced), default=Decimal(0))
         if max_abs == 0:
             scale_note = "Todos os resultados são R$ 0,00."
         else:
             scale_note = f"Escala comum: {_money(-max_abs)} a {_money(max_abs)}."
 
         chart_rows = []
-        for label, val in items:
+        for label, val in coerced:
             if max_abs == 0 or val == 0:
                 left, width, cls = 50.0, 0.0, "bar"
             elif val > 0:
@@ -2021,4 +2036,375 @@ def dairy_report_html(result: DairyResult, *, title: str | None = None) -> str:
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. O preço de equilíbrio desconta outras receitas e possui piso em zero.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def _metric_cards_html(cards: Sequence[tuple[str, str]]) -> str:
+    return "".join(
+        f'<div class="metric"><span>{escape(label)}</span><strong>{escape(value)}</strong></div>'
+        for label, value in cards
+    )
+
+
+def _standalone_report_head(heading: str, subtitle: str, note: str, *, include_warn: bool = False) -> list[str]:
+    warn_var = ";--warn:#9a5b13" if include_warn else ""
+    warn_css = ".warn{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b}" if include_warn else ""
+    return [
+        '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        '<meta name="referrer" content="no-referrer">',
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">',
+        f'<title>AgroFinBR | {escape(heading)}</title>',
+        '<style>'
+        f':root{{color-scheme:light;--ink:#172d27;--muted:#52665a;--line:#c6d3cb;--accent:#236b45;--loss:#a33135{warn_var}}}'
+        '*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:24px auto;padding:0 16px;max-width:1050px}'
+        'h1,h2,h3{line-height:1.2}h2{border-bottom:2px solid #396653;padding-bottom:6px;margin-top:28px}'
+        '.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}'
+        '.metric{flex:1 1 180px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fafcfa}'
+        '.metric span{font-size:.85rem;color:var(--muted)}.metric strong{font-size:1.05rem;font-variant-numeric:tabular-nums;margin-top:4px}'
+        'table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-variant-numeric:tabular-nums}'
+        'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
+        'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
+        '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
+        + warn_css +
+        '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
+        '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
+        '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
+        '.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}'
+        '.chart-sample.loss-sample{background:var(--loss)}'
+        '.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}'
+        '.chartrow{display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center;margin:10px 0}'
+        '.chartrow>*,.barcell{min-width:0;overflow-wrap:anywhere}'
+        '.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}'
+        '.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}'
+        '.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:2px}.bar.loss{background:var(--loss)}'
+        '.value{font-size:.84rem;display:block;text-align:right;font-variant-numeric:tabular-nums}'
+        '@media(max-width:540px){.chartrow{grid-template-columns:1fr;gap:6px}}'
+        '@media print{body{margin:0;max-width:none;font-size:9.5pt}thead{display:table-header-group}tr,.metric{break-inside:avoid}h2,h3{break-after:avoid}.scroll{overflow:visible}}'
+        '</style></head><body>',
+        f'<header><h1>{escape(heading)}</h1><p>{escape(subtitle)}</p></header>',
+        f'<p class="note">{escape(note)}</p>',
+    ]
+
+
+def _signed_chart_block(
+    chart_id: str,
+    key_label: str,
+    pos_label: str,
+    neg_label: str,
+    chart_label: str,
+    items: Sequence[tuple[str, Decimal]],
+) -> list[str]:
+    scale_note, chart_rows = _signed_bar_rows_and_scale(items)
+    return [
+        f'<div class="chart-key" id="chart-key" aria-label="{escape(key_label)}">'
+        f'<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>{escape(pos_label)}</span>'
+        f'<span class="chart-key-item"><span class="chart-sample loss-sample" aria-hidden="true"></span>{escape(neg_label)}</span>'
+        '<span class="chart-key-item"><span class="chart-sample zero-sample" aria-hidden="true"></span>Zero</span>'
+        '</div>',
+        f'<p id="chart-scale" class="note">{escape(scale_note)}</p>',
+        f'<div id="{escape(chart_id)}" role="group" aria-label="{escape(chart_label)}" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div>',
+    ]
+
+
+def economics_report_html(budget: EconomicBudget, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for economic cost layers (COE, COT, CT)."""
+    if not isinstance(budget, EconomicBudget):
+        raise ValueError("Expected EconomicBudget.")
+    heading = _validate_report_title(title, "Orçamento econômico (COE, COT e CT)")
+
+    cards = [
+        ("Receita bruta", _money(budget.revenue)),
+        ("COE", _money(budget.coe)),
+        ("COT", _money(budget.cot)),
+        ("CT", _money(budget.ct)),
+        ("Margem bruta", _money(budget.gross_margin)),
+        ("Margem líquida", _money(budget.net_margin)),
+        ("Lucro econômico", _money(budget.economic_profit)),
+        ("Margem econômica", "Não aplicável" if budget.economic_margin_pct is None else f"{_number(budget.economic_margin_pct)}%"),
+    ]
+    if budget.quantity is not None:
+        cards.extend((
+            ("Quantidade", _number(budget.quantity)),
+            ("COE unitário", "Não aplicável" if budget.coe_per_unit is None else _money(budget.coe_per_unit)),
+            ("COT unitário", "Não aplicável" if budget.cot_per_unit is None else _money(budget.cot_per_unit)),
+            ("CT unitário", "Não aplicável" if budget.ct_per_unit is None else _money(budget.ct_per_unit)),
+        ))
+
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · camadas de custo econômico (COE, COT e CT) em um período comum",
+        "Margens econômicas não equivalem a fluxo de caixa (não modelam datas de recebimento, estoques, amortização de dívida ou tributos).",
+    )
+    parts.append(f'<section><h2>1. Indicadores econômicos</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.extend(_signed_chart_block(
+        "economics-chart",
+        "Legenda do orçamento econômico",
+        "Receita / margem positiva",
+        "Custo / margem negativa",
+        "Comparação entre receita bruta, camadas de custo e margens econômicas",
+        (
+            ("Receita bruta", budget.revenue),
+            ("COE (-)", -budget.coe),
+            ("COT (-)", -budget.cot),
+            ("CT (-)", -budget.ct),
+            ("Margem bruta", budget.gross_margin),
+            ("Margem líquida", budget.net_margin),
+            ("Lucro econômico", budget.economic_profit),
+        ),
+    ))
+    parts.append('</section><section><h2>2. Composição de custos e resultados</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento do orçamento econômico">')
+    parts.append(_table(
+        ("Componente", "Valor"),
+        (
+            ("Receita bruta", _money(budget.revenue)),
+            ("Despesas operacionais", _money(budget.operating_expenses)),
+            ("Despesas administrativas", _money(budget.administrative_expenses)),
+            ("Juros de capital de giro", _money(budget.working_capital_interest)),
+            ("Custo Operacional Efetivo (COE)", _money(budget.coe)),
+            ("Depreciação econômica", _money(budget.depreciation)),
+            ("Remuneração da administração / família", _money(budget.management_remuneration)),
+            ("Custo Operacional Total (COT)", _money(budget.cot)),
+            ("Oportunidade do capital fixo próprio", _money(budget.own_fixed_capital_opportunity)),
+            ("Oportunidade do capital circulante próprio", _money(budget.own_working_capital_opportunity)),
+            ("Oportunidade da terra própria", _money(budget.land_opportunity)),
+            ("Custo Total (CT)", _money(budget.ct)),
+            ("Margem bruta (Receita − COE)", _money(budget.gross_margin)),
+            ("Margem líquida (Receita − COT)", _money(budget.net_margin)),
+            ("Lucro econômico (Receita − CT)", _money(budget.economic_profit)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Não infere preços de referência, tributos, crédito bancário ou parecer contábil.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def partial_budget_report_html(budget: PartialBudget, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a partial-budget incremental analysis."""
+    if not isinstance(budget, PartialBudget):
+        raise ValueError("Expected PartialBudget.")
+    heading = _validate_report_title(title, "Orçamento parcial (análise incremental)")
+
+    if budget.incremental_result > 0:
+        situation = "Incremento positivo"
+    elif budget.incremental_result < 0:
+        situation = "Incremento negativo"
+    else:
+        situation = "Neutro (R$ 0,00)"
+
+    cards = (
+        ("Benefícios totais", _money(budget.benefits)),
+        ("Ônus totais", _money(budget.burdens)),
+        ("Resultado incremental", _money(budget.incremental_result)),
+        ("Situação", situation),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · análise incremental em base econômica comum",
+        "Avalia apenas alterações incrementais de um período frente ao cenário-base; não substitui análise descontada de investimento multiperíodo.",
+    )
+    parts.append(f'<section><h2>1. Resumo incremental</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.extend(_signed_chart_block(
+        "partial-budget-chart",
+        "Legenda do orçamento parcial",
+        "Benefício / resultado positivo",
+        "Ônus / resultado negativo",
+        "Comparação entre benefícios, ônus e resultado incremental",
+        (
+            ("Receita adicional", budget.added_revenue),
+            ("Redução de custos", budget.reduced_costs),
+            ("Custos adicionais (-)", -budget.added_costs),
+            ("Receita perdida (-)", -budget.lost_revenue),
+            ("Resultado incremental", budget.incremental_result),
+        ),
+    ))
+    parts.append('</section><section><h2>2. Componentes incrementais</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Detalhamento do orçamento parcial">')
+    parts.append(_table(
+        ("Componente", "Valor"),
+        (
+            ("Receita adicional", _money(budget.added_revenue)),
+            ("Redução de custos", _money(budget.reduced_costs)),
+            ("Benefícios totais", _money(budget.benefits)),
+            ("Custos adicionais", _money(budget.added_costs)),
+            ("Receita perdida", _money(budget.lost_revenue)),
+            ("Ônus totais", _money(budget.burdens)),
+            ("Resultado incremental", _money(budget.incremental_result)),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Mantenha moeda, período e base econômica consistentes entre os itens.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def leasing_report_html(report: LandUseReport, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report comparing economic land-use payments."""
+    if not isinstance(report, LandUseReport):
+        raise ValueError("Expected LandUseReport.")
+    heading = _validate_report_title(title, "Comparação de pagamentos pelo uso da terra")
+
+    cards = (
+        ("Área (ha)", _number(report.area_ha)),
+        ("Produtividade (unid./ha)", _number(report.yield_per_ha)),
+        ("Preço unitário", _money(report.unit_price)),
+        ("Receita bruta/ha", _money(report.revenue_per_ha)),
+        ("Custo não-terra/ha", _money(report.nonland_cost_per_ha)),
+        ("Meta/ha", _money(report.target_per_ha)),
+        ("Disponível para terra/ha", _money(report.available_for_land_per_ha)),
+        ("Pagamento máx./ha", "Não aplicável" if report.max_payment_per_ha is None else _money(report.max_payment_per_ha)),
+        ("Máx. unidades/ha", "Não aplicável" if report.max_product_units_per_ha is None else _number(report.max_product_units_per_ha)),
+        ("Máx. % da receita", "Não aplicável" if report.max_revenue_share_pct is None else f"{_number(report.max_revenue_share_pct)}%"),
+    )
+
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · capacidade econômica de pagamento pelo uso da terra (ótica do operador)",
+        "Equivalência econômica por unidade ou percentual de receita sem compartilhamento de custos, tributação ou aconselhamento jurídico/contratual.",
+    )
+    parts.append(f'<section><h2>1. Capacidade econômica de pagamento</h2><div class="metrics">{_metric_cards_html(cards)}</div></section>')
+
+    if report.offers:
+        kind_labels = {
+            "cash": "Fixo em R$/ha",
+            "product_units": "Equivalente em produto",
+            "revenue_share": "Participação na receita",
+        }
+        rows = []
+        for row in report.offers:
+            o = row.offer
+            if o.kind == "cash":
+                param = _money(o.amount)
+            elif o.kind == "product_units":
+                param = f"{_number(o.amount)} unid./ha"
+            else:
+                param = f"{_number(o.amount)}%"
+            rows.append((
+                o.code,
+                kind_labels[o.kind],
+                param,
+                _money(row.payment_per_ha),
+                _money(row.total_payment),
+                _money(row.tenant_result_per_ha),
+                _money(row.total_tenant_result),
+                "Sim" if row.meets_target else "Não",
+                "Não aplicável" if row.break_even_yield is None else _number(row.break_even_yield),
+            ))
+        parts.append('<section><h2>2. Comparação das propostas</h2>')
+        parts.extend(_signed_chart_block(
+            "leasing-chart",
+            "Legenda do resultado das propostas",
+            "Resultado total positivo",
+            "Resultado total negativo",
+            "Comparação do resultado total do operador por proposta de pagamento pela terra",
+            tuple((row.offer.code, row.total_tenant_result) for row in report.offers),
+        ))
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela de comparação das propostas de uso da terra">')
+        parts.append(_table(
+            ("Código", "Modalidade", "Parâmetro", "Pagamento/ha", "Pagamento total", "Resultado/ha", "Resultado total", "Atende meta", "Prod. equilíbrio (unid./ha)"),
+            rows,
+        ))
+        parts.append('</div></section>')
+    else:
+        parts.append(
+            '<section><h2>2. Propostas avaliadas</h2>'
+            '<p class="note">Nenhuma proposta de pagamento foi informada para comparação. Nenhum gráfico ou tabela de propostas foi gerado.</p></section>'
+        )
+
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Não constitui minuta contratual, recomendação jurídica ou referência de mercado fundiário.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def planning_report_html(plan: FarmPlan, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a certified linear farm plan."""
+    if not isinstance(plan, FarmPlan):
+        raise ValueError("Expected FarmPlan.")
+    if plan.status not in ("optimal", "infeasible_minimum"):
+        raise ValueError("Unsupported FarmPlan status.")
+    heading = _validate_report_title(title, "Planejamento linear de alocação de recursos")
+
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · programação linear exata com certificado primal/dual",
+        "Modelo contínuo com coeficientes não negativos e limites finitos por atividade; não contempla restrições inteiras, rotação agronômica ou variação de preços.",
+        include_warn=plan.status == "infeasible_minimum",
+    )
+
+    if plan.status == "optimal":
+        cards = (
+            ("Status", "Ótimo certificado"),
+            ("Contribuição ótima", "Não aplicável" if plan.objective_value is None else _money(plan.objective_value)),
+            ("Limite superior certificado", "Não aplicável" if plan.certified_upper_bound is None else _money(plan.certified_upper_bound)),
+            ("Atividades alocadas", str(len(plan.allocations))),
+            ("Recursos avaliados", str(len(plan.resources))),
+            ("Pivôs simplex", str(plan.pivots)),
+        )
+        parts.append(f'<section><h2>1. Solução certificada</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+        parts.extend(_signed_chart_block(
+            "planning-chart",
+            "Legenda da contribuição por atividade",
+            "Contribuição positiva",
+            "Contribuição negativa",
+            "Contribuição econômica por atividade na alocação ótima",
+            tuple((a.code, _as_decimal(a.contribution)) for a in plan.allocations),
+        ))
+        parts.append('</section><section><h2>2. Alocação ótima por atividade</h2>')
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela de alocação por atividade">')
+        parts.append(_table(
+            ("Atividade", "Alocado", "Mínimo", "Máximo", "Contribuição", "Dual limite sup."),
+            tuple(
+                (
+                    a.code,
+                    _number(a.units),
+                    _number(a.minimum_units),
+                    _number(a.maximum_units),
+                    _money(a.contribution),
+                    _money(a.upper_bound_dual),
+                )
+                for a in plan.allocations
+            ),
+        ))
+        parts.append('</div></section><section><h2>3. Uso de recursos e valores-sombra</h2>')
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela de uso de recursos e valores-sombra">')
+        parts.append(_table(
+            ("Recurso", "Capacidade", "Utilizado", "Sobra", "Valor-sombra"),
+            tuple(
+                (
+                    r.code,
+                    _number(r.capacity),
+                    _number(r.used),
+                    _number(r.remaining),
+                    _money(r.shadow_value),
+                )
+                for r in plan.resources
+            ),
+        ))
+        parts.append('</div></section>')
+    else:
+        cards = (
+            ("Status", "Inviável nos mínimos"),
+            ("Recursos com déficit", str(len(plan.shortfalls))),
+            ("Pivôs simplex", str(plan.pivots)),
+        )
+        parts.append(f'<section><h2>1. Diagnóstico de inviabilidade</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+        parts.append('<p class="warn">Plano inviável nos mínimos declarados: os compromissos mínimos das atividades excedem a capacidade disponível de um ou mais recursos.</p></section>')
+        parts.append('<section><h2>2. Déficits de capacidade nos mínimos</h2>')
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Tabela de déficits nos mínimos declarados">')
+        parts.append(_table(
+            ("Recurso", "Capacidade", "Exigido no mínimo", "Déficit"),
+            tuple(
+                (
+                    s.code,
+                    _number(s.capacity),
+                    _number(s.required_at_minimum),
+                    _number(s.shortfall),
+                )
+                for s in plan.shortfalls
+            ),
+        ))
+        parts.append('</div></section>')
+
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Revise limites mínimos/máximos, unidade dos coeficientes e premissas agronômicas.</p></footer></body></html>')
     return "\n".join(parts)
