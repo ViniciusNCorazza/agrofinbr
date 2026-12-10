@@ -1,5 +1,9 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-10 — reconciliação por rubrica
+
+Árvore de trabalho sobre `e3d0e36`, Linux, Python 3.12.14, xlrd 2.0.1. `PYTHONPATH=src python -m unittest discover -s tests` passou 376 testes. O teste sintético cobre fração de 75%, 365 dias, divergência no custo total por litro, duração impossível e índice com ressalva. Execução real do leitor sobre 12 XLS: 222 abas, 157 conciliações, 54 em revisão adicional e 11 índices. Conferidos o denominador e o multiplicador em cache das fórmulas em cinco abas. As demais conciliações são numéricas. A regressão completa de navegador do novo SHA é executada no Actions do PR #14.
+
 ## 2026-12-10 — base do PR #14 e diagnóstico de leite
 
 Base `0d65183`, Python 3.12.14, Linux. `PYTHONPATH=src python -m unittest discover -s tests` passou 371 testes. No Actions, oito workflows de push/PR aprovados, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283442), [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283425) e [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) (13 jobs). A soma dos 13 registros COST_NORMALIZATION_SUMMARY do mesmo run resulta em 1.747 abas. O SHA-256 de mamona foi conferido no log e corrigido na documentação.

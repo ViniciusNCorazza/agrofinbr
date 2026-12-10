@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Reconcile annual dairy activity costs and per-litre milk costs by line item in local Conab reports. Preserve period-specific enterprise evidence and quarantine inconsistent volumes.
+
 - Inspect local Conab dairy estimates with cell-level annual activity and per-litre milk costs. Record the 12 state archives and close the pending mamona normalization audit.
 
 - Align the pre-existing 50-kg diagnostic expectation with the intentionally more specific `sc50kg` classification introduced in `5f546e3`; add the observed R$/50 KG spelling to the rejection test, preserving all quarantine and no-cost assertions. Record the first failing CI and rerun the complete suites.

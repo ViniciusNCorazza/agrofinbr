@@ -2,10 +2,11 @@
 import sys
 import unittest
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from inspect_conab_dairy import inspect_sheet
+from inspect_conab_dairy import ITEMS, SUMS, TOTAL_LABELS, index_profiles, inspect_sheet, reconcile
 
 
 def fixture():
@@ -37,3 +38,35 @@ class DairyInspectionTests(unittest.TestCase):
                 rows[row] = value
                 self.assertNotIn("reported_costs", self.inspect(rows))
         self.assertEqual(inspect_sheet("Índice", [], date.today())["status"], "index")
+
+
+class ReconciliationTests(unittest.TestCase):
+    @staticmethod
+    def schedule():
+        rows = [["", "", ""] for _ in range(54)]
+        for i in ITEMS:
+            rows[i-1] = ["Item sintético", 7300, 2 if i in (23, 24) else 1.5]
+        for i, label in [(23, "Material de ordenha"), (24, "Transporte do leite"),
+                         (25, "Energia e combustível"), (13, "Serviços especializados")]:
+            rows[i-1][0] = label
+        for i, parts in SUMS.items():
+            rows[i-1] = [TOTAL_LABELS[i], *(sum(rows[j-1][c] for j in parts) for c in (1, 2))]
+        return rows
+
+    def test_reconciles_each_column_and_allocation(self):
+        result = reconcile(self.schedule(), Decimal("10"))
+        self.assertEqual(Decimal(result["days_equivalent"]), 365)
+        self.assertEqual(Decimal(result["shared_cost_fraction"]), Decimal("0.75"))
+        self.assertEqual(result["energy_treatment"], "allocated")
+
+    def test_refuses_divergent_total_and_impossible_duration(self):
+        rows = self.schedule()
+        self.assertEqual(reconcile(rows, Decimal("9"))["reason"], "implied_days_exceed_year")
+        rows[53][2] += 0.01
+        self.assertEqual(reconcile(rows, Decimal("10"))["reason"], "subtotal_mismatch_C54")
+
+    def test_profile_dates_and_change_note(self):
+        rows = [["Tipo de Empreendimento", "Município", "UF", "Período"],
+                ["Agricultura Familiar", "Exemplo", "GO", "2014 a 2025"],
+                ["Agricultura Familiar*", "Outro", "GO", "2014 a 2025"]]
+        self.assertEqual(index_profiles(rows), [("EXEMPLO", "GO", 2014, 2025, "Agricultura Familiar", "A2")])

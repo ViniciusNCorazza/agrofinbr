@@ -433,3 +433,38 @@ Consulta de 2026-12-10. As 12 edições do [catálogo oficial](https://www.gov.b
 | serie_historica_leite_sp_2014-2025.xls | 26 | `03c0b4adc51adfa251d1d0fedaecdc3307b78b7ac4409d8bbc0ac0dcd39599b2` |
 
 Em separado, a [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) do commit `0d65183` registrou 1.095 aceitas localmente, 639 em revisão e 13 índices. Mamona contribuiu com 9/17/1 nas mesmas categorias. O diagnóstico leiteiro acima constitui outro recorte.
+
+## Reconciliacao do leite
+
+Em 2026-12-10 foram confrontados os 12 XLS oficiais do inventário acima. No índice de Goiás, a linha 10 classifica Orizona como agricultura familiar de 2014 a 2025. A classificação identifica o tipo de empreendimento. Pastagem, confinamento, suplementação e dias efetivos de lactação exigem documentação específica.
+
+**Como reproduzir.** Executar `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output revisao.json`. O relatório preserva custos, células e cálculos intermediários para uso local. Em cada aba compatível, as somas B32/B35/B36/B42/B47/B48/B49/B53/B54 e as correspondentes em C devem coincidir com suas parcelas dentro de meio centavo em R$/ano e 0,00000001 R$/L. B refere-se à atividade e C ao leite. Para um insumo exclusivo do leite positivo (material de ordenha ou transporte), B/C fornece o volume anual implícito. Divide-se pelo volume diário da B7 para obter os dias equivalentes. Em uma rubrica compartilhada positiva, C × volume anual / B fornece a fração atribuível ao leite. Confere-se cada rubrica, incluindo energia diretamente atribuída ou rateada conforme a aba. Valores que não diferenciam esses tratamentos ficam indeterminados. Custos, produtividade e fórmulas externas não são atualizados pelo leitor.
+
+**Orizona.** Nas 12 abas não há registros de fórmulas de célula BIFF8. A reconstrução com as células B23/C23 (material de ordenha) e as rubricas compartilhadas confirma 365 dias equivalentes em cada base anual. Em 2014–2016 o volume diário é 168,666… L e a fração compartilhada é 65%; em 2017–2025, 406 L e 85%. Energia acompanha a fração compartilhada. As despesas específicas recebem atribuição integral, portanto aplicar um único percentual ao custo total gera diferença. Não se infere o motivo econômico da mudança de perfil de custos a partir desses números.
+
+**Conferência independente das fórmulas.** Em cinco abas, a fórmula BIFF8 de C12 multiplica B12 pelo valor da referência externa absoluta C51 e divide pelo da referência externa absoluta C6. As referências podem apontar para abas externas distintas. Os valores numéricos em cache (SUPBOOK/EXTERNSHEET e XCT/CRN, sem abrir links externos) confirmam os fatores e volumes abaixo. C23/C24 dividem o gasto anual pelo volume sem aplicar o fator. C25 (energia) é direta nas quatro primeiras linhas e rateada na última. O volume dividido pela produção diária da B7 dá 365 em cada uma. As fórmulas não identificam o critério econômico que deu origem ao multiplicador.
+
+| Aba com fórmula | Fração compartilhada | Volume anual em cache (L) |
+| --- | ---: | ---: |
+| Pompéu-MG-2020 | 0,9076279774 | 559.362,5 |
+| Prata-MG-2021 | 0,7874060367 | 96.725 |
+| Prata-MG-2025 | 0,80 | 91.250 |
+| Buíque-PE-2024 | 0,80 | 88.147,5 |
+| Passo Fundo-RS-2020 | 0,85 | 169.725 |
+
+**Cobertura.** Todas as 157 conciliações reproduzem 365 dias equivalentes à precisão de quatro casas. A classificação por empreendimento só é atribuída quando o cabeçalho da aba ou o índice coincide com município, UF e período sem conflito. Em Prata, a nota do índice marca mudança em 2025; o leitor deixa o perfil anterior em aberto se a aba não o informa. Em Patos de Minas (2025), o volume implícito resultaria em 375,86 dias; a aba permanece em revisão. Outros bloqueios incluem unidades anuais ambíguas, ausência de item exclusivo positivo e divergência no transporte ou energia. A falta de uma âncora impede identificar separadamente o percentual e o volume. A [norma geral 30.302](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-302_norma_metodologia_de_custo_de_producao.pdf/view) consultada não fornece as memórias anuais desses painéis.
+
+| UF | Abas (inclui índices) | Conciliação numérica | Dessas, empreendimento identificado |
+| --- | ---: | ---: | ---: |
+| CE | 12 | 4 | 4 |
+| GO | 13 | 12 | 12 |
+| MA | 3 | 0 | 0 |
+| MG | 74 | 58 | 52 |
+| PA | 3 | 0 | 0 |
+| PE | 4 | 3 | 3 |
+| PR | 20 | 17 | 14 |
+| RN | 4 | 4 | 0 |
+| RO | 13 | 11 | 4 |
+| RS | 37 | 17 | 17 |
+| SC | 13 | 6 | 6 |
+| SP | 26 | 25 | 25 |

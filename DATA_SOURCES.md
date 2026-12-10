@@ -1,5 +1,7 @@
 # Fontes de dados — registro permanente
 
+Levantamento leiteiro de 2026-12-10. Os resultados de reconciliação usam as 12 edições identificadas pelos hashes registrados no [inventário](docs/conab-costs-audit.md#leite-estadual). As evidências distinguem fórmulas com operandos em cache, reconstrução numérica e perfil do empreendimento.
+
 Leite estadual, consulta de 2026-12-10. O diagnóstico lê as planilhas oficiais para revisão local. Cobertura por arquivo, integridade e limites metodológicos na [auditoria](docs/conab-costs-audit.md#leite-estadual).
 
 Revisão: 2026-12-09, conforme documentação e inventário versionados. Este índice distingue dados públicos incorporados, acesso sob demanda, importação local e candidatos não autorizados/validados. Metodologias, referências de arquivo, hashes e quarentenas permanecem nos documentos específicos. Não constitui parecer jurídico nem comprovação de atualização das fontes nesta data.
