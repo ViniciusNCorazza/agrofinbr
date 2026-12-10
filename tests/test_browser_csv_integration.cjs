@@ -530,6 +530,15 @@ async function main() {
     assert.match(customRowsText,/360\.000,00/);
     assert.match(customRowsText,/540\.000,00/);
     assert.match(customRowsText,/250\.000,00/);
+    // A six-decimal shortfall must not look like a completed 100% column.
+    await evalJS("(()=>{const r=document.querySelectorAll('#cash-custom-rows tr')[7].querySelector('input');r.value='59.999999';r.dispatchEvent(new Event('input',{bubbles:true}));return true;})()");
+    assert.match(await evalJS("document.getElementById('cash-custom-totals').textContent"),/99,999999% \(ajuste para 100%\)/);
+    assert.equal(await evalJS("document.getElementById('download-cash').disabled"),true);
+    await evalJS("document.getElementById('crop-cash-form').requestSubmit();true");
+    assert.equal(await evalJS("document.getElementById('download-cash').disabled"),true);
+    await evalJS("(()=>{const r=document.querySelectorAll('#cash-custom-rows tr')[7].querySelector('input');r.value='60';r.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('crop-cash-form').requestSubmit();return true;})()");
+    await waitFor(()=>evalJS("!document.getElementById('download-cash').disabled"),"corrected exact crop schedule");
+    assert.match(await evalJS("document.getElementById('cash-custom-totals').textContent"),/100% \(OK\)/);
     await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('disbursement') && document.getElementById('seasonal-result').textContent.includes('144.000,00')"),"credit cash initialization");
     await editField("#disbursement","include");

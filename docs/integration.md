@@ -84,6 +84,10 @@ agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-sh
 agrofinbr integrated-crop-plan 100 60 120 4000 --receipt-share 4:40 --receipt-share 6:30 --operating-share 1:50 --operating-share 2:30 --html > plano-integrado.html
 ```
 
+### Precisão da distribuição mensal
+
+As duas APIs de cronograma aceitam participações positivas exatas a seis casas decimais de percentual (zeros são omitidos no mapa Python, mas permitidos nos 12 campos do navegador). Valores fora dessa resolução são rejeitados, nunca arredondados; representações Decimal numericamente equivalentes com zeros finais são aceitas no Python. No modo integral, a soma deve ser exatamente 100%; no plano integrado parcial, deve ser maior que zero e até 100%. A conversão e alocação de centavos não dependem da precisão Decimal do chamador. No navegador, as somas mostram até seis casas decimais e o estado de cada coluna, diferentemente dos valores monetários de duas casas, para não apresentar 99,999999% como 100%.
+
 ## 5. Referências locais Conab × preços compatíveis ao produtor (Python e CLI)
 
 Para analisar localmente os relatórios JSON gerados por [normalize_conab_costs.py](../scripts/normalize_conab_costs.py) e cruzá-los com séries de mercado validadas sem converter custos econômicos em fluxo de caixa nem misturar unidades ou localidades:

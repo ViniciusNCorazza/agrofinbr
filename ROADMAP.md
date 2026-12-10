@@ -16,7 +16,7 @@ Revisão: 2026-12-10. A estratégia, critérios de qualidade e evolução histó
 | R10 | P2 | Confirmado no CI (`55359cd`) | `scripts/check_core_parity.py` (263 campos em `index.html`, `pecuaria.html` e `investimentos.html`) e `scripts/check_economics_parity.py` (orçamento econômico + 16 checagens de referências locais Conab) somados às demais 13 suites cobrem os campos e cenários exercitados em `browser-demo.yml`, sem comprovar cobertura integral da camada Python/JS. |
 | R11 | P2 | Bloqueado por decisão do mantenedor | Publicar versão somente com autorização explícita, CI, build, metadados e revisão de distribuição. Não confundir 0.18 em desenvolvimento com release. |
 
-| R12 | P1 | Correções em branch; verificação pendente | N01–N04: precisão de taxa zero, perda total, VPL junto ao limite -100% e validação exata de fluxo. Novo teste racional em [auditoria 10/12](docs/auditoria-tecnica-2026-12-10.md). Confirmar CI do novo SHA; ampliar revisão de limites Decimal e paridade em próxima etapa. |
+| R12 | P1 | N01–N04 aprovados no CI de `cefef69` (PR #14); nova etapa pendente | N01–N04: precisão de taxa zero, perda total, VPL junto ao limite -100% e validação exata de fluxo. Novo teste racional em [auditoria 10/12](docs/auditoria-tecnica-2026-12-10.md). Nova etapa: distribuição mensal exata (centavos, percentuais de seis casas e feedback da soma); confirmar CI, paridade e regressão Chromium do novo SHA. Ampliar revisão de limites Decimal em próxima etapa. |
 
 ## Dependências e acompanhamento
 

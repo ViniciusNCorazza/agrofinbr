@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+7Az0gOHcxwVeEz2yCrxFpMFWUhi4UF71vjeUILUFbU=' 'sha256-Qhwoc8kYBqzIVmq4t4tOgKcULtYHIt81HxuD2334f7g='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Orçamento de safra por hectare, camadas COE/COT/CT, pontos de equilíbrio e cronograma mensal de caixa para a cultura."><title>AgroFinBR | Orçamento de safra</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HkUyp/S4eFCKe9UHnxzZrG0L5FxG+sxiY4xzc8ZDBOU=' 'sha256-Qhwoc8kYBqzIVmq4t4tOgKcULtYHIt81HxuD2334f7g='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Orçamento de safra por hectare, camadas COE/COT/CT, pontos de equilíbrio e cronograma mensal de caixa para a cultura."><title>AgroFinBR | Orçamento de safra</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:26px 20px 44px}a{color:var(--accent)}nav{display:flex;flex-wrap:wrap;gap:15px}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;margin:12px 0}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:600;font-size:.9rem}input,select{width:100%;font:inherit;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white}button{background:var(--accent);color:white;font:inherit;font-weight:600;border:1px solid var(--accent);padding:9px 14px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.muted,footer{color:var(--muted);font-size:.9rem}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}summary{cursor:pointer;font-weight:600;margin:12px 0}[hidden]{display:none!important}input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #236b45;outline-offset:3px}@media(max-width:540px){main{padding:16px 12px}.panel{padding:14px}}@media print{body{background:white}.actions,nav{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:10px;padding:4px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -138,6 +138,10 @@ function parseSharePct(value){
  if(w<0n||w>100n*S)throw new RangeError("Percentuais mensais devem estar entre 0% e 100%.");
  return w;
 }
+function formatShareTotal(w){
+ const a=w/S,b=(w%S).toString().padStart(6,"0").replace(/0+$/,"");
+ return a.toString()+(b?","+b:"")+"%"+(w===100n*S?" (OK)":" (ajuste para 100%)");
+}
 function allocateCents(totalCents,weights){
  if(totalCents===0n)return Array(12).fill(0n);
  const totalWeight=100n*S,parts=weights.map((w,i)=>({i,q:(totalCents*w)/totalWeight,rem:(totalCents*w)%totalWeight})),allocated=parts.map(x=>x.q);
@@ -218,8 +222,8 @@ if(typeof document!=="undefined"){
  });
  function updateCustomTotals(){
   try{
-   const rSum=customInputs.reduce((a,x)=>a+parseSharePct(x.rInput.value),0n),cSum=customInputs.reduce((a,x)=>a+parseSharePct(x.cInput.value),0n),fmtPct=v=>num.format(Number(v)/1e6);
-   get("cash-custom-totals").textContent="Soma atual — Recebimentos: "+fmtPct(rSum)+"% · Despesas operacionais: "+fmtPct(cSum)+"% (cada coluna deve somar 100%).";
+   const rSum=customInputs.reduce((a,x)=>a+parseSharePct(x.rInput.value),0n),cSum=customInputs.reduce((a,x)=>a+parseSharePct(x.cInput.value),0n);
+   get("cash-custom-totals").textContent="Soma atual — Recebimentos: "+formatShareTotal(rSum)+" · Despesas operacionais: "+formatShareTotal(cSum)+".";
   }catch(e){get("cash-custom-totals").textContent=e instanceof RangeError?e.message:"Percentuais inválidos.";}
  }
  function syncCashMode(){
@@ -250,7 +254,7 @@ if(typeof document!=="undefined"){
  refPanel(get,r=>refTarget(r,"crop",get("unit").value),t=>{get(t.id).value=t.value;invalidateCash();render();});
  render();
 }
-if(typeof module!=="undefined")module.exports={refDecode,refTarget,parse,number,calculate,detailedCost,example,cropCash,scheduledCropCash,cropCashCsv,referenceCents};
+if(typeof module!=="undefined")module.exports={refDecode,refTarget,parse,number,calculate,detailedCost,example,cropCash,scheduledCropCash,cropCashCsv,referenceCents,formatShareTotal};
 /* BEGIN CONAB SELECTED REFERENCE MODEL */
 const COST_PRODUCTS={soja:"Soja",milho1:"Milho · arquivo 1ª safra",milho2:"Milho · arquivo 2ª safra",arabica:"Café arábica",conilon:"Café conilon",trigo:"Trigo",sorgo:"Sorgo",aveia:"Aveia",cevada:"Cevada",canola:"Canola",girassol:"Girassol",frango:"Avicultura"};
 const COST_MARKET={soja:"soja",milho1:"milho",milho2:"milho",arabica:"cafe",conilon:"cafe_robusta",trigo:"trigo",sorgo:"sorgo",aveia:"aveia"};

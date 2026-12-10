@@ -24,7 +24,7 @@ assert.ok(!/\b(?:innerHTML|fetch|XMLHttpRequest|localStorage|sessionStorage|send
 console.log("Crop season: quick and detailed inputs, no double counting, downside, zero yield, exact coverage and CSP passed.");
 console.log("Crop reference:",JSON.stringify(r,(_,v)=>v&&typeof v==="object"&&"n" in v&&"d" in v?number(v):v));
 
-const {cropCash,scheduledCropCash,cropCashCsv,referenceCents}=ctx.module.exports;
+const {cropCash,scheduledCropCash,cropCashCsv,referenceCents,formatShareTotal}=ctx.module.exports;
 const component=cropCash("1000,01","100.01",6,1,3);
 assert.deepEqual(Array.from(component.slice(0,3),x=>x.operating),[3334n,3334n,3333n]);
 assert.equal(component[5].receipts,100001n);
@@ -51,3 +51,14 @@ for(const badShare of ["-1","100.000001","0.0000001","abc"]){
 assert.throws(()=>scheduledCropCash("100","100",Array(12).fill("10"),fullMonth));
 assert.throws(()=>scheduledCropCash("100","100",["100"],fullMonth));
 console.log("Scheduled cash reference:",JSON.stringify(scheduled.map(x=>[x.receipts.toString(),x.operating.toString()])));
+
+// Six-decimal schedule totals are not rounded to a misleading 100%.
+assert.equal(formatShareTotal(99999999n),"99,999999% (ajuste para 100%)");
+assert.equal(formatShareTotal(100000000n),"100% (OK)");
+assert.equal(formatShareTotal(100000001n),"100,000001% (ajuste para 100%)");
+const edgeR=zeroShares();edgeR[0]="0.000001";edgeR[11]="99.999999";
+const edgeC=zeroShares();edgeC[1]="33.333333";edgeC[2]="33.333333";edgeC[3]="33.333334";
+const edge=scheduledCropCash("999999999999.99","123456789.12",edgeR,edgeC);
+assert.equal(edge.reduce((a,x)=>a+x.receipts,0n),99999999999999n);
+assert.equal(edge.reduce((a,x)=>a+x.operating,0n),12345678912n);
+console.log("Scheduled cash boundary reference:",JSON.stringify(edge.map(x=>[x.receipts.toString(),x.operating.toString()])));
