@@ -2,6 +2,10 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-10 — Ciclo 28 (`feature/form-clarity-r08`)
+
+Base `fdb4758` (`feature/form-clarity-r08`), Windows, Python 3. Edições apenas de HTML/CSS em `docs/decisoes.html`, `docs/maquinas.html`, `docs/planejamento.html` e `docs/projeto.html` (scripts e hashes CSP inalterados). `python scripts/check_privacy.py`: 281 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,032s. `PYTHONPATH=src python -m unittest tests/test_continuity_docs.py tests/test_data_and_site_integrity.py tests/test_market_offline.py -v`: 9/9 aprovados em 1,360s. Capturas desktop (`1280x900`) em Chromium headless inspecionadas visualmente para `decisoes.html`, `maquinas.html`, `planejamento.html` e `projeto.html` sem recortes nem sobreposições. Acompanhar `Browser calculator checks` da branch no Actions.
+
 ## 2026-12-10 — Ciclo 27 (`feature/form-clarity-r08`)
 
 Base `7371c14` (`main`), Windows, Python 3. `python scripts/check_privacy.py`: 281 arquivos rastreados verificados sem achados. `python -m unittest tests/test_validation_runner_reliability.py -v` (sem `PYTHONPATH`): 9/9 aprovados em 0,037s. `PYTHONPATH=src python -m unittest discover -s tests -v`: **395/395** testes aprovados em 29,639s (incluindo `test_data_and_site_integrity.py` com hash CSP recalculado de `docs/pecuaria.html` e hashes preservados em `docs/custos.html` e `docs/investimentos.html`). Capturas desktop (`1280x900`) em Chromium headless inspecionadas visualmente para `custos.html`, `investimentos.html` e `pecuaria.html` sem recortes nem erros de renderização. Acompanhar `Browser calculator checks` da branch no Actions.
