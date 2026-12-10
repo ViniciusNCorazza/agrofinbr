@@ -99,3 +99,83 @@ class DecisionTests(unittest.TestCase):
             feed_budget_report_html("invalid")  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             feed_budget_report_html(budget, title="   ")
+
+    def test_price_protection_report_html_and_validation(self):
+        from agrofinbr import price_protection_report_html
+        res = price_protection(4000, 110, 500000, 5000, 150, 120, 140, 5, 1000, 500)
+        report = price_protection_report_html(res, title="Proteção Milho <Safra>")
+        self.assertIn("default-src 'none'", report)
+        self.assertIn("Proteção Milho &lt;Safra&gt;", report)
+        self.assertIn("id=\"price-protection-chart\"", report)
+        self.assertIn("quantidade protegida excede a quantidade física vendida", report)
+        self.assertIn("R$ 89.000,00", report)
+
+        zero_res = price_protection(0, 0, 0, 0, 0, 0, 0, 0)
+        zero_html = price_protection_report_html(zero_res)
+        self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
+
+        with self.assertRaises(TypeError):
+            price_protection_report_html("invalid")  # type: ignore[arg-type]
+        with self.assertRaises(ValueError):
+            price_protection_report_html(res, title="Linha\nQuebrada")
+
+    def test_decision_cli_json_html_and_errors(self):
+        import io
+        import json
+        import os
+        import subprocess
+        import sys
+        from contextlib import redirect_stdout
+        from pathlib import Path
+        from agrofinbr.cli import main
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main([
+                "insurance", "100", "60", "30", "150", "650000",
+                "80", "140", "200000", "10000", "20000", "--covered-event", "yes",
+            ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(buf.getvalue())["indemnity"], "200000")
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main([
+                "price-protection", "4000", "110", "500000", "5000",
+                "150", "120", "140", "5", "--futures-fees", "1000", "--put-fees", "500",
+                "--html", "--title", "Proteção CLI",
+            ])
+        self.assertEqual(rc, 0)
+        self.assertIn("Proteção CLI", buf.getvalue())
+        self.assertIn("id=\"price-protection-chart\"", buf.getvalue())
+
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = main([
+                "feed-budget", "3000",
+                "--ingredient", "20:30:8:0.25:20",
+                "--ingredient", "5:90:18:2",
+                "--output-units", "60000",
+            ])
+        self.assertEqual(rc, 0)
+        self.assertEqual(json.loads(buf.getvalue())["total_feed_cost"], "48750.00")
+
+        self.assertEqual(main(["insurance", "100", "60", "30", "150", "650000", "80", "140", "200000", "10000", "20000", "--title", "Sem HTML"]), 1)
+        self.assertEqual(main(["feed-budget", "3000", "--ingredient", "bad_spec"]), 1)
+
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "0"
+        env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+        proc = subprocess.run(
+            [
+                sys.executable, "-m", "agrofinbr", "insurance",
+                "100", "60", "30", "150", "650000", "80", "140", "200000", "10000", "20000",
+                "--html", "--title", "Seguro CLI UTF-8",
+            ],
+            capture_output=True,
+            env=env,
+            check=True,
+        )
+        out = proc.stdout.decode("utf-8")
+        self.assertIn("Seguro CLI UTF-8", out)
+        self.assertIn("R$ 200.000,00", out)

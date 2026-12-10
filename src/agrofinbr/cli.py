@@ -3,6 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 import sys
+from .decision import FeedIngredient, feed_budget, price_protection, yield_insurance
 from .hedge import hedge_scenario
 from .debt_schedule import financing_dated_schedule_csv
 from .reporting import (
@@ -26,6 +27,9 @@ from .reporting import (
     leasing_report_html,
     planning_report_html,
     seasonal_credit_report_html,
+    insurance_report_html,
+    feed_budget_report_html,
+    price_protection_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -66,6 +70,19 @@ def _parse_month_shares(entries, label: str) -> dict[int, str]:
             raise ValueError(f"Missing percentage in {label} for month {month}.")
         shares[month] = pct
     return shares
+
+
+def _parse_ingredient(spec: str) -> FeedIngredient:
+    parts = [p.strip() for p in spec.split(":")]
+    if len(parts) not in (4, 5) or any(not p for p in parts):
+        raise ValueError("Use CONSUMED:DM_PCT:CP_PCT:PRICE[:LOSS_PCT] for --ingredient.")
+    return FeedIngredient(
+        parts[0],
+        parts[1],
+        parts[2],
+        parts[3],
+        parts[4] if len(parts) == 5 else "0",
+    )
 
 
 def _write_utf8(text: str) -> None:
@@ -380,6 +397,50 @@ def main(argv=None):
         hedge_cmd.add_argument(flag, default="0")
     hedge_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML hedge report")
     hedge_cmd.add_argument("--title", help="Optional report title (requires --html)")
+    ins_cmd = sub.add_parser("insurance", help="Hypothetical yield insurance simulation")
+    for key in (
+        "area_ha",
+        "expected_yield_per_ha",
+        "actual_yield_per_ha",
+        "sale_price",
+        "costs",
+        "coverage_pct",
+        "insured_unit_value",
+        "maximum_indemnity",
+        "fixed_deductible",
+        "producer_premium",
+    ):
+        ins_cmd.add_argument(key)
+    ins_cmd.add_argument("--covered-event", choices=("yes", "no"), default="yes")
+    ins_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    ins_cmd.add_argument("--title", help="Optional report title (requires --html)")
+    pp_cmd = sub.add_parser("price-protection", help="Compare physical, short futures, and put option at expiry")
+    for key in (
+        "actual_sold_quantity",
+        "spot_price",
+        "physical_costs",
+        "protected_quantity",
+        "futures_entry",
+        "futures_exit",
+        "put_strike",
+        "put_premium_per_unit",
+    ):
+        pp_cmd.add_argument(key)
+    pp_cmd.add_argument("--futures-fees", default="0")
+    pp_cmd.add_argument("--put-fees", default="0")
+    pp_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    pp_cmd.add_argument("--title", help="Optional report title (requires --html)")
+    feed_cmd = sub.add_parser("feed-budget", help="Livestock diet physical and financial budget")
+    feed_cmd.add_argument("animal_days")
+    feed_cmd.add_argument(
+        "--ingredient",
+        action="append",
+        required=True,
+        metavar="CONSUMED:DM:CP:PRICE[:LOSS]",
+    )
+    feed_cmd.add_argument("--output-units", default="0")
+    feed_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
+    feed_cmd.add_argument("--title", help="Optional report title (requires --html)")
     args = parser.parse_args(argv)
     try:
         if args.command == "sgs":
@@ -834,6 +895,54 @@ def main(argv=None):
             )
             if args.html:
                 _write_utf8(hedge_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
+        elif args.command == "insurance":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            res = yield_insurance(
+                args.area_ha,
+                args.expected_yield_per_ha,
+                args.actual_yield_per_ha,
+                args.sale_price,
+                args.costs,
+                args.coverage_pct,
+                args.insured_unit_value,
+                args.maximum_indemnity,
+                args.fixed_deductible,
+                args.producer_premium,
+                covered_event=args.covered_event == "yes",
+            )
+            if args.html:
+                _write_utf8(insurance_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
+        elif args.command == "price-protection":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            res = price_protection(
+                args.actual_sold_quantity,
+                args.spot_price,
+                args.physical_costs,
+                args.protected_quantity,
+                args.futures_entry,
+                args.futures_exit,
+                args.put_strike,
+                args.put_premium_per_unit,
+                futures_fees=args.futures_fees,
+                put_fees=args.put_fees,
+            )
+            if args.html:
+                _write_utf8(price_protection_report_html(res, title=args.title))
+                return 0
+            result = asdict(res)
+        elif args.command == "feed-budget":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
+            ingredients = [_parse_ingredient(spec) for spec in args.ingredient]
+            res = feed_budget(ingredients, args.animal_days, args.output_units)
+            if args.html:
+                _write_utf8(feed_budget_report_html(res, title=args.title))
                 return 0
             result = asdict(res)
         else:

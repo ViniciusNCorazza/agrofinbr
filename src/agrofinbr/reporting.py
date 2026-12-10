@@ -6,7 +6,7 @@ from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
 from .crop import CropSeasonComparison
-from .decision import FeedBudget, InsuranceScenario
+from .decision import FeedBudget, InsuranceScenario, PriceProtection
 from .diagnosis import FinancialDiagnosis
 from .economics import EconomicBudget, PartialBudget
 from .hedge import HedgeResult
@@ -2570,4 +2570,58 @@ def feed_budget_report_html(budget: FeedBudget, *, title: str | None = None) -> 
     parts.append(_table(("Item", "Compra/cab/dia", "MS/cab/dia", "PB/cab/dia", "Custo/cab/dia"), rows))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Compra total no período: ' + escape(_number(budget.total_purchased_kg)) + ' kg naturais.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def price_protection_report_html(protection: PriceProtection, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report comparing physical, futures, and put protection."""
+    if not isinstance(protection, PriceProtection):
+        raise TypeError("Expected PriceProtection.")
+    heading = _validate_report_title(title, "Relatório de proteção de preço")
+    cards = (
+        ("Resultado físico sem proteção", _money(protection.physical_result)),
+        ("Resultado com futuro vendido", _money(protection.futures_result)),
+        ("Resultado com opção put", _money(protection.put_result)),
+        ("Ajuste líquido do futuro", _money(protection.futures_net_adjustment)),
+        ("Resultado líquido da put", _money(protection.put_net_payoff)),
+        ("Base final (físico − futuro)", f"{_money(protection.final_basis)}/un"),
+        ("Quantidade protegida", f"{_number(protection.protected_quantity)} un"),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · comparação ilustrativa no vencimento (físico, futuro e opção de venda)",
+        "Não simula chamadas de margem, ajustes diários, tamanho de contrato, corretagem real ou tributos; não recomenda operações.",
+    )
+    parts.append(f'<section><h2>1. Comparação das alternativas no vencimento</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    if protection.exceeds_actual_sales:
+        parts.append('<p class="warn">Atenção: a quantidade protegida excede a quantidade física vendida; a parcela excedente atua como posição especulativa e amplia a variabilidade do resultado.</p>')
+    parts.extend(_signed_chart_block(
+        "price-protection-chart",
+        "Legenda dos resultados por alternativa",
+        "Resultado positivo",
+        "Prejuízo",
+        "Comparação entre físico sem proteção, futuro vendido e opção put comprada",
+        (
+            ("Físico sem proteção", protection.physical_result),
+            ("Com futuro vendido", protection.futures_result),
+            ("Com opção put", protection.put_result),
+        ),
+    ))
+    parts.append('</section><section><h2>2. Indicadores detalhados</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Indicadores da simulação de proteção de preço">')
+    parts.append(_table(
+        ("Indicador", "Valor"),
+        (
+            ("Resultado físico sem proteção", _money(protection.physical_result)),
+            ("Ajuste líquido do futuro vendido", _money(protection.futures_net_adjustment)),
+            ("Resultado com futuro vendido", _money(protection.futures_result)),
+            ("Resultado líquido da put comprada", _money(protection.put_net_payoff)),
+            ("Resultado com opção put", _money(protection.put_result)),
+            ("Quantidade protegida", f"{_number(protection.protected_quantity)} un"),
+            ("Proteção excede venda física?", "Sim" if protection.exceeds_actual_sales else "Não"),
+            ("Base final (físico − futuro)", f"{_money(protection.final_basis)}/un"),
+        ),
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. O resultado no vencimento não garante liquidez durante a vigência do contrato.</p></footer></body></html>')
     return "\n".join(parts)

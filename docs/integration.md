@@ -137,9 +137,9 @@ Os subcomandos `agrofinbr economics`, `agrofinbr partial-budget`, `agrofinbr lan
 
 O subcomando `agrofinbr seasonal-credit` (equivalente ao bloco de crédito sazonal em [Investimentos](https://viniciusncorazza.github.io/agrofinbr/investimentos.html#credito-sazonal)) aceita `--html` e `--title` opcional para gerar `seasonal_credit_report_html` (exportado em `agrofinbr`, com CSP `default-src 'none'`, cartões `.metric`, gráfico `#seasonal-credit-chart` em escala comum e cronograma completo em formato pt-BR de 2 casas decimais).
 
-## 15. Relatórios imprimíveis para seguro de produtividade e custo de alimentação (`insurance_report_html` e `feed_budget_report_html`)
+## 15. Relatórios imprimíveis e CLI para decisão (`insurance`, `price-protection` e `feed-budget`)
 
-As funções `insurance_report_html(scenario, *, title=None)` e `feed_budget_report_html(budget, *, title=None)` (exportadas em `agrofinbr` a partir de `agrofinbr.reporting`) geram relatórios HTML autônomos e imprimíveis equivalentes aos módulos de seguro e alimentação em [Decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html), com CSP `default-src 'none'`, formatação pt-BR de 2 casas decimais e gráfico em escala comum `#insurance-chart` no seguro.
+Os subcomandos `agrofinbr insurance`, `agrofinbr price-protection` e `agrofinbr feed-budget` (equivalentes aos módulos de seguro, proteção e alimentação em [Decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html)) aceitam `--html` e `--title` opcional para gerar `insurance_report_html`, `price_protection_report_html` e `feed_budget_report_html` (exportados em `agrofinbr` a partir de `agrofinbr.reporting`), com CSP `default-src 'none'`, formatação pt-BR de 2 casas decimais e gráficos em escala comum (`#insurance-chart` e `#price-protection-chart`).
 
 ## Integração de financiamentos mensais no projeto
 
