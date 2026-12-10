@@ -1,5 +1,11 @@
 # Handoff — retomar o desenvolvimento
 
+## Rodada de 2026-12-10 — leitor diagnóstico de leite
+
+Branch `audit/2026-12-10-numeric-boundaries` do PR #14 (draft), base de trabalho `0d65183`, destino main `8505bce`. Oito execuções verdes na base. PR #5 (draft, `f22305d`, destino main) divergiu. A simulação com `git merge-tree --write-tree 0d65183 f22305d` apontou nove arquivos em conflito. A validação simétrica B3 tem teste em tests/test_market_history.py. Revisar isoladamente filtro de nível comercial e exportação nominal, conforme R01. A integração do #14 depende da decisão do mantenedor.
+
+Para retomar o leite, execute `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output revisao.json` com xlrd e uma planilha estadual oficial. Começar pela aba Orizona-GO-2014 e pelo índice de Goiás. Verificar documentalmente o rateio dos custos da atividade para o leite, os dias de produção e o vínculo entre município, sistema e período antes de habilitar qualquer importação. Cobertura, hashes e limitações na [auditoria](docs/conab-costs-audit.md#leite-estadual). Evidências desta rodada em [TESTS.md](TESTS.md).
+
 Última revisão: 2026-12-10. Repositório: https://github.com/ViniciusNCorazza/agrofinbr. Main observada: ba43f1477f0dcf9b39b246cfd8702b804e6fb867 (integração fast-forward autorizada da cadeia [#11 auditoria](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) → [#12 custos](https://github.com/ViniciusNCorazza/agrofinbr/pull/12) → [#13 site e mercado](https://github.com/ViniciusNCorazza/agrofinbr/pull/13)). Branch ativa: `main` (próximas entregas devem partir em novas branches criadas a partir da `main`). Última base com CI integralmente verificado antes do merge: `3fecfa7778d08c5ae10fa3f884cc17888895b250` (**13/13 checks aprovados nas 7 suites acionadas**, sobre `ce41fdd` **26/26**); os workflows da `main` e o deploy do GitHub Pages foram disparados pelo push de `ba43f14` e devem ser conferidos em https://github.com/ViniciusNCorazza/agrofinbr/actions. Confira HEAD real, PRs, bases e CI; preserve trabalho paralelo e não faça merge automático sem autorização.
 
 ## Ponto mais recente — ampliação Conab (10/12)

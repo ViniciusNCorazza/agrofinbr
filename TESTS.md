@@ -1,5 +1,11 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-10 — base do PR #14 e diagnóstico de leite
+
+Base `0d65183`, Python 3.12.14, Linux. `PYTHONPATH=src python -m unittest discover -s tests` passou 371 testes. No Actions, oito workflows de push/PR aprovados, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283442), [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535283425) e [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) (13 jobs). A soma dos 13 registros COST_NORMALIZATION_SUMMARY do mesmo run resulta em 1.747 abas. O SHA-256 de mamona foi conferido no log e corrigido na documentação.
+
+Árvore com o novo leitor sobre essa base: 373 testes Python aprovados com o mesmo comando. Leitura real das 12 edições com `python scripts/inspect_conab_dairy.py ARQUIVO.xls`. Comandos Node de modelos, estrutura e paridades do browser-demo executados na rodada. Mercado: 417 séries e 309.212 observações. Chromium local falhou no smoke de atividades.html e bloqueou navegação file:// na integração CSV (ERR_BLOCKED_BY_ADMINISTRATOR). Consultar Actions para a regressão do novo SHA. Nenhuma alteração em HTML, CSP ou nas calculadoras.
+
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
 ## Continuidade 10/12 — mamona
@@ -8,7 +14,7 @@ O primeiro CI de `5f546e3` ([unitários](https://github.com/ViniciusNCorazza/agr
 
 HEAD anterior `247c5d89f8e2b7610499b71e035bd0c70ce6ccef` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984389) (368 testes no log Python 3.13), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984239), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984183) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984305) success; três workflows push também success. Evidência exclusiva desse SHA.
 
-Evidência real anterior: [catálogo Conab 48295318823, job 148273065757](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757), mamona 27 abas, SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3ddedb6762f81fb5921cfa4738ba5`; 12 ocorrências de cabeçalhos de 60 kg e 14 de 50 kg, sem aceitação inferida. Adicionados três testes Python sintéticos de mamona para unidade explícita e concorrente, massa ausente, produto e reconciliação, importação portátil e ausência de mapeamento de preço. Ampliado teste JS de referência portátil em três páginas. Atualizados hashes CSP das três páginas após confirmar anteriores. Nova matriz de 13 jobs; execução integral local não realizada. Validar resultados novos, hashes e contagens em Actions, incluindo regressão das 18 páginas; nenhuma alteração nos dados históricos incorporados.
+Evidência real anterior: [catálogo Conab 48295318823, job 148273065757](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757), mamona 27 abas, SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3fc3ddedb6762f81fb5921cfa4738ba5`; 12 ocorrências de cabeçalhos de 60 kg e 14 de 50 kg, sem aceitação inferida. Adicionados três testes Python sintéticos de mamona para unidade explícita e concorrente, massa ausente, produto e reconciliação, importação portátil e ausência de mapeamento de preço. Ampliado teste JS de referência portátil em três páginas. Atualizados hashes CSP das três páginas após confirmar anteriores. Nova matriz de 13 jobs; execução integral local não realizada. Validar resultados novos, hashes e contagens em Actions, incluindo regressão das 18 páginas; nenhuma alteração nos dados históricos incorporados.
 
 ## Continuidade 10/12 — financiamento mensal e projeto
 

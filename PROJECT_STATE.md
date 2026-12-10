@@ -1,5 +1,7 @@
 # Estado do projeto — AgroFinBR
 
+Em 2026-12-10 a main está em `8505bce`. O PR #14 inclui o diagnóstico local das planilhas estaduais de leite. A extração preserva as unidades declaradas e mantém as abas em revisão para uso financeiro. [Metodologia e cobertura](docs/conab-costs-audit.md#leite-estadual).
+
 Último levantamento: 2026-12-10. Main inspecionada: [ba43f147](https://github.com/ViniciusNCorazza/agrofinbr/commit/ba43f1477f0dcf9b39b246cfd8702b804e6fb867) (integração fast-forward autorizada da cadeia [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) `830d917` → [PR #12](https://github.com/ViniciusNCorazza/agrofinbr/pull/12) `443a34a` → [PR #13](https://github.com/ViniciusNCorazza/agrofinbr/pull/13) `ba43f14`). Desenvolvimento 0.18 (metadado em [pyproject.toml](pyproject.toml): 0.17.0; sem publicação no PyPI). [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) (`f22305d`) foi auditado: B3/importação/navegação já integrados na `main`; resta apenas avaliar filtro de nível comercial e exportação CSV nominal em `mercado.html`. Os sete documentos de continuidade estão integrados na `main`.
 
 ## Ampliação Conab — mamona (10/12)
