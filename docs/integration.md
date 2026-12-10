@@ -132,3 +132,7 @@ Os subcomandos `agrofinbr feedlot` e `agrofinbr dairy` (equivalentes a [Pecuári
 ## Integração de financiamentos mensais no projeto
 
 `financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.
+
+## Referências locais de mamona
+
+O catálogo de referências locais Conab passa a reconhecer mamona para relatórios estritamente reconciliados em R$/ha e R$/sc60kg. A unidade original de 50 kg fica em revisão; não existe cruzamento de preço automático nem alteração de fonte incorporada. Consulte [auditoria de custos](conab-costs-audit.md).

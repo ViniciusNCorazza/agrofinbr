@@ -33,6 +33,7 @@ FILES = {
     "cevada": "agricolas/serie-historica-custos-cevada-2012-a-2023.xls",
     "canola": "agricolas/serie-historica-custos-canola-2010-a-2023.xls",
     "girassol": "agricolas/serie-historica-custos-girassol-1a-e-2a-safras-2013-a-2024.xls",
+    "mamona": "agricolas/serie-historica-custos-mamona-2008-a-2025.xlsx",
     "frango": "pecuarios/avicultura-de-corte/serie-historica-custos-avicultura-de-corte-2023-a-2025-1",
 }
 MAX_FILE = 32 * 1024 * 1024

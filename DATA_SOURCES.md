@@ -16,6 +16,10 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 
 Cobertura estática total documentada: 309.212 observações em 417 séries, 34 das 63 opções; 29 categorias sem histórico. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
 
+## Mamona — extensão local de 10/12
+
+[Arquivo oficial 2008–2025](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/serie-historica-custos-mamona-2008-a-2025.xlsx/view), aberto na [auditoria de catálogo](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757): SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3ddedb6762f81fb5921cfa4738ba5`, 27 abas, ocorrências de cabeçalhos 60 kg (12) e 50 kg (14). Incluído na nova matriz de normalização local, não se presume aceitação; unidade 50 kg não convertida. Contagens anteriores não se alteram até validação real. Nenhuma autorização adicional de redistribuição, nenhum dado incorporado. [Método](docs/conab-costs-audit.md).
+
 ## Verificação de execução em 10/12
 
 No commit `ba43f14`, os jobs [Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291100) (12/12), [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291208) (38 séries/12.345 observações DERAL, 388 meses IPCA, gerador offline), [ANP](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291256) (12 inspeções e combinado) e [BCB/IBGE](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528291134) concluíram success. Sem nova aquisição independente nesta rodada, sem alteração de dados incorporados, cobertura publicada ou permissões. Referência: [auditoria 10/12](docs/auditoria-tecnica-2026-12-10.md).

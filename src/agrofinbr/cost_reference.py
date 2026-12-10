@@ -32,6 +32,7 @@ COST_PRODUCTS: dict[str, str] = {
     "cevada": "Cevada",
     "canola": "Canola",
     "girassol": "Girassol",
+    "mamona": "Mamona",
     "frango": "Avicultura",
 }
 

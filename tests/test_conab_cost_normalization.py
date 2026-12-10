@@ -63,6 +63,37 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(r["costs"]["total"]["brl_ha"],"5000")
         self.assertEqual(r["costs"]["total"]["cells"],{"brl_ha":"B10","brl_sc60kg":"C10"})
 
+    def test_mamona_explicit_60kg_only(self):
+        rows=modern()
+        rows[1][0]="AGRICULTURA EMPRESARIAL - MAMONA - PLANTIO DIRETO"
+        accepted=run(rows,"mamona")
+        self.assertEqual(accepted["status"],"accepted_local")
+        self.assertEqual(accepted["source_group"],"mamona")
+        self.assertEqual(accepted["costs"]["total"]["brl_sc60kg"],"50")
+        self.assertEqual(accepted["costs"]["total"]["cells"]["brl_sc60kg"],"C10")
+        rows[6][2]="R$/50 KG"
+        rejected=run(rows,"mamona")
+        self.assertEqual(rejected["status"],"review")
+        self.assertEqual(rejected["reason"],"unverified_cost_columns")
+        self.assertIn({"cell":"C7","unit":"sc50kg"},rejected["review_details"]["unit_headers"])
+        self.assertNotIn("costs",rejected)
+
+    def test_mamona_rejects_conflicting_and_unspecified_units(self):
+        for label in ("R$/SC","R$/50 KG","R$/160 KG"):
+            rows=modern()
+            rows[1][0]="MAMONA - PLANTIO DIRETO"
+            rows[6][2]=label
+            self.assertEqual(run(rows,"mamona")["status"],"review")
+        rows=modern()
+        rows[1][0]="MAMONA - PLANTIO DIRETO"
+        rows[6].insert(3,"R$/50 KG")
+        self.assertEqual(run(rows,"mamona")["status"],"review")
+        rows=modern()
+        self.assertEqual(run(rows,"mamona")["reason"],"crop_mismatch")
+        rows[1][0]="MAMONA - PLANTIO DIRETO"
+        rows[9][2]=51
+        self.assertEqual(run(rows,"mamona")["reason"],"inconsistent_unit_total")
+
     def test_legacy_typed_date_and_explicit_units(self):
         r=run(legacy(),"soja")
         self.assertEqual(r["status"],"accepted_local")

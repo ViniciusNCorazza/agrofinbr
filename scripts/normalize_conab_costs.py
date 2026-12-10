@@ -24,7 +24,7 @@ MONTHS = {m: i for i, names in enumerate(("JAN JANEIRO","FEV FEVEREIRO","MAR MAR
 LAYER = {"variavel": "CUSTO VARIAVEL", "operacional": "CUSTO OPERACIONAL", "total": "CUSTO TOTAL"}
 CROPS = {"soja": "SOJA", "milho1": "MILHO", "milho2": "MILHO", "arabica": "CAFE", "conilon": "CAFE",
          "trigo": "TRIGO", "sorgo": "SORGO", "aveia": "AVEIA",
-         "cevada": "CEVADA", "canola": "CANOLA", "girassol": "GIRASSOL"}
+         "cevada": "CEVADA", "canola": "CANOLA", "girassol": "GIRASSOL", "mamona": "MAMONA"}
 
 
 class Review(ValueError):
@@ -117,6 +117,8 @@ def cost_header_unit(label):
     token = norm(label).strip("()").replace(" ", "")
     if token in ("R$/60KG", "CUSTO/60KG", "CUSTO/SACO(JUTA)-60KG"):
         return "sc60kg"
+    if token in ("R$/50KG", "CUSTO/50KG"):
+        return "sc50kg"
     if token in ("R$/T", "R$/TON", "R$/TONELADA"):
         return "tonne"
     if token in ("R$/SC", "R$/SACA"):
@@ -134,7 +136,7 @@ def header_unit_evidence(rows):
             if (unit := cost_header_unit(value)) is not None]
 
 
-def header(rows, target="sc60kg"):
+def header(rows, target="sc60kg", *, explicit_exclusive=False):
     need(target in ("sc60kg", "tonne"), "unsupported_cost_unit")
     candidates = []
     for r, row in enumerate(rows[:20]):
@@ -149,11 +151,11 @@ def header(rows, target="sc60kg"):
             for rr in rows[:r] for j,v in enumerate(rr))
         product_columns = [i for i, t in enumerate(labels)
                            if cost_header_unit(row[i]) == target
-                           or target == "sc60kg" and mass_declared and t in ("R$/SC","R$/SACA")]
+                           or target == "sc60kg" and not explicit_exclusive and mass_declared and t in ("R$/SC","R$/SACA")]
         if len(hectares) != 1 or len(product_columns) != 1:
             continue
         h, s = hectares[0], product_columns[0]
-        if target == "tonne" and any(cost_header_unit(v) is not None
+        if (target == "tonne" or explicit_exclusive) and any(cost_header_unit(v) is not None
                                      for i,v in enumerate(row) if i not in (h,s)):
             # Multiple monetary columns need a separately verified layout.
             continue
@@ -399,7 +401,9 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
         return {"sheet": name, "status": "review", "reason": "livestock_monthly_layout_not_normalized"}
     try:
         need(bool(rows), "empty_sheet")
-        r,h,s,end = header(rows)
+        # Mamona has documented 50-kg and 60-kg layouts in one workbook.
+        # Accept only explicit, unambiguous 60-kg headers; never re-label 50 kg.
+        r,h,s,end = header(rows, explicit_exclusive=source=="mamona")
         meta = header_metadata(rows,r,source,cutoff)
         values, issues = collect_cost_layers(rows,r,h,s,end,meta)
         if issues:

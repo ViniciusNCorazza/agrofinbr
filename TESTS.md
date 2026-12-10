@@ -2,6 +2,12 @@
 
 Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## Continuidade 10/12 — mamona
+
+HEAD anterior `247c5d89f8e2b7610499b71e035bd0c70ce6ccef` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984389) (368 testes no log Python 3.13), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984239), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984183) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984305) success; três workflows push também success. Evidência exclusiva desse SHA.
+
+Evidência real anterior: [catálogo Conab 48295318823, job 148273065757](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48295318823/job/148273065757), mamona 27 abas, SHA-256 `9d2958e0761c3ae0cb6f37d4ffcb4cce3ddedb6762f81fb5921cfa4738ba5`; 12 ocorrências de cabeçalhos de 60 kg e 14 de 50 kg, sem aceitação inferida. Adicionados três testes Python sintéticos de mamona para unidade explícita e concorrente, massa ausente, produto e reconciliação, importação portátil e ausência de mapeamento de preço. Ampliado teste JS de referência portátil em três páginas. Atualizados hashes CSP das três páginas após confirmar anteriores. Nova matriz de 13 jobs; execução integral local não realizada. Validar resultados novos, hashes e contagens em Actions, incluindo regressão das 18 páginas; nenhuma alteração nos dados históricos incorporados.
+
 ## Continuidade 10/12 — financiamento mensal e projeto
 
 HEAD anterior `2aa4c61b7895e766068840f245e6d62eda884ef1` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819763) (363 testes no log Python 3.13, quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819884) (107 campos de safra, 18 páginas, 90 cenários de viewport, 417 séries e gerador offline sintético), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819814) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819758) success; três workflows push também success. Evidência exclusiva desse SHA.

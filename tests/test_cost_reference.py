@@ -128,6 +128,23 @@ def _market_fixture():
 
 
 class CostReferenceTests(unittest.TestCase):
+    def test_mamona_local_portable_reference_without_inferred_market(self):
+        from agrofinbr.cost_reference import COST_MARKET_MAP
+        data=_cost_fixture()
+        data["audit"]["source"]="mamona"
+        for row in data["sheets"]:
+            if row["status"]=="accepted_local":
+                row["source_group"]="mamona"
+                row["crop_description"]=["MAMONA"]
+        parsed=parse_cost_report(json.dumps(data),as_of="2026-12-09")
+        self.assertIn("mamona",COST_PRODUCTS)
+        self.assertEqual(len(parsed.accepted),4)
+        ref=parsed.accepted[0]
+        self.assertEqual(ref.source_group,"mamona")
+        self.assertEqual(parse_selected_cost(portable_cost_reference_json(ref),
+                                            as_of="2026-12-09"),ref)
+        self.assertNotIn("mamona",COST_MARKET_MAP)
+
     def test_parse_filter_cohort_and_portable_roundtrip(self):
         payload = _cost_fixture()
         payload["sheets"][0]["costs"]["total"]["brl_ha"] = "5000.000"
