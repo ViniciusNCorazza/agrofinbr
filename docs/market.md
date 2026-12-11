@@ -255,6 +255,12 @@ popstate for síncrono. Uma referência diferente ou incompatível exige
 nova confirmação; nenhum
 outro campo é preenchido por esse mecanismo.
 
+### Referências de arroz na Safra
+
+As duas séries CEPEA/IRGA-RS de arroz em casca distinguem no nome da praça a proporção de grãos inteiros. Esse percentual identifica a série e acompanha a referência até a Safra. A conversão usa as massas da unidade de origem e da unidade escolhida na calculadora. Por exemplo, R$ 81,02 por 50 kg correspondem a R$ 97,224 por saca de 60 kg ou R$ 1,6204 por kg. A prévia apresenta o valor exato que será preenchido e sua unidade antes da confirmação. O link “Voltar ao mercado” reabre o produto da referência válida. [Indicador de 58%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=91) e [média de 59% a 62%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=126).
+
+Na consulta de Mercado, as séries em dólar e as séries identificadas como a prazo continuam disponíveis para análise. O atalho de preço físico para a calculadora exige unidade em reais compatível e exclui as condições expressas “a prazo” e “prazo N dias”. A calculadora aplica a mesma verificação quando uma referência é aberta por link direto.
+
 Referências técnicas: [OWASP — Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),
 [MDN — Blob.text](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)
 e [MDN — hashchange](https://developer.mozilla.org/en-US/docs/Web/API/Window/hashchange_event).

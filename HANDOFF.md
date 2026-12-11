@@ -1,5 +1,11 @@
 # Handoff — retomar o desenvolvimento
 
+## Transferência de referências de Mercado — 2026-12-11
+
+`main` em `1795b80` → [PR #16](https://github.com/ViniciusNCorazza/agrofinbr/pull/16), `review/market-level-csv` em `03c4233` → `fix/market-reference-transfer`. A última branch tem como destino a branch do #16. Revisar primeiro o #16 e depois a transferência de referências. Se a base mudar, conferir o diff e os checks do novo HEAD antes de integrar. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) permanece separado.
+
+A main já revalida a referência de Safra, Pecuária e Hedge ao navegar. A falha corrigida nesta rodada era a rejeição do percentual no nome das duas séries de arroz em reais. Conferir `node tests/test_market_reference.cjs`, `python scripts/check_site_structure.py` e a suíte de Chromium. Selecionar arroz no Mercado, confirmar a identidade e o preço em Safra, alternar saca/kg e aplicar. O [contrato](docs/market.md#referências-de-arroz-na-safra) explica as restrições de prazo e moeda. [Evidências](TESTS.md).
+
 ## Retomada de 2026-12-11 após integrar o PR #15
 
 O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15) está integrado por fast-forward em `main` (`1795b80`), por autorização do mantenedor. A versão é 0.17.0. O workflow de publicação no PyPI é manual. Os quatro workflows de qualidade e o deploy de Pages passaram na main desse commit.

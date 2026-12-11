@@ -1,6 +1,6 @@
 # Estado do projeto — AgroFinBR
 
-Levantamento de 2026-12-11. O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15) foi integrado à main em `1795b80` com o ciclo 33, cobertura de seguro explícita e correções na apresentação monetária. Versão do pacote 0.17.0. A branch `review/market-level-csv` adiciona seleção de nível comercial e download nominal no Mercado. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
+Levantamento de 2026-12-11. O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15) foi integrado à main em `1795b80` com o ciclo 33, cobertura de seguro explícita e correções na apresentação monetária. Versão do pacote 0.17.0. A branch `review/market-level-csv` adiciona seleção de nível comercial e download nominal no Mercado. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md). Na branch `fix/market-reference-transfer`, a confirmação de referências também mostra a unidade de destino e admite os indicadores de arroz em reais com percentual de grãos inteiros no nome.
 
 No leitor de leite integrado pelo PR #14 em 2026-12-10, há 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
 

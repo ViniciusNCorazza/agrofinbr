@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Preserve the rice grade when transferring a BRL reference from Mercado to Safra. Show the target unit and converted price before confirmation in all three calculators. Enforce the same deferred-price restriction on direct reference links.
+
 - Integrate PR #15 at `1795b80` on main. Port the commercial-level filter and complete nominal CSV from PR #5 to the current Market viewer, including on-demand CEPEA archives and local offline histories.
 
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.

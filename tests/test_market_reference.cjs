@@ -23,3 +23,20 @@ for(const api of [c,b,h]){
  ])assert.throws(()=>api.refDecode(ref(...a),day));
  assert.equal(api.refDecode(ref("milho","CCMF00","BRL/sc60kg","future_settlement","daily","b3","2000-01-01","60"),day).date,"2000-01-01");
 }
+
+// A percentage in the rice grade is identity metadata, not a price multiplier.
+for(const [grade,price,perBag,perKg] of [
+ ["RS 58% inteiros","81.02","97.224000","1.620400"],
+ ["RS 59 a 62% inteiros","81.88","98.256000","1.637600"],
+]){
+ const hash=ref("arroz",grade,"BRL/sc50kg","physical_indicator","daily","cepea",day,price);
+ const rice=c.refDecode(hash,day);
+ assert.equal(rice.market,grade);
+ assert.equal(c.refTarget(rice,"crop","sc").value,perBag);
+ assert.equal(c.refTarget(rice,"crop","sc").unit,"BRL/sc60kg");
+ assert.equal(c.refTarget(rice,"crop","kg").value,perKg);
+ assert.equal(c.refTarget(rice,"crop","kg").unit,"BRL/kg");
+}
+for(const market of ["SP a prazo","SP A PRAZO 30 dias","SP prazo 8 dias"]){
+ assert.throws(()=>b.refDecode(ref("boi",market,"BRL/@","producer","daily","cepea",day,"300"),day));
+}
