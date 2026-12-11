@@ -1,5 +1,10 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — reconstrução de Londrina de 2004
+
+Revisão documental sobre `f3601e6`. Em Python 3.12 com xlrd 2.0.2, a leitura direta do XLS conferiu os registros BIFF8, as 21 rubricas individuais e os dez subtotais, nas colunas B e C. A reconciliação independente com frações reproduziu os dois desvios com erro inferior a 10⁻¹² R$/t. A suíte local passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`). O relatório nativo continua com 15 abas aceitas e 15 em revisão. [Coordenadas, aritmética e fontes](docs/conab-costs-audit.md#londrina-2004).
+
+
 ## 2026-12-11 — trigo com coluna adicional de sacas
 
 Linux, Python 3.12.14, xlrd 2.0.2 e Node 24.22.3. Base `ad4d666` com 410 testes. A nova regressão usa uma planilha sintética com três unidades e verifica o cabeçalho simples e repetido, a posição da saca, a unidade de produto, a participação e a rejeição de coordenadas trocadas ou reaproveitadas. A suíte local revisada passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`).

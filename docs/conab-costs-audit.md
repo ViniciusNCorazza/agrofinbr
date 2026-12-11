@@ -590,3 +590,22 @@ O relatório de 250 abas passa a ter 15 aceitas em R$/t, 15 em revisão, 219 for
 Quatorze abas em revisão precisam de uma definição territorial do painel. São sete de Passo Fundo (2001–2007), quatro com o nome de Toledo (2001–2004) e três com o nome de Ubiratã (2005–2007). A localidade escrita na tabela prevalece sobre o nome da aba.
 
 Em Londrina-PR-2004, a conversão entre B e C excede a tolerância vigente somente nas linhas 42 (operacional) e 47 (total), entre as linhas com valores numéricos em ambas as colunas. Já as somas internas das linhas 30 + 41 e 42 + 46 fecham nas colunas B e C, com diferença de até R$ 0,015 na unidade de cada coluna. Para esclarecer a divergência entre unidades, é necessária a memória de cálculo com a precisão original dos componentes. A aba segue em revisão.
+
+### Londrina 2004
+
+A aba `Londrina-PR-2004` informa preços de 29/10/2004 em C8 e produtividade de 3.200 kg/ha em B7:C7. Em 2026-12-11, um novo download da série histórica reproduziu o SHA-256 registrado acima. A aba contém valores numéricos nas quatro células B42, C42, B47 e C47. A inspeção dos registros BIFF8 da aba encontrou zero fórmulas de célula, fórmulas compartilhadas, fórmulas matriciais e notas. As colunas após E estão vazias e a aba não tem hiperlinks. A ficha atribui a elaboração à Conab/Digem/Suinf/Gecup. [XLS oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/seriehistoricacustostrigo1998a2025.xls/@@download/file)
+
+Para reproduzir a diferença em R$/t, calcule, em cada linha, `C − B / 3,2`, usando os números armazenados. As 21 rubricas individuais (linhas 12–19, 22–25, 28, 32–34, 37–39 e 44–45) coincidem em C com a conversão de B arredondada ao centavo, inclusive no empate arredondado para cima. A soma dos pequenos desvios de conversão das 19 rubricas operacionais dá +0,015625 R$/t. A inclusão das duas rubricas de renda de fatores eleva a soma para +0,01759375 R$/t.
+
+O subtotal de **outros custos fixos, C40**, acrescenta mais 0,01 R$/t à soma das rubricas C37:C39. B40 fecha com B37:B39. A conversão de B40 em toneladas cai exatamente a meio centavo e o arredondamento para cima reproduz C40. Todas as demais somas imediatas de subtotais em C fecham exatamente. Esta sequência reproduz os números publicados. O arquivo não identifica o algoritmo original de arredondamento do subtotal.
+
+| Camada | Identidade observada em C | Soma dos desvios das rubricas | Diferença adicional em C40 | Diferença final em R$/t |
+| --- | --- | ---: | ---: | ---: |
+| Operacional, linha 42 | C42 = C30 + C41 | +0,015625 | +0,01 | +0,025625 |
+| Total, linha 47 | C47 = C42 + C46 | +0,01759375 | +0,01 | ≈ +0,02759375 |
+
+Na linha 47, a diferença entre B47 e a soma B42 + B46 é inferior a 0,000000000001 R$/ha na leitura do XLS. As duas diferenças em R$/t excedem a tolerância do normalizador de 0,023125 R$/t (`0,02 + 0,01 / 3,2`). A aba continua em revisão.
+
+Nas três páginas do catálogo agrícola da Conab, 46 arquivos foram conferidos pelos títulos e links. A entrada de trigo aponta para o mesmo XLS. O consolidado do Portal de Informações contém 1.542 registros, com 16 de trigo em Londrina, todos de 2022 a 2025. A busca nessas fontes não localizou a memória original do painel de 2004. Para confirmar o procedimento utilizado, o documento a procurar é a ficha de cálculo de 29/10/2004 da unidade indicada na aba, com a precisão e o estágio de arredondamento das rubricas e do subtotal de outros custos fixos. [Catálogo agrícola](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas) · [Consolidado oficial](https://portaldeinformacoes.conab.gov.br/downloads/arquivos/CustoProducao.txt)
+
+A Norma 30.302 identifica a Gerência de Custos de Produção (Gecup) como área gestora. Sua publicação em 18/08/2020 é posterior à ficha de Londrina. Ela ajuda a identificar a área responsável pela consulta ao acervo. [Norma de metodologia do custo de produção, capítulo I](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-302_norma_metodologia_de_custo_de_producao.pdf/@@download/file)
