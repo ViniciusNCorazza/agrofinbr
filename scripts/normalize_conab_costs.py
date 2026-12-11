@@ -149,7 +149,8 @@ def _participation_end_col(rows, r, labels, start_after):
     return next(
         (i for i in range(start_after + 1, len(labels))
          if labels[i] == "%" or labels[i].startswith("PARTICIPACAO") or
-         (labels[i] == "CIPACAO" and r > 0 and i < len(rows[r - 1]) and norm(rows[r - 1][i]) == "PARTI-")),
+         (r > 0 and i < len(rows[r - 1]) and
+          (norm(rows[r - 1][i]), labels[i]) in {("PARTI-", "CIPACAO"), ("PARTICI-", "PACAO")})),
         None,
     )
 
@@ -223,6 +224,12 @@ def header(rows, target="sc60kg", *, explicit_exclusive=False):
             # Bands are bounded by explicit header labels, not inferred values.
             candidates.append((r, h, s, end))
     matching_rows = [candidate[0] + 1 for candidate in candidates]
+    if target == "tonne" and candidates:
+        monetary_rows = [i + 1 for i, row in enumerate(rows[:20])
+                         if any(cost_header_unit(value) for value in row)]
+        need(len(monetary_rows) == 1, "unverified_cost_columns",
+             {"unit_headers": header_unit_evidence(rows), "matching_header_rows": matching_rows,
+              "rejection_causes": ["monetary_headers_on_multiple_rows"]})
     need(len(candidates) == 1, "unverified_cost_columns",
          {"unit_headers": header_unit_evidence(rows),
           "matching_header_rows": matching_rows,
@@ -257,7 +264,7 @@ def classify_productivity_pattern(value):
     return "non_numeric_text"
 
 
-def header_metadata(rows, r, source, cutoff, *, native_tonne=False):
+def header_metadata(rows, r, source, cutoff, *, native_tonne=False, sheet_name=None):
     fields = [(i, j, v) for i, row in enumerate(rows[:r]) for j, v in enumerate(row) if not blank(v)]
     texts = [(i,j,v) for i,j,v in fields if isinstance(v, str)]
     harvest_candidates=[(i,j,v) for i,j,v in texts
@@ -270,6 +277,14 @@ def header_metadata(rows, r, source, cutoff, *, native_tonne=False):
     harvest_year=int(re.search(r"\b(?:19|20)\d{2}\b",raw_harvest)[0])
     match = re.fullmatch(r"(.*?\b(?:19|20)\d{2}(?:/\d{2,4})?)\s*-\s*(.+?)\s*-\s*([A-Z]{2})", raw_harvest, re.I)
     location_candidates=[(i,j,v.split(":",1)[1].strip()) for i,j,v in texts if norm(v).startswith("LOCAL:")]
+    if native_tonne and source == "trigo" and not match and not location_candidates and ri + 1 < r:
+        # Early wheat sheets put the place below the harvest. Require the
+        # written municipality and UF, independently corroborated by the tab and year.
+        line = rows[ri + 1]
+        if cj < len(line) and sum(not blank(value) for value in line) == 1:
+            place = re.fullmatch(r"([^/(),;]+?)\s+-\s+([A-Z]{2})", norm(line[cj]))
+            if place and norm(sheet_name) == f"{place[1]}-{place[2]}-{harvest_year}":
+                location_candidates.append((ri + 1, cj, line[cj].strip()))
     locations=list({norm(v):(i,j,v) for i,j,v in reversed(location_candidates)}.values())
     if match:
         harvest_label, municipality, uf = match.groups()
@@ -562,6 +577,46 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
         return result
 
 
+def wheat_three_unit_header(rows):
+    """Recognize the historical wheat table with B=ha, C=t and D=sack."""
+    monetary_rows = []
+    for i, row in enumerate(rows[:20]):
+        units = [(j, unit) for j, value in enumerate(row) if (unit := cost_header_unit(value))]
+        if units:
+            monetary_rows.append((i, units))
+    if not monetary_rows:
+        return None
+    r, units = monetary_rows[-1]
+    pair = [(1, "hectare"), (2, "tonne")]
+    if units != [*pair, (3, "sack_mass_unspecified")] or r == 0:
+        return None
+    if monetary_rows[:-1] not in ([], [(r - 1, pair)]):
+        return None
+    row = rows[r]
+    if len(row) < 5 or any(not blank(v) for v in row[5:]):
+        return None
+    labels = [norm(v).strip("()") for v in row]
+    if _participation_end_col(rows, r, labels, 3) != 4:
+        return None
+    previous = rows[r - 1]
+    if not (norm(row[0]) == "DISCRIMINACAO" or
+            (blank(row[0]) and previous and norm(previous[0]) == "DISCRIMINACAO")):
+        return None
+    if len(monetary_rows) == 2 and (len(previous) < 4 or not blank(previous[3])):
+        return None
+
+    declarations = [[v for v in line[j + 1:] if not blank(v)]
+                    for line in rows[:r] for j, label in enumerate(line)
+                    if norm(label).rstrip(":") == "UNIDADE DE PRODUTO"]
+    if len(declarations) != 1 or len(declarations[0]) != 2:
+        return None
+    mass, unit = declarations[0]
+    if mass != 1000 or norm(unit) != "KG":
+        return None
+    # D is the exclusive end of the tonne band. Its values are never read.
+    return r, 1, 2, 3
+
+
 def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
     """A distinct local schema; never turn native tonne costs into sack quotes."""
     evidence=header_unit_evidence(rows)
@@ -573,8 +628,9 @@ def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
         return {"sheet":name,"status":"review","reason":"native_crop_layout_not_supported"}
     try:
         need(primary_status!="accepted_local","conflicting_cost_units")
-        r,h,s,end=header(rows,"tonne")
-        meta=header_metadata(rows,r,source,cutoff,native_tonne=True)
+        three_unit = wheat_three_unit_header(rows) if source == "trigo" else None
+        r,h,s,end = three_unit or header(rows,"tonne")
+        meta=header_metadata(rows,r,source,cutoff,native_tonne=True,sheet_name=name)
         values,issues=collect_cost_layers(rows,r,h,s,end,meta,native_tonne=True)
         if issues:
             return {"sheet":name,"status":"review","reason":issues[0]["reason"],
@@ -582,6 +638,7 @@ def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
         return {"sheet":name,"status":"accepted_native_local","source_group":source,
                 "source_url":url,"source_sha256":sha,"native_unit":"BRL/t",
                 "column_headers":{"brl_ha":cell(r,h),"brl_t":cell(r,s)},
+                **({"excluded_sack_header":cell(r,end)} if three_unit else {}),
                 **meta,"costs":values}
     except Review as exc:
         result={"sheet":name,"status":"review","reason":str(exc)}

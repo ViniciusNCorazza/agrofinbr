@@ -554,3 +554,58 @@ do
 done
 rg --no-filename '^COST_NORMALIZATION_SUMMARY ' "$destino" | sed 's/^COST_NORMALIZATION_SUMMARY //' | jq -s 'map(.counts) | {aceitas: map(.accepted_local // 0) | add, revisao: map(.review // 0) | add, indices: map(.index // 0) | add}'
 ```
+
+## Trigo em toneladas
+
+Em 2026-12-11 foi conferida a série histórica de custo do trigo de 1998 a 2025, SHA-256 `b9b97fe929cb851f209f1aa3fe7a3323994c5f90f05d6fa3363cdc283afa2899`. As 250 abas incluem 30 com cabeçalho R$/t, 219 fora desse formato e um índice. O relatório em toneladas é de uso local. [Planilha oficial da Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/seriehistoricacustostrigo1998a2025.xls/@@download/file)
+
+| Município | Anos das abas aceitas | Evidência |
+| --- | --- | --- |
+| Toledo-PR | 1998, 1999, 2000 | Município e UF em A6, logo abaixo da safra, confirmados pelo nome e ano da aba. |
+| Londrina-PR | 1999, 2000, 2001 | Campo explícito de localidade em A6. |
+
+Nas seis abas, A7:C7 declaram a produtividade em kg/ha e B9:C9 identificam R$/ha e R$/t. O mês de preços vem da célula de referência. Em cinco abas, D8:D9 compõem a palavra PARTICIPAÇÃO. Em Toledo em 1998, D9 contém o sinal %. Os custos variável, operacional e total foram reconciliados com a produtividade declarada. As 36 células dos seis pares de colunas foram conferidas diretamente no XLS. O relatório principal de sacas segue com 163 aceitas, 86 em revisão e um índice.
+
+Das 24 abas em revisão para toneladas, 18 têm uma coluna monetária adicional na mesma linha. Quatro de Cascavel (2004–2007) também repetem as unidades em B10:C10 e acrescentam R$/sc em D10. As duas restantes (Toledo-PR-2001 e Passo Fundo-RS-2001) trazem localidades compostas. Para avançar em Cascavel, verificar a definição e os limites das três colunas em todas as camadas antes de admitir esse layout. A confirmação da praça para as duas localidades compostas requer documentação do painel.
+
+Com xlrd 2.0.2, em um diretório privado, execute a partir da raiz do projeto, substituindo `DIRETORIO` pelo caminho de saída.
+
+```sh
+python scripts/normalize_conab_costs.py trigo --output DIRETORIO/sacas.json --tonne-output DIRETORIO/toneladas.json --confirm-local-use
+python scripts/check_conab_tonne_report.py DIRETORIO/sacas.json DIRETORIO/toneladas.json
+node tests/test_browser_economics.cjs DIRETORIO/sacas.json
+```
+
+### Colunas de hectare, tonelada e saca
+
+No mesmo XLS oficial, 22 das 30 abas com R$/t têm três cabeçalhos monetários contíguos. A unidade de produto no alto da tabela é 1.000 kg. B declara R$/ha, C declara R$/t e D declara R$/sc. A participação vem em E. Nas quatro abas de Cascavel, as duas primeiras unidades também aparecem na linha imediatamente anterior e nas mesmas colunas. O leitor de trigo confere essa geometria e guarda o endereço do cabeçalho de D em `excluded_sack_header`. Somente as células de B e C entram na reconciliação. O cálculo usa a produtividade declarada em kg/ha, independentemente do peso da saca.
+
+| Município | Anos das abas adicionais reconciliadas | Camadas verificadas |
+| --- | --- | --- |
+| Cascavel-PR | 2004, 2005, 2006 e 2007 | Variável, operacional e total em B/C nas linhas 30, 42 e 47 |
+| Londrina-PR | 2002, 2003, 2005, 2006 e 2007 | As mesmas três camadas nas linhas 30, 42 e 47 |
+
+O relatório de 250 abas passa a ter 15 aceitas em R$/t, 15 em revisão, 219 fora do formato e um índice. O relatório por saca de trigo coincide integralmente com o do commit `ad4d666`. Os [comandos acima](#trigo-em-toneladas) reproduzem ambos.
+
+Quatorze abas em revisão precisam de uma definição territorial do painel. São sete de Passo Fundo (2001–2007), quatro com o nome de Toledo (2001–2004) e três com o nome de Ubiratã (2005–2007). A localidade escrita na tabela prevalece sobre o nome da aba.
+
+Em Londrina-PR-2004, a conversão entre B e C excede a tolerância vigente somente nas linhas 42 (operacional) e 47 (total), entre as linhas com valores numéricos em ambas as colunas. Já as somas internas das linhas 30 + 41 e 42 + 46 fecham nas colunas B e C, com diferença de até R$ 0,015 na unidade de cada coluna. Para esclarecer a divergência entre unidades, é necessária a memória de cálculo com a precisão original dos componentes. A aba segue em revisão.
+
+### Londrina 2004
+
+A aba `Londrina-PR-2004` informa preços de 29/10/2004 em C8 e produtividade de 3.200 kg/ha em B7:C7. Em 2026-12-11, um novo download da série histórica reproduziu o SHA-256 registrado acima. A aba contém valores numéricos nas quatro células B42, C42, B47 e C47. A inspeção dos registros BIFF8 da aba encontrou zero fórmulas de célula, fórmulas compartilhadas, fórmulas matriciais e notas. As colunas após E estão vazias e a aba não tem hiperlinks. A ficha atribui a elaboração à Conab/Digem/Suinf/Gecup. [XLS oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/seriehistoricacustostrigo1998a2025.xls/@@download/file)
+
+Para reproduzir a diferença em R$/t, calcule, em cada linha, `C − B / 3,2`, usando os números armazenados. As 21 rubricas individuais (linhas 12–19, 22–25, 28, 32–34, 37–39 e 44–45) coincidem em C com a conversão de B arredondada ao centavo, inclusive no empate arredondado para cima. A soma dos pequenos desvios de conversão das 19 rubricas operacionais dá +0,015625 R$/t. A inclusão das duas rubricas de renda de fatores eleva a soma para +0,01759375 R$/t.
+
+O subtotal de **outros custos fixos, C40**, acrescenta mais 0,01 R$/t à soma das rubricas C37:C39. B40 fecha com B37:B39. A conversão de B40 em toneladas cai exatamente a meio centavo e o arredondamento para cima reproduz C40. Todas as demais somas imediatas de subtotais em C fecham exatamente. Esta sequência reproduz os números publicados. O arquivo não identifica o algoritmo original de arredondamento do subtotal.
+
+| Camada | Identidade observada em C | Soma dos desvios das rubricas | Diferença adicional em C40 | Diferença final em R$/t |
+| --- | --- | ---: | ---: | ---: |
+| Operacional, linha 42 | C42 = C30 + C41 | +0,015625 | +0,01 | +0,025625 |
+| Total, linha 47 | C47 = C42 + C46 | +0,01759375 | +0,01 | ≈ +0,02759375 |
+
+Na linha 47, a diferença entre B47 e a soma B42 + B46 é inferior a 0,000000000001 R$/ha na leitura do XLS. As duas diferenças em R$/t excedem a tolerância do normalizador de 0,023125 R$/t (`0,02 + 0,01 / 3,2`). A aba continua em revisão.
+
+Nas três páginas do catálogo agrícola da Conab, 46 arquivos foram conferidos pelos títulos e links. A entrada de trigo aponta para o mesmo XLS. O consolidado do Portal de Informações contém 1.542 registros, com 16 de trigo em Londrina, todos de 2022 a 2025. A busca nessas fontes não localizou a memória original do painel de 2004. Para confirmar o procedimento utilizado, o documento a procurar é a ficha de cálculo de 29/10/2004 da unidade indicada na aba, com a precisão e o estágio de arredondamento das rubricas e do subtotal de outros custos fixos. [Catálogo agrícola](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas) · [Consolidado oficial](https://portaldeinformacoes.conab.gov.br/downloads/arquivos/CustoProducao.txt)
+
+A Norma 30.302 identifica a Gerência de Custos de Produção (Gecup) como área gestora. Sua publicação em 18/08/2020 é posterior à ficha de Londrina. Ela ajuda a identificar a área responsável pela consulta ao acervo. [Norma de metodologia do custo de produção, capítulo I](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-302_norma_metodologia_de_custo_de_producao.pdf/@@download/file)

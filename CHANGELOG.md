@@ -2,6 +2,12 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Document the reconstruction of the 2004 Londrina wheat operating and total costs, including how the extra cent in the fixed-cost subtotal propagates through the reported BRL/t amounts.
+- Read the explicit hectare and tonne columns in historical three-unit wheat tables. Reconcile four more Cascavel and five more Londrina worksheets. Record the excluded sack header and independently validate the coordinates of all three cost layers.
+
+- Reconcile six historical Conab wheat worksheets in their original BRL/t unit for local use. Recognize split participation headers and verify standalone municipality and state against the sheet name and harvest year. Flag monetary headers on multiple rows in native tonne reports.
+
+
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 
 - Cycle 33 (`feature/decision-cli-and-protection-html`, `R07`): add `price_protection_report_html` in `src/agrofinbr/reporting.py` (exported in `src/agrofinbr/__init__.py`) and add CLI subcommands `agrofinbr insurance`, `agrofinbr price-protection`, and `agrofinbr feed-budget` with JSON output and `--html`/`--title` flags in `src/agrofinbr/cli.py`, covered by unit and `PYTHONUTF8=0` CLI subprocess tests in `tests/test_decision.py` plus `docs/integration.md`, leaving all 18 static HTML pages unchanged byte-for-byte.

@@ -1,6 +1,12 @@
 # Handoff — retomar o desenvolvimento
+## Retomada de 2026-12-11 — trigo em R$/t
 
-## Retomada de 2026-12-11
+A base de `review/conab-trigo-tonelada` é a main `1795b80`, com o [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). A branch do trigo pode ser revisada diretamente contra main. O [PR #18](https://github.com/ViniciusNCorazza/agrofinbr/pull/18) está em rascunho. A revisão sobre `ad4d666` eleva a cobertura de seis para 15 abas em R$/t. Reproduza a [auditoria do trigo](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca) e confira os checks do HEAD. Em Londrina-PR-2004, a [reconstrução das linhas 42 e 47](docs/conab-costs-audit.md#londrina-2004) localizou um centavo adicional em C40. A memória original está pendente. Procurar a ficha Conab/Digem/Suinf/Gecup de 29/10/2004 com a regra de arredondamento do subtotal. As outras 14 abas pendentes precisam de documentação da localidade do painel. A versão é 0.17.0.
+
+No Mercado, o [PR #16](https://github.com/ViniciusNCorazza/agrofinbr/pull/16) (`03c4233`, destino main) contém o filtro de nível comercial e o CSV nominal revisados do [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) (`f22305d`, destino main). O [PR #17](https://github.com/ViniciusNCorazza/agrofinbr/pull/17) (`0b91ab4`) depende da branch do #16. Revisar #16 e depois #17. Os três estão em rascunho.
+
+
+## Histórico de 2026-12-11 anterior à integração do PR #15
 
 [PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
 
