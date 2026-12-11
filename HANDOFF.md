@@ -1,12 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
-## Retomada de 2026-12-11
+## Retomada de 2026-12-11 após integrar o PR #15
 
-[PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
+O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15) está integrado por fast-forward em `main` (`1795b80`), por autorização do mantenedor. A versão é 0.17.0. O workflow de publicação no PyPI é manual. Os quatro workflows de qualidade e o deploy de Pages passaram na main desse commit.
 
-1. Execute `git fetch origin`, `git status -sb` e `git log --oneline origin/main..HEAD`. Confira o HEAD com `gh api repos/ViniciusNCorazza/agrofinbr/pulls/15 --jq .head.sha` e os checks na aba Checks do PR.
-2. Reproduza as evidências em [TESTS.md](TESTS.md). A [integração](docs/integration.md) mostra o mesmo seguro com e sem evento coberto. O pacote continua em 0.17.0.
-3. Para R03, os logs da matriz de 13 fontes já foram recuperados e confrontados com nova execução nas planilhas oficiais. As identidades dos subtotais já foram conferidas. Para identificar o denominador por rubrica, localizar a memória de cálculo dos painéis das quatro abas indicadas na [auditoria Conab](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11). Para R01, compare os dois commits do PR #5 com main antes de transportar qualquer trecho.
+A branch `review/market-level-csv` parte dessa main e retoma os dois itens de Mercado do [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5). O original permanece em draft, cabeça `f22305d`. Suas alterações sobre B3 e navegação nas calculadoras não fazem parte deste transporte. A adaptação preserva o carregamento sob demanda dos arquivos CEPEA e a versão offline. Próxima decisão de integração: revisar a branch nova contra a main e consultar os checks do seu HEAD. Para reproduzir:
+
+```sh
+git fetch origin
+git log --oneline origin/main..origin/review/market-level-csv
+node tests/test_browser_market.cjs
+node tests/test_browser_csv_integration.cjs
+```
+
+O contrato de filtros e download está no [guia de Mercado](docs/market.md#selecionar-o-nível-comercial-e-baixar-os-preços). Evidência de dados e navegação em [TESTS.md](TESTS.md). A prioridade de dados R03 continua sendo localizar a memória de cálculo das quatro abas de café da [auditoria Conab](docs/conab-costs-audit.md#quatro-abas-de-café-com-razão-fora-da-faixa).
 
 Os registros abaixo documentam rodadas anteriores.
 

@@ -1002,6 +1002,35 @@ async function main() {
       }
       await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"verified archive recovery");
       console.log("Chromium archive integrity: modified interior observation and oversized streamed response rejected; verified data recovered.");
+      const changeMarketSelect=(id,value)=>evalJS("(()=>{const e=document.getElementById("+JSON.stringify(id)+");e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('change'));return e.value;})()");
+      await changeMarketSelect("market-type","cepea");
+      await changeMarketSelect("market-level","wholesale");
+      await changeMarketSelect("product","frango_resfriado");
+      await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"load wholesale CEPEA archive directly under level filter");
+      const visibleKeys=await evalJS("Array.from(document.getElementById('series').options,o=>JSON.parse(o.value))");
+      assert.ok(visibleKeys.length>0&&visibleKeys.every(key=>key[3]==="wholesale"&&key[5]==="cepea"));
+      assert.match(await evalJS("document.getElementById('series').selectedOptions[0].text"),/Atacado/);
+      const selectedKey=await evalJS("JSON.parse(document.getElementById('series').value)");
+      const bundle=archiveIndex.files.find(f=>f.series.some(s=>JSON.stringify(s.key)===JSON.stringify(selectedKey)));
+      const sourceJSON=JSON.parse(await fs.readFile(path.join(__dirname,"../docs",bundle.file),"utf8"));
+      const sourcePoints=sourceJSON[1].find(row=>JSON.stringify(row.slice(0,6))===JSON.stringify(selectedKey))[6];
+      await changeMarketSelect("range","90");
+      await changeMarketSelect("real-mode","real");
+      assert.equal(await evalJS("document.getElementById('real-mode').value"),"real");
+      assert.ok(await evalJS("document.querySelectorAll('#price-table tbody tr').length")<sourcePoints.length);
+      await evalJS("document.getElementById('export-history').click();true");
+      const nominalPath=path.join(downloads,"agrofinbr-historico-nominal.csv");
+      const csv=await waitFor(async()=>{try{return await fs.readFile(nominalPath,"utf8");}catch{return null;}},"nominal CSV download");
+      const expectedRows=sourcePoints.map(([date,price])=>[...selectedKey,date,Number(price)].join(";"));
+      assert.equal(csv,"\uFEFFproduct;market;unit;kind;frequency;source;date;price\r\n"+expectedRows.join("\r\n")+"\r\n");
+      await changeMarketSelect("market-level","retail");
+      assert.ok(await evalJS("document.getElementById('export-history').disabled&&document.getElementById('series').disabled&&!document.getElementById('missing').hidden"));
+      await changeMarketSelect("market-level","all");
+      await changeMarketSelect("market-type","all");
+      await changeMarketSelect("real-mode","nominal");
+      await changeMarketSelect("range","0");
+      await changeMarketSelect("product","boi");
+      console.log("Commercial level and origin filters, complete nominal download in real mode and empty selection passed.");
       for(const [product,n,quote] of [["boi",7309,"397,45"],["milho",5567,"66,36"],["bezerro",6676,"3.690,13"]]){
         await navigate(base+"#"+product);
         await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado') && document.getElementById('product').value==="+JSON.stringify(product)),"full archive "+product);
@@ -1299,7 +1328,17 @@ async function main() {
     await evalJS("document.getElementById('skip-main').focus();true");
     await pressKey("Enter","Enter",13);
     assert.ok(await evalJS("document.activeElement.id==='conteudo-principal'&&location.hash==='#boi'&&document.getElementById('product').value==='boi'&&!document.getElementById('offline-banner').hidden"),"offline skip and data retention");
-    console.log("Synthetic generated offline market viewer: data, CSP and keyboard shortcut passed.");
+    await evalJS("document.getElementById('market-type').value='deral';document.getElementById('market-level').value='producer';document.getElementById('market-level').dispatchEvent(new Event('change'));true");
+    assert.ok(await evalJS("!document.getElementById('export-history').disabled&&JSON.parse(document.getElementById('series').value)[5]==='deral'"));
+    const offlineDownloads=path.join(dir,"offline-downloads");
+    await fs.mkdir(offlineDownloads);
+    await cdp.send("Page.setDownloadBehavior",{behavior:"allow",downloadPath:offlineDownloads});
+    await evalJS("document.getElementById('export-history').click();true");
+    const offlineCSV=await waitFor(async()=>{try{return await fs.readFile(path.join(offlineDownloads,"agrofinbr-historico-nominal.csv"),"utf8");}catch{return null;}},"offline DERAL nominal download");
+    assert.equal(offlineCSV,"\uFEFFproduct;market;unit;kind;frequency;source;date;price\r\n"+
+      "boi;PR;BRL/@;producer;monthly;deral;2020-01-31;100\r\n"+
+      "boi;PR;BRL/@;producer;monthly;deral;2020-02-29;110\r\n");
+    console.log("Synthetic generated offline market viewer: data, nominal download, CSP and keyboard shortcut passed.");
 
   } finally {
     if (cdp) cdp.close();
