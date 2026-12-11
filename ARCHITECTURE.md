@@ -1,0 +1,25 @@
+# Arquitetura do AgroFinBR
+
+O pacote Python e as 18 páginas estáticas executam os modelos localmente. O pacote expõe funções em [src/agrofinbr](src/agrofinbr) e comandos em [cli.py](src/agrofinbr/cli.py). O navegador usa JavaScript embutido, com hashes CSP. Os validadores em [scripts](scripts) comparam resultados das implementações. [Estado das branches](PROJECT_STATE.md) · [Como reproduzir os testes](TESTS.md)
+
+## Fluxos de decisão
+
+| Etapa | Implementação e limite | O que verificar na passagem |
+| --- | --- | --- |
+| Mercado e séries | `market_history`, `market_intelligence`, `price_profile`, `mercado.html` | Produto, praça, unidade, nível comercial, frequência, fonte e data identificam a observação. Corrigir pela inflação exige uma base de referência explícita. |
+| Custos e produção | `cost_reference`, `economics`, `crop`, `livestock`, `machinery`, `leasing` | COE, COT e CT são camadas alternativas. Distinguir depreciação, remuneração de capital e desembolsos. Respeitar a unidade declarada, inclusive massa da saca. |
+| Planejamento e atividade | `planning`, `wholefarm`, `integration` | Conferir limites de recursos, rateios por mês e transferências internas antes de consolidar as atividades. |
+| Crédito e liquidez | `seasonal_credit`, `debt_schedule`, `cashflow`, `project` | Identificar aportes, principal e juros. Meses fora da janela de 12 meses exigem conferência no cronograma datado. Projetos v1 e v2 têm informação diferente sobre dívidas. |
+| Risco e proteção | `risk`, `portfolio`, `hedge`, `decision`, `study` | Distinguir cenários determinísticos, amostras simuladas, exposição física, eventos cobertos e custo da proteção. Verificar os efeitos no caixa. |
+| Investimento | `investment`, `investimentos.html`, `reporting` | Confirmar horizonte regular, perspectiva do fluxo, moeda e taxa por período. O VPL mede valor presente. O déficit máximo mede a necessidade acumulada de caixa sem desconto. |
+| Relatórios e distribuição | `reporting`, CLI, CSV, JSON, páginas estáticas e pacote | Conferir o arredondamento e a identificação de resultados ausentes. A versão em [pyproject.toml](pyproject.toml) e a publicada no PyPI têm ciclos próprios. |
+
+## Investimento e liquidez
+
+A avaliação começa com um fluxo assinado no instante zero. Uma linha por período alimenta o VPL, as duas recuperações, a tabela e o CSV. A CLI serializa o resultado da biblioteca e o relatório HTML consome esse mesmo objeto. No navegador, editar qualquer premissa invalida o resultado e a exportação anteriores. O CSV preserva as colunas de fluxo e acumulados. [Fórmulas e campos](docs/investment.md)
+
+Em 12 meses, com desembolso inicial, reserva zero e os mesmos fluxos líquidos, o déficit máximo do investimento equivale ao desembolso inicial mais o caixa de abertura requerido pelo módulo de liquidez. Ambos incluem o instante zero e escolhem a primeira ocorrência em caso de empate. Comparar as duas saídas exige excluir dupla contagem de investimento, principal e serviço da dívida. [Teste de integração](tests/test_investment.py) · [Modelo de caixa](docs/cashflow.md)
+
+## Fronteiras de validação
+
+Os conectores e scripts consultam as fontes indicadas em [DATA_SOURCES.md](DATA_SOURCES.md). Os arquivos de custos locais e os planos do usuário ficam fora das séries públicas. Disponibilidade, termos de uso, versão e unidade devem ser verificados antes de atualizar dados. Uma alteração nos cálculos precisa ser verificada na biblioteca, nas saídas da CLI, na página, no relatório e nos formatos que consomem o resultado. O [oráculo de investimentos](scripts/check_core_parity.py) calcula as somas descontadas diretamente por frações para evitar que duas implementações concordem no mesmo erro.

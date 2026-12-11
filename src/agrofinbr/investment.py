@@ -54,6 +54,10 @@ class InvestmentResult:
     discounted_payback_periods: Decimal | None
     final_cash_flow: Decimal
     rows: tuple[CashFlowRow, ...]
+    sustained_simple_payback_periods: Decimal | None = None
+    sustained_discounted_payback_periods: Decimal | None = None
+    peak_cash_deficit: Decimal = D(0)
+    peak_cash_deficit_period: int | None = None
 
 
 def _polynomial(flows, factor):
@@ -96,25 +100,30 @@ def _irr(flows):
         middle = (low + high) / 2
         y = _polynomial(flows, middle)
         if y == 0 or high - low <= middle * D("1e-32"):
-            return (1 / middle - 1) * 100, "ok"
+            break
         if y < 0:
             low = middle
         else:
             high = middle
-    return (1 / ((low + high) / 2) - 1) * 100, "ok"
+    rate = (1 / middle - 1) * 100
+    if rate <= -100:
+        return None, "outside_numeric_range"
+    return rate, "ok"
 
 
-def _payback(values):
-    """First recovery from negative time-zero balance, linearly interpolated."""
-    if values[0] >= 0:
-        return None
-    cumulative = values[0]
-    for t, v in enumerate(values[1:], 1):
-        after = cumulative + v
-        if cumulative < 0 <= after and v > 0:
-            return D(t - 1) - cumulative / v
-        cumulative = after
-    return None
+def _paybacks(balances):
+    """First recovery and recovery sustained through the supplied horizon."""
+    if balances[0] >= 0:
+        return None, None
+    first = sustained = None
+    for t, (before, after) in enumerate(zip(balances, balances[1:])):
+        if after < 0:
+            sustained = None
+        elif before < 0:
+            sustained = D(t) - before / (after - before)
+            if first is None:
+                first = sustained
+    return first, sustained
 
 
 def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentResult:
@@ -124,28 +133,36 @@ def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentRe
     negative initial flow followed by nonnegative flows with a positive inflow.
     Payback is first recovery; later losses may reverse it. Interpolation
     assumes uniform flow within the recovery period; no recovery means None.
+    Sustained payback requires all subsequent balances to stay nonnegative.
+    Peak deficit includes time zero and assumes no opening cash reserve.
     """
     flows, rate = _flows(cash_flows), _discount(discount_rate_pct)
     with localcontext() as ctx:
         ctx.prec = 40
-        # Add before division so a valid rate extremely close to -100%
-        # cannot round to -1 and produce a spurious zero denominator.
-        factor = D(100) / (D(100) + rate)
+        # Carry the balance in period-t money. Discounting it only after
+        # netting the current flow avoids a rounded reciprocal at break-even.
+        growth = (D(100) + rate) / 100
         power = D(1)
         cumulative = D(0)
-        discounted_cumulative = D(0)
+        balance = D(0)
         rows = []
         for t, v in enumerate(flows):
-            discounted = v * power
+            discounted = v / power
             cumulative += v
-            discounted_cumulative += discounted
+            balance = balance.fma(growth, v)
+            discounted_cumulative = balance / power
             rows.append(CashFlowRow(t, v, discounted, cumulative, discounted_cumulative))
-            power *= factor
+            power *= growth
         irr, status = _irr(flows)
+        simple, sustained = _paybacks([row.cumulative_cash_flow for row in rows])
+        discounted_first, discounted_sustained = _paybacks(
+            [row.cumulative_discounted_cash_flow for row in rows])
+        lowest = min(rows, key=lambda row: row.cumulative_cash_flow)
+        deficit = max(D(0), -lowest.cumulative_cash_flow)
         return InvestmentResult(rate, len(flows) - 1, discounted_cumulative,
-                                irr, status, _payback(flows),
-                                _payback(tuple(row.discounted_cash_flow for row in rows)),
-                                cumulative, tuple(rows))
+                                irr, status, simple, discounted_first, cumulative, tuple(rows),
+                                sustained, discounted_sustained, deficit,
+                                lowest.period if deficit else None)
 
 
 def compare_investments(projects: Mapping[str, Iterable], discount_rate_pct) -> dict[str, InvestmentResult]:

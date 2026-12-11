@@ -1,5 +1,15 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-11 — recuperação do investimento
+
+A branch `fix/investment-recovery` parte da main `1795b80` após a integração do PR #15. Confirme a revisão atual com `git log -1` e os checks do PR. Execute `PYTHONPATH=src python scripts/check_core_parity.py`. Para reproduzir uma reversão, use `PYTHONPATH=src python -m agrofinbr investment 0 -- -100 120 -180 200`. [Método](docs/investment.md) · [Validação](TESTS.md)
+
+O teste de 24 meses em [test_debt_schedule.py](tests/test_debt_schedule.py) reconcilia o investimento antes e depois do financiamento SAC. Para expor essa comparação na interface, exigir data de liberação e horizonte completo. Conferir se o principal entra uma vez no instante zero e se a dívida futura não duplica as parcelas. A versão de desenvolvimento é 0.17.0.
+
+PRs em rascunho conferidos em 11/12. O #16 (`03c4233`, base main) incorpora filtro comercial e CSV do #5 (`f22305d`, base main). O #17 (`0b91ab4`) depende da branch do #16 e deve ser revisto depois dele. O #18 (`8b6782c`, base main) trata do trigo em R$/t e tem documentação de continuidade própria. Reconciliar os documentos compartilhados na integração das branches.
+
+### Histórico anterior à integração do PR #15
+
 ## Retomada de 2026-12-11
 
 [PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.

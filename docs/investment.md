@@ -30,6 +30,51 @@ for name, r in projects.items():
 - A comparação exige igual número de períodos. O usuário deve garantir mesma data-base, moeda, periodicidade, perspectiva (projeto ou capital próprio) e consistência entre taxa real/nominal e fluxos. Nenhuma classificação automática é feita.
 - Os fluxos são valores líquidos informados; receitas, custos, impostos, investimento em capital de giro e valor residual devem ser incluídos quando pertinentes, sem dupla contagem. Períodos são igualmente espaçados. O limite é 600 períodos; a taxa de desconto deve ser maior que -100% por período.
 
+## Recuperação e necessidade de caixa
+
+Em um exemplo sintético, os fluxos anuais de R$ −100, +120, −180 e +200 a 0% produzem saldos de −100, +20, −160 e +40. O primeiro payback é 100/120 de ano. Uma nova saída leva o saldo a −160 no segundo ano. A recuperação mantida até o fim ocorre em 2 + 160/200 = 2,8 anos. Se a última entrada for apenas R$ 10, a primeira recuperação é igual e o saldo termina negativo.
+
+| Campo de `InvestmentResult` e do JSON | Significado |
+| --- | --- |
+| `sustained_simple_payback_periods` | Última passagem de saldo negativo a não negativo que se mantém até o fim da simulação. |
+| `sustained_discounted_payback_periods` | Mesmo critério nos saldos a valor presente. |
+| `peak_cash_deficit` | Maior valor entre zero e o oposto do menor saldo nominal, incluindo o instante zero, com caixa inicial zero. |
+| `peak_cash_deficit_period` | Primeiro período do maior déficit, ou `None` quando não há déficit. |
+
+Os campos de payback exigem desembolso inicial. Quando o saldo final é negativo, a recuperação mantida é `None`. A interpolação considera distribuição uniforme do fluxo dentro do período. Os saldos de fim de período podem ocultar faltas de caixa anteriores à colheita. Para dimensionar a necessidade mensal, abra [Liquidez](liquidez.html) e detalhe os vencimentos.
+
+O cálculo atualiza o saldo de cada período por `saldo anterior × (1 + i) + fluxo` e divide o resultado por `(1 + i)^t`. A classificação usa o sinal do saldo antes da exibição em centavos. Python usa Decimal com 40 dígitos. O navegador representa as entradas numéricas pelo decimal mais curto de Number, acumula numeradores e denominadores com BigInt e volta a Number para interpolar e apresentar. Para entradas que exigem mais dígitos significativos que Number, use strings decimais na biblioteca Python. A TIR fora da faixa representável recebe status próprio.
+
+O relatório e o JSON detalham a recuperação mantida. A comparação web avisa quando o saldo volta a ficar negativo e informa a nova recuperação ou o déficit final. O CSV local mantém os saldos por período para conferência. O arredondamento em centavos no CSV do navegador acompanha a tabela, inclusive em empates como 1,005.
+
+### Projeto com financiamento
+
+Exemplo sintético com 24 meses de produção. Uma máquina de R$ 30.000 é paga no instante zero. Entram R$ 1.500 líquidos por mês antes da dívida. O empréstimo SAC libera R$ 24.000 no início do primeiro mês e cobra juros de 1% ao mês. A primeira parcela vence no fim desse mês.
+
+```python
+from agrofinbr import evaluate_investment, financing_schedule
+
+loan = financing_schedule(24000, 1, 24, "SAC")
+project = evaluate_investment([-30000] + [1500] * 24, 1)
+equity = evaluate_investment(
+    [-30000 + loan.principal] + [1500 - row.payment for row in loan.installments], 1
+)
+assert project.peak_cash_deficit == 30000
+assert equity.peak_cash_deficit == 6000
+assert abs(project.net_present_value - equity.net_present_value) < 1e-20
+```
+
+Os VPLs coincidem neste exemplo porque a taxa de desconto é a do empréstimo, com liberação integral e sem tarifas. Os saldos nominais finais diferem pelos R$ 3.000 de juros. A comparação supõe a mesma taxa por construção. A escolha da taxa para cada perspectiva em uma análise real é uma premissa do usuário.
+
+No CSV datado, liberação e primeira prestação aparecem no mesmo mês. Ao atribuir o principal ao instante zero, retire a liberação dos fluxos mensais. O total de parcelas futuras informado no fim do primeiro ano já está detalhado no segundo. O [teste de integração](../tests/test_debt_schedule.py) verifica essa identidade.
+
+### Referências consultadas em 2026-12-11
+
+- O payback tradicional deixa de considerar os fluxos posteriores à primeira recuperação. O indicador de recuperação mantida é uma extensão do AgroFinBR limitada ao horizonte informado. [OpenStax, Principles of Finance, 16.1](https://openstax.org/books/principles-finance/pages/16-1-payback-period-method)
+- A sazonalidade do orçamento rural motiva a comparação entre o resultado final e o pior saldo acumulado. [Penn State Extension](https://extension.psu.edu/budgeting-for-agricultural-decision-making)
+- O Aegro descreve o confronto de planejado e realizado. O FINPACK reúne projeções de caixa e testes de estresse. A comparação A/B do AgroFinBR trata ambos os projetos como simulações. Esses materiais descrevem funcionalidades dos fornecedores. [Aegro](https://aegro.com.br/solucoes/gestao-rural/) · [FINPACK](https://finpack.umn.edu/)
+- A Calculadora do Cidadão explicita o vencimento da primeira prestação após a contratação, convenção usada no cronograma fixo. [Banco Central](https://www3.bcb.gov.br/CALCIDADAO/publico/exibirFormFinanciamentoPrestacoesFixas.do?method=exibirFormFinanciamentoPrestacoesFixas)
+
 ## Financiamento: PRICE e SAC
 
 ```python

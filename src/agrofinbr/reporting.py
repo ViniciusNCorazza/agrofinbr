@@ -1623,6 +1623,8 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
     )
 
     def _opt_payback(v):
+        if result.rows[0].cash_flow >= 0:
+            return "Sem desembolso inicial"
         return "Não recupera" if v is None else f"{_number(v)} períodos"
 
     cards = (
@@ -1632,6 +1634,11 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
         ("TIR (Taxa Interna de Retorno)", irr_display),
         ("Payback simples", _opt_payback(result.simple_payback_periods)),
         ("Payback descontado", _opt_payback(result.discounted_payback_periods)),
+        ("Recuperação simples mantida até o fim", _opt_payback(result.sustained_simple_payback_periods)),
+        ("Recuperação descontada mantida até o fim", _opt_payback(result.sustained_discounted_payback_periods)),
+        ("Déficit máximo de caixa", _money(result.peak_cash_deficit)),
+        ("Primeiro período do déficit máximo", str(result.peak_cash_deficit_period)
+         if result.peak_cash_deficit_period is not None else "Sem déficit"),
         ("Fluxo acumulado nominal", _money(result.final_cash_flow)),
     )
     cards_html = "".join(
@@ -1683,6 +1690,9 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
     ]
 
     parts.append(f'<section><h2>1. Indicadores de viabilidade</h2><div class="metrics">{cards_html}</div>')
+    parts.append('<p class="note">O payback indica a primeira recuperação. A recuperação mantida exige '
+                 'saldo acumulado não negativo até o último período informado. O déficit máximo inclui '
+                 'o período zero e considera os fluxos sem desconto, com caixa inicial zero.</p>')
     parts.append(
         '<div class="chart-key" id="chart-key" aria-label="Legenda dos fluxos acumulados">'
         '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Resultado positivo</span>'

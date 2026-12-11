@@ -1,8 +1,11 @@
 """Cross-language parity checks for core budget, livestock, and investment pages."""
 from decimal import Decimal
+from fractions import Fraction
+from itertools import accumulate
 import json
 import math
 from pathlib import Path
+from random import Random
 import subprocess
 
 from agrofinbr import (
@@ -163,6 +166,10 @@ def verify_investment(data) -> int:
         ("irr", "internal_rate_of_return_pct"),
         ("payback", "simple_payback_periods"),
         ("discountedPayback", "discounted_payback_periods"),
+        ("sustainedPayback", "sustained_simple_payback_periods"),
+        ("sustainedDiscountedPayback", "sustained_discounted_payback_periods"),
+        ("peakCashDeficit", "peak_cash_deficit"),
+        ("peakCashDeficitPeriod", "peak_cash_deficit_period"),
         ("total", "final_cash_flow"),
     ):
         near(inv_js[js_key], getattr(inv_py, py_attr))
@@ -223,6 +230,57 @@ def verify_dated_financing(data) -> int:
     return count
 
 
+def recovery_oracle(balances):
+    """Locate all crossings independently, using exact rational balances."""
+    if balances[0] >= 0:
+        return None, None
+    crossings = [
+        t - after / (after - before)
+        for t, (before, after) in enumerate(zip(balances, balances[1:]), 1)
+        if before < 0 <= after
+    ]
+    if not crossings:
+        return None, None
+    return crossings[0], crossings[-1] if balances[-1] >= 0 else None
+
+
+def verify_recovery_cases():
+    rng = Random(20261211)
+    cases = []
+    for _ in range(1000):
+        flows = [rng.randint(-100000, 0) / 100]
+        flows.extend(rng.randint(-100000, 170000) / 100 for _ in range(rng.randint(1, 36)))
+        cases.append((flows, rng.choice([-99, -12.5, 0, 1.99, 10, 35, 10000])))
+    cases.extend(([-100, 100 + rate], rate) for rate in range(1, 101))
+    output = subprocess.check_output(
+        ["node", str(ROOT / "tests/test_browser_investment.cjs"), "--recovery-cases"],
+        input=json.dumps(cases), text=True, timeout=30,
+    )
+    for (flows, rate), web in zip(cases, json.loads(output), strict=True):
+        amounts = [Fraction(str(v)) for v in flows]
+        growth = 1 + Fraction(str(rate)) / 100
+        nominal = list(accumulate(amounts))
+        discounted = list(accumulate(v / growth**t for t, v in enumerate(amounts)))
+        first, sustained = recovery_oracle(nominal)
+        first_pv, sustained_pv = recovery_oracle(discounted)
+        deficit = max(0, -min(nominal))
+        expected = [nominal[-1], discounted[-1], first, first_pv, sustained, sustained_pv,
+                    deficit, nominal.index(-deficit) if deficit else None]
+        result = evaluate_investment(flows, rate)
+        python = [result.final_cash_flow, result.net_present_value, result.simple_payback_periods,
+                  result.discounted_payback_periods, result.sustained_simple_payback_periods,
+                  result.sustained_discounted_payback_periods, result.peak_cash_deficit,
+                  result.peak_cash_deficit_period]
+        for engine, values in (("Python", python), ("browser", web)):
+            for index, (value, target) in enumerate(zip(values, expected, strict=True)):
+                if value is None or target is None:
+                    match = value is target
+                else:
+                    match = math.isclose(float(value), float(target), rel_tol=1e-13, abs_tol=0)
+                assert match, (engine, flows, rate, index, value, target)
+    print(f"Investment recovery: {len(cases)} cases, 8 indicators, both engines verified.")
+
+
 def main() -> None:
     total = (
         verify_budget(extract("test_browser_demo.cjs", "Core budget reference: "))
@@ -231,6 +289,7 @@ def main() -> None:
         + verify_dated_financing(extract("test_browser_investment.cjs", "Dated fixed financing reference: "))
     )
     print(f"Python/JavaScript core parity: {total} fields agree.")
+    verify_recovery_cases()
 
 
 if __name__ == "__main__":

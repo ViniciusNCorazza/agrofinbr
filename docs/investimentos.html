@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YA2fCPqumdFEfXV4yTzKRpAeY/1Rw2WmTV85EwuG/yQ=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q2kKiv7IomzsdkNr9vkd/ao2LMCVWE7kM2oFfPPQRHU=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Comparação de fluxos de caixa rurais, VPL, TIR, payback e financiamentos SAC e Price."><title>AgroFinBR | Investimentos e financiamento</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--paper:#fff;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;font:16px/1.5 system-ui,sans-serif;color:var(--ink)}main{max-width:1080px;margin:auto;padding:28px 20px 48px}h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 10px}p{margin:0 0 12px}.muted{color:var(--muted);font-size:.9rem}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}label{font-size:.9rem;font-weight:600}input,textarea,select{width:100%;border:1px solid #91a99a;border-radius:8px;padding:10px;font:inherit;color:inherit;background:white}textarea{resize:vertical;min-height:160px}button{border:1px solid var(--accent);background:var(--accent);color:white;padding:10px 15px;font:inherit;font-weight:600;border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:white}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0 8px}input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.error{color:var(--loss);min-height:1.5em;font-weight:600}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}caption{text-align:left;font-weight:600;margin-bottom:6px}.negative{color:var(--loss)}details{margin-top:14px}summary{font-weight:600;cursor:pointer}.chartrow{display:grid;grid-template-columns:85px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.track{position:relative;height:22px;background:#edf3ed;border-radius:4px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #90a096}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.chartrow strong{text-align:right;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:12px}footer{font-size:.88rem;color:var(--muted);margin-top:20px}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:70px 1fr 100px;font-size:.8rem}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:9px;padding:4px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -58,6 +58,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
+#investment-result>.scroll :is(th,td){white-space:normal;overflow-wrap:anywhere}
+#investment-result>.scroll th:first-child{width:42%}
+@media screen and (max-width:600px){
+ #investment-result>.scroll table{table-layout:fixed;font-size:.82rem}
+ #investment-result>.scroll :is(th,td){padding:8px 3px}
+ #investment-result>.scroll th:first-child{width:38%}
+}
 </style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html" aria-current="page">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content">
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Viabilidade econômica e financiamento</h1><p>Compare investimentos com fluxos de caixa periódicos e simule financiamentos de taxa fixa. Os exemplos são hipotéticos. As informações digitadas permanecem no navegador; esta página não envia nem armazena os dados.</p></header>
 <noscript><p>Ative JavaScript local para calcular os indicadores.</p></noscript>
@@ -98,31 +105,91 @@ function parseFlows(text){
  return lines.map(line=>{const s=line.trim();if(!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(s))throw new RangeError("Use um número por linha, sem separador de milhar.");return bounded(Number(s.replace(",",".")),-1e12,1e12);});
 }
 function polynomial(flows,q){let v=0;for(let i=flows.length-1;i>=0;i--)v=v*q+flows[i];return v;}
-function irr(flows){
+function irr(flows,total){
  if(flows[0]>=0)return {value:null,status:"Sem desembolso inicial"};
  if(flows.slice(1).some(v=>v<0))return {value:null,status:"Fluxo não convencional"};
  if(!flows.slice(1).some(v=>v>0))return {value:null,status:"Sem entradas positivas"};
  let lo=0,hi=1;
- if(polynomial(flows,1)===0)return {value:0,status:"Calculada"};
- for(let i=0;polynomial(flows,hi)<0;i++){if(i===512)return {value:null,status:"Fora da faixa numérica"};hi*=2;}
+ if(total===0)return {value:0,status:"Calculada"};
+ if(total>0){
+  lo=0.5;
+  while(polynomial(flows,lo)>0){
+   hi=lo;
+   lo/=2;
+   if(lo===0)return {value:null,status:"Fora da faixa numérica"};
+  }
+ }else{
+  while(polynomial(flows,hi)<0){
+   lo=hi;
+   hi*=2;
+   if(!Number.isFinite(hi))return {value:null,status:"Fora da faixa numérica"};
+  }
+ }
  for(let i=0;i<180;i++){const mid=(lo+hi)/2;if(polynomial(flows,mid)<0)lo=mid;else hi=mid;}
  const value=(1/((lo+hi)/2)-1)*100;
- return Number.isFinite(value)?{value,status:"Calculada"}:{value:null,status:"Fora da faixa numérica"};
+ return Number.isFinite(value)&&value>-100?{value,status:"Calculada"}:{value:null,status:"Fora da faixa numérica"};
 }
-function payback(values){
- if(values[0]>=0)return null;
- let cum=values[0];
- for(let i=1;i<values.length;i++){const next=cum+values[i];const tol=1e-12*Math.max(Math.abs(cum),Math.abs(values[i]));
-  if(cum<0&&values[i]>0&&next>=-tol)return i-1+Math.min(1,-cum/values[i]);cum=next;}
- return null;
+// Work in integer units of the smallest decimal place supplied. A relative
+// tolerance can otherwise turn an unpaid cent into a completed payback.
+function decimalUnits(value){
+ const [mantissa,exponent="0"]=String(value).split("e");
+ const [whole,fraction=""]=mantissa.split(".");
+ const places=fraction.length-Number(exponent);
+ const units=BigInt(whole+fraction);
+ return places<0 ? {units:units*10n**BigInt(-places),scale:1n}
+                 : {units,scale:10n**BigInt(places)};
+}
+function quotient(numerator,denominator){
+ if(numerator===0n)return 0;
+ const magnitude=numerator<0n ? -numerator : numerator;
+ // Keep intermediate powers out of the floating-point exponent range.
+ const places=Math.max(0,20+denominator.toString().length-magnitude.toString().length);
+ const digits=magnitude*10n**BigInt(places)/denominator;
+ const result=Number(String(digits)+"e-"+places);
+ if(!Number.isFinite(result)||result===0)throw new RangeError("Resultado fora da faixa numérica.");
+ return numerator<0n ? -result : result;
+}
+function recoveries(rows,key){
+ let first=null,sustained=null;
+ if(rows[0][key]<0){
+  for(let t=1;t<rows.length;t++){
+   const before=rows[t-1][key],after=rows[t][key];
+   if(after<0)sustained=null;
+   else if(before<0){
+    sustained=t-1+(-before)/(after-before);
+    if(first===null)first=sustained;
+   }
+  }
+ }
+ return {first,sustained};
 }
 function investment(flows,discount){
  if(!Array.isArray(flows)||flows.length<2||flows.length>121)throw new RangeError("Informe de 1 a 120 períodos após o inicial.");
- flows.forEach(v=>bounded(v,-1e12,1e12));const q=1/(1+bounded(discount,-99,10000)/100);
- let cum=0,dcum=0,power=1;
- const rows=flows.map((flow,t)=>{const present=flow*power;power*=q;cum+=flow;dcum+=present;return {t,flow,present,cum,dcum};});
- if(rows.some(row=>!Number.isFinite(row.dcum)))throw new RangeError("Resultado fora da faixa numérica.");
- const internal=irr(flows);return {npv:dcum,irr:internal.value,irrStatus:internal.status,payback:payback(flows),discountedPayback:payback(rows.map(r=>r.present)),total:cum,rows};
+ const amounts=flows.map(v=>decimalUnits(bounded(v,-1e12,1e12)));
+ const scale=amounts.reduce((largest,x)=>x.scale>largest?x.scale:largest,1n);
+ const rate=decimalUnits(bounded(discount,-99,10000));
+ const base=100n*rate.scale,growth=base+rate.units;
+ let sum=0n,balance=0n,basePower=1n,growthPower=1n;
+ const rows=amounts.map(({units,scale:unitScale},t)=>{
+  const amount=units*(scale/unitScale);
+  sum+=amount;
+  // Net the cash flow at period t before discounting the balance back to zero.
+  const current=amount*basePower;
+  balance=balance*growth+current;
+  const divisor=scale*growthPower;
+  const present=quotient(current,divisor),dcum=quotient(balance,divisor);
+  basePower*=base;
+  growthPower*=growth;
+  return {t,flow:flows[t],present,cum:quotient(sum,scale),dcum};
+ });
+ const simple=recoveries(rows,"cum"),discounted=recoveries(rows,"dcum");
+ const lowest=rows.reduce((min,row)=>row.cum<min.cum?row:min);
+ const internal=irr(flows,rows.at(-1).cum);
+ return {npv:rows.at(-1).dcum,irr:internal.value,irrStatus:internal.status,
+  payback:simple.first,discountedPayback:discounted.first,
+  sustainedPayback:simple.sustained,sustainedDiscountedPayback:discounted.sustained,
+  peakCashDeficit:Math.max(0,-lowest.cum),peakCashDeficitPeriod:lowest.cum<0?lowest.t:null,
+  total:rows.at(-1).cum,rows};
 }
 function compare(a,b,discount){if(a.length!==b.length)throw new RangeError("Os projetos devem ter o mesmo número de períodos.");return [investment(a,discount),investment(b,discount)];}
 function financing(principal,rate,months,method){
@@ -153,13 +220,8 @@ function seasonalCredit(principal,annualRate,first,interval,count,grace="at_firs
 // decimal amortization engine or a contractual final-payment adjustment.
 function paymentCents(value){
  bounded(value,0,1e12);
- const match=/^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(String(value));
- if(!match)throw new RangeError("Valor monetário inválido.");
- const fraction=match[2]||"", shift=2+Number(match[3]||0)-fraction.length;
- const coefficient=BigInt(match[1]+fraction);
- if(shift>=0)return coefficient*10n**BigInt(shift);
- const divisor=10n**BigInt(-shift);
- return coefficient/divisor+(2n*(coefficient%divisor)>=divisor?1n:0n);
+ const {units,scale}=decimalUnits(value);
+ return (units*200n+scale)/(2n*scale);
 }
 function creditCash(r,start,choice){
  if(!Number.isInteger(start)||start<1||start>12||!["include","exclude"].includes(choice))throw new RangeError("Escolha o mês de liberação e se o principal entra no caixa.");
@@ -193,7 +255,8 @@ function financingDatedSchedule(r,start,choice){
 }
 function seasonalCsv(r){return csvRows(["mes","intervalo_meses","saldo_inicial","juros","amortizacao","pagamento","saldo_final"],r.payments.map(x=>[x.month,x.months_since_previous_payment,x.opening_principal,x.interest,x.amortization,x.payment,x.closing_principal]));}
 function csvRows(headers, rows){
- const value=x=>typeof x==="number"?(Number.isInteger(x)?String(x):x.toFixed(2).replace(".",",")):x;
+ const decimal=new Intl.NumberFormat("pt-BR",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+ const value=x=>typeof x==="number"&&!Number.isInteger(x)?decimal.format(x):String(x);
  return "\uFEFF"+headers.join(";")+"\r\n"+rows.map(row=>row.map(value).join(";")).join("\r\n")+"\r\n";
 }
 function investmentCsv(results){
@@ -231,8 +294,35 @@ if(typeof document!=="undefined"){
    for(const [cls,label] of [["loss-sample","Negativo (esquerda)"],["zero-sample","Zero"],["","Positivo (direita)"]]){const item=el("span",undefined,"chart-key-item"),sample=el("span",undefined,"chart-sample"+(cls?" "+cls:""));sample.setAttribute("aria-hidden","true");item.append(sample,document.createTextNode(label));key.append(item);}
    const scaleNote=el("p","Escala comum de VPL (R$): "+fmt(-scale)+" a "+fmt(scale)+"; zero no centro."+(results.every(r=>r.npv===0)?" Todos os valores são zero.":""),"chart-scale-note");scaleNote.id="investment-chart-scale";target.append(key,scaleNote,chart);
    results.forEach((r,i)=>{const row=el("div",undefined,"chartrow"),track=el("div",undefined,"track"),bar=el("div",undefined,"bar"+(r.npv<0?" loss":""));const w=Math.abs(r.npv)/scale*50;bar.style.width=w+"%";bar.style.left=(r.npv<0?50-w:50)+"%";track.setAttribute("aria-hidden","true");track.append(el("div",undefined,"zero"),bar);row.append(el("span","Projeto "+(i===0?"A":"B")),track,el("strong",fmt(r.npv),r.npv<0?"negative":""));chart.append(row);});
+   const recovery=(r,key)=>{
+    if(r.rows[0].flow>=0)return "Sem desembolso inicial";
+    if(r[key]===null)return "Não recupera";
+    return fmt(r[key],"number");
+   };
    target.append(table("Indicadores",["Indicador","Projeto A","Projeto B"],[
-    ["VPL",...results.map(r=>fmt(r.npv))],["TIR (% por período)",...results.map(r=>fmt(r.irr,"pct"))],["Status da TIR",...results.map(r=>r.irrStatus)],["Payback simples ("+unit+")",...results.map(r=>fmt(r.payback,"number"))],["Payback descontado ("+unit+")",...results.map(r=>fmt(r.discountedPayback,"number"))],["Saldo final não descontado",...results.map(r=>fmt(r.total))]]));
+    ["VPL",...results.map(r=>fmt(r.npv))],
+    ["TIR (% por período)",...results.map(r=>fmt(r.irr,"pct"))],
+    ["Status da TIR",...results.map(r=>r.irrStatus)],
+    ["Payback simples ("+unit+")",...results.map(r=>recovery(r,"payback"))],
+    ["Payback descontado ("+unit+")",...results.map(r=>recovery(r,"discountedPayback"))],
+    ["Déficit máximo de caixa",...results.map(r=>fmt(r.peakCashDeficit))],
+    ["Primeiro período do déficit máximo",...results.map(r=>r.peakCashDeficitPeriod??"Sem déficit")],
+    ["Saldo final não descontado",...results.map(r=>fmt(r.total))]]));
+   results.forEach((r,i)=>{
+    const simpleReversed=r.payback!==r.sustainedPayback;
+    const discountedReversed=r.discountedPayback!==r.sustainedDiscountedPayback;
+    const warn=(basis,last)=>{
+     const end=last===null?"O projeto termina com saldo negativo.":"A recuperação se mantém a partir de "+fmt(last,"number")+" "+unit+".";
+     target.append(el("p","Projeto "+(i===0?"A":"B")+" · "+basis+" volta a ficar negativo após a primeira recuperação. "+end,"note"));
+    };
+    if(simpleReversed&&discountedReversed&&r.sustainedPayback===r.sustainedDiscountedPayback){
+     warn("O saldo com e sem desconto",r.sustainedPayback);
+    }else{
+     if(simpleReversed)warn("O saldo sem desconto",r.sustainedPayback);
+     if(discountedReversed)warn("O saldo descontado",r.sustainedDiscountedPayback);
+    }
+   });
+   target.append(el("p","O déficit máximo considera o caixa acumulado sem desconto, desde o período zero, com saldo inicial de R$ 0,00.","muted"));
    results.forEach((r,i)=>target.append(expandable("Fluxo detalhado — projeto "+(i===0?"A":"B"),table("Fluxos",["Período","Fluxo","Valor presente","Acumulado","Acum. descontado"],r.rows.map(x=>[x.t,fmt(x.flow),fmt(x.present),fmt(x.cum),fmt(x.dcum)])))));
    target.append(downloadButton("Baixar fluxos dos dois projetos (CSV)","agrofinbr-investimentos.csv",investmentCsv(results)));
    get("investment-error").textContent="";

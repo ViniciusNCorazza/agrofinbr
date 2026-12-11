@@ -1,5 +1,15 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — investimento, recuperação e déficit
+
+Linux, Python 3.12.14, Node 24.22.3. A main `1795b80` passou em 409 testes. Em Python, o exemplo sintético `[-100,135]` a 35% dava VPL de −1E−38 e payback descontado ausente. No navegador, `[-1000000000000,999999999999.50]` a 0% apontava recuperação no primeiro período. Na árvore de `fix/investment-recovery`, o primeiro caso termina em zero no período 1 e o segundo fecha com déficit de R$ 0,50. A exportação do navegador reproduz 1,005 como 1,01. O teste do relatório diferencia ausência de desembolso de ausência de recuperação.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 414 testes na árvore revisada. O teste SAC combina 24 parcelas com dois orçamentos de 12 meses e confere o saldo, os juros, o VPL e a dívida fora do primeiro ano.
+- `PYTHONPATH=src python scripts/check_core_parity.py` validou 375 campos e oito indicadores nos dois motores contra somas racionais diretas em 1.100 casos sintéticos. Foram 100 taxas inteiras com VPL zero e 1.000 cenários com semente 20261211. A verificação usa tolerância relativa de 10⁻¹³, tolerância absoluta zero e exige correspondência dos valores ausentes.
+- `PYTHONPATH=src python scripts/check_market_parity.py` conferiu 6.672 campos em 417 séries, 39.615 campos de perfil e 13.005 de correlação. A suíte de integridade verifica os hashes e a contagem de 309.212 observações do acervo local.
+- Chromium local com Playwright em 375 e 1100 px. A comparação de duas reversões mostrou a recuperação em 2,8 anos e um saldo negativo no outro projeto. As duas larguras permitiram baixar o CSV. A inspeção da primeira versão mostrou valores fora da área visível da tabela em 375 px. A segunda inspeção confirmou os dois projetos lado a lado para o exemplo. A verificação cobre o exemplo e dois tamanhos emulados.
+- Mediana local de 101 chamadas de `investment` em Node, com fluxo inicial −100000, 120 entradas de 1200,25 e taxa 1,99%. Na main, 0,13 ms. Na implementação com numeradores inteiros, 1,34 ms. A medição inclui o modelo, sem renderização. O ganho de precisão tem custo de processamento. [Método](docs/investment.md)
+
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
 ## 2026-12-11 — seguro, apresentação monetária e auditoria Conab
