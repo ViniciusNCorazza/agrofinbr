@@ -972,7 +972,7 @@ async function main() {
     console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
-    const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
+    const allowed=new Set(["/mercado.html","/safra.html",...archiveIndex.files.map(f=>"/"+f.file)]);
     let archiveFault="tamper";
     const faultPath="/"+archiveIndex.files[0].file;
     const server=require("node:http").createServer(async(req,res)=>{
@@ -1002,7 +1002,7 @@ async function main() {
       }
       await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"verified archive recovery");
       console.log("Chromium archive integrity: modified interior observation and oversized streamed response rejected; verified data recovered.");
-      const changeMarketSelect=(id,value)=>evalJS("(()=>{const e=document.getElementById("+JSON.stringify(id)+");e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('change'));return e.value;})()");
+      const changeMarketSelect=(id,value)=>evalJS("(()=>{const e=document.getElementById("+JSON.stringify(id)+");e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('change',{bubbles:true}));return e.value;})()");
       await changeMarketSelect("market-type","cepea");
       await changeMarketSelect("market-level","wholesale");
       await changeMarketSelect("product","frango_resfriado");
@@ -1110,6 +1110,37 @@ async function main() {
       console.log("Chromium chart audit: "+auditedSeries+" series, full point counts, nominal quotes, units, dates and seasonal visibility passed.");
       console.log("Chromium catalog audit: "+products.length+" products; "+available+" with price data, "+missing+" without, "+seasonal+" default series with seasonal chart; no empty cards.");
       console.log("Chromium full official archives, source provenance and seasonality passed.");
+      await changeMarketSelect("product","boi");
+      const deferred=archiveIndex.files.filter(f=>f.product==="boi").flatMap(f=>f.series).find(s=>s.key[1]==="SP a prazo"&&s.key[2]==="BRL/@");
+      assert.ok(deferred);
+      await changeMarketSelect("series",JSON.stringify(deferred.key));
+      assert.ok(await evalJS("!document.getElementById('price-report').hidden&&document.getElementById('reference-action').hidden"),"deferred quote stays visible in Mercado only");
+      await changeMarketSelect("product","arroz");
+      const grades=archiveIndex.files.filter(f=>f.product==="arroz").flatMap(f=>f.series).filter(s=>s.key[1].includes("%"));
+      assert.equal(grades.length,4);
+      for(const {key} of grades){
+        await changeMarketSelect("series",JSON.stringify(key));
+        assert.equal(await evalJS("!document.getElementById('reference-action').hidden"),key[2]==="BRL/sc50kg");
+      }
+      const rice=grades.find(s=>s.key[1]==="RS 58% inteiros"&&s.key[2]==="BRL/sc50kg");
+      await changeMarketSelect("series",JSON.stringify(rice.key));
+      const destination=await evalJS("document.getElementById('reference-link').href");
+      assert.equal(new URL(destination).pathname,"/safra.html");
+      await navigate(destination);
+      await changeMarketSelect("unit","sc");
+      assert.match(await evalJS("document.getElementById('market-reference-info').textContent"),/RS 58% inteiros/);
+      assert.match(await evalJS("document.getElementById('market-reference-preview').textContent"),/97,224000 por saca de 60 kg/);
+      const priceBefore=await evalJS("document.getElementById('price').value");
+      await changeMarketSelect("unit","kg");
+      assert.match(await evalJS("document.getElementById('market-reference-preview').textContent"),/1,620400 por kg/);
+      assert.equal(await evalJS("document.getElementById('price').value"),priceBefore);
+      await evalJS("document.getElementById('market-reference-apply').click();true");
+      assert.equal(Number(await evalJS("document.getElementById('price').value")),1.6204);
+      const returnURL=await evalJS("document.getElementById('market-reference-back').href");
+      assert.equal(returnURL,base+"#arroz");
+      await navigate(returnURL);
+      await waitFor(()=>evalJS("document.getElementById('product')?.value==='arroz'"),"return to rice in Mercado");
+      console.log("Chromium verified rice grades, BRL/USD eligibility and explicit unit confirmation in Safra.");
     } finally {
       // Chromium can retain speculative/keep-alive sockets after the last
       // archive request. The local test server is disposable: stop accepting

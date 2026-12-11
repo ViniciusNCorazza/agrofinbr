@@ -2,6 +2,14 @@
 
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
+## 2026-12-11 — referências de preço entre Mercado e calculadoras
+
+Base `03c4233` (PR #16), branch `fix/market-reference-transfer`. No modelo anterior, `refDecode` rejeitou “RS 58% inteiros” e aceitou um link direto “RS a prazo” com os demais campos idênticos. Os dados de arroz consultados são os arquivos CEPEA 91 e 126 já distribuídos pelo site.
+
+Em Linux, a suíte Python da base e a da revisão passaram 409 testes cada (`PYTHONPATH=src python -m unittest discover -s tests`). `node tests/test_market_reference.cjs` verificou as duas classificações, preços por 60 kg e por kg, a rejeição de condições a prazo e a identidade do código compartilhado das três páginas. `python scripts/check_site_structure.py` validou 18 páginas, 35 scripts e seus hashes CSP, 504 links e 243 rótulos. `python scripts/check_privacy.py` verificou os arquivos rastreados.
+
+Playwright com Chromium por HTTP local, em 375 e 1100 px: conferidos os quatro pares de classificação/moeda do arroz, o link real da série de 58%, a troca da unidade, a confirmação, a invalidação de uma referência a prazo e o retorno pelo histórico do navegador e o atalho de volta ao arroz. A primeira implementação de formatação do novo preço falhou no teste de integridade visual por introduzir um formatador de seis casas. A prévia passou a reproduzir a string exata do campo, com vírgula decimal. Para reproduzir no CI, `node tests/test_browser_csv_integration.cjs` também percorre o link real e confronta a prévia com os preços por 60 kg e kg. Consultar o workflow de navegador do HEAD da branch para a regressão completa e o gerador offline.
+
 ## 2026-12-11 — integração do #15 e revisão de Mercado
 
 Main `1795b80`, [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). Os workflows [unitário](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519656), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519536), [distribuição](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519556), [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519640) e [Pages](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770516726) passaram nesse SHA.
