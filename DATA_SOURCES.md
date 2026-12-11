@@ -1,5 +1,7 @@
 # Fontes de dados — registro permanente
 
+Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
+
 Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
 
 Patos de Minas (2025): conferidos a edição estadual oficial de MG e o arquivo geral CustoProducao.txt do Portal de Informações. O segundo traz 1.542 registros e nenhum registro de leite. Hash, origem e limites de inferência na [auditoria de Patos de Minas](docs/conab-costs-audit.md#patos-de-minas-em-2025).

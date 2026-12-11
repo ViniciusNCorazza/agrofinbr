@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and record the outstanding coffee discrepancies.
+
 - Cycle 33 (`feature/decision-cli-and-protection-html`, `R07`): add `price_protection_report_html` in `src/agrofinbr/reporting.py` (exported in `src/agrofinbr/__init__.py`) and add CLI subcommands `agrofinbr insurance`, `agrofinbr price-protection`, and `agrofinbr feed-budget` with JSON output and `--html`/`--title` flags in `src/agrofinbr/cli.py`, covered by unit and `PYTHONUTF8=0` CLI subprocess tests in `tests/test_decision.py` plus `docs/integration.md`, leaving all 18 static HTML pages unchanged byte-for-byte.
 
 - Fast-forward integrate `feature/decision-html-reports-and-cepea-audit` (`6dad4bd`, confirmed 3/3 GREEN in GitHub Actions: Browser `48618348796`, Unit `48618348975`, Privacy `48618348800`) into `main` with maintainer authorization (`816534c..6dad4bd`), bringing Cycle 32's `insurance_report_html` and `feed_budget_report_html` plus live CEPEA `citros`/`acucar` discovery documentation (**404/404** Python tests) without altering `pyproject.toml` `0.17.0` or publishing to PyPI; sync `HANDOFF.md`, `PROJECT_STATE.md`, `ROADMAP.md`, and `CHANGELOG.md` post-merge and clean up the merged branch.

@@ -1,6 +1,14 @@
 # Handoff — retomar o desenvolvimento
 
-Última revisão: 2026-12-10. Repositório: https://github.com/ViniciusNCorazza/agrofinbr. Main observada: `6dad4bdbdfc55e1ec8ce6be91962963825ff670e` (integração fast-forward autorizada de `feature/decision-html-reports-and-cepea-audit` sobre `816534c`, confirmada **3/3 verde** no Actions: [Browser](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48618348796), [Unit](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48618348975) e [Privacy](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48618348800)). PR aberto de referência no remoto (preservar): [#5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) (`feature/farm-workspace-018`, `f22305d`). Confira HEAD real, PRs, bases e CI; não faça merge automático sem autorização.
+## Retomada de 2026-12-11
+
+Branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). A revisão seguinte acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
+
+1. Execute `git fetch origin`, `git status -sb` e `git log --oneline origin/main..HEAD`. Confira o PR desta branch e seus checks com `gh pr view review/decision-cli-integrity --json url,headRefOid,baseRefName,statusCheckRollup`.
+2. Reproduza as evidências em [TESTS.md](TESTS.md). A [integração](docs/integration.md) mostra o mesmo seguro com e sem evento coberto. O pacote continua em 0.17.0.
+3. Para R03, os logs da matriz de 13 fontes já foram recuperados e confrontados com nova execução nas planilhas oficiais. Comece pelas quatro abas e coordenadas indicadas na [auditoria Conab](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11). Para R01, compare os dois commits do PR #5 com main antes de transportar qualquer trecho.
+
+Os registros abaixo documentam rodadas anteriores.
 
 ## 2026-12-10 — energia em Unaí e cabeçalhos ambíguos
 
@@ -60,7 +68,7 @@ python -m unittest discover -s tests -p 'test_continuity_docs.py' -v
 
 Para a branch da auditoria, com Node disponível, rode também `python scripts/check_site_structure.py` e os comandos aplicáveis de [TESTS.md](TESTS.md). Não altere a árvore local com checkout/reset se houver mudanças não preservadas.
 
-## Ponto exato de retomada
+## Histórico de retomada em 2026-12-10
 
 1. **Ciclo 33 — CLI de decisão e `price_protection_report_html` (`feature/decision-cli-and-protection-html`, sobre `main` `74c6a52`, `R07`):** adicionado `price_protection_report_html` em [reporting.py](src/agrofinbr/reporting.py) (exportado em [\_\_init\_\_.py](src/agrofinbr/__init__.py)) e adicionados os subcomandos CLI `insurance`, `price-protection` e `feed-budget` em [cli.py](src/agrofinbr/cli.py) com saída JSON e flags `--html`/`--title`, cobertos em [test_decision.py](tests/test_decision.py) (incluindo subprocesso `PYTHONUTF8=0`) e [docs/integration.md](docs/integration.md). **Próximo passo:** confirmar CI desta branch no [GitHub Actions](https://github.com/ViniciusNCorazza/agrofinbr/actions) e, mediante autorização do mantenedor, integrar na `main`; para `R11` (incremento `0.18.0` em `pyproject.toml` e publicação PyPI via OIDC), aguardar autorização explícita.
 2. **Ciclo 32 integrado na `main` (`6dad4bd` + `74c6a52`):** `insurance_report_html`, `feed_budget_report_html`, documentação ao vivo de `discover_cepea_prices.py` (`citros` sem links anônimos, `acucar` já integrado) e **404/404** testes Python aprovados. [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) permanece preservado.

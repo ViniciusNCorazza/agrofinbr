@@ -32,6 +32,7 @@ class InsuranceScenario:
     unprotected_result: Decimal
     protected_result: Decimal
     incremental_result: Decimal
+    covered_event: bool | None = None  # Older result objects did not record the assumption.
 
 
 def yield_insurance(area_ha, expected_yield_per_ha, actual_yield_per_ha,
@@ -62,7 +63,8 @@ def yield_insurance(area_ha, expected_yield_per_ha, actual_yield_per_ha,
         indemnity=min(cap,max(D(0),gross-d))
         base=a*y*p-c
         delta=indemnity-premium
-        return InsuranceScenario(guaranteed,gap,gross,indemnity,premium,base,base+delta,delta)
+        return InsuranceScenario(guaranteed,gap,gross,indemnity,premium,base,base+delta,delta,
+                                 covered_event=covered_event)
 
 
 @dataclass(frozen=True)

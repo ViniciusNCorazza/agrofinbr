@@ -12,6 +12,35 @@ from agrofinbr.wholefarm import _money as _wholefarm_money
 
 
 class NumericBoundaryTests(unittest.TestCase):
+    def test_report_brl_matches_half_cent_display_in_browser(self):
+        from decimal import ROUND_DOWN, ROUND_UP
+        from agrofinbr import FeedIngredient, feed_budget, feed_budget_report_html
+
+        for rounding in (ROUND_DOWN, ROUND_UP):
+            with self.subTest(rounding=rounding), localcontext() as ctx:
+                ctx.prec = 3
+                ctx.rounding = rounding
+                self.assertEqual(_report_money(D("-12345.005")), "-R$ 12.345,01")
+                self.assertEqual(_report_money(D("-0.0049")), "R$ 0,00")
+                budget = feed_budget([FeedIngredient(1, 50, 0, D("1.005"))], 1)
+                self.assertEqual(budget.total_feed_cost, D("1.005"))
+                report = feed_budget_report_html(budget)
+                self.assertIn("R$ 1,01", report)
+                self.assertNotIn("R$ 1,00", report)
+                self.assertEqual(ctx.rounding, rounding)
+
+    def test_planning_report_preserves_sides_of_rational_half_cent(self):
+        from agrofinbr.reporting import _signed_bar_rows_and_scale
+
+        tie = Fraction(201, 200)
+        epsilon = Fraction(1, 10**48)
+        for value, expected in [(tie - epsilon, "1,00"), (tie, "1,01"), (tie + epsilon, "1,01")]:
+            with self.subTest(value=value):
+                self.assertEqual(_report_money(-value), "-R$ " + expected)
+                scale, rows = _signed_bar_rows_and_scale([("Atividade", value)])
+                self.assertIn(" a R$ " + expected, scale)
+                self.assertIn("R$ " + expected + "</span>", rows[0])
+
     def test_zero_rate_loan_context_invariance(self):
         exact = Fraction(1000, 3)
         with localcontext() as ctx:

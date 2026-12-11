@@ -496,3 +496,47 @@ Aplicando 100% à energia e 80% às demais despesas positivas, o custo do leite 
 | Morada Nova-CE | 2023–2025 | R$/l | Três abas com ordenha, transporte e energia zerados. Mesmo supondo B anual, os valores identificam apenas uma razão comum. Fixar também 365 dias implica 80%. B7 mudou frente a 2022. |
 
 A classificação de todas as 15 permanece em revisão. Exigir confirmação da unidade e do período na memória correspondente antes de utilizar B como custo anual.
+
+## Conferência das 13 planilhas em 2026-12-11
+
+Foram reprocessados os 13 arquivos oficiais da matriz de normalização com o leitor da branch baseada em `da019b1`. Para cada arquivo, os quatro resumos JSON de custos e tonelada nativa, incluindo o SHA-256 da planilha, coincidiram com os do [workflow 48544614852, commit 84da4f4](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48544614852). Os 12 arquivos em comum com a [rodada 48312919166](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48312919166) conservaram hashes e contagens. Cada linha abaixo corresponde a um arquivo. As classificações são de abas e a aceitação vale para uso local.
+
+| Arquivo | Abas | Aceitas | Em revisão | Índices |
+| --- | ---: | ---: | ---: | ---: |
+| Arábica | 198 | 85 | 112 | 1 |
+| Aveia | 13 | 9 | 3 | 1 |
+| Canola | 17 | 9 | 7 | 1 |
+| Cevada | 25 | 14 | 10 | 1 |
+| Conilon | 89 | 61 | 27 | 1 |
+| Frango | 13 | 0 | 12 | 1 |
+| Girassol | 26 | 21 | 4 | 1 |
+| Mamona | 27 | 9 | 17 | 1 |
+| Milho 1ª safra | 255 | 191 | 63 | 1 |
+| Milho 2ª safra | 264 | 203 | 60 | 1 |
+| Soja | 516 | 298 | 217 | 1 |
+| Sorgo | 54 | 32 | 21 | 1 |
+| Trigo | 250 | 163 | 86 | 1 |
+| **Total** | **1.747** | **1.095** | **639** | **13** |
+
+Na mamona, 9 abas com unidade de 60 kg passaram e 3 ficaram sem sistema técnico identificado. As 14 com cabeçalho de 50 kg continuam em revisão. No relatório paralelo de tonelada nativa, 30 abas de trigo ficaram em revisão, 1.704 abas foram classificadas como não aplicáveis e 13 como índices. Esse relatório examina as mesmas planilhas.
+
+Das 639 abas em revisão, 343 têm apontamentos por camada de custo e 277 destas têm mais de um apontamento. Houve 805 divergências classificadas por magnitude. Em 669, o resíduo absoluto por saca de 60 kg foi de até R$ 0,05. Em 566 das 805, o desvio ficou até duas vezes a tolerância vigente. A razão entre a quantidade implícita e a produtividade declarada ficou entre 0,95 e 1,05 em 799 ocorrências. Proximidade numérica por si só é insuficiente para reclassificar uma aba.
+
+As seis razões fora dessa faixa estão em quatro abas. No arábica, revisar o custo operacional em B51/C51 de Franca-SP em 2014 e 2015. No conilon, revisar B67/C67 de Rio Bananal-ES em 2019 e B43/C43, B57/C57 e B63/C63 de Nova Brasilândia-RO em 2025. Conferir as fórmulas das duas colunas e a produtividade declarada na linha 6 da mesma edição antes de propor alteração na leitura. Para os cabeçalhos rejeitados, houve 34 ocorrências de massa de saca não declarada, 22 de ausência da unidade-alvo e 2 de coluna de participação ausente.
+
+### Reprodução local
+
+Em ambiente com `xlrd==2.0.2`, `openpyxl==3.1.5` e Node, o comando abaixo reproduz os dois relatórios e verifica os leitores para cada fonte. Os arquivos temporários contêm dados para uso local. A URL da fonte e o hash completo aparecem em cada resumo.
+
+```sh
+set -e
+destino=$(mktemp -d)
+for fonte in arabica aveia canola cevada conilon frango girassol mamona milho1 milho2 soja sorgo trigo
+do
+  python scripts/normalize_conab_costs.py "$fonte" --confirm-local-use \
+    --output "$destino/$fonte.json" --tonne-output "$destino/$fonte-t.json" > "$destino/$fonte.log"
+  node tests/test_browser_economics.cjs "$destino/$fonte.json"
+  python scripts/check_conab_tonne_report.py "$destino/$fonte.json" "$destino/$fonte-t.json"
+done
+rg --no-filename '^COST_NORMALIZATION_SUMMARY ' "$destino" | sed 's/^COST_NORMALIZATION_SUMMARY //' | jq -s 'map(.counts) | {aceitas: map(.accepted_local // 0) | add, revisao: map(.review // 0) | add, indices: map(.index // 0) | add}'
+```

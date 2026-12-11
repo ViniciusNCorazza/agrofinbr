@@ -411,7 +411,8 @@ def main(argv=None):
         "producer_premium",
     ):
         ins_cmd.add_argument(key)
-    ins_cmd.add_argument("--covered-event", choices=("yes", "no"), default="yes")
+    ins_cmd.add_argument("--covered-event", choices=("yes", "no"), required=True,
+                         help="Whether the simulated event is covered under the assumed policy")
     ins_cmd.add_argument("--html", action="store_true", help="Write a standalone printable local HTML report")
     ins_cmd.add_argument("--title", help="Optional report title (requires --html)")
     pp_cmd = sub.add_parser("price-protection", help="Compare physical, short futures, and put option at expiry")

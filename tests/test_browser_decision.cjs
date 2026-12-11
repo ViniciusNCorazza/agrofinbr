@@ -3,7 +3,10 @@ const html=fs.readFileSync(path.join(__dirname,"../docs/decisoes.html"),"utf8"),
 const {insurance,protection,feed,benchmark,examples}=ctx.module.exports;
 const ins=insurance(examples.insurance),hedge=protection(examples.protection),ration=feed(examples.feed,3000,60000),bench=benchmark("yield_kg_per_ha",3600,3000);
 assert.equal(ins.protected_result,-20000);assert.equal(ins.indemnity,200000);
-assert.equal(insurance({...examples.insurance,covered:false}).indemnity,0);
+assert.equal(ins.covered_event,true);
+const excluded=insurance({...examples.insurance,covered:false});
+assert.equal(excluded.covered_event,false);
+assert.equal(excluded.indemnity,0);
 assert.equal(hedge.futures_result,89000);assert.equal(hedge.put_result,14500);assert.equal(hedge.exceeds_actual_sales,true);
 assert.equal(ration.total_feed_cost,48750);assert.equal(ration.dry_matter_kg_per_head_day,10.5);
 assert.equal(bench.difference_pct,20);

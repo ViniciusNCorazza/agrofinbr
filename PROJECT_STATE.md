@@ -1,8 +1,8 @@
 # Estado do projeto — AgroFinBR
 
-Último levantamento: 2026-12-10. Main em [`74c6a52`](https://github.com/ViniciusNCorazza/agrofinbr/commit/74c6a52dcd655a7c6028eb2bb39cc3c0abe6ea5f) (Ciclo 32 integrado: `insurance_report_html`, `feed_budget_report_html`, inspeção ao vivo CEPEA `citros`/`acucar` e **404/404** testes). Branch ativa: `feature/decision-cli-and-protection-html` (Ciclo 33: `price_protection_report_html` + subcomandos CLI `insurance`, `price-protection` e `feed-budget` com `--html`/`--title`, **406/406** testes). Desenvolvimento 0.18 (metadado em [pyproject.toml](pyproject.toml): 0.17.0; sem publicação no PyPI). PR aberto de referência no remoto (preservado): [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) (`f22305d`). Os sete documentos de continuidade estão integrados na `main`.
+Levantamento de 2026-12-11. A main verificada está em `74c6a52` (ciclo 32). A branch `review/decision-cli-integrity` preserva o ciclo 33 de `da019b1`, exige cobertura explícita no comando de seguro e alinha a exibição de centavos dos relatórios ao navegador. Versão do pacote 0.17.0. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
 
-Leite na branch do PR #14: 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
+No leitor de leite integrado pelo PR #14 em 2026-12-10, há 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
 
 A branch do PR #14 reconcilia os dois conjuntos de custos por rubrica em 157 abas leiteiras e conserva as demais disposições. O resultado é diagnóstico local. [Evidências por UF](docs/conab-costs-audit.md#reconciliacao-do-leite).
 
@@ -55,7 +55,10 @@ Biblioteca experimental de análise agrofinanceira brasileira, CLI e calculadora
 - Perfil de preços, correlação em períodos comparáveis, custos regionais importados localmente, filtros, gráficos condicionados à comparabilidade e transferência confirmada de produtividade para Safra; Liquidez recebe contexto sem preencher caixa. O custo econômico Conab não se converte automaticamente em COE/COT/CT ou caixa. [Auditoria Conab](docs/conab-costs-audit.md).
 - PR #11 contém correções de integridade SHA-256 do acervo normalizado, limites de leitura, tipos SIDRA/JSON, precisão Fisher, inventário/âncoras/CSP e cobertura de regressão. Dados originais não alterados conforme auditoria. Essas correções foram integradas na main pela cadeia de PRs #11–#13. [Relatório](docs/auditoria-tecnica-2026-12-09.md).
 - Decisões vigentes: processamento local; fontes/licenças separadas; nenhuma substituição inventada de ausências; confirmação explícita para aplicar referência; centavos/precisão e paridade por módulo; publicação manual autorizada. [Privacidade](PRIVACY.md), [segurança](SECURITY.md), [publicação](docs/publishing.md).
-- Limites: modelos experimentais; revisão externa, acessibilidade completa, outros navegadores e dispositivos físicos pendentes; sem base integral Conab, custos pecuários normalizados, redistribuição DERAL/B3 autorizada ou publicação diesel ANP. Consulte [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md) e [HANDOFF.md](HANDOFF.md).
+
+## Limitações conhecidas
+
+A revisão metodológica independente, os testes em dispositivos físicos e a avaliação com leitores de tela estão pendentes. Há 639 abas Conab em revisão na matriz de 13 arquivos. As referências de leite e os históricos locais de DERAL, B3 e diesel ANP têm condições próprias de uso e cobertura. Consulte a [fila operacional](ROADMAP.md), o [registro das fontes](DATA_SOURCES.md) e a [auditoria dos custos](docs/conab-costs-audit.md).
 
 ## Como manter
 

@@ -141,6 +141,17 @@ O subcomando `agrofinbr seasonal-credit` (equivalente ao bloco de crédito sazon
 
 Os subcomandos `agrofinbr insurance`, `agrofinbr price-protection` e `agrofinbr feed-budget` (equivalentes aos módulos de seguro, proteção e alimentação em [Decisões](https://viniciusncorazza.github.io/agrofinbr/decisoes.html)) aceitam `--html` e `--title` opcional para gerar `insurance_report_html`, `price_protection_report_html` e `feed_budget_report_html` (exportados em `agrofinbr` a partir de `agrofinbr.reporting`), com CSP `default-src 'none'`, formatação pt-BR de 2 casas decimais e gráficos em escala comum (`#insurance-chart` e `#price-protection-chart`).
 
+No seguro, informe se o evento é coberto na hipótese simulada. A opção obrigatória aceita `yes` ou `no`. O resultado JSON guarda essa escolha em `covered_event` e a tabela HTML mostra “Evento coberto na simulação”. Um resultado antigo reconstruído sem esse campo aparece como “Não informado”. Duas situações diferentes podem ter indenização zero, por exemplo, um evento excluído ou produtividade realizada acima da garantia.
+
+Nos exemplos hipotéticos abaixo, a mesma quebra de produtividade dá indenização de R$ 200.000 com evento coberto e zero com evento excluído. O prêmio de R$ 20.000 entra nos dois resultados.
+
+```sh
+agrofinbr insurance 100 60 30 150 650000 80 140 200000 10000 20000 --covered-event yes
+agrofinbr insurance 100 60 30 150 650000 80 140 200000 10000 20000 --covered-event no --html > seguro.html
+```
+
+Os valores monetários em `agrofinbr.reporting` usam duas casas decimais na apresentação. No meio centavo, o arredondamento afasta o valor de zero, como na formatação BRL do navegador. Um custo calculado de 1,005 continua com essa precisão no JSON e aparece como R$ 1,01 no relatório. [Convenção de Intl.NumberFormat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#roundingmode)
+
 ## Integração de financiamentos mensais no projeto
 
 `financing_dated_schedule_csv` e o comando `dated-financing` convertem uma simulação SAC ou Price em um cronograma datado compatível com `apply_debt_schedule`. Na página Investimentos, a exportação opcional exige sistema, mês e decisão sobre desembolso; a importação em Projeto calcula dívidas dentro e depois de cada exercício sem transformar principal liberado em receita operacional. Consulte [contrato e exemplo](project.md#financiamento-mensal-sac-ou-price-no-mesmo-projeto). O cronograma sazonal usa o mesmo serializador com formatação independente do contexto Decimal. Não há mudança de dados externos ou direitos.

@@ -119,6 +119,39 @@ class DecisionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             price_protection_report_html(res, title="Linha\nQuebrada")
 
+    def test_insurance_requires_and_records_coverage(self):
+        import io
+        import json
+        from contextlib import redirect_stderr, redirect_stdout
+        from dataclasses import asdict
+        from agrofinbr import insurance_report_html
+        from agrofinbr.cli import main
+        from agrofinbr.decision import InsuranceScenario
+
+        args = ["insurance", "100", "60", "30", "150", "650000",
+                "80", "140", "200000", "10000", "20000"]
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr), self.assertRaises(SystemExit) as error:
+            main(args)
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("--covered-event", stderr.getvalue())
+        self.assertEqual(stdout.getvalue(), "")
+        for option, covered, label in [("yes", True, "Sim"), ("no", False, "Não")]:
+            with self.subTest(option=option), redirect_stdout(io.StringIO()) as output:
+                self.assertEqual(main([*args, "--covered-event", option]), 0)
+                result = json.loads(output.getvalue())
+                self.assertIs(result["covered_event"], covered)
+                self.assertEqual(D(result["indemnity"]), 200000 if covered else 0)
+                self.assertEqual(D(result["protected_result"]), -20000 if covered else -220000)
+                # Both scenarios have zero indemnity at the guarantee threshold.
+                report = insurance_report_html(self.insurance(actual=48, covered=covered))
+                self.assertIn(f"<td>Evento coberto na simulação</td><td>{label}</td>", report)
+
+        old_fields = asdict(self.insurance())
+        del old_fields["covered_event"]
+        legacy_report = insurance_report_html(InsuranceScenario(**old_fields))
+        self.assertIn("<td>Evento coberto na simulação</td><td>Não informado</td>", legacy_report)
+
     def test_decision_cli_json_html_and_errors(self):
         import io
         import json
@@ -160,7 +193,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(json.loads(buf.getvalue())["total_feed_cost"], "48750.00")
 
-        self.assertEqual(main(["insurance", "100", "60", "30", "150", "650000", "80", "140", "200000", "10000", "20000", "--title", "Sem HTML"]), 1)
+        self.assertEqual(main(["insurance", "100", "60", "30", "150", "650000", "80", "140", "200000", "10000", "20000", "--covered-event", "yes", "--title", "Sem HTML"]), 1)
         self.assertEqual(main(["feed-budget", "3000", "--ingredient", "bad_spec"]), 1)
 
         env = os.environ.copy()
@@ -170,7 +203,7 @@ class DecisionTests(unittest.TestCase):
             [
                 sys.executable, "-m", "agrofinbr", "insurance",
                 "100", "60", "30", "150", "650000", "80", "140", "200000", "10000", "20000",
-                "--html", "--title", "Seguro CLI UTF-8",
+                "--covered-event", "yes", "--html", "--title", "Seguro CLI UTF-8",
             ],
             capture_output=True,
             env=env,

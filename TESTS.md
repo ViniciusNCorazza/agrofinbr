@@ -1,6 +1,23 @@
 # Testes e evidências — AgroFinBR
 
-Atualização documental: 2026-12-10. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+
+## 2026-12-11 — seguro, apresentação monetária e auditoria Conab
+
+Linux, Python 3.12.14 e Node 24.22.3. Checkout limpo de main `74c6a52`: 404 testes. Checkout do ciclo 33 `da019b1`: 406. Em ambos, `PYTHONPATH=src python -m unittest discover -s tests` concluiu com OK. Antes da correção, `insurance 100 50 20 100 0 80 100 999999 0 1000` devolvia indenização de 200000 sem hipótese de cobertura. Um ingrediente com custo exato de 1.005 aparecia como R$ 1,00 no HTML e R$ 1,01 em Intl.NumberFormat.
+
+Na revisão sobre `da019b1`, os testes específicos cobrem cobertura obrigatória, prêmio nos dois cenários, resultado legado sem a hipótese, meia unidade de centavo positiva e negativa e frações em lados opostos de um empate. A suíte local passou **409/409** na árvore revisada e novamente com o wheel instalado em ambiente virtual novo. Foram executados `python -m build`, `twine check --strict` nos dois arquivos e `python scripts/check_privacy.py --dist DIRETORIO` (234 membros verificados). O executável instalado retornou indenização zero, resultado protegido de −220000 e cobertura falsa no cenário excluído. Comandos do código-fonte:
+
+```sh
+PYTHONPATH=src python -m unittest discover -s tests
+python scripts/check_site_structure.py
+PYTHONPATH=src python scripts/check_decision_parity.py
+python scripts/check_privacy.py
+```
+
+A auditoria estrutural local contou 18 páginas, 35 scripts, 504 links locais e 242 rótulos explícitos. A paridade de decisão conferiu 41 campos. Executadas as etapas Node, os 15 scripts de paridade e o benchmark de `.github/workflows/browser-demo.yml`. No Cloud, o smoke test Chromium encontrou falha de inicialização e depois timeout; a integração real retornou `ERR_BLOCKED_BY_ADMINISTRATOR` na navegação `file:`. A evidência de teclado, cinco larguras, renderização e contraste deve ser consultada no workflow Browser do SHA em revisão. Testes em dispositivos físicos e com leitores de tela permanecem pendentes.
+
+Com xlrd 2.0.2 e openpyxl 3.1.5, executados normalização, leitor JavaScript dos relatórios reais e validação de tonelada para **13/13** arquivos oficiais Conab. Os quatro resumos JSON de cada fonte coincidiram com a execução histórica e os 12 hashes em comum com a matriz anterior continuaram iguais. [Disposições por arquivo e comandos](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11).
 
 ## 2026-12-10 — Ciclo 33 (`feature/decision-cli-and-protection-html`)
 

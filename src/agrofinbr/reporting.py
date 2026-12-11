@@ -1,6 +1,6 @@
 """Static printable decision report, with no network calls or active content."""
 from collections.abc import Sequence
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
@@ -30,8 +30,11 @@ def _as_decimal(value) -> Decimal:
         return value
     if isinstance(value, Fraction):
         with localcontext() as ctx:
-            ctx.prec = 40
-            return Decimal(value.numerator) / Decimal(value.denominator)
+            numerator = Decimal(value.numerator)
+            # A non-tie n/d is at least 1/(200*d) from a half-cent.
+            # Keep division error below that distance before display rounding.
+            ctx.prec = max(40, numerator.adjusted() + 5)
+            return numerator / Decimal(value.denominator)
     return Decimal(str(value))
 
 
@@ -41,7 +44,10 @@ def _money(value):
     v = _as_decimal(value)
     if v == 0:
         v = Decimal(0)
-    digits = format(v.copy_abs(), ",.2f").translate(str.maketrans(",.", ".,"))
+    # Match the browser’s BRL formatter for half-cent ties in either direction.
+    with localcontext() as ctx:
+        ctx.rounding = ROUND_HALF_UP
+        digits = format(v.copy_abs(), ",.2f").translate(str.maketrans(",.", ".,"))
     return ("-R$ " if v < 0 and digits != "0,00" else "R$ ") + digits
 
 
@@ -573,11 +579,11 @@ def _signed_bar_rows_and_scale(items: Sequence[tuple[str, Decimal]]) -> tuple[st
     with localcontext() as ctx:
         ctx.prec = 40
         coerced = [(label, _as_decimal(val)) for label, val in items]
-        max_abs = max((abs(val) for _, val in coerced), default=Decimal(0))
+        max_abs = max((val.copy_abs() for _, val in coerced), default=Decimal(0))
         if max_abs == 0:
             scale_note = "Todos os resultados são R$ 0,00."
         else:
-            scale_note = f"Escala comum: {_money(-max_abs)} a {_money(max_abs)}."
+            scale_note = f"Escala comum: {_money(max_abs.copy_negate())} a {_money(max_abs)}."
 
         chart_rows = []
         for label, val in coerced:
@@ -2478,6 +2484,7 @@ def insurance_report_html(scenario: InsuranceScenario, *, title: str | None = No
     if not isinstance(scenario, InsuranceScenario):
         raise TypeError("Expected InsuranceScenario.")
     heading = _validate_report_title(title, "Relatório de seguro de produtividade")
+    coverage_label = {True: "Sim", False: "Não", None: "Não informado"}[scenario.covered_event]
     cards = (
         ("Produtividade garantida", f"{_number(scenario.guaranteed_yield)} un/ha"),
         ("Déficit de produtividade", f"{_number(scenario.yield_shortfall)} un/ha"),
@@ -2510,6 +2517,7 @@ def insurance_report_html(scenario: InsuranceScenario, *, title: str | None = No
     parts.append(_table(
         ("Indicador", "Valor"),
         (
+            ("Evento coberto na simulação", coverage_label),
             ("Produtividade garantida", f"{_number(scenario.guaranteed_yield)} un/ha"),
             ("Déficit abaixo da garantia", f"{_number(scenario.yield_shortfall)} un/ha"),
             ("Indenização bruta (antes de franquia/teto)", _money(scenario.gross_indemnity)),
