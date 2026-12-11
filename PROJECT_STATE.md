@@ -1,4 +1,8 @@
 # Estado do projeto — AgroFinBR
+Em 2026-12-11, main está em `1795b80` após a integração do PR #15. Na branch `review/conab-trigo-tonelada`, o normalizador e o validador independente reconciliam seis referências locais de trigo em R$/t. As 24 abas pendentes estão discriminadas na [auditoria](docs/conab-costs-audit.md#trigo-em-toneladas). O pacote está em 0.17.0.
+
+### Levantamento anterior à integração do PR #15
+
 
 Levantamento de 2026-12-11. A main verificada está em `74c6a52` (ciclo 32). O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, preserva o ciclo 33 de `da019b1`, exige cobertura explícita no comando de seguro e alinha a exibição de centavos dos relatórios ao navegador. Versão do pacote 0.17.0. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
 

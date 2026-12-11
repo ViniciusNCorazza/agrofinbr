@@ -384,6 +384,40 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_tonne_sheet(modern(),"test","milho1",URL,SHA,CUT,"accepted_local")["status"],
                          "not_applicable")
 
+    def test_native_wheat_split_participation_and_written_place(self):
+        rows = legacy()
+        rows[2][0] = "TRIGO - PLANTIO CONVENCIONAL"
+        rows[3][0] = "SAFRA 2006"
+        rows[4][0] = "BARREIRAS - BA"
+        rows[7][1:3] = ["(R$/ha)", "(R$/t)"]
+        rows[8][1:3] = ["", ""]
+        for i, value in enumerate((333.33, 500, 666.67), start=9):
+            rows[i][2] = value
+
+        def native(name="Barreiras-BA-2006"):
+            primary = run(rows, "trigo", name)
+            self.assertEqual(primary["status"], "review")
+            return normalize_tonne_sheet(rows, name, "trigo", URL, SHA, CUT, primary["status"])
+
+        record = native()
+        self.assertEqual(record["status"], "accepted_native_local")
+        self.assertEqual(record["municipality"], "BARREIRAS")
+        self.assertEqual(record["metadata_cells"]["location"], "A5")
+        self.assertEqual(record["column_headers"], {"brl_ha": "B8", "brl_t": "C8"})
+        for name in ("Outro-BA-2006", "Barreiras-PR-2006", "Barreiras-BA-2007"):
+            self.assertEqual(native(name)["reason"], "missing_location")
+        rows[4][0] = "BARREIRAS/OUTRO - BA"
+        self.assertEqual(native()["reason"], "missing_location")
+        rows[4][0] = "LOCAL: BARREIRAS-BA"
+        rows[6][3] = ""
+        self.assertEqual(native()["reason"], "unverified_cost_columns")
+        rows[6][3] = "PARTICI-"
+        rows[8][1:4] = ["(R$/ha)", "(R$/t)", "(R$/sc)"]
+        rejected = native()
+        self.assertEqual(rejected["review_details"]["rejection_causes"],
+                         ["monetary_headers_on_multiple_rows"])
+        self.assertNotIn("costs", rejected)
+
     def test_coffee_stage_and_livestock_disposition(self):
         rows=modern()
         rows[1][0]="AGRICULTURA EMPRESARIAL - CAFÉ - CULTIVO SEMI ADENSADO"

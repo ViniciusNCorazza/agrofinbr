@@ -554,3 +554,24 @@ do
 done
 rg --no-filename '^COST_NORMALIZATION_SUMMARY ' "$destino" | sed 's/^COST_NORMALIZATION_SUMMARY //' | jq -s 'map(.counts) | {aceitas: map(.accepted_local // 0) | add, revisao: map(.review // 0) | add, indices: map(.index // 0) | add}'
 ```
+
+## Trigo em toneladas
+
+Em 2026-12-11 foi conferida a série histórica de custo do trigo de 1998 a 2025, SHA-256 `b9b97fe929cb851f209f1aa3fe7a3323994c5f90f05d6fa3363cdc283afa2899`. As 250 abas incluem 30 com cabeçalho R$/t, 219 fora desse formato e um índice. O relatório em toneladas é de uso local. [Planilha oficial da Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/seriehistoricacustostrigo1998a2025.xls/@@download/file)
+
+| Município | Anos das abas aceitas | Evidência |
+| --- | --- | --- |
+| Toledo-PR | 1998, 1999, 2000 | Município e UF em A6, logo abaixo da safra, confirmados pelo nome e ano da aba. |
+| Londrina-PR | 1999, 2000, 2001 | Campo explícito de localidade em A6. |
+
+Nas seis abas, A7:C7 declaram a produtividade em kg/ha e B9:C9 identificam R$/ha e R$/t. O mês de preços vem da célula de referência. Em cinco abas, D8:D9 compõem a palavra PARTICIPAÇÃO. Em Toledo em 1998, D9 contém o sinal %. Os custos variável, operacional e total foram reconciliados com a produtividade declarada. As 36 células dos seis pares de colunas foram conferidas diretamente no XLS. O relatório principal de sacas segue com 163 aceitas, 86 em revisão e um índice.
+
+Das 24 abas em revisão para toneladas, 18 têm uma coluna monetária adicional na mesma linha. Quatro de Cascavel (2004–2007) também repetem as unidades em B10:C10 e acrescentam R$/sc em D10. As duas restantes (Toledo-PR-2001 e Passo Fundo-RS-2001) trazem localidades compostas. Para avançar em Cascavel, verificar a definição e os limites das três colunas em todas as camadas antes de admitir esse layout. A confirmação da praça para as duas localidades compostas requer documentação do painel.
+
+Com xlrd 2.0.2, em um diretório privado, execute a partir da raiz do projeto, substituindo `DIRETORIO` pelo caminho de saída.
+
+```sh
+python scripts/normalize_conab_costs.py trigo --output DIRETORIO/sacas.json --tonne-output DIRETORIO/toneladas.json --confirm-local-use
+python scripts/check_conab_tonne_report.py DIRETORIO/sacas.json DIRETORIO/toneladas.json
+node tests/test_browser_economics.cjs DIRETORIO/sacas.json
+```
