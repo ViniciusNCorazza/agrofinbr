@@ -15,9 +15,11 @@ PYTHONPATH=src python scripts/check_decision_parity.py
 python scripts/check_privacy.py
 ```
 
-A auditoria estrutural local contou 18 páginas, 35 scripts, 504 links locais e 242 rótulos explícitos. A paridade de decisão conferiu 41 campos. Executadas as etapas Node, os 15 scripts de paridade e o benchmark de `.github/workflows/browser-demo.yml`. No Cloud, o smoke test Chromium encontrou falha de inicialização e depois timeout; a integração real retornou `ERR_BLOCKED_BY_ADMINISTRATOR` na navegação `file:`. A evidência de teclado, cinco larguras, renderização e contraste deve ser consultada no workflow Browser do SHA em revisão. Testes em dispositivos físicos e com leitores de tela permanecem pendentes.
+A auditoria estrutural local contou 18 páginas, 35 scripts, 504 links locais e 242 rótulos explícitos. A paridade de decisão conferiu 41 campos. Executadas as etapas Node, os 15 scripts de paridade e o benchmark de `.github/workflows/browser-demo.yml`. No Cloud, o smoke test Chromium encontrou falha de inicialização e depois timeout; a integração real retornou `ERR_BLOCKED_BY_ADMINISTRATOR` na navegação `file:`. O [workflow Browser do commit 2a67258](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48768428314) passou no Chromium real: 18 páginas renderizadas, 90 combinações de página e largura, teclado, contraste básico e link de salto em 320 e 1280 px. Também passaram os [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48768524911), o [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48768525113) e a [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48768525188) do PR #15 nesse SHA. Testes em dispositivos físicos e com leitores de tela permanecem pendentes.
 
 Com xlrd 2.0.2 e openpyxl 3.1.5, executados normalização, leitor JavaScript dos relatórios reais e validação de tonelada para **13/13** arquivos oficiais Conab. Os quatro resumos JSON de cada fonte coincidiram com a execução histórica e os 12 hashes em comum com a matriz anterior continuaram iguais. [Disposições por arquivo e comandos](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11).
+
+Para as quatro abas de café, conferidos os hashes dos XLS, os registros BIFF8 nas 12 células-alvo e as 32 somas indicadas na auditoria. A tolerância de apresentação usada para somar as parcelas não altera os critérios do normalizador.
 
 ## 2026-12-10 — Ciclo 33 (`feature/decision-cli-and-protection-html`)
 

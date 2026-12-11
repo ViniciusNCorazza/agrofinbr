@@ -2,11 +2,11 @@
 
 ## Retomada de 2026-12-11
 
-Branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). A revisão seguinte acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
+[PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
 
-1. Execute `git fetch origin`, `git status -sb` e `git log --oneline origin/main..HEAD`. Confira o PR desta branch e seus checks com `gh pr view review/decision-cli-integrity --json url,headRefOid,baseRefName,statusCheckRollup`.
+1. Execute `git fetch origin`, `git status -sb` e `git log --oneline origin/main..HEAD`. Confira o HEAD com `gh api repos/ViniciusNCorazza/agrofinbr/pulls/15 --jq .head.sha` e os checks na aba Checks do PR.
 2. Reproduza as evidências em [TESTS.md](TESTS.md). A [integração](docs/integration.md) mostra o mesmo seguro com e sem evento coberto. O pacote continua em 0.17.0.
-3. Para R03, os logs da matriz de 13 fontes já foram recuperados e confrontados com nova execução nas planilhas oficiais. Comece pelas quatro abas e coordenadas indicadas na [auditoria Conab](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11). Para R01, compare os dois commits do PR #5 com main antes de transportar qualquer trecho.
+3. Para R03, os logs da matriz de 13 fontes já foram recuperados e confrontados com nova execução nas planilhas oficiais. As identidades dos subtotais já foram conferidas. Para identificar o denominador por rubrica, localizar a memória de cálculo dos painéis das quatro abas indicadas na [auditoria Conab](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11). Para R01, compare os dois commits do PR #5 com main antes de transportar qualquer trecho.
 
 Os registros abaixo documentam rodadas anteriores.
 

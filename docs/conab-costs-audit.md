@@ -522,7 +522,21 @@ Na mamona, 9 abas com unidade de 60 kg passaram e 3 ficaram sem sistema técnico
 
 Das 639 abas em revisão, 343 têm apontamentos por camada de custo e 277 destas têm mais de um apontamento. Houve 805 divergências classificadas por magnitude. Em 669, o resíduo absoluto por saca de 60 kg foi de até R$ 0,05. Em 566 das 805, o desvio ficou até duas vezes a tolerância vigente. A razão entre a quantidade implícita e a produtividade declarada ficou entre 0,95 e 1,05 em 799 ocorrências. Proximidade numérica por si só é insuficiente para reclassificar uma aba.
 
-As seis razões fora dessa faixa estão em quatro abas. No arábica, revisar o custo operacional em B51/C51 de Franca-SP em 2014 e 2015. No conilon, revisar B67/C67 de Rio Bananal-ES em 2019 e B43/C43, B57/C57 e B63/C63 de Nova Brasilândia-RO em 2025. Conferir as fórmulas das duas colunas e a produtividade declarada na linha 6 da mesma edição antes de propor alteração na leitura. Para os cabeçalhos rejeitados, houve 34 ocorrências de massa de saca não declarada, 22 de ausência da unidade-alvo e 2 de coluna de participação ausente.
+As seis razões fora dessa faixa estão em quatro abas. No arábica, revisar o custo operacional em B51/C51 de Franca-SP em 2014 e 2015. No conilon, revisar B67/C67 de Rio Bananal-ES em 2019 e B43/C43, B57/C57 e B63/C63 de Nova Brasilândia-RO em 2025. Para os cabeçalhos rejeitados, houve 34 ocorrências de massa de saca não declarada, 22 de ausência da unidade-alvo e 2 de coluna de participação ausente.
+
+### Quatro abas de café com razão fora da faixa
+
+Nas duas edições oficiais XLS, as 12 células de custos indicadas acima contêm valores numéricos gravados. A inspeção dos registros BIFF8 das quatro abas não encontrou fórmulas nessas coordenadas. Conferimos as identidades dos subtotais descritas na coluna A diretamente em B (por hectare) e C (por 60 kg).
+
+| Aba | Custeio + pós-colheita/outras + financeiro | Depreciação + outros fixos | Variável + fixo | Operacional + renda de fatores |
+| --- | --- | --- | --- | --- |
+| Franca 2014 e 2015 | 23+33+36 → 37 | 44+49 → 50 | 37+50 → 51 | 51+56 → 57 |
+| Rio Bananal 2019 | 35+50+53 → 54 | 60+65 → 66 | 54+66 → 67 | 67+73 → 74 |
+| Nova Brasilândia 2025 | 27+39+42 → 43 | 49+55 → 56 | 43+56 → 57 | 57+62 → 63 |
+
+As 32 somas (quatro identidades × duas colunas × quatro abas) fecharam dentro de meio centavo por parcela e pelo total. Para reproduzir, some os valores gravados nas linhas à esquerda da seta, na mesma coluna, e compare com a linha à direita. O limite do teste é (número de parcelas + 1) × 0,005, na unidade da coluna. Essa verificação de soma é independente da regra que decide se um custo por hectare reconcilia com o custo por saca.
+
+Tomando a produtividade em kg/ha declarada na linha 6 e dividindo por 60, reaparece a divergência entre colunas. Em Franca, ela já está presente nas linhas de depreciação de implementos (40) e seguro do capital fixo (48). Em Rio Bananal, aparece nas linhas de depreciação e exaustão do cultivo (56, 58 e 59). Em Nova Brasilândia ela alcança também insumos e mão de obra, entre eles as linhas 16, 19 e 20. A edição registra os subtotais, mas não esclarece qual base de produção foi usada em cada rubrica. As quatro abas continuam em revisão. O próximo documento necessário é a memória de cálculo do painel correspondente, com o denominador por rubrica.
 
 ### Reprodução local
 
