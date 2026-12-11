@@ -1,7 +1,7 @@
 # Handoff — retomar o desenvolvimento
 ## Retomada de 2026-12-11 — trigo em R$/t
 
-A base de `review/conab-trigo-tonelada` é a main `1795b80`, com o [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). A branch do trigo pode ser revisada diretamente contra main. Reproduza a [auditoria das seis abas](docs/conab-costs-audit.md#trigo-em-toneladas) e confira os checks do HEAD. O próximo caso são as quatro abas de Cascavel, que repetem o cabeçalho e acrescentam uma coluna de sacas. A versão é 0.17.0.
+A base de `review/conab-trigo-tonelada` é a main `1795b80`, com o [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). A branch do trigo pode ser revisada diretamente contra main. O [PR #18](https://github.com/ViniciusNCorazza/agrofinbr/pull/18) está em rascunho. A revisão sobre `ad4d666` eleva a cobertura de seis para 15 abas em R$/t. Reproduza a [auditoria do trigo](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca) e confira os checks do HEAD. Em Londrina-PR-2004, procure a memória de cálculo original das linhas 42 e 47. As outras 14 abas pendentes precisam de documentação da localidade do painel. A versão é 0.17.0.
 
 No Mercado, o [PR #16](https://github.com/ViniciusNCorazza/agrofinbr/pull/16) (`03c4233`, destino main) contém o filtro de nível comercial e o CSV nominal revisados do [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) (`f22305d`, destino main). O [PR #17](https://github.com/ViniciusNCorazza/agrofinbr/pull/17) (`0b91ab4`) depende da branch do #16. Revisar #16 e depois #17. Os três estão em rascunho.
 

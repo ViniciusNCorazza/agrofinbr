@@ -1,4 +1,11 @@
 # Testes e evidências — AgroFinBR
+
+## 2026-12-11 — trigo com coluna adicional de sacas
+
+Linux, Python 3.12.14, xlrd 2.0.2 e Node 24.22.3. Base `ad4d666` com 410 testes. A nova regressão usa uma planilha sintética com três unidades e verifica o cabeçalho simples e repetido, a posição da saca, a unidade de produto, a participação e a rejeição de coordenadas trocadas ou reaproveitadas. A suíte local revisada passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`).
+
+Na planilha oficial, o validador por frações conciliou 15 abas e a leitura direta das 54 células de custo das nove novas referências coincidiu com o relatório. Foram conferidos o marcador em D, a produtividade e a tolerância de cada camada. O teste JavaScript importou as 163 abas em sacas e identificou 86 em revisão. O relatório principal foi comparado integralmente com a execução anterior. [Reprodução e limitações](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca).
+
 ## 2026-12-11 — trigo em R$/t
 
 Linux, Python 3.12.14 e Node 24.22.3. Na main `1795b80`, passaram os 409 testes Python. Na árvore revisada da branch `review/conab-trigo-tonelada`, passaram 410 com `PYTHONPATH=src python -m unittest discover -s tests`. A regressão exercita cabeçalho dividido, cabeçalho concorrente na segunda linha, localidade composta e divergências de nome, UF e ano. O validador de frações reconciliou seis abas reais. A leitura direta do XLS com xlrd conferiu as 36 células monetárias pelo endereço exportado. O modelo econômico JavaScript importou 163 abas em sacas e reconheceu 86 em revisão. [Fonte e comandos](docs/conab-costs-audit.md#trigo-em-toneladas).

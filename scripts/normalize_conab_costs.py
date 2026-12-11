@@ -577,6 +577,46 @@ def normalize_sheet(rows, name, source, url, sha, cutoff):
         return result
 
 
+def wheat_three_unit_header(rows):
+    """Recognize the historical wheat table with B=ha, C=t and D=sack."""
+    monetary_rows = []
+    for i, row in enumerate(rows[:20]):
+        units = [(j, unit) for j, value in enumerate(row) if (unit := cost_header_unit(value))]
+        if units:
+            monetary_rows.append((i, units))
+    if not monetary_rows:
+        return None
+    r, units = monetary_rows[-1]
+    pair = [(1, "hectare"), (2, "tonne")]
+    if units != [*pair, (3, "sack_mass_unspecified")] or r == 0:
+        return None
+    if monetary_rows[:-1] not in ([], [(r - 1, pair)]):
+        return None
+    row = rows[r]
+    if len(row) < 5 or any(not blank(v) for v in row[5:]):
+        return None
+    labels = [norm(v).strip("()") for v in row]
+    if _participation_end_col(rows, r, labels, 3) != 4:
+        return None
+    previous = rows[r - 1]
+    if not (norm(row[0]) == "DISCRIMINACAO" or
+            (blank(row[0]) and previous and norm(previous[0]) == "DISCRIMINACAO")):
+        return None
+    if len(monetary_rows) == 2 and (len(previous) < 4 or not blank(previous[3])):
+        return None
+
+    declarations = [[v for v in line[j + 1:] if not blank(v)]
+                    for line in rows[:r] for j, label in enumerate(line)
+                    if norm(label).rstrip(":") == "UNIDADE DE PRODUTO"]
+    if len(declarations) != 1 or len(declarations[0]) != 2:
+        return None
+    mass, unit = declarations[0]
+    if mass != 1000 or norm(unit) != "KG":
+        return None
+    # D is the exclusive end of the tonne band. Its values are never read.
+    return r, 1, 2, 3
+
+
 def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
     """A distinct local schema; never turn native tonne costs into sack quotes."""
     evidence=header_unit_evidence(rows)
@@ -588,7 +628,8 @@ def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
         return {"sheet":name,"status":"review","reason":"native_crop_layout_not_supported"}
     try:
         need(primary_status!="accepted_local","conflicting_cost_units")
-        r,h,s,end=header(rows,"tonne")
+        three_unit = wheat_three_unit_header(rows) if source == "trigo" else None
+        r,h,s,end = three_unit or header(rows,"tonne")
         meta=header_metadata(rows,r,source,cutoff,native_tonne=True,sheet_name=name)
         values,issues=collect_cost_layers(rows,r,h,s,end,meta,native_tonne=True)
         if issues:
@@ -597,6 +638,7 @@ def normalize_tonne_sheet(rows, name, source, url, sha, cutoff, primary_status):
         return {"sheet":name,"status":"accepted_native_local","source_group":source,
                 "source_url":url,"source_sha256":sha,"native_unit":"BRL/t",
                 "column_headers":{"brl_ha":cell(r,h),"brl_t":cell(r,s)},
+                **({"excluded_sack_header":cell(r,end)} if three_unit else {}),
                 **meta,"costs":values}
     except Review as exc:
         result={"sheet":name,"status":"review","reason":str(exc)}

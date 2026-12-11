@@ -575,3 +575,18 @@ python scripts/normalize_conab_costs.py trigo --output DIRETORIO/sacas.json --to
 python scripts/check_conab_tonne_report.py DIRETORIO/sacas.json DIRETORIO/toneladas.json
 node tests/test_browser_economics.cjs DIRETORIO/sacas.json
 ```
+
+### Colunas de hectare, tonelada e saca
+
+No mesmo XLS oficial, 22 das 30 abas com R$/t têm três cabeçalhos monetários contíguos. A unidade de produto no alto da tabela é 1.000 kg. B declara R$/ha, C declara R$/t e D declara R$/sc. A participação vem em E. Nas quatro abas de Cascavel, as duas primeiras unidades também aparecem na linha imediatamente anterior e nas mesmas colunas. O leitor de trigo confere essa geometria e guarda o endereço do cabeçalho de D em `excluded_sack_header`. Somente as células de B e C entram na reconciliação. O cálculo usa a produtividade declarada em kg/ha, independentemente do peso da saca.
+
+| Município | Anos das abas adicionais reconciliadas | Camadas verificadas |
+| --- | --- | --- |
+| Cascavel-PR | 2004, 2005, 2006 e 2007 | Variável, operacional e total em B/C nas linhas 30, 42 e 47 |
+| Londrina-PR | 2002, 2003, 2005, 2006 e 2007 | As mesmas três camadas nas linhas 30, 42 e 47 |
+
+O relatório de 250 abas passa a ter 15 aceitas em R$/t, 15 em revisão, 219 fora do formato e um índice. O relatório por saca de trigo coincide integralmente com o do commit `ad4d666`. Os [comandos acima](#trigo-em-toneladas) reproduzem ambos.
+
+Quatorze abas em revisão precisam de uma definição territorial do painel. São sete de Passo Fundo (2001–2007), quatro com o nome de Toledo (2001–2004) e três com o nome de Ubiratã (2005–2007). A localidade escrita na tabela prevalece sobre o nome da aba.
+
+Em Londrina-PR-2004, a conversão entre B e C excede a tolerância vigente somente nas linhas 42 (operacional) e 47 (total), entre as linhas com valores numéricos em ambas as colunas. Já as somas internas das linhas 30 + 41 e 42 + 46 fecham nas colunas B e C, com diferença de até R$ 0,015 na unidade de cada coluna. Para esclarecer a divergência entre unidades, é necessária a memória de cálculo com a precisão original dos componentes. A aba segue em revisão.

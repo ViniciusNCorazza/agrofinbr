@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased (0.18 development; no package publication)
+- Read the explicit hectare and tonne columns in historical three-unit wheat tables. Reconcile four more Cascavel and five more Londrina worksheets. Record the excluded sack header and independently validate the coordinates of all three cost layers.
+
 - Reconcile six historical Conab wheat worksheets in their original BRL/t unit for local use. Recognize split participation headers and verify standalone municipality and state against the sheet name and harvest year. Flag monetary headers on multiple rows in native tonne reports.
 
 
