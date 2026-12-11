@@ -4,7 +4,7 @@ Escopo: todo o repositório. Complementa [CONTRIBUTING.md](CONTRIBUTING.md), [SE
 
 ## Antes de trabalhar
 
-1. Leia [HANDOFF.md](HANDOFF.md), [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md), [DATA_SOURCES.md](DATA_SOURCES.md) e a seção em desenvolvimento do [CHANGELOG.md](CHANGELOG.md).
+1. Leia [HANDOFF.md](HANDOFF.md), [PROJECT_STATE.md](PROJECT_STATE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md), [DATA_SOURCES.md](DATA_SOURCES.md) e a seção em desenvolvimento do [CHANGELOG.md](CHANGELOG.md).
 2. Confira branch, HEAD, status, divergências, PRs e CI reais. Não presuma que o último registro ainda é atual; não sobrescreva mudanças alheias nem force push. Trabalhe em mudanças pequenas e revisáveis; mantenha o escopo solicitado.
 3. Leia o código e os documentos específicos do domínio antes de alterar. Reproduza problemas, identifique causa, preserve comportamento válido e estabeleça critérios de aceitação. Priorize correções verificáveis antes de novas funcionalidades.
 
@@ -32,7 +32,8 @@ Ao terminar uma etapa relevante, antes de commit/PR ou handoff, atualize **no me
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| [PROJECT_STATE.md](PROJECT_STATE.md) | Arquitetura, capacidades verificadas, branch/base, decisões técnicas vigentes e limitações atuais. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Contratos entre módulos, fronteiras de dados e invariantes quando essas decisões mudarem. |
+| [PROJECT_STATE.md](PROJECT_STATE.md) | Capacidades verificadas, branch/base, decisões técnicas vigentes e limitações atuais. |
 | [ROADMAP.md](ROADMAP.md) | Prioridades, status, dependências e critérios de aceitação. |
 | [CHANGELOG.md](CHANGELOG.md) | Registro cronológico do que mudou; preserve as versões anteriores. |
 | [HANDOFF.md](HANDOFF.md) | Último ponto verificável, próximos passos concretos, bloqueios e retomada. |

@@ -1142,6 +1142,15 @@ async function main() {
     assert.ok(await evalJS("!document.getElementById('investment-chart')"),"stale investment chart must disappear");
     await evalJS("document.getElementById('investment').requestSubmit();true");
     assertBarGeometry(await barSnapshot("#investment-chart","investment-chart-scale"),true,2,"investment-chart-scale");
+    await editField("#flowsA","-100\n120\n-180\n200");
+    await editField("#flowsB","-100\n120\n-180\n10");
+    await editField("#discount","0");
+    await evalJS("document.getElementById('investment').requestSubmit();true");
+    const recoveryText=await evalJS("document.getElementById('investment-result').innerText");
+    assert.match(recoveryText,/2,8 anos/);
+    assert.match(recoveryText,/termina com saldo negativo/);
+    assert.match(recoveryText,/Déficit máximo de caixa/);
+    assert.match(recoveryText,/160,00/);
     await openPage("liquidez.html");
     await waitFor(()=>evalJS("!document.getElementById('cash-chart-panel').hidden"),"cash bars");
     assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");

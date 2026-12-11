@@ -1,5 +1,9 @@
 # Estado do projeto — AgroFinBR
 
+Em 2026-12-11, a main verificada é `1795b80`, com o PR #15 integrado. A branch `fix/investment-recovery` inclui o cálculo do maior déficit, da primeira recuperação e da recuperação mantida, com validação cruzada em Python e no navegador. O catálogo de arquitetura e as fronteiras dos módulos estão em [ARCHITECTURE.md](ARCHITECTURE.md). O código está em 0.17.0 e o PyPI informou 0.16.0. [Evidências e limites](TESTS.md)
+
+### Histórico anterior ao merge do PR #15
+
 Levantamento de 2026-12-11. A main verificada está em `74c6a52` (ciclo 32). O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, preserva o ciclo 33 de `da019b1`, exige cobertura explícita no comando de seguro e alinha a exibição de centavos dos relatórios ao navegador. Versão do pacote 0.17.0. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
 
 No leitor de leite integrado pelo PR #14 em 2026-12-10, há 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).

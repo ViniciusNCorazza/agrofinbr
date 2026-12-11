@@ -6,7 +6,7 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
-Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
+Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado](PROJECT_STATE.md) · [arquitetura](ARCHITECTURE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
 
 ## Instalação
 
@@ -114,7 +114,7 @@ Estas funções estão disponíveis na versão 0.5.0 publicada.
 
 ## Viabilidade econômica e financiamento
 
-Análise de fluxos de caixa periódicos, VPL, TIR de fluxos convencionais, payback simples e descontado, comparação de projetos com horizonte igual e cronogramas de amortização PRICE e SAC.
+Compare projetos com prazos iguais por VPL, TIR convencional e payback simples e descontado. O código em revisão também mostra o maior déficit acumulado, quando ele ocorre e se o projeto volta a perder caixa após recuperar o investimento. Os cronogramas PRICE e SAC detalham a amortização.
 
 ```bash
 agrofinbr investment 12 -100000 28000 30000 32000 34000 36000

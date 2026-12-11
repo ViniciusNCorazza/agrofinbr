@@ -3,6 +3,16 @@ const html=fs.readFileSync(path.join(__dirname,"../docs/investimentos.html"),"ut
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context={module:{exports:{}}};vm.runInNewContext(script,context);
 const {parseFlows,investment,compare,financing,investmentCsv,financingCsv}=context.module.exports;
+if(process.argv.includes("--recovery-cases")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ const results=cases.map(([flows,rate])=>{
+  const r=investment(flows,rate);
+  return [r.total,r.npv,r.payback,r.discountedPayback,r.sustainedPayback,
+          r.sustainedDiscountedPayback,r.peakCashDeficit,r.peakCashDeficitPeriod];
+ });
+ process.stdout.write(JSON.stringify(results));
+ return;
+}
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+" != "+b);
 const x=investment([-1000,550,605],10);
 near(x.npv,0);near(x.irr,10);near(x.payback,1+450/605);near(x.discountedPayback,2);
@@ -11,6 +21,31 @@ assert.equal(investment([-100,230,-132],10).irr,null);
 assert.equal(investment([-100,0],10).payback,null);
 assert.equal(investment([0,100],10).irr,null);
 assert.equal(investment([-100,50,50],0).irr,0);
+for(let rate=1;rate<=100;rate++){
+ const exact=investment([-100,100+rate],rate);
+ assert.equal(exact.npv,0);
+ assert.equal(exact.discountedPayback,1);
+}
+for(const amount of [999999999999.5,999999999999.99]){
+ const short=investment([-1e12,amount],0);
+ assert.equal(short.payback,null);
+ assert.equal(short.discountedPayback,null);
+ assert.ok(short.total<0);
+}
+const reversal=investment([-100,120,-180,200],0);
+near(reversal.payback,100/120);
+near(reversal.sustainedPayback,2.8);
+near(reversal.sustainedDiscountedPayback,2.8);
+assert.equal(reversal.peakCashDeficit,160);
+assert.equal(reversal.peakCashDeficitPeriod,2);
+assert.equal(investment([0,10],0).peakCashDeficitPeriod,null);
+assert.equal(investment([-100,110,-1],10).sustainedDiscountedPayback,null);
+assert.equal(investment([-0.3,0.1,0.2],0).total,0);
+assert.equal(investment([-0.3,0.1,0.2],0).irr,0);
+assert.equal(investment([-100,1e-60],0).irr,null);
+near(investment([-1e-60,1e12],0).irr/1e74,1);
+assert.equal(investment([-1,...Array(119).fill(0),1],-99).npv,1e240);
+assert.match(investmentCsv([investment([-1.005,1.005],0)]),/;-1,01;-1,01;-1,01;-1,01/);
 assert.throws(()=>compare([-100,120],[-100,50,70],10));
 assert.throws(()=>investment([-100,150],-100));
 assert.throws(()=>parseFlows("100\n1.000,00"));
