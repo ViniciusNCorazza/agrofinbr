@@ -144,6 +144,12 @@ A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não
 
 Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 400 séries e 60 mil observações no conjunto do navegador; 30 mil por arquivo. Divida por atividade se necessário.
 
+### Selecionar o nível comercial e baixar os preços
+
+Em Mercado, combine o produto e a origem ou tipo de mercado com o **nível comercial**. Por exemplo, frango resfriado, CEPEA e atacado retorna as praças e unidades disponíveis para essa combinação. A lista de séries usa o nível declarado no campo `kind`. O catálogo de todos os produtos conserva sua busca própria. Quando a combinação está vazia, a página informa a ausência de cotação e desabilita o download.
+
+**Baixar série nominal (CSV)** salva todas as observações carregadas da série selecionada em ordem de data, inclusive as anteriores ao intervalo do gráfico e as que ficam de fora da correção pelo IPCA. O arquivo usa UTF-8 com BOM, separador ponto e vírgula e o cabeçalho do importador acima. Cada linha identifica produto, praça ou contrato, unidade, nível comercial, frequência e fonte. A precisão do preço original é preservada até as seis casas aceitas pelo modelo. No site, confira a mensagem de cobertura do histórico CEPEA. Em um arquivo offline, a cobertura depende dos dados incorporados e importados. Os limites do importador e as condições de uso de cada fonte se aplicam.
+
 ### B3
 
 Ajustes diários por ticker e vencimento: BGI (BRL/@), CCM (BRL/sc60kg), SJC (USD/sc60kg), SOY (USD/t), ICF (USD/sc60kg), CNL (BRL/sc60kg), ETH (BRL/m3). Use o código exato, por exemplo BGIF27, nunca um futuro contínuo sem metodologia. A curva mostra somente ajustes da mesma data; famílias, moedas e unidades distintas são identificadas separadamente. Não é previsão, preço à vista ou preço executável. B3 informa que o hub público veda coleta automatizada. Consulte https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/boletins-diarios/pesquisa-por-pregao/ e https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/ para acesso autorizado. Não há robô de coleta ou feed ao vivo; importação exige que o usuário possa usar os dados.
