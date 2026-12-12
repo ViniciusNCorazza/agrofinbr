@@ -27,6 +27,14 @@ PRs em rascunho conferidos em 11/12. O #16 (`03c4233`, base main) incorpora filt
 
 ### Histórico anterior à integração do PR #15
 
+## 2026-12-11 — IPCA de novembro
+
+A branch `fix/ipca-november-2026` parte de main `1795b80` após #15. Verificar `git log -1` e os checks do PR. Rodar `PYTHONPATH=src python scripts/check_market_parity.py`. [Fontes e conferência](docs/market.md#ipca-de-novembro-de-2026). Na próxima atualização, comparar todos os meses, inclusive revisões, antes de trocar a impressão digital. Manter o dado nominal no envio às calculadoras.
+
+Rascunhos paralelos em 11/12 com destino main incluem #16 (`03c4233`, incorpora o recorte do #5 `f22305d`), #18 (`8b6782c`, trigo) e #19 (`442c14d`, investimentos). #17 (`0b91ab4`) depende do #16. Reconciliar o script embutido do Mercado com #16 e #17 e recalcular a CSP após combinar mudanças. A arquitetura está descrita no #19. Não há mudança de arquitetura nesta atualização. Versão 0.17.0.
+
+### Registro anterior à integração do PR #15
+
 ## Retomada de 2026-12-11
 ## Transferência de referências de Mercado — 2026-12-11
 A base de `review/conab-trigo-tonelada` é a main `1795b80`, com o [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). A branch do trigo pode ser revisada diretamente contra main. O [PR #18](https://github.com/ViniciusNCorazza/agrofinbr/pull/18) está em rascunho. A revisão sobre `ad4d666` eleva a cobertura de seis para 15 abas em R$/t. Reproduza a [auditoria do trigo](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca) e confira os checks do HEAD. Em Londrina-PR-2004, a [reconstrução das linhas 42 e 47](docs/conab-costs-audit.md#londrina-2004) localizou um centavo adicional em C40. A memória original está pendente. Procurar a ficha Conab/Digem/Suinf/Gecup de 29/10/2004 com a regra de arredondamento do subtotal. As outras 14 abas pendentes precisam de documentação da localidade do painel. A versão é 0.17.0.

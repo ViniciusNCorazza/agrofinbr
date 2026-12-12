@@ -79,9 +79,15 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
 
         self.assertEqual(len(catalog), 63)
         self.assertEqual(ipca[0], "agrofinbr-ipca-v1")
-        self.assertEqual(len(ipca[1]), 388)
+        self.assertEqual(len(ipca[1]), 389)
         self.assertEqual(ipca[1][0][0], "1994-07")
-        self.assertEqual(ipca[1][-1][0], "2026-10")
+        self.assertEqual(ipca[1][-1], ["2026-11", "7734.33"])
+        for i, (month, _) in enumerate(ipca[1]):
+            year, offset = divmod(1994 * 12 + 6 + i, 12)
+            self.assertEqual(month, f"{year}-{offset+1:02d}")
+        payload = json.dumps(ipca, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                         "32cd364e83f248e671acbc2812513f7fd75c4067b1f2e648da2823211d911305")
         self.assertEqual(slaughter[0], "agrofinbr-slaughter-v1")
         self.assertEqual(len(slaughter[1]), 118)
         self.assertEqual(slaughter[1][0][0], "1997-Q1")

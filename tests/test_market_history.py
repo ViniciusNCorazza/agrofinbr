@@ -1,5 +1,5 @@
 import unittest
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from agrofinbr import (normalized_market_csv, real_prices, seasonal_profile,
                        ipca_from_sidra, b3_contract, summarize_market)
 
@@ -58,6 +58,30 @@ class HistoryTests(unittest.TestCase):
                          ["agrofinbr-ipca-v1",[["2020-10","5000.1"]]])
         with self.assertRaises(ValueError):
             ipca_from_sidra([header,row,row],as_of="2020-12-01")
+
+    def test_sidra_download_requires_unit_and_level(self):
+        from unittest.mock import patch
+        from agrofinbr.market_history import download_ipca, SIDRA_URL
+        with patch("agrofinbr.market_history.urlopen") as request:
+            response = request.return_value.__enter__.return_value
+            response.geturl.return_value = SIDRA_URL
+            response.read.return_value = b'[{"NC":"level"}]'
+            with self.assertRaisesRegex(ValueError, "unit"):
+                download_ipca()
+
+    def test_sidra_index_unit_and_precision(self):
+        header = {"D1C": "Brasil (Código)", "D2C": "Variável (Código)",
+                  "D3C": "Mês (Código)", "MC": "Unidade de Medida (Código)",
+                  "NC": "Nível Territorial (Código)"}
+        row = {"D1C": "1", "D2C": "2266", "D3C": "202611", "V": "7734.3300000000000",
+               "MC": "30", "NC": "1"}
+        with localcontext() as ctx:
+            ctx.prec = 4
+            self.assertEqual(ipca_from_sidra([header, row], as_of="2026-12-11")[1],
+                             [["2026-11", "7734.33"]])
+        for bad in (dict(row, MC="2"), dict(row, NC="3"), {k:v for k,v in row.items() if k!="MC"}):
+            with self.assertRaisesRegex(ValueError, "metadata"):
+                ipca_from_sidra([header, bad], as_of="2026-12-11")
 
     def test_deral_potato_units(self):
         from agrofinbr.market_history import deral_partitions
