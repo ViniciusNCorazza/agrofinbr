@@ -68,7 +68,30 @@ Os VPLs coincidem neste exemplo porque a taxa de desconto é a do empréstimo, c
 
 No CSV datado, liberação e primeira prestação aparecem no mesmo mês. Ao atribuir o principal ao instante zero, retire a liberação dos fluxos mensais. O total de parcelas futuras informado no fim do primeiro ano já está detalhado no segundo. O [teste de integração](../tests/test_debt_schedule.py) verifica essa identidade.
 
+### Comparação mensal no navegador
+
+Na versão em revisão, abra [investimentos.html](investimentos.html) localmente. Para reproduzir o exemplo sintético com taxas distintas, siga estes passos.
+
+1. Selecione **Mensal** e use taxa de desconto de 1% para o projeto. Na coluna A, informe `-30000` e mais 24 linhas de 1500. A seção 2C usa apenas A e dispensa recalcular A/B.
+2. Em 2A, informe 24000, taxa mensal de 1% e prazo de 24 meses. Em 2B, escolha SAC, julho de 2026 e nova entrada. Retire de A qualquer lançamento desse empréstimo.
+3. Em 2C, informe 2% ao mês para o capital próprio e compare. A liberação soma R$ 24.000 ao instante zero. A primeira parcela de R$ 1.240 sai no fim de julho. A última, de R$ 1.010, sai no fim de junho de 2028.
+
+| Medida em reais | Projeto antes da dívida | Capital próprio |
+| --- | ---: | ---: |
+| Fluxo inicial | −30.000,00 | −6.000,00 |
+| Déficit máximo acumulado | 30.000,00 | 6.000,00 |
+| Saldo final acumulado | 6.000,00 | 3.000,00 |
+| VPL às respectivas taxas | 1.865,08 | 913,93 |
+
+O menor aporte inicial vem com R$ 3.000 de juros. Os dois VPLs respondem a perguntas diferentes. A diferença entre eles não mede o ganho com o empréstimo. Os fluxos devem incorporar os impostos e demais efeitos aplicáveis. Não se infere benefício fiscal.
+
+O principal deve caber no desembolso inicial. A comparação exige valores monetários em centavos e um fluxo por mês até o vencimento, com máximo de 120 meses. Meses posteriores continuam no cálculo. O CSV de conferência distingue o instante zero do fim do primeiro mês pelo período. Para lançar o financiamento no projeto integrado, use somente o cronograma datado de 2B.
+
+Cada parcela do cronograma é arredondada ao centavo mais próximo, com empate para cima. Por exemplo, R$ 100 em três meses sem juros produz três pagamentos de R$ 33,33. O total teórico é R$ 100 e a soma no caixa é R$ 99,99. A simulação não altera a última prestação. Confira o ajuste contratual antes de usar a projeção.
+
 ### Referências consultadas em 2026-12-11
+
+- [Aswath Damodaran, NYU Stern](https://pages.stern.nyu.edu/~adamodar/New_Home_Page/lectures/val.html) diferencia o fluxo antes do serviço da dívida e o fluxo residual do capital próprio e exige coerência entre cada fluxo e a taxa de desconto. As taxas aqui são hipóteses do usuário.
 
 - O payback tradicional deixa de considerar os fluxos posteriores à primeira recuperação. O indicador de recuperação mantida é uma extensão do AgroFinBR limitada ao horizonte informado. [OpenStax, Principles of Finance, 16.1](https://openstax.org/books/principles-finance/pages/16-1-payback-period-method)
 - A sazonalidade do orçamento rural motiva a comparação entre o resultado final e o pior saldo acumulado. [Penn State Extension](https://extension.psu.edu/budgeting-for-agricultural-decision-making)

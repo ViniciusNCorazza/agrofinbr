@@ -221,26 +221,34 @@ def financing_schedule(principal, monthly_rate_pct, months: int, method="PRICE")
     with localcontext() as ctx:
         ctx.prec = 40
         r = rate / 100
-        q = 1 / (1 + r)
-        # PRICE principal components grow geometrically. Computing them via
-        # normalized discount factors avoids subtracting near-equal values.
-        weights = [q ** (months - i) if method == "PRICE" else D(1)
-                   for i in range(1, months + 1)]
+        # Normalizing geometric weights avoids subtracting near-equal
+        # values. Growth is bounded by 2 and the term by 600 months.
+        growth = 1 + r
+        weights = [growth ** i if method == "PRICE" else D(1)
+                   for i in range(months)]
         total_weight = sum(weights, D(0))
         amounts = [p * w / total_weight for w in weights]
         balances = [D(0)] * (months + 1)
         for i in range(months - 1, -1, -1):
             balances[i] = balances[i + 1] + amounts[i]
         balances[0] = p
+        # Divide once, after forming the payment. Adding independently rounded
+        # components can put an exact half-cent below the rounding threshold.
+        if method == "PRICE":
+            fixed = p * growth ** months / total_weight
         rows = []
         for i, amort in enumerate(amounts):
             opening, closing = balances[i], balances[i + 1]
             interest = opening * r
-            rows.append(LoanInstallment(i + 1, opening, amort, interest,
-                                        amort + interest, closing))
-        total_interest = sum((row.interest for row in rows), D(0))
-        return FinancingResult(method, p, rate, months, total_interest,
-                               p + total_interest, tuple(rows))
+            payment = fixed if method == "PRICE" else p * (1 + (months - i) * r) / months
+            rows.append(LoanInstallment(i + 1, opening, amort, interest, payment, closing))
+        if method == "SAC":
+            total_interest = p * r * (months + 1) / 2
+            total_paid = p + total_interest
+        else:
+            total_interest = sum((row.interest for row in rows), D(0))
+            total_paid = p * growth ** months * months / total_weight
+        return FinancingResult(method, p, rate, months, total_interest, total_paid, tuple(rows))
 
 
 def _csv_report(header, rows) -> str:

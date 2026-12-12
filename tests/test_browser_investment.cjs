@@ -3,6 +3,17 @@ const html=fs.readFileSync(path.join(__dirname,"../docs/investimentos.html"),"ut
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context={module:{exports:{}}};vm.runInNewContext(script,context);
 const {parseFlows,investment,compare,financing,investmentCsv,financingCsv}=context.module.exports;
+const {financedInvestment,financedCsv}=context.module.exports;
+if(process.argv.includes("--funded-cases")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ process.stdout.write(JSON.stringify(cases.map(([flows,p,rate,n,method])=>{
+  const loan=financing(p,rate,n,method);
+  const r=financedInvestment(flows,1,2,loan,"2026-12");
+  return [r.rows,r.asset.npv,r.equity.npv,r.equity.total,r.equity.peakCashDeficit,
+          context.module.exports.financingDatedSchedule(loan,"2026-12","include"),loan.total];
+ })));
+ return;
+}
 if(process.argv.includes("--recovery-cases")){
  const cases=JSON.parse(fs.readFileSync(0,"utf8"));
  const results=cases.map(([flows,rate])=>{
@@ -51,6 +62,10 @@ assert.throws(()=>investment([-100,150],-100));
 assert.throws(()=>parseFlows("100\n1.000,00"));
 assert.throws(()=>parseFlows("100\n\n200"));
 assert.deepEqual(Array.from(parseFlows("-1000\n550,25\n605.10")),[-1000,550.25,605.1]);
+assert.throws(()=>parseFlows("-1000000000000\n999999999999.99999"),/Linha 2.*precisão/);
+assert.throws(()=>parseFlows("0\n0."+"0".repeat(330)+"1"),/precisão/);
+assert.throws(()=>parseFlows("-1\n"+"0".repeat(50000)),/longo/);
+assert.deepEqual(Array.from(parseFlows("-000.10\n+,10\n0.00000001")),[-0.1,0.1,1e-8]);
 const sac=financing(12000,1,12,"SAC"),price=financing(12000,1,12,"PRICE");
 near(sac.interest,780);near(sac.rows[0].payment,1120);near(sac.rows.at(-1).payment,1010);
 near(price.rows[0].payment,12000*.01/(1-1.01**-12));
@@ -135,3 +150,26 @@ assert.throws(()=>financingDatedSchedule(sac,"2026-01",""));
 assert.throws(()=>financingDatedSchedule({...sac,rows:[]},"2026-01","include"));
 assert.throws(()=>financingDatedSchedule(financing(1e12,100,1,"SAC"),"2026-01","include"));
 console.log("Dated fixed financing reference:",JSON.stringify({sac:fixedSac,price:fixedPrice}));
+
+const tie=financing(102.60,2.5,1,"PRICE");
+assert.equal(tie.rows[0].cashPayment,105.17);
+for(const method of ["SAC","PRICE"]){
+ const single=financing(102.60,2.5,1,method);
+ assert.equal(single.total,105.165);
+ assert.equal(single.rows[0].payment,single.total);
+ assert.equal(single.interest,2.565);
+}
+assert.match(financingCsv([tie]),/;105,17;0/);
+assert.match(financingDatedSchedule(tie,"2026-12","include"),/105\.17,102\.60/);
+const thirds=financing(100,0,3,"SAC");
+const after=financedInvestment([-120,0,50,60,70],0,0,thirds,"2026-12");
+assert.equal(after.paid,99.99);
+assert.equal(after.equity.total,60.01);
+assert.equal(after.equity.peakCashDeficit,53.33);
+assert.match(financedCsv(after),/SAC;4;2027-03;70;0;0;70;60,01/);
+assert.throws(()=>financedInvestment([-120,0,50],1,1,thirds,"2026-12"),/todas as parcelas/);
+assert.throws(()=>financedInvestment([-99,50,50,50],0,0,thirds,"2026-12"),/principal/);
+assert.throws(()=>financedInvestment([-120,1.005,0,0],0,0,thirds,"2026-12"),/duas casas/);
+assert.throws(()=>financedInvestment([-120,1,0,0,4],0,0,thirds,"2199-10"),/2199/);
+assert.throws(()=>financedInvestment([-120,1,0,0],0,0,thirds,""),/liberação/);
+assert.throws(()=>financedInvestment([-120,1,0,0],0,0,financing(.01,0,3,"PRICE"),"2026-01"),/meio centavo/);

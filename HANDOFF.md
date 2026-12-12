@@ -1,5 +1,13 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-11 — crédito e capital próprio
+
+A branch `feature/financed-investment-comparison` depende do [PR #19](https://github.com/ViniciusNCorazza/agrofinbr/pull/19) em `442c14d`, base main `1795b80`. Revisar primeiro #19. Confirmar o novo HEAD com `git log -1` e conferir os checks do PR. Rodar `PYTHONPATH=src python scripts/check_core_parity.py` e reproduzir o [exemplo de 24 meses](docs/investment.md#comparação-mensal-no-navegador). Ver [limitações](TESTS.md). Antes de ampliar a comparação para crédito sazonal, testar meses sem pagamento e juros pagos durante a carência.
+
+Em paralelo, [#20](https://github.com/ViniciusNCorazza/agrofinbr/pull/20) (`d0cac23`, base main) atualiza o IPCA e passou nas oito execuções. Reconciliar os documentos na integração. #16 e depois #17 tratam do Mercado. #18 mantém Londrina 2004 em revisão. As bases e os commits desses três rascunhos estão no histórico abaixo. Sem merge, release ou mudança de versão.
+
+### Histórico da revisão anterior
+
 ## 2026-12-11 — recuperação do investimento
 
 A branch `fix/investment-recovery` parte da main `1795b80` após a integração do PR #15. Confirme a revisão atual com `git log -1` e os checks do PR. Execute `PYTHONPATH=src python scripts/check_core_parity.py`. Para reproduzir uma reversão, use `PYTHONPATH=src python -m agrofinbr investment 0 -- -100 120 -180 200`. [Método](docs/investment.md) · [Validação](TESTS.md)
