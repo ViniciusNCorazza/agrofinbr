@@ -20,8 +20,32 @@ UF_CODES = frozenset("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 3
 _CROPS = {
     "soybean": "2713",
     "corn": "2711",
+    "wheat": "2716",
+    "rice": "2692",
+    "beans": "2702",
+    "sorghum": "2714",
+    "cassava": "2708",
+    "sugarcane": "2696",
+    "cotton": "2689",
+    "castor": "2707",
 }
-REGIONAL_PRODUCTS = ("soybean", "corn", "cattle", "milk")
+# PAM 1613. Limit both years to the reviewed window, after fruit unit
+# changes and the introduction of separate coffee species.
+_PERENNIALS = {
+    "coffee": "2723",
+    "arabica": "31619",
+    "canephora": "31620",
+    "cocoa": "2722",
+    "orange": "2733",
+    "banana": "2720",
+    "grape": "2748",
+    "apple": "2735",
+    "acai": "45981",
+    "mango": "2737",
+    "lemon": "2734",
+    "papaya": "2736",
+}
+REGIONAL_PRODUCTS = (*_CROPS, *_PERENNIALS, "cattle", "milk")
 _CROP_METRICS = (
     ("216", "harvested_area_ha", "hectares", D(1), "ha"),
     ("214", "production_tonnes", "toneladas", D(1), "t"),
@@ -105,12 +129,16 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     dimensions cause an error. Municipality existence is checked by the source.
     """
     if not isinstance(product, str) or product not in REGIONAL_PRODUCTS:
-        raise ValueError("Supported products: soybean, corn, cattle, milk.")
+        raise ValueError("Supported products: " + ", ".join(REGIONAL_PRODUCTS) + ".")
     geo, level = _geography(geography_code)
     if isinstance(year, bool) or not isinstance(year, int) or not 2001 <= year <= 2099:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
     if product in _CROPS:
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
+    elif product in _PERENNIALS:
+        if year < 2013:
+            raise ValueError("For permanent crops compare annual pairs starting with 2012/2013.")
+        table, classification, category, metrics = 1613, "82", _PERENNIALS[product], _CROP_METRICS
     elif product == "milk":
         table, classification, category, metrics = 74, "80", "2682", _MILK_METRICS
     else:
@@ -153,7 +181,7 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     units = {metric: unit for _, metric, _, _, unit in metrics}
     with localcontext() as ctx:
         ctx.prec = 40
-        if product in _CROPS:
+        if metrics is _CROP_METRICS:
             units.update(yield_kg_per_ha="kg/ha", implied_value_brl_per_tonne="BRL/t",
                          production_value_brl_per_ha="BRL/ha")
             for v in values.values():
@@ -208,7 +236,12 @@ _LABELS = {
     "production_litres": "Produção de leite",
     "implied_value_brl_per_litre": "Valor implícito por litro",
 }
-_PRODUCTS = {"soybean":"Soja", "corn":"Milho", "cattle":"Bovinos", "milk":"Leite"}
+_PRODUCTS = {
+    "soybean": "Soja", "corn": "Milho", "wheat": "Trigo (em grão)",
+    "rice": "Arroz (em casca)", "beans": "Feijão (em grão)", "sorghum": "Sorgo (em grão)",
+    "cassava": "Mandioca", "sugarcane": "Cana-de-açúcar", "cotton": "Algodão herbáceo (em caroço)",
+    "castor": "Mamona (baga)", "cattle": "Bovinos", "milk": "Leite",
+}
 
 
 def _display(value):

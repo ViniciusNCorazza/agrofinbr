@@ -95,7 +95,7 @@ A revisão de 08/12/2026 aprovou 550 preços de 30 boletins (19 séries físicas
 
 0.17 em desenvolvimento: 9702 preços adicionais estaduais via Painel Commodities, relações de troca por data e evidência trimestral IBGE de 1997–2026. Mantidas quarentenas para divergências/unidades, atribuição dupla e fontes distintas. Solicitar exportação integral Conab e acesso autorizado B3; continuar testes externos e melhorar navegação.
 
-Revisão 0.17: progresso nacional de lavouras de 07/12/2026; 388 meses oficiais IPCA incorporados; todas as 37 abas mensais da planilha DERAL revisada convertidas localmente em 38 séries (12.345 preços). Prioridade restante: autorização, aquisição e particionamento do acervo integral Conab/B3, atualização da produção regional, testes reais com voluntários. Sem publicação automática dos candidatos.
+Revisão 0.17: progresso nacional de lavouras de 07/12/2026; 389 meses oficiais IPCA incorporados; todas as 37 abas mensais da planilha DERAL revisada convertidas localmente em 38 séries (12.345 preços). Prioridade restante: autorização, aquisição e particionamento do acervo integral Conab/B3, atualização da produção regional, testes reais com voluntários. Sem publicação automática dos candidatos.
 
 
 ## Auditoria técnica e funcional — 09/12/2026

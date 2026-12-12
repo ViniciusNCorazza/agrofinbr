@@ -37,9 +37,10 @@ Source references: [BCB](https://dadosabertos.bcb.gov.br/), [IBGE SIDRA](https:/
 
 ```bash
 agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
+agrofinbr credit-year 2025 --crop-year --csv > rural_credit_2025_26.csv
 ```
 
-Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
+Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. The report sums originations and uses the closing stock in December. With `--crop-year`, enter the starting July year to report through the following June and use June’s closing stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
 
 ## Multi-period local cash projects
 
@@ -131,7 +132,7 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/p
 
 ## Regional benchmarks
 
-Annual soybean, corn, cattle and milk indicators from official IBGE SIDRA,
+Annual soybean, corn, wheat, rice, beans, sorghum, cotton, sugarcane, cassava, castor bean, cattle and milk indicators from official IBGE SIDRA,
 with validated geography, dimensions, units, prior-year comparison and
 derived yield or implied production unit values, with local CSV and static HTML reports. These are not market quotes.
 See [regional methodology](docs/regional.md).
@@ -164,7 +165,7 @@ Combine up to four existing cash projects and optional, separately scoped risk a
 
 The multi-case study also has a local browser comparison page, with no Python installation required: [Compare scenarios](https://viniciusncorazza.github.io/agrofinbr/comparar.html). A voluntary pilot protocol prioritizes core cost, cash and credit tasks; no external participant results are claimed.
 
-Market and cycles: [local dashboard](https://viniciusncorazza.github.io/agrofinbr/mercado.html) and [data provenance and methods](docs/market.md). The proposed 0.17 static web archive contains 309,212 observations across 417 independently identified physical-price series, with prices for 34 of 63 catalog entries, exact-date trade ratios, official crop progress and 118 IBGE cattle slaughter quarters, 388 IPCA index months, explicit optional local acquisition and confirmed calculator references. The DERAL local converter covers 38 monthly series and 12,345 observations. No live public feed or automated price forecast.
+Market and cycles: [local dashboard](https://viniciusncorazza.github.io/agrofinbr/mercado.html) and [data provenance and methods](docs/market.md). The proposed 0.17 static web archive contains 309,212 observations across 417 independently identified physical-price series, with prices for 34 of 63 catalog entries, exact-date trade ratios, official crop progress and 118 IBGE cattle slaughter quarters, 389 IPCA index months, explicit optional local acquisition and confirmed calculator references. The DERAL local converter covers 38 monthly series and 12,345 observations. No live public feed or automated price forecast.
 
 
 ANP diesel (development): [local converter and audit](scripts/convert_anp_diesel.py) of official average retail prices for Brazil, regions and states, weekly and monthly. The twelve source files passed individual validation (77,467 observations on 2026-12-09); the combined audit and redistribution review are separate. ANP data are excluded from the public archive counts above. See [coverage and source decisions](docs/market-data-017.md).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fU3vuAUPv+Ap5kQIVxZfvbYfavGMqASGi0KViTcBRAU=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Risco econômico de sistemas agropecuários, simulação de Monte Carlo e comparação reproduzível."><title>AgroFinBR | Risco Monte Carlo</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rL4RRiUbdfqW+AVSt3QwqesKea/U2Cc20R6P/wd56f0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Risco econômico de sistemas agropecuários, simulação de Monte Carlo e comparação reproduzível."><title>AgroFinBR | Risco Monte Carlo</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:26px 20px 48px}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}a{color:var(--accent)}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0;line-height:1.15}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1rem;margin:12px 0}p{margin:0 0 12px}.muted,footer{font-size:.9rem;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}input{border:1px solid #91a99a;border-radius:8px;padding:8px;width:100%;font:inherit;background:white;color:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}label{font-weight:600;font-size:.9rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}table input{min-width:98px;max-width:160px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}button.secondary{color:var(--accent);background:white}button:disabled{opacity:.5;cursor:not-allowed}.note{border-left:3px solid var(--accent);padding-left:12px}.chartrow{display:grid;grid-template-columns:90px 1fr 115px;gap:12px;align-items:center;margin:14px 0}.track{height:24px;background:#edf3ed;position:relative;border-radius:4px}.range{position:absolute;height:12px;top:6px;background:#90b5a0;border-radius:3px}.marker{position:absolute;height:20px;top:2px;border-left:3px solid #236b45}.zero{position:absolute;height:100%;border-left:1px solid #84998b}.value{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}@media(max-width:540px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:72px 1fr 90px;font-size:.8rem;gap:5px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
 .chart-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:0;margin:.75rem 0;list-style:none}.chart-legend li{display:flex;align-items:center;gap:.5rem;font-weight:600}.chart-legend svg{flex:none;display:block;width:44px;height:24px}
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -15,18 +15,18 @@ h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.18;margin:4px 0 8px;overflo
 h2{font-size:1.2rem;line-height:1.3;overflow-wrap:anywhere}
 h3{overflow-wrap:anywhere}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav{display:block;margin:0}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1140px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{align-items:end}
@@ -38,24 +38,182 @@ button.secondary:hover:not(:disabled){background:var(--accent-soft);border-color
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .metric{background:var(--surface-alt);border:1px solid var(--line);border-radius:10px;padding:14px}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media print{
   body{background:#fff}
-  .sidebar,#skip-main{display:none!important}
+
   .app-shell{display:block}
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html" aria-current="page">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content">
-<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Risco econômico — Monte Carlo</h1><p>Qual seria o resultado se produção, preços e custos variassem? Compare dois sistemas em milhares de combinações simuladas, com premissas explícitas e resultado reproduzível. Os exemplos são fictícios; todos os cálculos acontecem localmente.</p></header>
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+/* END INTERFACE */</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" class="home-link">Início</a>
+<details><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details class="current"><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html" aria-current="page">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content">
+<header><h1 id="conteudo-principal" tabindex="-1">Risco econômico — Monte Carlo</h1><p>Qual seria o resultado se produção, preços e custos variassem? Compare dois sistemas em milhares de combinações simuladas, com premissas explícitas e resultado reproduzível. Os exemplos são fictícios; todos os cálculos acontecem localmente.</p></header>
 <noscript><p>Ative JavaScript local para simular.</p></noscript>
 <form class="panel" id="model"><h2>1. Premissas dos sistemas</h2><p class="muted">Use a mesma moeda, unidade, período e escala de decisão. Para cada variável, a distribuição triangular usa mínimo, moda (valor mais provável) e máximo. Valores iguais tornam a variável constante. Não inclua custos em duas categorias.</p>
 <p class="muted">Relação negativa: valores altos de produção tendem a acompanhar preços menores; positiva: tendem a variar juntos; zero: sem associação de postos imposta. É uma hipótese do modelo, não uma correlação estimada com dados históricos.</p><h3>Sistema A</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Variável</th><th scope="col">Mínimo</th><th scope="col">Moda</th><th scope="col">Máximo</th></tr></thead><tbody id="inputs-a"></tbody></table></div><div class="field" style="margin:12px 0"><label for="coupling-a">Relação assumida entre preço e quantidade (−1 a 1) — A</label><input type="number" id="coupling-a" min="-1" max="1" step="any" required value="-.3"></div>
-<h3>Sistema B</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Variável</th><th scope="col">Mínimo</th><th scope="col">Moda</th><th scope="col">Máximo</th></tr></thead><tbody id="inputs-b"></tbody></table></div><div class="field" style="margin:12px 0"><label for="coupling-b">Relação assumida entre preço e quantidade (−1 a 1) — B</label><input type="number" id="coupling-b" min="-1" max="1" step="any" required value="-.3"></div>
+<h3>Sistema B</h3>
+<p>Mudam só alguns valores? Você pode partir do sistema A e editar as diferenças.</p>
+<button type="button" class="secondary" id="copy-risk">Copiar premissas de A para B</button>
+<p id="copy-status" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Variável</th><th scope="col">Mínimo</th><th scope="col">Moda</th><th scope="col">Máximo</th></tr></thead><tbody id="inputs-b"></tbody></table></div><div class="field" style="margin:12px 0"><label for="coupling-b">Relação assumida entre preço e quantidade (−1 a 1) — B</label><input type="number" id="coupling-b" min="-1" max="1" step="any" required value="-.3"></div>
 <p class="muted note">Associação 0: sorteios independentes. −1: postos invertidos; +1: postos compartilhados. Valores intermediários usam uma mistura. Não é correlação de Pearson estimada. Os dois sistemas usam os mesmos sorteios de postos; a diferença pressupõe choques comuns.</p>
 <div class="fields"><div class="field"><label for="samples">Simulações por sistema (100 a 50.000)</label><input id="samples" type="number" min="100" max="50000" step="1" value="10000" required></div><div class="field"><label for="seed">Semente inteira (1 a 4294967295)</label><input id="seed" type="number" min="1" max="4294967295" step="1" value="42" required></div></div>
 <div class="actions"><button type="submit">Simular e comparar</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="muted" id="status" role="status"></p></form>
@@ -107,6 +265,16 @@ if(typeof document!=="undefined"){
   get("coupling-"+name).defaultValue=String(defaults.coupling);
  }
  function read(name){return {...Object.fromEntries(keys.map(k=>[k,inputs[name][k].map(x=>x.valueAsNumber)])),coupling:get("coupling-"+name).valueAsNumber};}
+ get("copy-risk").addEventListener("click",()=>{
+  try{
+   validated(read("a"));
+   if(!confirm("Substituir todas as 13 premissas de B pelos valores de A?"))return;
+   for(const k of keys)inputs.b[k].forEach((field,i)=>field.value=inputs.a[k][i].value);
+   get("coupling-b").value=get("coupling-a").value;
+   clearResult();get("status").textContent="Simule novamente após alterar o sistema B.";
+   get("copy-status").textContent="Valores copiados. Ajuste o que muda no sistema B.";
+  }catch(e){get("copy-status").textContent="Confira o sistema A. "+e.message;}
+ });
  function clearResult(){
   latest=null;get("download").disabled=true;get("risk-chart-panel").hidden=true;get("risk-result-panel").hidden=true;get("risk-scale").textContent="";for(const id of ["results","chart","risk-answer"])get(id).replaceChildren();
  }
@@ -126,11 +294,81 @@ if(typeof document!=="undefined"){
    latest={r,a,b};get("risk-chart-panel").hidden=false;get("risk-result-panel").hidden=false;get("download").disabled=false;
   }catch(e){get("status").textContent=e.message;}
  }
- get("model").addEventListener("submit",e=>{e.preventDefault();render();});get("model").addEventListener("reset",()=>setTimeout(render,0));get("model").addEventListener("input",()=>{clearResult();get("status").textContent="Premissas alteradas. Clique em Simular para atualizar os resultados.";});
+ get("model").addEventListener("submit",e=>{e.preventDefault();render();if(latest)get("risk-answer").scrollIntoView();});get("model").addEventListener("reset",()=>{get("copy-status").textContent="";setTimeout(render,0);});get("model").addEventListener("input",()=>{get("copy-status").textContent="";clearResult();get("status").textContent="Premissas alteradas. Clique em Simular para atualizar os resultados.";});
  get("download").addEventListener("click",()=>{if(!latest)return;const url=URL.createObjectURL(new Blob([toCsv(latest.r,latest.a,latest.b)],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="agrofinbr-risco.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  render();
 }
 if(typeof module!=="undefined")module.exports={generator,compare,toCsv,defaultA,defaultB};
 </script><script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

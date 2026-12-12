@@ -1,0 +1,121 @@
+# Arquitetura do AgroFinBR
+
+## Plano guiado · 2026-12-12
+
+O [fluxo guiado](docs/project.md) está em Projeto. O modelo puro
+`guidePlan` valida listas e textos do arquivo local `agrofinbr-guide-v1`.
+Usa inteiros para quantidades e centavos. A previsão gera os componentes
+V2 consumidos por `analyze`. A mesma função calcula a alternativa com
+preço e produção reduzidos. Caixa disponível desconta apenas a parcela
+ainda bloqueada da garantia. Entregas, cobranças e pagamentos registrados
+não são lançados de novo na previsão.
+
+A navegação preserva a cópia em memória. Só a confirmação substitui o
+projeto detalhado. A transferência indica os campos que não cabem em V2.
+Nenhum dado da fazenda é colocado em URL ou armazenamento de navegador.
+A edição invalida os resultados. Arquivos inválidos não substituem a base.
+O backup guiado é específico do navegador. V2 continua sendo o formato
+de intercâmbio com a biblioteca Python.
+
+## Conciliação de vendas e liquidez · 2026-12-12
+
+A [conciliação](docs/project.md) encapsula o projeto original e instruções
+locais por período. Recalcula a base, o físico sem futuros e o cenário
+completo, sem modificar V1/V2. Uma origem por atividade/mês e contrapartidas
+limitadas pelos custos originais tornam o resultado independente da ordem.
+Receitas revistas nunca financiam outra eliminação. A soma dos ajustes
+mensais é o resultado líquido do futuro. O saldo terminal desconta os
+adiantamentos com sinal. Abertura, dívida e reserva são preservadas.
+`reconciliation.py` usa Decimal e o contrato de `hedge.py`. Projeto usa
+inteiros em centavos e o modelo de caixa em milionésimos. O [arquivo de
+Proteção](docs/hedge.md) é opcional. Não há persistência automática nem rede.
+
+## Atividade datada e reserva · 2026-12-12
+
+`agrofinbr-activity-v1` separa dois fluxos operacionais do projeto completo.
+[Formato, limites e modelo](docs/project.md). A transferência local não leva
+valores na URL nem instala armazenamento. O calendário exige 12 datas que
+coincidem com o período ativo, origem enumerada e BRL. O rascunho é
+recalculado e invalidado se o arquivo, o identificador ou o estado da
+fazenda mudar. Mesma chave substitui só uma atividade com confirmação.
+Os leitores de projeto v1/v2 e CSV mantêm os contratos anteriores.
+
+`activity_impacts` usa diferenças acumuladas em Decimal. O navegador
+recalcula a fazenda sem cada atividade e reaproveita `simulate` no teste
+de queda. As duas implementações procuram o maior passo viável na grade
+inteira de centésimos de ponto percentual. A saída é derivada, sem
+armazenar resultados no projeto. Compare o código embarcado de Safra e
+Pecuária e sincronize Comparar ao alterar o motor de Projeto.
+
+O Painel valida também a classificação 82 da tabela 1613. As categorias
+e os pares de anos são verificados por `scripts/check_regional_history.py`.
+Não combinar café total com as espécies nem substituir preços de venda
+pelo valor médio anual.
+
+## Interface e caixa de uma safra · 2026-12-12
+
+O menu em `scripts/sync_interface.py` define os destinos das 18 páginas.
+A busca lê os links desse menu. O script comum em `scripts/interface/`
+preserva os nós dos formulários ao alternar tarefas, revela o destino dos
+fragmentos e devolve o foco ao fechar menus com Escape. Estilos e script
+são incorporados ao HTML para que cada arquivo funcione isoladamente.
+
+O gerador também extrai de Investimentos o cálculo sazonal e de Projeto o
+caixa em milionésimos de real. Em Safra, uma ação explícita copia os dois
+totais do orçamento base em centavos. O calendário revisado gera o cenário
+sem dívida e, opcionalmente, outro com um crédito. Os componentes do JSON
+v2 são separados. Não há transmissão de valores privados na URL, gravação
+automática ou dependência de servidor. [Contrato e limites](docs/crop-season.md).
+
+Após revisar os scripts de origem e seus hashes CSP, execute
+`python scripts/sync_interface.py --write`. Confira o diff, inclusive o
+segundo hash fixado em `scripts/build_market_offline.py` se o script comum
+mudou. Verifique com `python scripts/sync_interface.py`,
+`python scripts/check_site_structure.py` e a suíte de navegador. A sincronização
+de Comparar continua independente.
+
+## Integração da fazenda · 2026-12-11
+
+Safra e Pecuária produzem o mesmo CSV relativo de 12 meses para o escopo
+`activity`. Projeto reúne componentes confirmados e cronogramas datados.
+A [comparação local](docs/project.md) deriva da base validada e substitui
+só as entradas e despesas da atividade escolhida. Os outros lançamentos
+permanecem iguais. Recebíveis após o período ficam em lista independente.
+Trocar de base invalida a simulação. O JSON opcional encapsula o projeto e
+as cinco hipóteses, sem resultados ou persistência automática. A CLI continua
+usando o projeto simples. Sincronize o modelo embutido de Comparar com
+`node scripts/sync_study_browser.cjs --write` e confira o diff e o CSP.
+
+O Painel valida JSON regional pelas dimensões da tabela e refaz as razões
+econômicas. O conjunto de produtos importáveis independe dos quatro exemplos
+estáticos. Os dados do SIDRA não substituem preços de venda do produtor.
+
+O pacote Python e as 18 páginas estáticas executam os modelos localmente. O pacote expõe funções em [src/agrofinbr](src/agrofinbr) e comandos em [cli.py](src/agrofinbr/cli.py). O navegador usa JavaScript embutido, com hashes CSP. Os validadores em [scripts](scripts) comparam resultados das implementações. [Estado das branches](PROJECT_STATE.md) · [Como reproduzir os testes](TESTS.md)
+
+## Comparação financiada
+
+Em `investimentos.html`, a seção 4 lê as premissas atuais de 1 e do crédito selecionado em 2 ou 3. O fluxo de A é anterior à dívida. A função `datedRows` fornece os mesmos meses e centavos à exportação datada e à comparação. A primeira linha mensal do cronograma contém dois eventos. A liberação pertence ao instante zero e a prestação ao fim do mês 1. A projeção cobre todo o empréstimo e mantém meses posteriores com dívida zero. A taxa exigida do capital próprio é independente da taxa do projeto e da taxa do crédito.
+
+O CSV de conciliação tem finalidade analítica. Para importar no projeto, usar apenas o CSV datado de 2B ou 3B. O mês relativo de 3B define o início do crédito no orçamento de 12 meses. A comparação começa no mês civil da liberação. São duas referências com origens diferentes. A coluna `saldo_apos_aporte_inicial_brl` começa em zero e acumula os fluxos após o instante inicial. Alterações nas premissas invalidam a comparação e o download. [Método](docs/investment.md#comparação-mensal-no-navegador)
+
+## Fluxos de decisão
+
+| Etapa | Implementação e limite | O que verificar na passagem |
+| --- | --- | --- |
+| Mercado e séries | `market_history`, `market_intelligence`, `price_profile`, `mercado.html` | Produto, praça, unidade, nível comercial, frequência, fonte e data identificam a observação. Corrigir pela inflação exige uma base de referência explícita. |
+| Custos e produção | `cost_reference`, `economics`, `crop`, `livestock`, `machinery`, `leasing` | COE, COT e CT são camadas alternativas. Distinguir depreciação, remuneração de capital e desembolsos. Respeitar a unidade declarada, inclusive massa da saca. |
+| Planejamento e atividade | `planning`, `wholefarm`, `integration` | Conferir limites de recursos, rateios por mês e transferências internas antes de consolidar as atividades. |
+| Crédito e liquidez | `seasonal_credit`, `debt_schedule`, `cashflow`, `project` | Identificar aportes, principal e juros. Meses fora da janela de 12 meses exigem conferência no cronograma datado. Projetos v1 e v2 têm informação diferente sobre dívidas. |
+| Risco e proteção | `risk`, `portfolio`, `hedge`, `decision`, `study` | Distinguir cenários determinísticos, amostras simuladas, exposição física, eventos cobertos e custo da proteção. Verificar os efeitos no caixa. |
+| Investimento | `investment`, `investimentos.html`, `reporting` | Confirmar horizonte regular, perspectiva do fluxo, moeda e taxa por período. O VPL mede valor presente. O déficit máximo mede a necessidade acumulada de caixa sem desconto. |
+| Relatórios e distribuição | `reporting`, CLI, CSV, JSON, páginas estáticas e pacote | Conferir o arredondamento e a identificação de resultados ausentes. A versão em [pyproject.toml](pyproject.toml) e a publicada no PyPI têm ciclos próprios. |
+
+## Investimento e liquidez
+
+A avaliação começa com um fluxo assinado no instante zero. Uma linha por período alimenta o VPL, as duas recuperações, a tabela e o CSV. A CLI serializa o resultado da biblioteca e o relatório HTML consome esse mesmo objeto. No navegador, editar qualquer premissa invalida o resultado e a exportação anteriores. O CSV preserva as colunas de fluxo e acumulados. [Fórmulas e campos](docs/investment.md)
+
+Em 12 meses, com desembolso inicial, reserva zero e os mesmos fluxos líquidos, o déficit máximo do investimento equivale ao desembolso inicial mais o caixa de abertura requerido pelo módulo de liquidez. Ambos incluem o instante zero e escolhem a primeira ocorrência em caso de empate. Comparar as duas saídas exige excluir dupla contagem de investimento, principal e serviço da dívida. [Teste de integração](tests/test_investment.py) · [Modelo de caixa](docs/cashflow.md)
+
+## Fronteiras de validação
+
+Os conectores e scripts consultam as fontes indicadas em [DATA_SOURCES.md](DATA_SOURCES.md). Os arquivos de custos locais e os planos do usuário ficam fora das séries públicas. Disponibilidade, termos de uso, versão e unidade devem ser verificados antes de atualizar dados. Uma alteração nos cálculos precisa ser verificada na biblioteca, nas saídas da CLI, na página, no relatório e nos formatos que consomem o resultado. O [oráculo de investimentos](scripts/check_core_parity.py) calcula as somas descontadas diretamente por frações para evitar que duas implementações concordem no mesmo erro.

@@ -1,5 +1,22 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## IPCA de novembro de 2026
+
+Coleta de 2026-12-11. [IBGE/SIDRA 1737](https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all), Brasil (NC 1), variável 2266, número-índice (MC 30), dezembro de 1993 = 100. Dos 564 meses retornados, os 389 desde julho de 1994 conferem com a [API de agregados do mesmo produtor](https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/2266?localidades=N1%5Ball%5D). Os 388 anteriores permaneceram iguais. As variações calculadas por `100 × (índice atual / anterior − 1)`, arredondadas para duas casas, coincidem de janeiro a novembro com a [série SGS 433 do BCB](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/2026&dataFinal=11/12/2026). O BCB divulga o índice do IBGE. Esta comparação verifica a transformação, sem constituir outra pesquisa de preços.
+
+No exemplo do boi, a cotação nominal de 02/10 permanece em R$ 329,33 por arroba. Na tabela de preços reais, `329,33 × 7.734,33 / 7.706,59` resulta em R$ 330,52 de novembro. Meses sem índice ficam de fora. A API oficial precisa informar os códigos de unidade e nível. Extratos locais reduzidos continuam aceitos se omitirem essas colunas integralmente.
+
+SHA-256 dos arquivos brutos, sem redistribuir as respostas de conferência.
+
+| Consulta | SHA-256 |
+| --- | --- |
+| SIDRA 1737 | `e16c5d12c55a51cf5a0335626d88bbc0557b5b98c39a03e9291edb2b6495aade` |
+| Agregados | `ff8f5afe3b3a8dfb3b08c845a4aa42782156ca1ea092920446e1cfaeafc82b20` |
+| BCB SGS 433 | `9e5ce6d0c3831eb4191d6a0d79828ee1b1936b18c7f23bf5b9cd67163a295623` |
+| [SIDRA 1092](https://apisidra.ibge.gov.br/values/t/1092/n1/all/v/284/p/all/c12716/115236/c18/992,56,111735/c12529/118225), 118 trimestres de abate até 2026-Q2 idênticos à base | `faa852a27415a44873251880cb875cbbfbf15ab1f46824eeb10d96b6a8b8015e` |
+
+## Escopo do painel
+
 A página mercado.html separa produto, praça, unidade, nível comercial,
 fonte e frequência. Não é feed em tempo real e não faz consultas automáticas.
 O recorte público ampliado inclui 19 séries, com 550 observações semanais
@@ -144,6 +161,12 @@ A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não
 
 Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 400 séries e 60 mil observações no conjunto do navegador; 30 mil por arquivo. Divida por atividade se necessário.
 
+### Selecionar o nível comercial e baixar os preços
+
+Em Mercado, combine o produto e a origem ou tipo de mercado com o **nível comercial**. Por exemplo, frango resfriado, CEPEA e atacado retorna as praças e unidades disponíveis para essa combinação. A lista de séries usa o nível declarado no campo `kind`. O catálogo de todos os produtos conserva sua busca própria. Quando a combinação está vazia, a página informa a ausência de cotação e desabilita o download.
+
+**Baixar série nominal (CSV)** salva todas as observações carregadas da série selecionada em ordem de data, inclusive as anteriores ao intervalo do gráfico e as que ficam de fora da correção pelo IPCA. O arquivo usa UTF-8 com BOM, separador ponto e vírgula e o cabeçalho do importador acima. Cada linha identifica produto, praça ou contrato, unidade, nível comercial, frequência e fonte. A precisão do preço original é preservada até as seis casas aceitas pelo modelo. No site, confira a mensagem de cobertura do histórico CEPEA. Em um arquivo offline, a cobertura depende dos dados incorporados e importados. Os limites do importador e as condições de uso de cada fonte se aplicam.
+
 ### B3
 
 Ajustes diários por ticker e vencimento: BGI (BRL/@), CCM (BRL/sc60kg), SJC (USD/sc60kg), SOY (USD/t), ICF (USD/sc60kg), CNL (BRL/sc60kg), ETH (BRL/m3). Use o código exato, por exemplo BGIF27, nunca um futuro contínuo sem metodologia. A curva mostra somente ajustes da mesma data; famílias, moedas e unidades distintas são identificadas separadamente. Não é previsão, preço à vista ou preço executável. B3 informa que o hub público veda coleta automatizada. Consulte https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/market-data/historico/boletins-diarios/pesquisa-por-pregao/ e https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/ para acesso autorizado. Não há robô de coleta ou feed ao vivo; importação exige que o usuário possa usar os dados.
@@ -210,7 +233,7 @@ Transfira a observação nominal selecionada em fragmento local da URL. A origem
 
 O teste com a planilha histórica oficial de preços recebidos do DERAL, em 08/12/2026 ([execução 48187177142](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48187177142)), conferiu 38 abas totais, das quais 37 apresentavam o leiaute mensal. Todas as 37 foram mapeadas, em 38 séries independentes, contendo 12.345 observações positivas numéricas do arquivo, entre 1995 e 2025. A batata lisa tem duas unidades: 50 kg até junho/2023 e 25 kg desde julho/2023; não se convertem preços nem se unem séries. Café beneficiado sem espécie declarada permanece distinto de arábica e conilon; café em coco mantém a unidade kg/renda, sem conversão. Ovos do DERAL são separados por tamanho, em 30 dúzias, sem confundir com a unidade em revisão da fonte intermediária. Algumas séries são descontinuadas ou têm lacunas. O arquivo é de uso local, não faz parte da base pública ou da distribuição do pacote. A fonte continua [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos).
 
-O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorpora esse índice, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
+O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorporava esse recorte em 08/12, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
 
 O progresso nacional observado de soja, milho 1ª safra, arroz, feijão 1ª safra e trigo vem da primeira página do [Monitoramento Semanal das Condições das Lavouras de 07/12/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-30-11-a-06-12-26/monitoramento-das-condicoes-das-lavouras). Soja 92,0%, milho 1ª safra 72,8%, arroz 84,1%, feijão 1ª safra 63,4% de semeadura; trigo 98,4% de colheita. Não inferir progresso estadual ou por variedade desses percentuais nacionais.
 
@@ -248,6 +271,12 @@ a nova referência em uma tarefa posterior do navegador, inclusive se
 popstate for síncrono. Uma referência diferente ou incompatível exige
 nova confirmação; nenhum
 outro campo é preenchido por esse mecanismo.
+
+### Referências de arroz na Safra
+
+As duas séries CEPEA/IRGA-RS de arroz em casca distinguem no nome da praça a proporção de grãos inteiros. Esse percentual identifica a série e acompanha a referência até a Safra. A conversão usa as massas da unidade de origem e da unidade escolhida na calculadora. Por exemplo, R$ 81,02 por 50 kg correspondem a R$ 97,224 por saca de 60 kg ou R$ 1,6204 por kg. A prévia apresenta o valor exato que será preenchido e sua unidade antes da confirmação. O link “Voltar ao mercado” reabre o produto da referência válida. [Indicador de 58%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=91) e [média de 59% a 62%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=126).
+
+Na consulta de Mercado, as séries em dólar e as séries identificadas como a prazo continuam disponíveis para análise. O atalho de preço físico para a calculadora exige unidade em reais compatível e exclui as condições expressas “a prazo” e “prazo N dias”. A calculadora aplica a mesma verificação quando uma referência é aberta por link direto.
 
 Referências técnicas: [OWASP — Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),
 [MDN — Blob.text](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)

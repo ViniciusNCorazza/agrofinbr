@@ -6,7 +6,16 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
-Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
+Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado](PROJECT_STATE.md) · [arquitetura](ARCHITECTURE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
+
+## Comece pela sua fazenda
+
+Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
+fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
+aceita soja, milho, boi e leite. Comece por vendas e gastos, depois confira
+os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
+dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
+[Premissas e limites](docs/project.md).
 
 ## Instalação
 
@@ -35,6 +44,22 @@ Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra
 Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Abrir ferramentas](https://viniciusncorazza.github.io/agrofinbr/decisoes.html) · [Métodos e limites](docs/decision.md) · [Roteiro de revisão independente](docs/review-protocol.md).
 
 ## Projetos integrados de caixa e relatório
+
+Em [Conciliar vendas](docs/projeto.html#conciliar), substitua uma previsão por
+parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
+futuros vendidos de milho ou boi. Registre ajustes anteriores à liquidação e
+elimine repasses entre atividades. [Exemplo e limites](docs/project.md).
+
+[Combine safra e leite](docs/project.md) usando calendários em reais com os
+12 meses identificados. Confira o impacto na reserva antes de confirmar.
+O relatório mostra quanto cada atividade alivia ou aumenta a falta de caixa
+e qual queda dos recebimentos ainda preserva a reserva.
+
+No [Projeto](docs/projeto.html#simular), compare uma venda em dia com um atraso,
+variando também preço, volume e despesas. Importe os calendários da
+[Safra](docs/safra.html#safra-caixa) e da [Pecuária](docs/pecuaria.html#pec-caixa)
+e o cronograma datado de Investimentos. A [etapa 5](docs/project.md) salva a base
+e as hipóteses para reabrir no navegador e imprimir juntas.
 
 Salve períodos, atividades, financiamentos, demais desembolsos e
 referências públicas da CONAB via agrobr em um arquivo local versionado.
@@ -114,7 +139,7 @@ Estas funções estão disponíveis na versão 0.5.0 publicada.
 
 ## Viabilidade econômica e financiamento
 
-Análise de fluxos de caixa periódicos, VPL, TIR de fluxos convencionais, payback simples e descontado, comparação de projetos com horizonte igual e cronogramas de amortização PRICE e SAC.
+Compare projetos com prazos iguais por VPL, TIR convencional e payback simples e descontado. O código em revisão também mostra o maior déficit acumulado, quando ele ocorre e se o projeto volta a perder caixa após recuperar o investimento. Os cronogramas PRICE e SAC detalham a amortização. A [comparação mensal](docs/investment.md#comparação-mensal-no-navegador) mostra o aporte inicial e a maior falta de caixa do projeto A com SAC, Price ou crédito sazonal.
 
 ```bash
 agrofinbr investment 12 -100000 28000 30000 32000 34000 36000
@@ -176,18 +201,30 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Painel agrofinanceiro
 
-[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
+[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com atalhos para as ferramentas, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
 
 ## Indicadores econômicos regionais
 
-Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
+Consulte 22 categorias de lavouras, incluindo café total e por espécie,
+cacau e frutas, além de bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
 de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).
 
-## Calculadora interativa no navegador
+## Planejamento no navegador
 
-[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
+Abra [Início](docs/index.html) com a pasta docs completa para navegar entre
+as ferramentas. Escolha uma das oito perguntas ou procure por safra, leite,
+caixa ou crédito. Em [Safra](docs/safra.html), reveja os valores do exemplo
+e use a margem para conferir despesas. Transfira os totais ao calendário,
+confira os meses e informe caixa e reserva. É possível simular o crédito,
+imprimir e salvar o projeto datado para [abrir depois](docs/projeto.html#arquivos).
+[Guia de uso e limites](docs/usability.md). O site publicado acompanha a
+main e pode diferir desta revisão.
+
+### Orçamento por unidade
+
+[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [abra o orçamento por unidade](docs/index.html#orcamento) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
 
 ## Demonstração rápida
 
@@ -218,9 +255,10 @@ Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BR
 
 ```bash
 agrofinbr credit-year 2024 --csv > credito_2024.csv
+agrofinbr credit-year 2025 --crop-year --csv > credito_2025_26.csv
 ```
 
-O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma anual das concessões e o saldo de dezembro, em milhões de reais nominais. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
+O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma das concessões e o saldo de dezembro, em milhões de reais nominais. Com `--crop-year`, o ano indica o julho inicial e o saldo é o de junho seguinte. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
 
 ## IBGE (SIDRA)
 
@@ -249,7 +287,7 @@ JSON é emitido na saída padrão; números decimais e datas são strings para e
 ## Fontes e licenças dos dados
 
 - [Banco Central: Portal de Dados Abertos](https://dadosabertos.bcb.gov.br/) e [SGS](https://www3.bcb.gov.br/sgspub/). A série de meta Selic e outras séries do catálogo têm licenças próprias, como ODbL. Verifique a ficha de cada série.
-- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM, tabela 1612](https://sidra.ibge.gov.br/tabela/1612).
+- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM 1612](https://sidra.ibge.gov.br/tabela/1612) e [PAM 1613](https://sidra.ibge.gov.br/tabela/1613).
 
 A licença MIT se aplica ao código desta biblioteca, não altera os termos e direitos das fontes consultadas. Cite a instituição, tabela/série, data da consulta e ano de referência ao reutilizar dados. As fontes podem revisar valores, mudar códigos ou ficar temporariamente indisponíveis.
 

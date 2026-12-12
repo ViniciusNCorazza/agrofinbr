@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kbaeCXExpud2kusrXABkL9BkO0rxv33n5C6EsagXjrk=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sqPIX70CAUQnEhoH7TeOymm39qBmZ+gLlbh70BwqVbo=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -17,18 +17,18 @@ h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.18;margin:4px 0 8px;overflo
 h2{font-size:1.2rem;line-height:1.3;overflow-wrap:anywhere}
 h3{overflow-wrap:anywhere}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav{display:block;margin:0}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1140px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{align-items:end}
@@ -43,26 +43,525 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .field-group>h3{margin:0 0 6px;font-size:.96rem;color:var(--accent)}
 .field-group>p.muted{margin:0 0 12px;font-size:.86rem}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media print{
   body{background:#fff}
-  .sidebar,#skip-main{display:none!important}
+
   .app-shell{display:block}
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html" aria-current="page">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Projeto integrado de caixa</h1><p>Reúna atividades, financiamentos e outros lançamentos em um planejamento local. O exemplo inicial é fictício. Não há cadastro nem transmissão de dados pelo código.</p></header>
-<section class="panel controls" id="farm-builder"><h2>Monte sua fazenda</h2><p>Selecione as atividades e módulos que deseja analisar (até 16). Você pode <strong>criar com cenário de exemplo preenchido</strong> (referências didáticas de safras e pecuária brasileiras baseadas em faixas públicas da Conab, IMEA, Embrapa e CNA/Senar) para visualizar os cálculos na hora e, depois, clicar em <strong>Limpar valores para preencher os meus</strong> ou iniciar uma estrutura zerada.</p><fieldset><legend>Exercício e atividades</legend><div class="field-group"><h3>Saldo inicial e início do período</h3><div class="fields"><div class="field"><label for="farm-start">Início do período</label><input type="month" id="farm-start" value="2027-01" min="1900-01" max="2199-12"></div><div class="field"><label for="farm-opening">Caixa inicial (R$)</label><input type="text" id="farm-opening" inputmode="decimal" value="0,00" maxlength="16"></div><div class="field"><label for="farm-reserve">Reserva mínima (R$)</label><input type="text" id="farm-reserve" inputmode="decimal" value="0,00" maxlength="16"></div></div></div><div class="field-group"><h3>Agricultura</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="soja" checked>Soja</label><label><input type="checkbox" name="farm-choice" value="milho" checked>Milho</label><label><input type="checkbox" name="farm-choice" value="cafe">Café arábica</label><label><input type="checkbox" name="farm-choice" value="conilon">Café conilon</label><label><input type="checkbox" name="farm-choice" value="algodao">Algodão</label><label><input type="checkbox" name="farm-choice" value="cana">Cana-de-açúcar</label><label><input type="checkbox" name="farm-choice" value="trigo">Trigo</label><label><input type="checkbox" name="farm-choice" value="arroz">Arroz</label><label><input type="checkbox" name="farm-choice" value="feijao">Feijão</label><label><input type="checkbox" name="farm-choice" value="sorgo">Sorgo</label><label><input type="checkbox" name="farm-choice" value="mandioca">Mandioca</label><label><input type="checkbox" name="farm-choice" value="laranja">Laranja</label></div></div><div class="field-group"><h3>Pecuária</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="cria">Cria</label><label><input type="checkbox" name="farm-choice" value="recria">Recria</label><label><input type="checkbox" name="farm-choice" value="engorda">Engorda a pasto</label><label><input type="checkbox" name="farm-choice" value="confinamento">Confinamento</label><label><input type="checkbox" name="farm-choice" value="leite" checked>Pecuária leiteira</label><label><input type="checkbox" name="farm-choice" value="suinos">Suinocultura</label><label><input type="checkbox" name="farm-choice" value="aves">Avicultura</label><label><input type="checkbox" name="farm-choice" value="outra_atividade">Outra atividade</label></div></div><div class="field-group"><h3>Complementos</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="credito">Financiamento</label><label><input type="checkbox" name="farm-choice" value="administrativo">Custos operacionais compartilhados</label><label><input type="checkbox" name="farm-choice" value="investimentos">Investimentos / máquinas</label><label><input type="checkbox" name="farm-choice" value="impostos_retiradas">Impostos e retiradas</label></div></div></fieldset><p id="farm-count" class="note" role="status"></p><p id="farm-example-note" class="note muted" role="status" hidden></p><div class="actions"><button type="button" id="farm-build-example">Criar com cenário de exemplo preenchido</button><button type="button" id="farm-build" class="secondary">Criar estrutura vazia (zerada)</button><button type="button" id="farm-clear-values" class="secondary">Limpar valores para preencher os meus</button><a href="atividades.html">Ver calculadoras por atividade</a></div><p class="muted">A estrutura substitui o projeto atual após confirmação. No modo vazio, zeros iniciais não significam ausência real de custos ou dívidas. No cenário de exemplo, os números são ilustrativos de referência pública; substitua-os pelos seus dados reais antes de qualquer decisão. Impostos, retiradas e investimentos usam componentes próprios; custos administrativos entram em atividade separada sem duplicação.</p></section>
-<section class="panel controls"><h2>1. Salvar ou reabrir o projeto</h2><p>O arquivo JSON contém períodos, componentes, referências e premissas confirmados. Guarde-o privadamente. Abrir substitui todo o projeto. Edite apenas códigos genéricos; não inclua nomes, CPF ou documentos reais.</p><div class="field"><label for="project-file">Projeto local JSON (até 256 KiB)</label><input type="file" id="project-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="open-project">Abrir e substituir projeto</button><button type="button" id="save-project" class="secondary">Salvar projeto confirmado (JSON)</button><button type="button" id="new-project" class="secondary">Novo projeto vazio</button><button type="button" id="reset-example" class="secondary">Restaurar exemplo fictício</button></div><p id="status" class="status note" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="secondary" id="discard-drafts" disabled>Descartar edições pendentes</button></div></section>
-<section class="panel controls"><h2>2. Escolher exercício ou safra</h2><div class="field-group"><h3>2A · Seleção de exercício</h3><div class="fields"><div class="field"><label for="period-select">Período de 12 meses</label><select id="period-select"></select></div><div class="field"><label for="new-start">Início do novo período (AAAA-MM)</label><input id="new-start" type="month" min="1900-01" max="2199-12" value="2028-01"></div></div><div class="actions"><button type="button" id="add-period" class="secondary">Adicionar período vazio</button><button type="button" id="remove-period" class="secondary">Excluir período selecionado</button></div><p id="period-info" class="muted"></p></div><div class="field-group"><h3>2B · Premissas de caixa e estresse</h3><form id="params"><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input id="opening" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input id="reserve" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="receipt-shock">Variação de receitas (%)</label><input id="receipt-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="cost-shock">Variação de custos (%)</label><input id="cost-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div></div><div class="actions"><button type="submit">Aplicar premissas</button></div></form></div><p class="muted">Até seis exercícios, independentes. Não há saldo transportado automaticamente. Edite e aplique antes de trocar de período.</p></section>
-<section class="panel controls"><h2>3. Consolidar atividades e financiamentos</h2><p>Adicione até 16 componentes distintos. Um código já existente é substituído, nunca somado novamente. Não inclua as mesmas receitas, dívidas ou transferências internas em diferentes códigos. Orçamento geral já consolidado não deve se sobrepor aos componentes.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Dívida</th><th scope="col">Aportes</th><th scope="col">Ações</th></tr></thead><tbody id="components"></tbody></table></div><h3>Preparar componente</h3><form id="component-form"><div class="fields"><div class="field"><label for="component-code">Código genérico (ex.: safra_2)</label><input id="component-code" maxlength="24" pattern="[a-z][a-z0-9_]{0,23}" required autocomplete="off"></div><div class="field"><label for="component-scope">Grupo de lançamentos</label><select id="component-scope"><option value="activity">Atividade · recebimentos e despesas</option><option value="credit">Crédito · dívidas e aportes</option><option value="other">Outros · impostos, retiradas e investimentos</option><option value="general">Orçamento geral · todos os campos</option></select></div><div class="field"><label for="component-file">CSV local de 12 meses (opcional)</label><input id="component-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-component" class="secondary">Ler CSV para conferir</button><button type="button" id="blank-component" class="secondary">Novo editor vazio</button></div><div class="field"><label for="future-debt">Pagamentos de principal + juros previstos após os 12 meses (R$, crédito/orçamento geral)</label><input id="future-debt" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Em branco = desconhecido"><p class="muted">Informe zero apenas quando não houver pagamentos posteriores previstos. CSV não contém esse dado. Consulte seu cronograma original; o valor não é saldo devedor.</p></div><p class="note muted" id="editor-warning" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th></tr></thead><tbody id="component-editor"></tbody></table></div><div class="actions"><button type="submit" id="commit-component">Confirmar inclusão</button></div></form><p class="muted">Preencha manualmente ou use CSV gerado nas ferramentas de safra, crédito e liquidez. Somente o que foi confirmado entra no relatório. Alterar escopo zera o editor, não o componente salvo.</p></section>
-<section class="panel controls"><h2>Cronograma de financiamento completo</h2><p>Importe o CSV datado da <a href="investimentos.html#credito-sazonal">calculadora de crédito sazonal</a>. O código escolhido será substituído em todos os exercícios consecutivos; os demais componentes, caixa inicial e reservas ficam intactos. O projeto não guarda o cronograma original: mantenha o CSV privado. Confira a prévia, inclusive parcelas após cada exercício.</p><div class="fields"><div class="field"><label for="debt-code">Código genérico de crédito</label><input id="debt-code" value="credito_1" maxlength="24" autocomplete="off"></div><div class="field"><label for="debt-file">Cronograma datado CSV (até 32 KiB)</label><input id="debt-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-debt">Ler cronograma e conferir</button><button type="button" id="apply-debt" disabled>Confirmar substituição em todos os períodos</button><button type="button" class="secondary" id="cancel-debt">Cancelar</button></div><div id="debt-preview" role="status"></div></section>
-<section class="panel controls"><h2>4. Referências públicas (CONAB via agrobr)</h2><p>Importe um CSV local preparado com as colunas documentadas do agrobr, com safra, UF, kg/ha, levantamento e data. Não há coleta automática de dados nem conversão para premissas da fazenda. <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Como exportar no agrobr</a>.</p><div class="field"><label for="reference-file">CSV de levantamento estadual (até 32 KiB)</label><input id="reference-file" type="file" accept=".csv,text/csv"></div><div class="actions"><button type="button" id="open-reference" class="secondary">Importar e substituir referências</button><button type="button" id="clear-reference" class="secondary">Remover referências</button></div></section>
-<section class="panel"><h2 id="report-period">Relatório de caixa</h2><p id="report-assumptions" class="muted"></p><p id="draft-warning" class="note" role="status" hidden></p><div class="actions"><button id="print-report" type="button">Imprimir / salvar relatório em PDF</button><button id="save-period" type="button" class="secondary">Baixar CSV consolidado</button></div><div class="metrics" id="report-cards" aria-live="polite"></div><h3>Capacidade de pagamento e necessidade de recursos</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="report-summary"></tbody></table></div><p class="muted note">Cobertura = caixa antes do serviço de dívida ÷ principal e juros previstos no horizonte. Novos recursos não entram no numerador. Indicador simplificado, não score de crédito. O saldo negativo não é crédito aprovado. Não há conferência de contratos, garantias ou vencimentos após o horizonte.</p><p id="timing-summary" class="note"></p><h3>Compromissos posteriores ao horizonte</h3><p id="future-summary" class="note"></p><h3>Composição dos fluxos confirmados</h3><p id="empty-components" class="note" hidden></p><p class="note muted" id="report-warnings"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Pagamentos futuros declarados</th></tr></thead><tbody id="report-components"></tbody></table></div><h3>Fluxo de caixa mensal (R$)</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Saldo base</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="report-months"></tbody></table></div><h3>Comparação de exercícios</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Início</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Caixa antes dívida</th><th scope="col">Dívidas</th><th scope="col">Cobertura</th><th scope="col">Saldo final</th><th scope="col">Falta base</th><th scope="col">Falta estresse</th><th scope="col">Variação caixa antes dívida</th></tr></thead><tbody id="compare-periods"></tbody></table></div><p class="muted">Diferença nominal em relação ao período anterior da lista, ordenado por início. Sem correção de inflação; períodos podem se sobrepor e ter premissas distintas. Não interprete como evolução real de lucro.</p><h3>Referências públicas anexadas</h3><p id="reference-count" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Produto</th><th scope="col">Safra</th><th scope="col">UF</th><th scope="col">kg/ha</th><th scope="col">Levantamento</th><th scope="col">Publicação</th><th scope="col">Fonte</th></tr></thead><tbody id="reference-rows"></tbody></table></div><p class="muted">Relatório de caixa baseado somente nas premissas confirmadas; não é DRE, balanço patrimonial, CET ou parecer bancário. Confira os fluxos e dados originais antes de utilizá-lo. Valores de estresse exibidos arredondados para centavos.</p></section><noscript><p>Ative JavaScript local para usar o planejamento.</p></noscript><footer><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Método e formato</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/user-validation.md">Avaliação voluntária</a></footer></main></div><script>
+#trial-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(85px,1fr));gap:5px;margin:1rem 0}
+#trial-strip div{border-radius:6px;text-align:center;padding:8px 2px;color:#162e21;font-size:.78rem}
+#trial-strip strong{display:block}.deficit{background:#f9d3ca}.low{background:#ffebaf}.covered{background:#ddf1e0}
+#trial-result th,#trial-result td{font-variant-numeric:tabular-nums}
+@media print{[hidden],#trial-strip{display:none!important}th,td{overflow-wrap:anywhere}table{table-layout:fixed}#simular h2{margin-top:0}}
+#impact .impact-label{display:none}
+#impact td,#impact th{white-space:normal;overflow-wrap:anywhere}
+#impact tr{break-inside:avoid}
+#impact td:last-child button{margin:.35rem 0 0 auto;padding:.45rem .6rem;font-size:.85rem;display:block}
+@media screen and (max-width:760px){
+ #impact table,#impact tbody,#impact th,#impact tr{display:block}
+ #impact .scroll{overflow:visible}
+ #impact thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #impact tbody tr{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+ #impact tbody th{background:#e6f1e7;padding:10px 12px;font-size:1rem}
+ #impact td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px;align-items:center;font-weight:600}
+ #impact td:last-child{border:0}
+ #impact .impact-label{display:block;text-align:left;font-weight:400}
+ #impact td:last-child button{grid-column:1/-1;margin:6px 0 0;min-height:44px}
+}
+@media print{
+ main.content #simular:has(#trial-result[hidden]),#status,main.content>header>p{display:none!important}
+ #impact h3,#relatorio h3{break-after:avoid}
+ #impact{break-inside:avoid}
+}
+#conciliar [hidden]{display:none!important}
+#rc-use{width:auto;min-height:0}
+#rc-form .fields{margin:14px 0}
+#rc-lines,#rc-cards{overflow-wrap:anywhere}
+#rc-mobile{display:none}
+@media screen and (max-width:760px){
+ #rc-result .scroll{display:none}
+ #rc-mobile{display:block}
+ #rc-mobile summary{cursor:pointer;font-weight:600;min-height:44px;padding:.7rem}
+ #rc-mobile details{border-bottom:1px solid var(--line)}
+ #rc-mobile p{margin:0;padding:0 .7rem .5rem}
+ #rc-mobile strong{display:block}
+}
+#rc-cards .metric{min-width:0}
+@media print{
+ main.content #conciliar:has(#rc-result[hidden]),body.rc-paper main.content #simular,body.rc-paper main.content #relatorio,body:not(.rc-paper) main.content #conciliar{display:none!important}
+ #rc-result tr,#rc-lines .field-group{break-inside:avoid}
+ #rc-cards{grid-template-columns:repeat(3,1fr)}
+ #rc-cards .metric,#rc-lines .field-group{padding:6px;margin:5px 0}
+ #rc-lines p,#rc-cards p{margin:0}
+ #rc-result{font-size:10.5pt}
+ #rc-result th,#rc-result td{padding:4px 2px}
+ #rc-result .scroll{overflow:visible}
+}
+ main.content:has(#guiado:not([data-rest])){display:flex;flex-direction:column}
+main.content:has(#guiado:not([data-rest]))>#guiado{order:-1}
+main.content:has(#guiado:not([data-rest]))>header{order:-2}
+main.content:has(#guiado:not([data-rest]))>header>p{display:none}
+main:has(#guiado:not([data-rest]) #g-more[aria-expanded=false]):has(.task-choices button[value="Plano guiado"][aria-pressed=true])>:is(.task-choices,#status){display:none!important}
+main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden]){display:none}
+#guiado .g-head{margin:0 0 14px}
+#guiado .g-bottom{margin:1.25rem 0}
+#guiado .g-step{scroll-margin-top:16px}
+#guiado .g-step a{font-weight:600;font-size:.92rem;display:inline-flex;align-items:center;min-height:40px}
+#guiado .g-step input,#guiado .g-step select{margin:0}
+#guiado{background:transparent;border:none;padding:0;box-shadow:none;min-width:0}
+#guiado [hidden]{display:none!important}
+#guiado :is(button,select,input:not([type=checkbox])){min-height:46px;font-size:1rem;max-width:100%}
+#guiado label{display:flex;flex-direction:column;gap:6px;font-size:.95rem;min-width:0}
+#guiado p{line-height:1.46}
+#guiado .g-switch{flex-direction:row;align-items:center;gap:11px;min-height:45px;cursor:pointer;font-size:1.03rem}
+#guiado input[type=checkbox]{width:21px;height:21px;accent-color:var(--forest);flex:none;margin:0}
+#g-msg{margin:10px 0;color:#7a3813;font-weight:600}
+#g-msg:empty{display:none}
+#g-example{background:#f9eac6;color:#633813;padding:12px;border-radius:9px}
+.g-tag{font-size:.77rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#447257;margin:0 0 4px}
+.g-head,.g-tools,.g-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.g-head{justify-content:space-between}
+#guiado .g-head h2{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.035em;line-height:1.13;margin:0}
+.g-crops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#guiado .g-crops button{text-align:left;background:white;border:1px solid #95aea0;border-radius:13px;color:#19503e;padding:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+#guiado .g-crops button[aria-pressed=true]{background:#165743;color:white;border-color:#165743}
+#guiado .g-crops button::after{content:"+";font-size:1.3rem}
+#guiado .g-crops button[aria-pressed=true]::after{content:"✓"}
+#guiado .g-step,#g-result{background:#fff;border:1px solid #d2e1d7;border-radius:15px;padding:17px;margin:12px 0}
+.g-grid,.g-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr));gap:12px;align-items:end}
+#guiado summary{cursor:pointer;color:#19503e;font-weight:700;padding:10px 0;min-height:44px}
+#guiado .g-step h3,#guiado .g-step h4{margin:4px 0 10px}
+#guiado .g-hint{font-size:.92rem;color:#485f55;margin:5px 0 12px}
+.g-line{padding:12px 0;border-top:1px solid #dbe7de;margin-top:12px}
+.g-actions{margin:15px 0 6px}
+.g-metrics{align-items:stretch;margin:12px 0}
+.g-metrics>div{background:#edf4ec;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.g-metrics strong{display:block;font-size:1.24rem;margin-top:3px}
+#guiado .g-alert{background:#fff0d9;color:#733308}
+#g-summary{border-left:4px solid #388265;padding:8px 13px;font-weight:650}
+#g-summary.g-alert{border-left-color:#b96719}
+#g-result .g-month{padding:4px 10px;border-bottom:1px solid #d7e3dc}
+#guiado .g-month p{margin:2px 0 10px}
+#guiado .g-period{padding:8px 0;font-size:.95rem;line-height:1.45}
+#guiado :is(input,select)[aria-invalid=true]{border:2px solid #a84121}
+#guiado .g-event{background:#f4f7f0;border-radius:12px;padding:12px;margin:12px 0}
+#guiado .g-event button{margin-top:10px}
+@media(max-width:700px){
+ .g-crops,.g-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #guiado .g-step,#g-result{padding:12px}
+ #guiado :is(button.secondary,button){padding:9px 11px}
+ #guiado .g-actions button{flex:1 1 170px}
+ #guiado .g-tools button{font-size:.91rem}
+ #guiado .g-step summary{line-height:1.3}
+ #guiado .g-grid select,#guiado .g-grid input{padding:10px 6px}
+ #guiado .g-grid label:has(input[type=month]),#guiado .g-grid label:has(select){grid-column:span 2}
+ #guiado .g-grid label:only-child{grid-column:span 2}
+ .g-metrics{grid-template-columns:1fr;gap:6px}
+ #guiado .g-metrics div{padding:11px}
+ #guiado .g-metrics strong{font-size:1.12rem}
+}
+@media(max-width:370px){
+ #guiado .g-grid{display:flex;flex-direction:column;align-items:stretch}
+ #guiado .g-crops button{padding:10px;font-size:.95rem}
+}
+@media print{
+ body.g-paper main.content>*:not(#guiado),body:not(.g-paper) main.content>#guiado,body.g-paper #guiado .no-paper,#g-msg{display:none!important}
+ body:not(.rc-paper) main.content:has(.task-choices button[value="Plano guiado"][aria-pressed=true])>:not(#guiado){display:none!important}
+ body:not(.rc-paper) main.content:has(.task-choices button[value="Plano guiado"][aria-pressed=true])>#guiado{display:block!important}
+ #guiado button,.g-tools{display:none!important}
+ body.g-paper main.content>#guiado{display:block!important}
+ #guiado .g-line,.g-metrics,.g-month{break-inside:avoid}
+ #guiado .g-month summary{padding:2px;min-height:0}
+ #guiado #g-result{border:0;margin:0;padding:0}
+ #guiado .g-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #guiado .g-metrics strong{font-size:12pt}
+}
+@media print{
+ main.content:has(#guiado:not([data-rest])){display:block}
+ #guiado #g-result,#guiado #g-result p,#guiado #g-result summary,#g-example{font-size:10pt;line-height:1.25}
+ #guiado #g-result h3{font-size:12pt;line-height:1.2;margin:3px 0}
+ #guiado #g-result summary{padding:3px 0;min-height:0}
+ #guiado #g-result details,#guiado #g-result p,#guiado .g-line,#guiado .g-metrics{margin:4px 0;padding:3px 0}
+ #guiado .g-metrics>div{padding:7px}
+ #guiado #g-cash .g-line{break-inside:auto}
+ #guiado #g-cash .g-month{display:grid;grid-template-columns:32% 1fr;gap:5px}
+ #guiado #g-cash .g-month summary{list-style:none}
+ #guiado #g-method{break-inside:avoid}
+ #guiado #g-result h3{break-after:avoid}
+}
+#guiado .g-tags{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#guiado .g-tags a{display:inline-flex;align-items:center;min-height:44px}
+#guiado .g-month{overflow-wrap:anywhere}
+@media print{
+ #guiado #g-result p,#guiado #g-result summary,#guiado #g-result details{padding:1px 0;margin:2px 0;font-size:9.5pt}
+ #guiado #g-result #g-method p{font-size:9pt}
+ #guiado #g-inventory:not(:empty){break-before:page}
+ #guiado #g-cash .g-month p{margin:0}
+ #guiado #g-each summary{display:none}
+ #guiado #g-example{display:none}
+ #guiado #g-answer::before{content:"AgroFinBR · "}
+}
+#guiado .g-error{color:#8f321c;font-weight:600}
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+/* END INTERFACE */</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" class="home-link">Início</a>
+<details class="current"><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html" aria-current="page">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content"><header><h1 id="conteudo-principal" tabindex="-1">Projeto integrado de caixa</h1><p>Reúna as atividades e as dívidas da fazenda. Escolha uma tarefa ou veja tudo.</p></header><p id="status" class="status note" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="secondary" id="discard-drafts" disabled>Descartar edições pendentes</button></div>
+<section id="guiado" class="panel" data-task="Plano guiado">
+<div class="g-head no-paper">
+<div><p class="g-tag">Minha fazenda</p><h2>Quanto sobra da produção?</h2></div>
+<div class="g-tools"><button type="button" class="secondary" id="g-demo">Testar exemplo</button><button type="button" class="secondary" id="g-open">Abrir plano</button><button type="button" class="secondary" id="g-clear" hidden>Começar de novo</button></div>
+</div>
+<p class="no-paper" id="g-intro">Escolha uma ou mais atividades. Salve o plano antes de sair para continuar depois.</p>
+<p id="g-example" hidden>Exemplo fictício · confira os valores antes de usar. Alterações feitas sobre o exemplo mantêm esta identificação.</p>
+<input id="g-file" type="file" accept=".json,application/json" hidden aria-label="Abrir plano guardado">
+<form id="g-form" class="no-paper" novalidate autocomplete="off">
+<div class="g-crops" id="g-picks" role="group" aria-label="Atividades da fazenda"></div>
+<div id="g-items"></div>
+<div id="g-options" hidden>
+<details class="g-step" id="g-risk">
+<summary>E se preço ou produção cair?</summary>
+<p>A queda vale para todas as atividades. Os gastos ficam iguais.</p>
+<div class="g-grid">
+<label for="g-pricefall">Queda de preço (%)<input id="g-pricefall" inputmode="decimal" value="0" maxlength="6"></label>
+<label for="g-volfall">Queda de produção (%)<input id="g-volfall" inputmode="decimal" value="0" maxlength="6"></label>
+</div>
+</details>
+<div class="g-step">
+<label class="g-switch" for="g-timed"><input type="checkbox" id="g-timed">Planejar os 12 meses de caixa</label>
+<p class="g-hint">Veja se vai faltar dinheiro. Inclua crédito, investimentos ou entregas quando precisar.</p>
+<div id="g-calendar" hidden>
+<div class="g-grid">
+<label for="g-start">Primeiro mês<input id="g-start" type="month" min="1900-01" max="2199-01"></label>
+<label for="g-opening">Dinheiro inicial (R$)<input id="g-opening" inputmode="decimal" maxlength="16"></label>
+<label for="g-reserve">Reserva que quero manter (R$)<input id="g-reserve" inputmode="decimal" maxlength="16"></label>
+</div>
+<div id="g-schedules"></div>
+<div id="g-extras"></div>
+<div id="g-follow"></div>
+</div>
+</div>
+<div class="g-actions"><button id="g-run" type="submit">Ver resultado</button><button class="secondary" type="button" id="g-save">Salvar meu plano</button></div>
+</div>
+</form>
+<p id="g-msg" role="status" tabindex="-1"></p>
+<div id="g-result" hidden>
+<h2 id="g-answer" tabindex="-1">Resultado da fazenda</h2>
+<div id="g-summary"></div>
+<div id="g-income"></div>
+<div id="g-each"></div>
+<div id="g-sensitivity"></div>
+<div id="g-inventory"></div>
+<div id="g-cash"></div>
+<details id="g-method"><summary>Como interpretar o resultado</summary>
+<p>A margem é a venda estimada menos os gastos informados. Inclua todos os custos relevantes. O preço de equilíbrio cobre esses gastos, arredondado para cima ao centavo. A margem não inclui os movimentos financeiros do calendário.</p>
+<p>O caixa usa vendas previstas, custos, empréstimo, parcelas e investimento nas datas escolhidas. A garantia reduz o saldo disponível enquanto estiver bloqueada. A reserva é verificada na abertura e no fim de cada mês. Não avaliamos os dias entre fechamentos. Não há previsão de aprovação de crédito.</p>
+<p>Entregas e pagamentos informados são conferidos à parte. Eles não são somados à previsão. Uma venda sem entrega ainda não gera valor a receber nesta análise.</p>
+</details>
+<div class="g-actions no-paper">
+<button type="button" id="g-print">Imprimir ou salvar em PDF</button>
+<button type="button" class="secondary" id="g-edit">Ajustar valores</button></div>
+<details class="no-paper" id="g-advanced"><summary>Levar o plano para outras análises</summary>
+<p id="g-copy-note"></p>
+<div class="g-actions">
+<button type="button" id="g-report">Abrir relatório detalhado</button>
+<button type="button" id="g-trial" class="secondary">Simular atraso de venda</button>
+<button type="button" id="g-sale" class="secondary">Preços fixados e proteção</button>
+<button type="button" id="g-download" class="secondary">Baixar projeto de caixa</button>
+</div>
+</details>
+</div>
+<div class="g-tools no-paper g-bottom"><button class="secondary" type="button" id="g-more" aria-expanded="false">Mais ferramentas</button><a href="#farm-builder">Outras atividades</a></div>
+</section>
+<section class="panel controls" id="farm-builder" data-task="Montar fazenda"><h2>Monte sua fazenda</h2><p>Escolha até 16 itens. Comece com valores fictícios para praticar ou com uma estrutura vazia para preencher.</p><fieldset><legend>Exercício e atividades</legend><div class="field-group"><h3>Saldo inicial e início do período</h3><div class="fields"><div class="field"><label for="farm-start">Início do período</label><input type="month" id="farm-start" value="2027-01" min="1900-01" max="2199-12"></div><div class="field"><label for="farm-opening">Caixa inicial (R$)</label><input type="text" id="farm-opening" inputmode="decimal" value="0,00" maxlength="16"></div><div class="field"><label for="farm-reserve">Reserva mínima (R$)</label><input type="text" id="farm-reserve" inputmode="decimal" value="0,00" maxlength="16"></div></div></div><div class="field-group"><h3>Agricultura</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="soja" checked>Soja</label><label><input type="checkbox" name="farm-choice" value="milho" checked>Milho</label><label><input type="checkbox" name="farm-choice" value="cafe">Café arábica</label><label><input type="checkbox" name="farm-choice" value="conilon">Café conilon</label><label><input type="checkbox" name="farm-choice" value="algodao">Algodão</label><label><input type="checkbox" name="farm-choice" value="cana">Cana-de-açúcar</label><label><input type="checkbox" name="farm-choice" value="trigo">Trigo</label><label><input type="checkbox" name="farm-choice" value="arroz">Arroz</label><label><input type="checkbox" name="farm-choice" value="feijao">Feijão</label><label><input type="checkbox" name="farm-choice" value="sorgo">Sorgo</label><label><input type="checkbox" name="farm-choice" value="mandioca">Mandioca</label><label><input type="checkbox" name="farm-choice" value="laranja">Laranja</label></div></div><div class="field-group"><h3>Pecuária</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="cria">Cria</label><label><input type="checkbox" name="farm-choice" value="recria">Recria</label><label><input type="checkbox" name="farm-choice" value="engorda">Engorda a pasto</label><label><input type="checkbox" name="farm-choice" value="confinamento">Confinamento</label><label><input type="checkbox" name="farm-choice" value="leite" checked>Pecuária leiteira</label><label><input type="checkbox" name="farm-choice" value="suinos">Suinocultura</label><label><input type="checkbox" name="farm-choice" value="aves">Avicultura</label><label><input type="checkbox" name="farm-choice" value="outra_atividade">Outra atividade</label></div></div><div class="field-group"><h3>Complementos</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="credito">Financiamento</label><label><input type="checkbox" name="farm-choice" value="administrativo">Custos operacionais compartilhados</label><label><input type="checkbox" name="farm-choice" value="investimentos">Investimentos / máquinas</label><label><input type="checkbox" name="farm-choice" value="impostos_retiradas">Impostos e retiradas</label></div></div></fieldset><p id="farm-count" class="note" role="status"></p><p id="farm-example-note" class="note muted" role="status" hidden></p><div class="actions"><button type="button" id="farm-build-example">Criar com cenário de exemplo preenchido</button><button type="button" id="farm-build" class="secondary">Criar estrutura vazia (zerada)</button><button type="button" id="farm-clear-values" class="secondary">Limpar valores para preencher os meus</button><a href="atividades.html">Ver calculadoras por atividade</a></div><p class="muted">A estrutura substitui o projeto atual após confirmação. No modo vazio, zeros iniciais não significam ausência real de custos ou dívidas. No cenário de exemplo, os números são fictícios; substitua-os pelos seus dados reais antes de qualquer decisão. Impostos, retiradas e investimentos usam componentes próprios; custos administrativos entram em atividade separada sem duplicação.</p><div class="step-list no-paper"><a href="#lancamentos">Preencher valores das atividades →</a></div></section>
+<section class="panel controls" id="arquivos" data-task="Abrir ou salvar"><h2>Salvar ou reabrir o projeto</h2><p>Para guardar um cenário com a base, salve o JSON em Simular vendas ou Conciliar vendas. O arquivo JSON contém períodos, componentes, referências e premissas confirmados. Guarde-o privadamente. Abrir substitui todo o projeto. Edite apenas códigos genéricos; não inclua nomes, CPF ou documentos reais.</p><div class="field"><label for="project-file">Projeto, conciliação ou comparação local em JSON (até 256 KiB)</label><input type="file" id="project-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="open-project">Abrir e substituir projeto</button><button type="button" id="save-project" class="secondary">Salvar projeto confirmado (JSON)</button><button type="button" id="new-project" class="secondary">Novo projeto vazio</button><button type="button" id="reset-example" class="secondary">Restaurar exemplo fictício</button></div></section>
+<section class="panel controls" id="exercicios" data-task="Período e reserva"><h2>2. Escolher exercício ou safra</h2><div class="field-group"><h3>2A · Seleção de exercício</h3><div class="fields"><div class="field"><label for="period-select">Período de 12 meses</label><select id="period-select"></select></div><div class="field"><label for="new-start">Início do novo período (AAAA-MM)</label><input id="new-start" type="month" min="1900-01" max="2199-12" value="2028-01"></div></div><div class="actions"><button type="button" id="add-period" class="secondary">Adicionar período vazio</button><button type="button" id="remove-period" class="secondary">Excluir período selecionado</button></div><p id="period-info" class="muted"></p></div><div class="field-group"><h3>2B · Premissas de caixa e estresse</h3><form id="params"><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input id="opening" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input id="reserve" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="receipt-shock">Variação de receitas (%)</label><input id="receipt-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="cost-shock">Variação de custos (%)</label><input id="cost-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div></div><div class="actions"><button type="submit">Aplicar premissas</button></div></form></div><p class="muted">Até seis exercícios, independentes. Não há saldo transportado automaticamente. Edite e aplique antes de trocar de período.</p></section>
+<section class="panel controls" id="lancamentos" data-task="Atividades"><h2>3. Consolidar atividades e financiamentos</h2><p>Adicione até 16 componentes distintos. Um código já existente é substituído, nunca somado novamente. Não inclua as mesmas receitas, dívidas ou transferências internas em diferentes códigos. Orçamento geral já consolidado não deve se sobrepor aos componentes.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Dívida</th><th scope="col">Aportes</th><th scope="col">Ações</th></tr></thead><tbody id="components"></tbody></table></div><details id="atividade-datada" class="fold">
+<summary>Trazer uma safra, lote ou produção de leite com datas</summary>
+<p>Use o JSON de atividade de <a href="safra.html#safra-caixa">Safra</a> ou <a href="pecuaria.html#pec-caixa">Pecuária</a>. Só entram recebimentos e despesas operacionais em reais. Para importar a dívida da safra junto, abra o projeto completo como base em <a href="#arquivos">Abrir ou salvar</a>.</p>
+<p id="dated-period" class="muted"></p>
+<div class="fields">
+<div class="field"><label for="dated-file">Atividade datada (JSON, até 4 KiB)</label><input id="dated-file" type="file" accept=".json,application/json"></div>
+<div class="field"><label for="dated-suffix">Identificador opcional para distinguir lotes</label><input id="dated-suffix" type="text" maxlength="8" autocomplete="off" placeholder="Ex. lote2"></div>
+</div>
+<button type="button" id="dated-read">Conferir efeito no caixa</button>
+<p role="status" id="dated-status"></p>
+<div id="dated-preview" hidden>
+<div class="answer-box" id="dated-delta"></div><p id="dated-warnings"></p>
+<details><summary>Conferir os 12 meses antes de incluir</summary>
+<div class="scroll" role="region" aria-label="Calendário a importar" tabindex="0"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Despesas</th><th scope="col">Saldo da fazenda após incluir</th></tr></thead><tbody id="dated-rows"></tbody></table></div></details>
+<div class="actions"><button type="button" id="dated-apply" disabled>Confirmar atividade</button><button id="dated-cancel" type="button" class="secondary">Cancelar</button></div>
+</div></details>
+<h3>Preencher ou importar CSV</h3><form id="component-form"><p>Para trazer um calendário da <a href="safra.html#safra-caixa">Safra</a> ou da <a href="pecuaria.html#pec-caixa">Pecuária</a>, escolha Atividade. Confira o mês 1 antes de confirmar. <a href="#simular">Comparar cenários</a></p><div class="fields"><div class="field"><label for="component-code">Código genérico (ex.: safra_2)</label><input id="component-code" maxlength="24" pattern="[a-z][a-z0-9_]{0,23}" required autocomplete="off"></div><div class="field"><label for="component-scope">Grupo de lançamentos</label><select id="component-scope"><option value="activity">Atividade · recebimentos e despesas</option><option value="credit">Crédito · dívidas e aportes</option><option value="other">Outros · impostos, retiradas e investimentos</option><option value="general">Orçamento geral · todos os campos</option></select></div><div class="field"><label for="component-file">CSV local de 12 meses (opcional)</label><input id="component-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-component" class="secondary">Ler CSV para conferir</button><button type="button" id="blank-component" class="secondary">Novo editor vazio</button></div><div class="field"><label for="future-debt">Pagamentos de principal + juros previstos após os 12 meses (R$, crédito/orçamento geral)</label><input id="future-debt" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Em branco = desconhecido"><p class="muted">Informe zero apenas quando não houver pagamentos posteriores previstos. CSV não contém esse dado. Consulte seu cronograma original; o valor não é saldo devedor.</p></div><p class="note muted" id="editor-warning" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th></tr></thead><tbody id="component-editor"></tbody></table></div><div class="actions"><button type="submit" id="commit-component">Confirmar inclusão</button></div></form><p class="muted">Preencha manualmente ou use CSV gerado nas ferramentas de safra, crédito e liquidez. Somente o que foi confirmado entra no relatório. Alterar escopo zera o editor, não o componente salvo.</p><div class="step-list no-paper"><a href="#dividas">Adicionar um financiamento →</a></div></section>
+<section class="panel controls" id="dividas" data-task="Financiamento"><h2>Cronograma de financiamento completo</h2><p>Importe o CSV datado da <a href="investimentos.html#credito-sazonal">calculadora de crédito sazonal</a>. O código escolhido será substituído em todos os exercícios consecutivos; os demais componentes, caixa inicial e reservas ficam intactos. O projeto não guarda o cronograma original: mantenha o CSV privado. Confira a prévia, inclusive parcelas após cada exercício.</p><div class="fields"><div class="field"><label for="debt-code">Código genérico de crédito</label><input id="debt-code" value="credito_1" maxlength="24" autocomplete="off"></div><div class="field"><label for="debt-file">Cronograma datado CSV (até 32 KiB)</label><input id="debt-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-debt">Ler cronograma e conferir</button><button type="button" id="apply-debt" disabled>Confirmar substituição em todos os períodos</button><button type="button" class="secondary" id="cancel-debt">Cancelar</button></div><div id="debt-preview" role="status"></div><div class="step-list no-paper"><a href="#relatorio">Conferir o relatório →</a></div></section>
+<section class="panel controls" id="referencias" data-task="Dados da Conab"><h2>4. Referências públicas (CONAB via agrobr)</h2><p>Importe um CSV local preparado com as colunas documentadas do agrobr, com safra, UF, kg/ha, levantamento e data. Não há coleta automática de dados nem conversão para premissas da fazenda. <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Como exportar no agrobr</a>.</p><div class="field"><label for="reference-file">CSV de levantamento estadual (até 32 KiB)</label><input id="reference-file" type="file" accept=".csv,text/csv"></div><div class="actions"><button type="button" id="open-reference" class="secondary">Importar e substituir referências</button><button type="button" id="clear-reference" class="secondary">Remover referências</button></div></section>
+<section class="panel" id="conciliar" data-print-report data-task="Conciliar vendas">
+<h2>Quanto entra no caixa depois dos contratos?</h2>
+<div class="controls">
+<p>Monte um cenário a partir do projeto confirmado. Uma venda substitui a receita inteira da atividade no mês escolhido. Separe recebimentos mistos em atividades distintas antes de começar.</p>
+<button type="button" class="secondary" id="rc-backup" hidden>Baixar conciliação da base anterior</button><p id="rc-empty" role="status"></p>
+<form id="rc-form">
+<div class="fields">
+<div class="field"><label for="rc-source">Receita original · atividade, mês e valor</label><select id="rc-source"></select></div>
+<div class="field"><label for="rc-kind">O que ocorreu?</label><select id="rc-kind"><option value="sale">Venda para terceiros</option><option value="internal">Transferência entre atividades</option></select></div>
+</div>
+<div id="rc-internal" hidden>
+<p>Retire o mesmo valor da receita e da despesa já registradas no mês. O saldo da fazenda deve permanecer igual.</p>
+<div class="fields">
+<div class="field"><label for="rc-buyer">Atividade compradora e despesa do mês</label><select id="rc-buyer"></select></div>
+<div class="field"><label for="rc-amount">Valor interno (R$)</label><input id="rc-amount" inputmode="decimal" maxlength="16"></div>
+</div></div>
+<div id="rc-sale">
+<div class="fields">
+<div class="field"><label for="rc-lot">Código único do lote, sem dados pessoais</label><input id="rc-lot" maxlength="24" placeholder="Ex. lote_1" autocomplete="off"></div>
+<div class="field"><label for="rc-unit">Produto e unidade de venda</label><select id="rc-unit"><option value="">Escolha a unidade</option></select></div>
+<div class="field"><label for="rc-qty">Volume total vendável</label><input id="rc-qty" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-booked">Volume com preço fixado</label><input id="rc-booked" inputmode="decimal" value="0" maxlength="16"></div>
+</div>
+<p id="rc-free" class="muted" role="status"></p>
+<div class="fields" id="rc-fixed" hidden>
+<div class="field"><label for="rc-price">Preço fixado (R$/unidade)</label><input id="rc-price" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-date">Quando recebe a parcela fixa?</label><select id="rc-date"></select></div>
+</div>
+<div class="fields" id="rc-open">
+<div class="field"><label for="rc-market">Preço estimado da parcela livre (R$/unidade)</label><input id="rc-market" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-receipt">Quando recebe a parcela livre?</label><select id="rc-receipt"></select></div>
+</div>
+<label for="rc-use"><input type="checkbox" id="rc-use"> Incluir futuro vendido de milho ou boi gordo</label>
+<div id="rc-future" hidden>
+<p>Use só o volume sem preço fixado. Cada CCM cobre 450 sc de milho e cada BGI cobre 330 @ de boi. A base deve excluir estes ajustes. A ferramenta calcula o total a partir dos preços e das taxas.</p>
+<div class="field"><a href="hedge.html">Simular em Proteção</a><label for="rc-file">Opcional · arquivo de futuro vendido</label><input id="rc-file" type="file" accept=".json,application/json"></div>
+<button type="button" id="rc-read" class="secondary">Conferir arquivo de proteção</button>
+<div class="fields">
+<div class="field"><label for="rc-count">Contratos inteiros</label><input id="rc-count" inputmode="numeric" maxlength="9"></div>
+<div class="field"><label for="rc-entry">Futuro na entrada (R$/unidade)</label><input id="rc-entry" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-exit">Futuro na saída (R$/unidade)</label><input id="rc-exit" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-fee">Taxas totais por contrato (R$)</label><input id="rc-fee" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-settlement">Mês da liquidação do futuro</label><select id="rc-settlement"></select></div>
+</div>
+<details id="rc-advances" class="fold"><summary>Ajustes do futuro antes da liquidação (opcional)</summary>
+<p>Escolha o mês de liquidação acima. Registre o total de cada mês em reais, negativo para pagamento, positivo para recebimento. Deixe em branco se não simular ajuste naquele mês. O saldo restante entra na liquidação. Não inclua garantias ou taxas aqui.</p>
+<div id="rc-prior" class="fields"></div></details>
+</div></div>
+<div class="actions"><button id="rc-add" type="submit">Incluir no cenário</button><button id="rc-reset" type="button" class="secondary">Limpar formulário</button></div>
+</form>
+<p id="rc-status" role="status" tabindex="-1"></p>
+</div>
+<div id="rc-result" hidden>
+<h3 id="rc-title" tabindex="-1"></h3>
+<div id="rc-cards" class="metrics"></div>
+<p id="rc-summary"></p>
+<p id="rc-contrast"></p>
+<div id="rc-lines"></div>
+<div id="rc-mobile"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Conciliação mensal de vendas e ajustes">
+<table><thead><tr><th scope="col">Mês</th><th scope="col">Venda retirada</th><th scope="col">Receita fixa</th><th scope="col">Receita livre</th><th scope="col">Futuro líquido</th><th scope="col">Interno retirado de cada lado</th><th scope="col">Saldo original</th><th scope="col">Novo saldo</th></tr></thead><tbody id="rc-months"></tbody></table></div>
+<p class="muted">A liquidação desconta taxas e ajustes mensais informados. Pagamentos entram nas saídas e ganhos nas entradas. Inclui dívidas da base. Não simula margens, ajustes diários ou opções.</p>
+<div class="controls"><p>Salve o cenário antes de alterar a base ou trocar de período. Reabra o JSON em “Abrir ou salvar”. O CSV contém o orçamento consolidado inteiro. Não o some ao original.</p>
+<div class="actions"><button id="rc-save" type="button">Salvar base e conciliação (JSON)</button><button id="rc-csv" type="button" class="secondary">Baixar caixa conciliado (CSV)</button><button id="rc-print" type="button" class="secondary">Imprimir conciliação</button></div></div>
+</div>
+</section>
+<section class="panel" id="simular" data-print-report data-task="Simular vendas">
+<h2>5. E se o recebimento mudar?</h2>
+<div class="controls">
+<p>Escolha uma atividade confirmada. As variações partem sempre da base e são independentes do estresse geral. Aplique preço e volume somente quando todos os recebimentos da atividade seguirem essa hipótese. Separe outras receitas antes de simular.</p>
+<form id="trial-form">
+<div class="fields">
+<div class="field"><label for="trial-code">Atividade</label><select id="trial-code"></select></div>
+<div class="field"><label for="trial-price">Preço (variação %)</label><input id="trial-price" type="text" maxlength="7" value="0" required></div>
+<div class="field"><label for="trial-volume">Volume vendido (variação %)</label><input id="trial-volume" type="text" maxlength="7" value="0" required></div>
+<div class="field"><label for="trial-cost">Despesas operacionais (variação %)</label><input id="trial-cost" type="text" maxlength="7" value="0" required></div>
+<div class="field"><label for="trial-delay">Atraso (0 a 12 meses)</label><input id="trial-delay" type="number" min="0" max="12" step="1" value="0" required></div>
+</div>
+<p class="muted">Use de −100% a +1000%, com até duas casas. Os fatores de preço e volume se multiplicam. Só os recebimentos mudam de mês. Custos variam separadamente.</p>
+<div class="actions"><button id="trial-run" type="submit">Comparar com a base</button><button type="button" class="secondary" id="trial-reset">Zerar simulação</button></div>
+</form>
+<p id="trial-info" role="status"></p>
+</div>
+<div id="trial-result" hidden>
+<h3 id="trial-title"></h3>
+<p id="trial-terms"></p>
+<div class="metrics" id="trial-cards"></div>
+<p class="note" id="trial-alert"></p>
+<div id="trial-strip" aria-hidden="true"></div>
+<h3>Contribuição operacional em 12 meses</h3>
+<p class="muted">Recebimentos menos despesas operacionais de cada atividade, antes de impostos, retiradas, investimentos e dívida. A margem divide essa contribuição pelos recebimentos. Custos compartilhados ficam separados. A escala das atividades pode variar.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Contribuição das atividades"><table><thead><tr><th scope="col">Atividade</th><th scope="col">Base</th><th scope="col">Simulação</th><th scope="col">Margem simulada</th><th scope="col">Após o período¹</th></tr></thead><tbody id="trial-parts"></tbody></table></div>
+<p id="trial-tail" class="muted"></p>
+<h3>Caixa da propriedade com a dívida original</h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Caixa e reserva mês a mês"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos simulados</th><th scope="col">Parcela</th><th scope="col">Saldo base</th><th scope="col">Saldo simulado</th><th scope="col">Falta para reserva</th></tr></thead><tbody id="trial-months"></tbody></table></div>
+<p class="muted">Saldos de fim de mês sem cobrir faltas com aportes automáticos. O saldo mensal pode ocultar déficits entre datas. A simulação não altera o projeto, o CSV consolidado nem os outros períodos. A comparação aplica os fatores de preço e volume juntos, com arredondamento por lançamento em centavos.</p>
+<div class="actions"><button type="button" id="trial-save">Salvar base e simulação (JSON)</button><button type="button" id="trial-print" class="secondary">Imprimir relatório com comparação</button></div>
+</div>
+</section>
+<section class="panel" id="relatorio" data-print-report data-task="Relatório"><h2 id="report-period">Relatório de caixa</h2><p id="report-assumptions" class="muted"></p><p id="draft-warning" class="note" role="status" hidden></p><div class="actions"><button id="print-report" type="button">Imprimir / salvar relatório em PDF</button><button id="save-period" type="button" class="secondary">Baixar CSV consolidado</button></div><div class="metrics" id="report-cards" aria-live="polite"></div><h3>Capacidade de pagamento e necessidade de recursos</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="report-summary"></tbody></table></div><p class="muted note">Cobertura = caixa antes do serviço de dívida ÷ principal e juros previstos no horizonte. Novos recursos não entram no numerador. Indicador simplificado, não score de crédito. O saldo negativo não é crédito aprovado. Não há conferência de contratos, garantias ou vencimentos após o horizonte.</p><p id="timing-summary" class="note"></p><h3>Compromissos posteriores ao horizonte</h3><p id="future-summary" class="note"></p><div id="impact" hidden>
+<h3>Quanto cada atividade ajuda a manter a reserva?</h3>
+<p id="impact-intro"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Contribuição de cada atividade ao caixa">
+<table><thead><tr><th scope="col">Atividade</th><th scope="col">Saldo operacional</th><th scope="col">Falta sem a atividade</th><th scope="col">Efeito na falta ao incluir</th><th scope="col">Queda máxima dos recebimentos</th></tr></thead><tbody id="impact-rows"></tbody></table>
+</div>
+<p class="muted">Retiramos uma atividade por vez, mantendo as dívidas e os outros lançamentos. Os efeitos não se somam. Saldo operacional é o que entrou menos o que foi pago pela atividade, antes dos demais custos.</p>
+<p class="muted">A queda máxima reduz só os recebimentos dessa atividade, nas mesmas datas, sem mudar despesas. O caixa deve manter a reserva na abertura e nos 12 fechamentos. Passo de 0,01 ponto percentual e arredondamento mensal aos centavos. Não mede risco entre datas.</p>
+</div>
+<h3>Composição dos fluxos confirmados</h3><p id="empty-components" class="note" hidden></p><p class="note muted" id="report-warnings"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Pagamentos futuros declarados</th></tr></thead><tbody id="report-components"></tbody></table></div><h3>Fluxo de caixa mensal (R$)</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Saldo base</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="report-months"></tbody></table></div><div id="more-periods"><h3>Comparação de exercícios</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Início</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Caixa antes dívida</th><th scope="col">Dívidas</th><th scope="col">Cobertura</th><th scope="col">Saldo final</th><th scope="col">Falta base</th><th scope="col">Falta estresse</th><th scope="col">Variação caixa antes dívida</th></tr></thead><tbody id="compare-periods"></tbody></table></div><p class="muted">Diferença nominal em relação ao período anterior da lista, ordenado por início. Sem correção de inflação; períodos podem se sobrepor e ter premissas distintas. Não interprete como evolução real de lucro.</p></div><div id="more-references"><h3>Referências públicas anexadas</h3><p id="reference-count" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Produto</th><th scope="col">Safra</th><th scope="col">UF</th><th scope="col">kg/ha</th><th scope="col">Levantamento</th><th scope="col">Publicação</th><th scope="col">Fonte</th></tr></thead><tbody id="reference-rows"></tbody></table></div></div><p class="muted">Relatório de caixa baseado somente nas premissas confirmadas; não é DRE, balanço patrimonial, CET ou parecer bancário. Confira os fluxos e dados originais antes de utilizá-lo. Valores de estresse exibidos arredondados para centavos.</p><div class="step-list no-paper"><a href="#simular">Comparar uma venda com atraso →</a></div></section><noscript><p>Ative JavaScript local para usar o planejamento.</p></noscript><footer><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Método e formato</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/user-validation.md">Avaliação voluntária</a></footer></main></div><script>
 "use strict";
 const SCHEMA_V1="agrofinbr-project-v1",SCHEMA="agrofinbr-project-v2",LIMIT=100000000000000n,MAX_BYTES=262144;
 const scopes={activity:[0,1],credit:[4,5],other:[2,3],general:[0,1,2,3,4,5]};
@@ -143,7 +642,131 @@ function analyze(data){
   return {start,components,rows,knownFuture:debts.reduce((a,x)=>a+(x.future??0n),0n),unknownFuture:debts.filter(x=>x.future===null).map(x=>x.code),base:cash(rows,opening,reserve),stress:cash(rows,opening,reserve,receiptShock,costShock)};
  }).sort((a,b)=>a.start.localeCompare(b.start));
 }
-function parseProject(s){check(typeof s==="string"&&s.length<=MAX_BYTES,"Projeto excede 256 KiB.");let p;try{p=JSON.parse(s.replace(/^\uFEFF/,""));}catch(e){fail("JSON inválido.");}analyze(p);return p;}
+const RECON="agrofinbr-reconciliation-v1";
+const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",kg:"Outro · kg"};
+const contractSizes={milho_sc60:450n,boi_arroba:330n};
+function reconcile(data){
+ const [tag,raw,start,entries]=arr(data,4);
+ check(tag===RECON&&arr(entries).length>=1&&entries.length<=192,"Use de 1 a 192 lançamentos.");
+ const offset=calendarIndex(start),report=analyze(raw).find(r=>r.start===start);
+ check(report,"Período ausente no projeto.");
+ const index=date=>{
+  const i=calendarIndex(date)-offset;
+  check(i>=0&&i<12,"Mês fora do período confirmado.");return i;
+ };
+ const activity=code=>{
+  const a=report.components.find(c=>c.code===code&&c.scope==="activity");
+  check(a,"Escolha uma atividade confirmada.");return a;
+ };
+ const positive=s=>{const v=cents(s);check(v>0n,"Informe volume e preço positivos para cada parcela em uso.");return v;};
+ const payment=(volume,price,date,column)=>{
+  if(volume)column[index(date)]+=(volume*positive(price)+50n)/100n;
+  else check(price===""&&date==="","Retire o preço e a data da parcela sem volume.");
+ };
+ const [fixed,spot,adjustments,internal,removed,gains,losses]=Array.from({length:7},()=>Array(12).fill(0n));
+ const post=(i,v)=>{adjustments[i]+=v;gains[i]+=max(v,0n);losses[i]+=max(-v,0n);};
+ const sources=new Set(),lots=new Set(),settlements=new Set(),buyers=new Map();
+ for(const line of entries){
+  check(["internal","sale"].includes(arr(line)[0]),"Tipo de lançamento inválido.");
+  const [kind,code,month,...terms]=arr(line,line[0]==="internal"?5:12);
+  const i=index(month),source=activity(code).rows[i][0],key=code+":"+month;
+  check(source&&!sources.has(key),"Recebimento ausente ou já conciliado. Edite a linha existente.");
+  sources.add(key);
+  if(kind==="internal"){
+   const [buyer,value]=terms,amount=positive(value),cost=activity(buyer).rows[i][1],k=buyer+":"+month;
+   const used=(buyers.get(k)||0n)+amount;
+   check(buyer!==code&&amount<=source&&used<=cost,"Use atividades distintas e confira a receita e o saldo de despesas da compradora no mesmo mês.");
+   buyers.set(k,used);internal[i]+=amount;continue;
+  }
+  const [lot,unit,qty,committed,price,date,market,receipt,future]=terms;
+  check(validCode(lot)&&!lots.has(lot),"Use um lote único de até 24 caracteres, começando por letra minúscula, com letras sem acento, números ou _.");
+  check(typeof unit==="string"&&Object.hasOwn(saleUnits,unit),"Unidade física inválida.");
+  lots.add(lot);
+  const total=positive(qty),booked=cents(committed),free=total-booked;
+  check(free>=0n,"Volume fixado maior que o volume físico.");
+  removed[i]+=source;
+  payment(booked,price,date,fixed);payment(free,market,receipt,spot);
+  if(arr(future).length){
+   const [count,entry,exit,fee,settlement,prior]=arr(future,6),j=index(settlement),k=unit+":"+settlement;
+   check(Object.hasOwn(contractSizes,unit)&&!settlements.has(k),"Futuro incompatível ou ajuste do mesmo produto já lançado neste mês.");
+   settlements.add(k);
+   check(matches(count,/^[1-9][0-9]{0,8}$/),"Use uma quantidade inteira positiva de contratos.");
+   const n=BigInt(count),covered=n*contractSizes[unit];
+   check(covered*100n<=free,"O futuro excede o volume sem preço fixado.");
+   let net=covered*(positive(entry)-positive(exit))-n*cents(fee);
+   let previous=-1;
+   for(const item of arr(prior)){
+    const [when,value]=arr(item,2),t=index(when),advance=cents(value,true,true);
+    check(previous<t&&t<j&&advance!==0n,"Use ajustes mensais não nulos, em ordem e anteriores à liquidação.");
+    previous=t;post(t,advance);net-=advance;
+   }
+   post(j,net);
+  }
+ }
+ const rows=report.rows.map((source,i)=>{
+  const r=source.slice();
+  r[0]+=fixed[i]+spot[i]+gains[i]-removed[i]-internal[i];r[1]+=losses[i]-internal[i];
+  check(r.every(x=>x>=0n&&x<=LIMIT),"Total mensal fora dos limites do orçamento.");return r;
+ });
+ const base=report.base,trial=cash(rows,base.opening/10000n,base.reserve/10000n);
+ const physical=rows.map(([r,c,...other],i)=>[r-gains[i],c-losses[i],...other]);
+ const without=cash(physical,base.opening/10000n,base.reserve/10000n);
+ return {base,trial,without,rows,fixed,spot,adjustments,internal,removed};
+}
+const TRIAL="agrofinbr-comparison-v1";
+function simulate(report,settings){
+ const [code,price,volume,cost,delay]=arr(settings,5);
+ const factors=[price,volume,cost].map(value=>{
+  const change=cents(value,false,true);
+  check(change>=-10000n&&change<=100000n,"Use variações de −100% a 1000%.");
+  return 10000n+change;
+ });
+ check(matches(delay,/^(?:[0-9]|1[0-2])$/),"Atraso inválido. Use de 0 a 12 meses inteiros.");
+ const activities=report.components.filter(c=>c.scope==="activity");
+ const chosen=activities.find(c=>c.code===code);
+ check(chosen&&chosen.rows.some(r=>r[0]||r[1]),"Escolha uma atividade com lançamentos confirmados.");
+ const rows=report.rows.map(r=>r.slice()),later=[];
+ // Remove original receipts once. Round each new payment once, in cents.
+ chosen.rows.forEach(([sale,expense],i)=>{
+  const adjusted=(sale*factors[0]*factors[1]+50000000n)/100000000n;
+  const due=i+Number(delay);
+  rows[i][0]-=sale;
+  if(due<12)rows[due][0]+=adjusted;
+  else if(adjusted)later.push({due,amount:adjusted});
+  rows[i][1]+=(expense*factors[2]+5000n)/10000n-expense;
+ });
+ check(rows.every(r=>r[0]<=LIMIT&&r[1]<=LIMIT),"Simulação acima do limite mensal de R$ 1 trilhão.");
+ const base=report.base,trial=cash(rows,base.opening/10000n,base.reserve/10000n);
+ const parts=activities.map(c=>{
+  const sales=c.rows.reduce((s,r)=>s+r[0],0n),costs=c.rows.reduce((s,r)=>s+r[1],0n);
+  const delta=j=>c===chosen?(trial.totals[j]-base.totals[j])/10000n:0n;
+  const receipts=sales+delta(0);
+  return {code:c.code,base:sales-costs,receipts,net:receipts-costs-delta(1)};
+ });
+ return {trial,parts,later,tail:later.reduce((a,v)=>a+v.amount,0n)};
+}
+function decodeLocal(s){
+ check(typeof s==="string"&&s.length<=MAX_BYTES,"Arquivo acima de 256 KiB.");
+ let data;
+ try{data=JSON.parse(s.replace(/^\uFEFF/,""));}catch(e){fail("JSON inválido.");}
+ return data;
+}
+function openPlan(s){
+ const data=decodeLocal(s);
+ if(Array.isArray(data)&&data[0]===RECON){
+  reconcile(data);
+  const raw=upgrade(data[1]);
+  check(JSON.stringify([RECON,raw,data[2],data[3]]).length<MAX_BYTES,"Arquivo convertido acima de 256 KiB.");
+  return {data:raw,start:data[2],entries:data[3]};
+ }
+ if(!Array.isArray(data)||data[0]!==TRIAL)return {data:upgrade(data)};
+ const [,raw,start,settings]=arr(data,4),next=upgrade(raw);
+ const report=analyze(next).find(r=>r.start===start);
+ check(report,"Período da comparação inválido.");
+ simulate(report,settings);
+ return {data:next,start,settings};
+}
+function parseProject(s){const data=decodeLocal(s);analyze(data);return data;}
 function upgrade(data){analyze(data);const next=clone(data);if(next[0]===SCHEMA_V1){next[0]=SCHEMA;for(const period of next[1])for(const part of period[5])part.push("");}return next;}
 function calendarIndex(s){check(validStart(s),"Mês inválido. Use AAAA-MM.");return Number(s.slice(0,4))*12+Number(s.slice(5))-1;}
 function parseDebt(s){
@@ -170,6 +793,52 @@ function replaceComponent(data,start,newPart){
  check(p,"Período não encontrado.");const index=p[5].findIndex(x=>x[0]===newPart[0]);
  if(index>=0)p[5][index]=clone(newPart);else p[5].push(clone(newPart));
  analyze(next);return next;
+}
+const activityNames={safra:"Safra",corte:"Corte",leite:"Leite rápido",leite_detalhado:"Leite detalhado"};
+function previewActivity(project,start,text,suffix=""){
+ check(typeof text==="string"&&text.length<=4096,"Calendário acima de 4 KiB.");
+ const [schema,origin,unit,months]=arr(decodeLocal(text),4);
+ check(schema==="agrofinbr-activity-v1"&&typeof origin==="string"&&Object.hasOwn(activityNames,origin)&&unit==="BRL","Use um JSON de atividade datada da Safra ou Pecuária, em reais.");
+ check(matches(suffix,/^[a-z0-9]{0,8}$/),"Use até oito letras minúsculas sem acentos ou algarismos para distinguir a atividade.");
+ const code=origin+(suffix?"_"+suffix:""),first=calendarIndex(start);
+ const rows=arr(months,12).map((row,i)=>{
+  const [date,sales,costs]=arr(row,3),m=first+i;
+  const expected=Math.floor(m/12)+"-"+String(m%12+1).padStart(2,"0");
+  check(date===expected,"Calendário incompatível. O mês "+(i+1)+" deve ser "+expected+". Confira o período da fazenda e o arquivo de origem.");
+  cents(sales);cents(costs);
+  return [sales,costs,"0.00","0.00","0.00","0.00"];
+ });
+ const data=upgrade(project),report=analyze(data).find(x=>x.start===start);
+ check(report,"Selecione um período válido.");
+ const prior=report.components.find(c=>c.code===code);
+ check(!prior||prior.scope==="activity","Esse código já identifica outro tipo de lançamento. Use um identificador diferente.");
+ const next=replaceComponent(data,start,[code,"activity",rows,""]);
+ const after=analyze(next).find(x=>x.start===start);
+ return {code,origin,replace:!!prior,next,months,before:report.base,after:after.base,warnings:componentWarnings(after.components)};
+}
+
+// Remove only the selected operating flows. Financing and shared payments
+// stay on their original dates. Thresholds use the same price-only simulation.
+function activityImpacts(report){
+ const {base,components,rows}=report,impacts=[];
+ for(const part of components){
+  if(part.scope!=="activity"||!part.rows.some(r=>r[0]||r[1]))continue;
+  const other=rows.map((r,i)=>[r[0]-part.rows[i][0],r[1]-part.rows[i][1],...r.slice(2)]);
+  const without=cash(other,base.opening/10000n,base.reserve/10000n);
+  const net=base.closing-without.closing;
+  let drop=null;
+  if(base.reserveGap===0n&&part.rows.some(r=>r[0])){
+   let low=0n,high=10001n;
+   while(high-low>1n){
+    const mid=(low+high)/2n;
+    const {trial}=simulate(report,[part.code,textCents(-mid),"0","0","0"]);
+    if(trial.reserveGap===0n)low=mid;else high=mid;
+   }
+   drop=low;
+  }
+  impacts.push({code:part.code,net,without:without.reserveGap,relief:without.reserveGap-base.reserveGap,drop});
+ }
+ return impacts;
 }
 function componentWarnings(parts){
  const warnings=[],seen=new Map();
@@ -201,20 +870,672 @@ if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}),num=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
  const micro=formatMicro,cent=n=>micro(n*10000n),ratio=n=>n===null?"—":num.format(n)+"x";
- let project=makeExample(),active="2026-01",revision=0,editorRows=[],busy=false,dirtyParams=false,dirtyComponent=false,pendingDebt=null;
+ let project=makeExample(),active="2026-01",revision=0,editorRows=[],busy=false,dirtyParams=false,dirtyComponent=false,pendingDebt=null,pendingActivity=null;
  const period=()=>project[1].find(p=>p[0]===active);
  const status=(message)=>{get("status").textContent=message;};
  const safe=fn=>{try{fn();}catch(e){status(e instanceof RangeError?e.message:"Não foi possível aplicar a operação.");}};
  const note=(txt)=>el("p",txt,"muted");
+ const rc=k=>get("rc-"+k),value=k=>rc(k).value,amount=k=>textCents(cents(value(k),false));
+ const rcMsg=message=>rc("status").textContent=message;
+ const rcOption=(node,label,key)=>{const option=el("option",label);option.value=key;node.append(option);};
+ const rcMonths=["date","receipt","settlement"],rcTerms=["count","entry","exit","fee"];
+ let rcLines=[],rcEditing=-1,rcSnapshot="",rcReport,rcRevision=0;
+ for(const [k,name] of Object.entries(saleUnits))rcOption(rc("unit"),name,k);
+ function rcChoices(){
+  const [,date]=value("source").split(":");
+  const i=date?calendarIndex(date)-calendarIndex(active):-1;
+  rc("buyer").replaceChildren();
+  rcOption(rc("buyer"),"Escolha a compradora","");
+  for(const c of rcReport.components)if(c.scope==="activity"&&i>=0&&c.rows[i][1])
+   rcOption(rc("buyer"),c.code+" · "+cent(c.rows[i][1]),c.code);
+ }
+ function rcPrior(){
+  const settlement=value("settlement");
+  for(const x of rc("prior").querySelectorAll("input")){
+   x.parentElement.hidden=(!settlement||x.dataset.month>=settlement)&&!x.value;
+  }
+ }
+ function rcFields(){
+  rcPrior();
+  const sale=value("kind")==="sale";
+  rc("internal").hidden=sale;rc("sale").hidden=!sale;
+  rc("future").hidden=!rc("use").checked;
+  let total=null,booked=null;
+  try{booked=cents(value("booked"),false);total=cents(value("qty"),false);}catch{}
+  rc("fixed").hidden=booked===0n;
+  rc("open").hidden=total!==null&&total===booked;
+  const unit=value("unit"),size=contractSizes[unit];
+  let text="Informe o volume total e a parcela fixada, na mesma unidade.";
+  if(total!==null){
+   const free=total-booked;
+   text=free<0n?"O volume fixado excede o total.":"Sem preço fixado · "+textCents(free,",")+" unidades"+(size?" · cabem até "+free/(size*100n)+" contratos inteiros.":".");
+  }
+  rc("free").textContent=text;
+ }
+ function rcReset(){
+  rcEditing=-1;rcRevision++;rc("form").reset();rc("advances").open=false;rc("source").disabled=false;
+  rc("add").textContent="Incluir no cenário";rcChoices();rcFields();
+  rc("result").hidden=!rcLines.length||dirtyParams||dirtyComponent;rcMsg("");
+ }
+ function rcInit(report){
+  if(rcSnapshot){
+   const old=rcSnapshot;
+   rc("backup").hidden=false;
+   rc("backup").onclick=()=>download("agrofinbr-conciliacao-anterior.json",old,"application/json");
+  }
+  rcSnapshot="";rcLines=[];rcReport=report;
+  const select=rc("source");select.replaceChildren();rcOption(select,"Escolha a receita","");
+  rc("prior").replaceChildren();
+  for(const k of rcMonths){rc(k).replaceChildren();rcOption(rc(k),"Escolha o mês","");}
+  for(let i=0;i<12;i++){
+   const label=monthLabel(active,i),date=label.slice(3)+"-"+label.slice(0,2);
+   if(i<11){
+    const l=el("label",label+" (R$)"),x=el("input");
+    x.id="rc-advance-"+i;l.htmlFor=x.id;x.maxLength=17;x.dataset.month=date;
+    l.append(x);rc("prior").append(l);
+   }
+   for(const k of rcMonths)rcOption(rc(k),label,date);
+   for(const c of report.components)if(c.scope==="activity"&&c.rows[i][0])
+    rcOption(select,c.code+" · "+label+" · "+cent(c.rows[i][0]),c.code+":"+date);
+  }
+  rc("form").hidden=select.options.length===1;
+  rc("empty").textContent=rc("form").hidden?"Inclua uma atividade com recebimentos para começar.":"Exercício de "+monthLabel(active,0)+" a "+monthLabel(active,11)+". A base fica intacta.";
+  rcReset();
+ }
+ function rcEntry(){
+  const [code,month]=value("source").split(":");
+  check(month,"Escolha a receita original.");
+  if(value("kind")==="internal")return ["internal",code,month,value("buyer"),amount("amount")];
+  const total=cents(value("qty"),false),booked=cents(value("booked"),false);
+  const prior=[];
+  if(rc("use").checked)for(const x of rc("prior").querySelectorAll("input")){
+   if(x.value)prior.push([x.dataset.month,textCents(cents(x.value,false,true))]);
+  }
+  const future=rc("use").checked?[value("count"),...rcTerms.slice(1).map(amount),value("settlement"),prior]:[];
+  return ["sale",code,month,value("lot"),value("unit"),textCents(total),textCents(booked),
+   booked?amount("price"):"",booked?value("date"):"",total>booked?amount("market"):"",total>booked?value("receipt"):"",future];
+ }
+ function rcEdit(i){
+  rcReset();rcEditing=i;
+  const [kind,code,month,...terms]=rcLines[i];
+  rc("source").value=code+":"+month;rc("source").disabled=true;rcChoices();rc("kind").value=kind;
+  if(kind==="internal"){rc("buyer").value=terms[0];rc("amount").value=terms[1];}
+  else{
+   ["lot","unit","qty","booked","price","date","market","receipt"].forEach((k,n)=>rc(k).value=terms[n]);
+   rc("use").checked=!!terms[8].length;
+   if(rc("use").checked){
+    [...rcTerms,"settlement"].forEach((k,n)=>rc(k).value=terms[8][n]);
+    for(const [date,v] of terms[8][5])rc("advance-"+(calendarIndex(date)-calendarIndex(active))).value=v;
+    rc("advances").open=!!terms[8][5].length;
+   }
+  }
+  rc("add").textContent="Substituir no cenário";rcFields();rc("result").hidden=true;rc("kind").focus();
+ }
+ function rcShow(lines){
+  if(!lines.length){rcLines=[];rcSnapshot="";rcReset();return;}
+  const plan=[RECON,project,active,lines],snapshot=JSON.stringify(plan)+"\n";
+  check(snapshot.length<=MAX_BYTES,"Conciliação acima de 256 KiB.");
+  const {trial,base,without,rows,fixed,spot,adjustments,internal,removed}=reconcile(plan);
+  rcSnapshot=snapshot;rcLines=lines;rcReset();
+  rc("title").textContent="Caixa conciliado · "+monthLabel(active,0)+" a "+monthLabel(active,11);
+  rc("cards").replaceChildren();
+  for(const [name,key] of [["Falta para a reserva","reserveGap"],["Menor saldo","min"],["Saldo final","closing"]]){
+   const box=el("div",undefined,"metric");box.append(el("span",name),el("strong",micro(trial[key])),note("Base "+micro(base[key])));rc("cards").append(box);
+  }
+  rc("summary").textContent="Reserva de "+micro(trial.reserve)+". Menor saldo "+(trial.minMonth?"em "+monthLabel(active,trial.minMonth-1):"na abertura")+
+   ". Transferências retiradas de cada lado · "+cent(internal.reduce(add,0n))+". Ajuste líquido · "+cent(adjustments.reduce(add,0n))+".";
+  rc("contrast").hidden=!lines.some(line=>line[0]==="sale"&&line[11].length);
+  rc("contrast").textContent="Com as mesmas vendas físicas, sem estes futuros, faltariam "+micro(without.reserveGap)+
+    " para a reserva e o saldo final seria "+micro(without.closing)+".";
+  rc("lines").replaceChildren();
+  for(const [i,line] of lines.entries()){
+   const [kind,code,month,lot,unit,qty,booked,price,date,market,receipt,future]=line;
+   let label=code+" · "+month+" · ";
+   if(kind==="internal")label+="transferência para "+lot+" de "+cent(cents(unit));
+   else{
+    label+=lot+" · "+saleUnits[unit]+" · "+qty.replace(".",",")+" unidades.";
+    if(price)label+=" Fixadas "+booked.replace(".",",")+" a "+cent(cents(price))+" em "+date+".";
+    if(market)label+=" Livres "+textCents(cents(qty)-cents(booked),",")+" a "+cent(cents(market))+" em "+receipt+".";
+    if(future.length){
+     const [count,entry,exit,fee,settlement,prior]=future,covered=BigInt(count)*contractSizes[unit];
+     label+=" "+count+" "+(unit==="milho_sc60"?"CCM":"BGI")+" · "+covered+" unidades protegidas, "+textCents(cents(qty)-cents(booked)-covered*100n,",")+" sem proteção. Entrada "+cent(cents(entry))+", saída "+cent(cents(exit))+", taxa "+cent(cents(fee))+" por contrato. Liquidação em "+settlement+".";
+     for(const [d,v] of prior)label+=" Ajuste em "+d+" de "+cent(cents(v,true,true))+".";
+    }
+   }
+   const box=el("div",undefined,"field-group"),buttons=el("div",undefined,"actions controls");
+   const edit=btn("Editar",()=>rcEdit(i)),remove=btn("Retirar",()=>{if(confirm("Retirar esta linha da conciliação?"))rcShow(lines.filter((_,n)=>n!==i));});
+   edit.setAttribute("aria-label","Editar "+code+" de "+month);
+   remove.setAttribute("aria-label","Retirar "+code+" de "+month);
+   buttons.append(edit,remove);
+   box.append(el("p",label),buttons);rc("lines").append(box);
+  }
+  rc("months").replaceChildren();rc("mobile").replaceChildren();
+  const headers=[...rc("result").querySelectorAll("thead th")].map(h=>h.textContent);
+  for(const [i,m] of trial.months.entries()){
+   const tr=row(rc("months"),[monthLabel(active,i),...[removed,fixed,spot,adjustments,internal].map(a=>cent(a[i])),micro(base.months[i].close),micro(m.close)]);
+   const card=el("details"),summary=el("summary",monthLabel(active,i)+" · "+micro(m.close));
+   card.append(summary,note("Base "+micro(base.months[i].close)));
+   [removed,fixed,spot,adjustments,internal].forEach((column,k)=>{
+    if(column[i])card.append(el("p",headers[k+1]+" · "+cent(column[i])));
+   });
+   rc("mobile").append(card);
+   if(m.close<trial.reserve){
+    summary.append(el("strong","Faltam "+micro(trial.reserve-m.close)));
+    card.className=m.close<0n?"deficit":"low";
+    tr.lastElementChild.className=m.close<0n?"deficit":"low";
+    tr.lastElementChild.append(el("strong"," · Faltam "+micro(trial.reserve-m.close)));
+   }
+  }
+  rc("csv").onclick=()=>download("agrofinbr-caixa-conciliado.csv",budgetCsv(rows),"text/csv;charset=utf-8");
+ }
+ rc("form").addEventListener("input",e=>{
+  rcRevision++;rc("result").hidden=true;rcMsg("Confira e inclua a linha ou limpe o formulário.");
+  if(e.target===rc("source"))rcChoices();
+  if((e.target===rc("qty")||e.target===rc("booked"))&&rc("use").checked){
+   for(const k of ["market",...rcTerms,"settlement"])rc(k).value="";
+   for(const x of rc("prior").querySelectorAll("input"))x.value="";
+   rcMsg("Volume alterado. Confira de novo o preço livre e a proteção.");
+  }
+  if(e.target===rc("unit")||e.target===rc("source")){
+   for(const k of ["market","price",...rcTerms,...rcMonths])rc(k).value="";
+   rc("use").checked=false;
+   for(const x of rc("prior").querySelectorAll("input"))x.value="";
+   if(e.target===rc("source")){rc("lot").value="";rc("amount").value="";rc("qty").value="";rc("booked").value="0";}
+  }
+  rcFields();
+ });
+ rc("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  try{
+   requireClean();const next=rcLines.slice();next[rcEditing<0?next.length:rcEditing]=rcEntry();
+   rcShow(next);rcMsg("Cenário recalculado. A base permanece igual.");rc("title").focus();
+  }catch(error){rcMsg(error instanceof RangeError?error.message:"Confira os dados da venda.");rc("status").focus();}
+ });
+ rc("reset").onclick=()=>{rcReset();rc("source").focus();};
+ rc("save").onclick=()=>download("agrofinbr-conciliacao.json",rcSnapshot,"application/json");
+ rc("print").onclick=()=>{document.body.classList.add("rc-paper");window.print();};
+ window.addEventListener("afterprint",()=>document.body.classList.remove("rc-paper"));
+ rc("read").onclick=()=>{
+  const rev=rcRevision;
+  readSelected("rc-file",1024,s=>{
+   check(rev===rcRevision,"Formulário alterado. Confira o arquivo novamente.");
+   const [tag,contract,actual,price,count,entry,exit,fee]=arr(decodeLocal(s),8);
+   check(tag==="agrofinbr-short-v1"&&["BGI","CCM"].includes(contract),"Use o arquivo de futuro vendido.");
+   const unit=contract==="CCM"?"milho_sc60":"boi_arroba";
+   check(unit===value("unit")&&cents(actual)===cents(value("qty"),false)-cents(value("booked"),false),"Produto ou volume livre diferente do simulado em Proteção.");
+   check(matches(count,/^[1-9][0-9]{0,8}$/)&&BigInt(count)*contractSizes[unit]*100n<=cents(actual)&&cents(price)&&cents(entry)&&cents(exit),"Contrato ou preços incompatíveis.");
+   cents(fee);
+   if(!confirm("Trazer "+count+" "+contract+", preço livre "+cent(cents(price))+", entrada "+cent(cents(entry))+", saída "+cent(cents(exit))+" e taxa "+cent(cents(fee))+" por contrato? Os campos atuais serão substituídos."))return;
+   [price,count,entry,exit,fee].forEach((v,i)=>rc(["market",...rcTerms][i]).value=v);
+   rc("result").hidden=true;rcMsg("Valores declarados no arquivo. Confira os meses e inclua no cenário.");
+  },rcMsg);
+ };
+ // Self-contained planning workspace. Only explicit transfers change the detailed project.
+ function setupGuide(){
+  const g=id=>get("g-"+id);
+  const types={
+   soja:["Soja","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
+   milho:["Milho","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
+   corte:["Boi gordo","Animais vendidos","Arrobas por animal","@ de carcaça","animal"],
+   leite:["Leite","Litros no período","","L","litro"]
+  };
+  const extras={
+   loan:["Incluir financiamento",["loan-value","Valor liberado (R$)"],["loan-date","Mês da liberação","month"],["loan-total","Total a pagar com juros (R$)"],["loan-first","Primeira parcela","month"],["loan-n","Parcelas mensais iguais","count"]],
+   asset:["Incluir investimento",["asset-value","Desembolso (R$)"],["asset-date","Mês de pagamento","month"]],
+   bond:["Reservar garantia em dinheiro",["bond-value","Valor bloqueado (R$)"],["bond-date","Mês do bloqueio","month"],["bond-return","Valor devolvido no período (R$)"],["bond-back","Mês de devolução","month"]]
+  };
+  const demo=["agrofinbr-guide-v1","demo",[
+   ["soja","30.00","60.00","120.00","5000.00","unit"],
+   ["milho","20.00","100.00","60.00","4200.00","unit"],
+   ["leite","120000.00","","2.50","2.00","unit"]
+  ],["10.00","5.00"],["2026-07","30000.00","10000.00",[
+   ["soja","2027-03","2026-10"],["milho","2027-05","2026-12"],["leite","all","all"]
+  ],["150000.00","2026-09","165000.00","2027-04","3"],["10000.00","2026-08"],["12000.00","2026-11","12000.00","2027-05"]],
+  [["soja","1800.00","1400.00",[["2027-03","900.00","120.00","60000.00","150000.00"],["2027-04","200.00","125.00","45000.00","0.00"]]]]];
+  let origin="own",snapshot=null,calculated=null,changed=false,seq=0,stamp=0;
+  const selected=()=>[...g("items").children].map(x=>x.dataset.code);
+  const value=id=>g(id).value,yes=id=>g(id).checked;
+  const msg=s=>g("msg").textContent=s;
+  const noteLine=(s)=>el("p",s,"g-hint");
+  function invalidate(){
+   changed=true;stamp++;snapshot=null;calculated=null;
+   if(!g("result").hidden)msg("Os valores mudaram. Use Ver resultado para atualizar.");
+   g("result").hidden=true;
+  }
+  function bad(x,s){
+   x.setAttribute("aria-invalid","true");
+   const warning=el("span",s,"g-error");
+   x.parentElement.append(warning);
+   const fold=x.closest("details");if(fold)fold.open=true;
+   x.focus();fail(s);
+  }
+  function moneyInput(k){
+   const x=g(k);
+   try{return textCents(cents(x.value.trim(),false));}
+   catch{bad(x,"Confira "+x.labels[0].textContent.toLowerCase()+". Use até duas casas decimais, sem separador de milhar.");}
+  }
+  function required(k){
+   const x=g(k);if(!x.value)bad(x,"Preencha o campo indicado antes de continuar.");return x.value;
+  }
+  function button(label,fn){
+   const x=el("button",label,"secondary");x.type="button";x.onclick=fn;return x;
+  }
+  function field(box,key,name,kind="",initial=""){
+   const id="g-"+key,l=el("label",name),x=el(["month","when","basis"].includes(kind)?"select":"input");
+   x.id=id;l.htmlFor=id;
+   if(kind==="check"){x.type="checkbox";l.className="g-switch";l.textContent="";l.append(x,el("span",name));}
+   else{
+    if(kind==="basis"){
+     for(const [k,title] of [["total","Total da atividade"],["unit",initial]])x.add(new Option(title,k));
+    }else if(kind==="month"||kind==="when"){x.dataset.month=kind;updateMonths(x);}
+    else{x.maxLength=16;x.inputMode=kind==="count"?"numeric":"decimal";x.value=initial;}
+    l.append(x);
+   }
+   box.append(l);return x;
+  }
+  const labels=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  function ym(i){
+   const n=calendarIndex(value("start"))+i;
+   return Math.floor(n/12)+"-"+String(n%12+1).padStart(2,"0");
+  }
+  const pretty=d=>d==="all"?"por igual nos 12 meses":labels[Number(d.slice(5))-1]+"/"+d.slice(0,4);
+  function updateMonths(x){
+   const saved=x.value;x.replaceChildren(new Option("Escolha o mês",""));
+   if(x.dataset.month==="when")x.add(new Option("Por igual nos 12 meses","all"));
+   if(validStart(value("start")))for(let i=0;i<12;i++)x.add(new Option(pretty(ym(i)),ym(i)));
+   x.value=saved;if(x.selectedIndex<0)x.value="";
+  }
+  const refresh=()=>g("calendar").querySelectorAll("select[data-month]").forEach(updateMonths);
+  g("start").addEventListener("input",refresh);
+  g("timed").onchange=()=>g("calendar").hidden=!yes("timed");
+  for(const [key,[name,...fields]] of Object.entries(extras)){
+   const box=el("div",undefined,"g-line"),area=el("div"),grid=el("div",undefined,"g-grid");
+   field(box,key,name,"check").onchange=()=>area.hidden=!yes(key);
+   area.hidden=true;area.id="g-"+key+"-box";
+   if(key==="loan")area.append(noteLine("Use os valores da proposta. Todas as parcelas precisam vencer nestes 12 meses."));
+   if(key==="bond")area.append(noteLine("O valor bloqueado fica indisponível. Se não houver devolução, informe zero e deixe o mês em branco."));
+   for(const args of fields)field(grid,...args);
+   area.append(grid);box.append(area);g("extras").append(box);
+  }
+  function addEventLine(code,values){
+   const box=g(code+"-lines");
+   if(box.children.length>=12){msg("Use uma linha por mês, no máximo 12.");return;}
+   const key="evt"+(++seq),line=el("div",undefined,"g-event"),grid=el("div",undefined,"g-grid");
+   line.dataset.key=key;
+   const unit=types[code][3];
+   const fields=[["when","Mês","month"],["sent","Entregue ("+unit+")"],["price","Preço por "+unit+" (R$)"],["paid","Recebido (R$)"],["cost","Gastos pagos (R$)"]];
+   fields.forEach(([id,label,kind],i)=>{
+    const x=field(grid,key+id,label,kind);
+    if(values)x.value=values[i].replace(".",",");
+   });
+   line.append(grid,button("Retirar mês",()=>{if(confirm("Retirar os lançamentos deste mês?")){line.remove();invalidate();}}));
+   box.append(line);
+   if(!values){invalidate();g(key+"when").focus();}
+  }
+  function add(code){
+   const [name,base,per,unit,costUnit]=types[code];
+   const box=el("div",undefined,"g-step"),grid=el("div",undefined,"g-grid");
+   box.dataset.code=code;box.id="g-"+code;
+   box.append(el("h3",name),grid);
+   field(grid,code+"-size",base,code==="corte"?"count":"");
+   if(per)field(grid,code+"-yield",per);
+   field(grid,code+"-price","Preço por "+unit+" (R$)");
+   const unitChoice=field(grid,code+"-basis","Como informar o custo?","basis","Por "+costUnit);
+   unitChoice.onchange=()=>{
+    const price=g(code+"-cost");
+    if(price.value){price.value="";msg("A unidade do custo mudou. Informe o valor na nova unidade.");price.focus();}
+   };
+   field(grid,code+"-cost","Custo informado (R$)");
+   box.append(noteLine(code==="corte"?"Use o peso de carcaça em arrobas. Inclua a compra dos animais e demais custos do lote.":code==="leite"?"Informe a produção total vendável e os gastos do mesmo período.":"Use sacas vendáveis de 60 kg. Inclua os gastos de toda a safra ou informe o custo por hectare."));
+   const market=el("a","Consultar preços de "+name.toLowerCase()+" em outra aba");
+   market.href="mercado.html#"+(code==="corte"?"boi":code);market.target="_blank";market.rel="noopener noreferrer";
+   const links=el("div",undefined,"g-tags");
+   const another=el("a","Incluir outra atividade");another.href="#g-picks";
+   links.append(market,another);box.append(links);
+   g("items").append(box);
+   const dates=el("div",undefined,"g-line"),months=el("div",undefined,"g-grid");
+   dates.id="g-"+code+"-dates";dates.append(el("h4",name),months);
+   field(months,code+"-in","Quando recebe?","when");field(months,code+"-out","Quando paga os custos?","when");
+   g("schedules").append(dates);
+   const tracking=el("div",undefined,"g-line"),form=el("div"),line=el("div",undefined,"g-grid");
+   tracking.id="g-"+code+"-history";form.id="g-"+code+"-track";form.hidden=true;
+   field(tracking,code+"-record","Acompanhar entregas e recebimentos · "+name,"check").onchange=()=>form.hidden=!yes(code+"-record");
+   field(line,code+"-stock","Produção disponível, incluindo entregas ("+unit+")");
+   field(line,code+"-sold","Total vendido, incluindo entregas ("+unit+")");
+   const movements=el("div");movements.id="g-"+code+"-lines";
+   form.append(line,noteLine("Use uma linha por mês. Informe zero quando não houver movimento. Se não entregou, deixe o preço vazio. Registre os gastos pagos desde o início do plano para comparar."),movements,button("Adicionar mês",()=>addEventLine(code)));
+   tracking.append(form);g("follow").append(tracking);
+   g("pick-"+code).setAttribute("aria-pressed","true");g("options").hidden=false;g("clear").hidden=false;
+  }
+  function remove(code){
+   for(const suffix of ["","-dates","-history"])g(code+suffix).remove();
+   g("pick-"+code).setAttribute("aria-pressed","false");g("options").hidden=!selected().length;
+  }
+  for(const [code,[title]] of Object.entries(types)){
+   const b=button(title,()=>{
+    if(g(code)){
+     if(!confirm("Retirar "+title+" e seus lançamentos deste plano?"))return;
+     remove(code);
+    }else{
+     add(code);
+     if(window.innerWidth<=700)g(code).scrollIntoView({block:"start"});
+    }
+    invalidate();msg(selected().length?"":"Escolha uma atividade para começar.");
+   });
+   b.id="g-pick-"+code;b.setAttribute("aria-pressed","false");g("picks").append(b);
+  }
+  function collect(){
+   const codes=selected();
+   const acts=codes.map(k=>[k,moneyInput(k+"-size"),k==="leite"?"":moneyInput(k+"-yield"),moneyInput(k+"-price"),moneyInput(k+"-cost"),value(k+"-basis")]);
+   const drops=[moneyInput("pricefall"),moneyInput("volfall")],records=[];
+   let calendar=[];
+   if(yes("timed")){
+    const start=required("start");
+    check(validStart(start),"Informe o mês inicial.");
+    const payments=Object.entries(extras).map(([key,[, ...fields]])=>!yes(key)?[]:fields.map(([id,,kind])=>
+     id==="bond-back"?value(id):kind?required(id):moneyInput(id)));
+    calendar=[start,moneyInput("opening"),moneyInput("reserve"),codes.map(k=>[k,required(k+"-in"),required(k+"-out")]),...payments];
+    for(const k of codes)if(yes(k+"-record")){
+     const events=[...g(k+"-lines").children].map(node=>{
+      const id=node.dataset.key;
+      return [required(id+"when"),moneyInput(id+"sent"),value(id+"price")?moneyInput(id+"price"):"",moneyInput(id+"paid"),moneyInput(id+"cost")];
+     });
+     events.sort((a,b)=>a[0].localeCompare(b[0]));
+     records.push([k,moneyInput(k+"-stock"),moneyInput(k+"-sold"),events]);
+    }
+   }
+   return ["agrofinbr-guide-v1",origin,acts,drops,calendar,records];
+  }
+  function clear(){
+   g("form").querySelectorAll(".g-error").forEach(x=>x.remove());selected().forEach(remove);g("form").reset();origin="own";g("example").hidden=true;
+   for(const key of Object.keys(extras))g(key+"-box").hidden=true;
+   g("calendar").hidden=true;g("risk").open=false;g("clear").hidden=true;
+   invalidate();changed=false;msg("");refresh();
+  }
+  function load(data){
+   guidePlan(data);
+   if(changed&&!confirm("Substituir o plano guiado desta página? Salve uma cópia antes se quiser guardá-lo.")){msg("Plano atual mantido.");return;}
+   clear();origin=data[1];g("example").hidden=origin!=="demo";
+   const fill=(k,v)=>g(k).value=v.replace(".",",");
+   for(const [k,n,y,p,c,b] of data[2]){
+    add(k);fill(k+"-size",n);if(y)fill(k+"-yield",y);fill(k+"-price",p);fill(k+"-cost",c);fill(k+"-basis",b);
+   }
+   if(data[3].length){fill("pricefall",data[3][0]);fill("volfall",data[3][1]);}
+   if(data[4].length){
+    const [start,o,r,dates,...payments]=data[4];
+    g("timed").checked=true;g("calendar").hidden=false;
+    fill("start",start);refresh();fill("opening",o);fill("reserve",r);
+    for(const [code,inDate,outDate] of dates){fill(code+"-in",inDate);fill(code+"-out",outDate);}
+    Object.entries(extras).forEach(([key,[,...fields]],i)=>{
+     if(payments[i].length){
+      g(key).checked=true;g(key+"-box").hidden=false;
+      fields.forEach(([id],j)=>fill(id,payments[i][j]));
+     }
+    });
+    for(const [k,stock,sold,events] of data[5]){
+     g(k+"-record").checked=true;g(k+"-track").hidden=false;
+     fill(k+"-stock",stock);fill(k+"-sold",sold);
+     events.forEach(e=>addEventLine(k,e));
+    }
+   }
+   changed=true;g("advanced").open=false;
+   get("guiado").dispatchEvent(new Event("agro-show",{bubbles:true}));run();
+  }
+  function panel(target,title){
+   const area=el("div",undefined,"g-line");area.append(el("h3",title));target.append(area);return area;
+  }
+  function metrics(target,entries){
+   const grid=el("div",undefined,"g-metrics");
+   for(const [name,v,bad] of entries){
+    const tile=el("div",name,bad?"g-alert":"");tile.append(el("strong",v));grid.append(tile);
+   }
+   target.append(grid);
+  }
+  const quantity=n=>textCents(n,",").replace(/,00$/,"");
+  function display(r,data){
+   const [,,acts,drops,calendar]=data;
+   for(const id of ["income","each","inventory","sensitivity","cash"])g(id).replaceChildren();
+   const timed=!!r.base,margin=r.sales-r.cost;
+   if(timed&&calendar[6].length){
+    const noLock=analyze(r.project)[0].base;
+    g("copy-note").dataset.lock=" Sem a garantia, a falta para a reserva no projeto detalhado é de "+micro(noLock.reserveGap)+".";
+   }else g("copy-note").dataset.lock="";
+   const first=timed?r.base.balances.findIndex(x=>x<0n):-1;
+   g("summary").className=timed?r.base.gap?"g-alert":"":margin<0n?"g-alert":"";
+   g("summary").textContent=timed?(
+    (first<0?"Nenhum fechamento negativo.":"Primeiro mês negativo em "+pretty(ym(first))+". ")+
+    (r.base.gap?" Para manter a reserva, faltam até "+cent(r.base.gap)+".":" A reserva é mantida nos 12 meses.")):
+    (margin<0n?"Faltam "+cent(-margin)+" para cobrir os gastos.":margin?"Sobram "+cent(margin)+" após os gastos informados.":"A venda cobre exatamente os gastos.");
+   metrics(g("income"),[["Vendas previstas",cent(r.sales)],["Gastos de produção",cent(r.cost)],["Margem prevista",cent(margin),margin<0n]]);
+   if(!timed)g("income").append(button("Ver quando pode faltar dinheiro",()=>{
+    g("timed").click();g("start").focus();g("calendar").scrollIntoView({block:"start"});
+   }));
+   g("income").append(noteLine("Margem sobre os custos informados. Confira despesas, impostos e remuneração do trabalho antes de interpretar como lucro."));
+   if(timed){
+    const {closing,minimum,balances,held,debt}=r.base;
+    const area=panel(g("income"),"Caixa disponível · "+pretty(ym(0))+" a "+pretty(ym(11)));
+    const tight=balances.indexOf(minimum),needs=balances.map((v,i)=>v<0n?pretty(ym(i)):"").filter(Boolean);
+    area.append(el("p","Menor saldo de "+cent(minimum)+(minimum===cents(calendar[1])?" na abertura":" em "+pretty(ym(tight)))+". Saldo final de "+cent(closing)+"."));
+    if(needs.length)area.append(el("p","Meses no vermelho · "+needs.join(", ")+"."));
+    if(debt.some(v=>v)){
+     const risk=balances.map((v,i)=>debt[i]&&v<0n?pretty(ym(i)):"").filter(Boolean);
+     area.append(el("p",risk.length?"Há parcelas em meses com saldo negativo · "+risk.join(", ")+".":"Os meses com parcelas terminam sem saldo negativo. Confira o dia de cada vencimento."));
+    }
+    const timeline=panel(g("cash"),"Mês a mês");
+    timeline.append(noteLine("Selecione um mês para conferir os movimentos. Os valores bloqueados reduzem o dinheiro disponível."));
+    let old=0n;
+    for(const [i,m] of analyze(r.project)[0].base.months.entries()){
+     const line=el("details",undefined,"g-month"+(balances[i]<cents(calendar[2])?" g-alert":""));
+     const [receipt,cost,,invest,payment,credit]=m.amounts;
+     const movement=held[i]-old;old=held[i];
+     line.append(el("summary",pretty(ym(i))+" · "+cent(balances[i])+(balances[i]<cents(calendar[2])?" · abaixo da reserva":"")),
+      el("p","Vendas "+micro(receipt)+" · custos "+micro(cost)+(credit?" · crédito "+micro(credit):"")+(payment?" · parcela "+micro(payment):"")+
+       (invest?" · investimento "+micro(invest):"")+(movement?" · "+(movement>0n?"bloqueio ":"devolução ")+cent(movement>0n?movement:-movement):"")+
+       (held[i]?" · ainda bloqueado "+cent(held[i]):"")+"."));
+     timeline.append(line);
+    }
+    timeline.append(noteLine("Caixa inicial "+cent(cents(calendar[1]))+" · reserva "+cent(cents(calendar[2]))+". Valores mensais iguais distribuem os centavos restantes nos primeiros meses."));
+   }
+   for(const [i,item] of r.items.entries()){
+    const [name,,,unit,basis]=types[item.code],a=acts[i];
+    const area=panel(g("each"),name+" · "+quantity(item.qty)+" "+unit);
+    area.append(el("p","Preço para cobrir custos · "+cent(item.floor)+" por "+unit+". Margem de "+cent(item.sales-item.cost)+"."));
+    const premise=el("details");
+    premise.append(el("summary","Conferir valores de "+name.toLowerCase()),
+     el("p",(a[2]?quantity(cents(a[1]))+" "+(item.code==="corte"?"animais":"ha")+" × "+quantity(cents(a[2]))+" "+unit+" por "+basis+". ":"")+
+      "Preço "+cent(cents(a[3]))+" por "+unit+". Venda "+cent(item.sales)+" e custo total "+cent(item.cost)+"."+
+      (timed?" Recebe "+pretty(calendar[3][i][1])+" e paga "+pretty(calendar[3][i][2])+".":"")));
+    area.append(premise);
+   }
+   if(drops.some(x=>cents(x))){
+    const area=panel(g("sensitivity"),"Se o preço cair "+quantity(cents(drops[0]))+"% e a produção cair "+quantity(cents(drops[1]))+"%");
+    area.append(el("p","Margem de "+cent(r.lower-r.cost)+" · redução de "+cent(r.sales-r.lower)+" nas vendas."+
+     (timed?" Faltariam "+cent(r.stress.gap)+" para a reserva. Saldo disponível ao final de "+cent(r.stress.closing)+".":"")));
+   }
+   for(const row of r.tracking){
+    const [name,,,unit]=types[row.code],area=panel(g("inventory"),name+" · vendas registradas");
+    metrics(area,[["Livre para vender",quantity(row.free)+" "+unit],["Ainda a entregar",quantity(row.remaining)+" "+unit],["A receber",cent(row.due),row.due>0n]]);
+    area.append(el("p","Em estoque "+quantity(row.stored)+" "+unit+". Entregue "+quantity(row.delivered)+" "+unit+" por "+cent(row.billed)+"."));
+    if(row.last>=0)area.append(el("p","Até "+pretty(ym(row.last))+" · recebimentos de "+cent(row.received)+" frente a "+cent(row.plannedIncome)+
+     " previstos. Gastos pagos de "+cent(row.spent)+" frente a "+cent(row.plannedExpense)+" previstos."),
+     el("p","Saldo das vendas menos gastos registrados "+cent(row.received-row.spent)+". Diferença sobre o planejado "+cent(row.received-row.spent-row.plannedIncome+row.plannedExpense)+"."));
+    if(row.last>=0){
+     const detail=el("details");detail.append(el("summary","Entregas e pagamentos registrados"));
+     for(const [d,q,p,v,c] of data[5].find(a=>a[0]===row.code)[3]){
+      detail.append(el("p",pretty(d)+" · "+quantity(cents(q))+" "+unit+(p?" a "+cent(cents(p)):"")+
+        " · recebeu "+cent(cents(v))+" · pagou "+cent(cents(c))+"."));
+     }
+     area.append(detail);
+    }
+    area.append(noteLine("Conferência separada do caixa previsto. Inclui apenas movimentos informados. Confira se faltam meses."));
+   }
+   g("advanced").hidden=!timed;
+   g("copy-note").textContent="Transfere as vendas previstas, custos, crédito e investimento. O cenário de queda, as entregas registradas e o bloqueio de garantias ficam somente no plano guiado. Salve o plano completo antes de sair."+g("copy-note").dataset.lock;
+   g("answer").textContent=origin==="demo"?"Resultado · exemplo fictício":"Resultado da fazenda";
+   g("result").hidden=false;g("answer").focus();g("answer").scrollIntoView({block:"start"});
+  }
+  function run(){
+   g("form").querySelectorAll(".g-error").forEach(x=>x.remove());
+   for(const x of g("form").querySelectorAll('[aria-invalid]')){x.removeAttribute("aria-invalid");x.removeAttribute("aria-describedby");}
+   snapshot=null;calculated=null;g("result").hidden=true;
+   try{
+    const data=collect(),r=guidePlan(data);
+    display(r,data);snapshot=data;calculated=r;msg("");return true;
+   }catch(error){
+    msg(error instanceof RangeError?error.message:"Confira os valores informados.");
+    const invalid=g("form").querySelector('[aria-invalid="true"]');
+    if(invalid){
+     invalid.setAttribute("aria-describedby","g-msg");invalid.scrollIntoView({block:"center"});
+    }else g("msg").focus();
+    return false;
+   }
+  }
+  function send(target){
+   if(!calculated?.project)return;
+   if(dirtyParams||dirtyComponent||busy){msg("Conclua a edição no projeto detalhado antes de transferir.");return;}
+   const next=calculated.project;
+   if(!confirm("Substituir o projeto detalhado aberto pelos 12 meses previstos? O plano guiado continua aqui. Não são transferidos garantias, quedas simuladas ou registros realizados."+g("copy-note").dataset.lock))return;
+   active=next[1][0][0];commit(next,(origin==="demo"?"Exemplo fictício. ":"")+"Previsão copiada do plano guiado. Garantias, quedas e registros realizados ficam fora deste relatório.");
+   if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
+   if(target==="conciliar"){
+    const candidate=calculated.items.find(item=>item.income.filter(Boolean).length===1);
+    if(candidate){
+     const i=candidate.income.findIndex(Boolean);
+     rc("source").value=candidate.code+":"+ym(i);
+     rc("source").dispatchEvent(new Event("input",{bubbles:true}));
+     rc("unit").value={soja:"soja_sc60",milho:"milho_sc60",corte:"boi_arroba",leite:"leite_l"}[candidate.code];
+     rc("qty").value=textCents(candidate.qty);rc("lot").value=candidate.code+"_1";
+     rc("market").value=snapshot[2].find(a=>a[0]===candidate.code)[3];rc("receipt").value=ym(i);
+     rcFields();rcMsg("Valores previstos de "+candidate.code+" copiados. Confira o lote, a quantidade, o preço e o mês.");
+    }
+   }
+   get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));
+  }
+  g("form").addEventListener("input",e=>{e.target.parentElement.querySelector(".g-error")?.remove();e.target.removeAttribute("aria-invalid");e.target.removeAttribute("aria-describedby");invalidate();});
+  g("form").onsubmit=e=>{e.preventDefault();run();};
+  g("save").onclick=()=>{
+   if(!snapshot&&!run())return;
+   download("agrofinbr-plano.json",JSON.stringify(snapshot)+"\n","application/json");
+   msg("Cópia preparada. Guarde-a em local privado e use Abrir plano para retomar.");
+  };
+  g("more").onclick=()=>{
+   const show=g("more").getAttribute("aria-expanded")!=="true";
+   g("more").setAttribute("aria-expanded",String(show));
+   if(show)document.querySelector(".task-choices").scrollIntoView({block:"nearest"});
+  };
+  g("demo").onclick=()=>load(demo);
+  g("clear").onclick=()=>{if(confirm("Apagar o plano guiado desta página?")){clear();g("pick-soja").focus();}};
+  g("edit").onclick=()=>g(selected()[0]+"-size").focus();
+  g("print").onclick=()=>{
+   if(!snapshot)return;
+   const opened=[...g("result").querySelectorAll("details:not([open]):not(.no-paper)")];
+   opened.forEach(d=>d.open=true);document.body.classList.add("g-paper");
+   window.addEventListener("afterprint",()=>{document.body.classList.remove("g-paper");opened.forEach(d=>d.open=false);},{once:true});
+   window.print();
+  };
+  for(const [id,target] of [["report","relatorio"],["trial","simular"],["sale","conciliar"]])g(id).onclick=()=>send(target);
+  g("download").onclick=()=>{if(calculated?.project)download("agrofinbr-projeto-guiado.json",JSON.stringify(calculated.project)+"\n","application/json");};
+  g("open").onclick=()=>g("file").click();
+  g("file").onchange=()=>{
+   const prior=stamp;if(!g("file").files.length)return;
+   msg("Conferindo a cópia escolhida…");
+   readSelected("g-file",MAX_BYTES,text=>{
+    check(prior===stamp,"O plano mudou. Abra a cópia novamente.");
+    const data=decodeLocal(text);
+    if(Array.isArray(data)&&data[0]==="agrofinbr-guide-v1")load(data);
+    else{
+     const plan=openPlan(text);
+     if(!confirm("Esta cópia é do projeto detalhado. Substituir os valores daquele projeto? O plano guiado ficará nesta página.")){msg("Plano atual mantido.");return;}
+     requireClean();msg("");openDetailed(plan);
+    }
+   },msg);
+  };
+  return load;
+ }
+ const loadGuide=setupGuide();
+ function clearDated(message=""){
+  pendingActivity=null;
+  get("dated-apply").disabled=true;
+  get("dated-preview").hidden=true;
+  get("dated-status").textContent=message;
+  get("dated-rows").replaceChildren();
+ }
+ function showDated(text){
+  const a=previewActivity(project,active,text,get("dated-suffix").value);
+  const {before,after}=a;
+  const action=a.replace?"Substituir":"Incluir";
+  get("dated-status").textContent=activityNames[a.origin]+" · "+a.code+" · valores em reais. Origem declarada no arquivo, sem autenticação.";
+  get("dated-delta").replaceChildren(
+   el("strong","Para manter a reserva, a falta passa de "+micro(before.reserveGap)+" para "+micro(after.reserveGap)+"."),
+   el("p","Saldo final da fazenda de "+micro(before.closing)+" para "+micro(after.closing)+". O caixa inicial, as dívidas e a reserva permanecem iguais."));
+  get("dated-warnings").textContent=(a.replace?"O calendário anterior deste código será substituído. ":"")+
+   (get("farm-example-note").hidden?"Confira se há valores fictícios remanescentes na base. ":"Atenção aos valores do exemplo aberto. ")+a.warnings.join(" ");
+  for(const [i,[date,sales,costs]] of a.months.entries())
+   row(get("dated-rows"),[date,cent(cents(sales)),cent(cents(costs)),micro(after.months[i].close)]);
+  pendingActivity={next:a.next,code:a.code,revision};
+  get("dated-apply").textContent=action+" "+a.code;
+  get("dated-apply").disabled=false;
+  get("dated-preview").hidden=false;
+ }
+ for(const [id,event] of [["dated-file","change"],["dated-suffix","input"]]){
+  get(id).addEventListener(event,()=>{revision++;clearDated();});
+ }
+ get("dated-read").addEventListener("click",()=>safe(()=>{
+  requireClean();clearDated();
+  readSelected("dated-file",4096,showDated,clearDated);
+ }));
+ get("dated-cancel").addEventListener("click",()=>{clearDated("Inclusão cancelada.");get("dated-read").focus();});
+ get("dated-apply").addEventListener("click",()=>safe(()=>{
+  requireClean();
+  check(pendingActivity?.revision===revision,"Confira a atividade novamente.");
+  const {next,code}=pendingActivity;
+  commit(next,"Atividade "+code+" confirmada. Salve o projeto para guardar a nova composição.");
+  get("dated-suffix").value="";
+  get("relatorio").dispatchEvent(new Event("agro-show",{bubbles:true}));
+ }));
+ function showImpacts(report){
+  const items=activityImpacts(report),table=get("impact-rows");
+  table.replaceChildren();
+  get("impact").hidden=!items.length;
+  get("impact-intro").textContent=(report.base.reserveGap?"Faltam "+micro(report.base.reserveGap)+" para manter a reserva.":"A reserva está coberta na base.")+" Veja o que mudaria sem cada atividade.";
+  const labels=[...get("impact").querySelectorAll("thead th")].slice(1);
+  for(const item of items){
+   const effect=item.relief>0n?"Reduz em "+micro(item.relief):item.relief<0n?"Aumenta em "+micro(-item.relief):"Sem alteração";
+   const limit=item.drop===null?(report.base.reserveGap?"Base abaixo da reserva":"Sem recebimentos"):textCents(item.drop,",")+"%";
+   const tr=row(table,[item.code,micro(item.net),micro(item.without),effect,limit]);
+   for(const [i,td] of tr.querySelectorAll("td").entries()){
+    const label=el("span",labels[i].textContent,"impact-label");label.setAttribute("aria-hidden","true");td.prepend(label);
+   }
+   if(item.drop!==null){
+    const test=btn("Simular limite",()=>{
+     requireClean();
+     if(settings().slice(1).some(v=>v!=="0")&&!confirm("Substituir a simulação de venda atual por esta queda, sem alterar volume, despesas ou datas?"))return;
+     const values=[item.code,textCents(-item.drop),"0","0","0"];
+     trialFields.forEach((id,i)=>get(id).value=values[i]);
+     showTrial();
+     get("simular").dispatchEvent(new Event("agro-show",{bubbles:true}));
+     get("trial-price").focus();
+    });
+    test.setAttribute("aria-label","Simular limite de "+limit+" para "+item.code);
+    test.classList.add("no-paper");tr.lastElementChild.append(test);
+   }
+  }
+ }
  function clearDebt(){pendingDebt=null;get("debt-preview").replaceChildren();get("apply-debt").disabled=true;}
- function commit(next,message){clearDebt();next=upgrade(next);project=next;revision++;if(!period())active=project[1][0][0];render();status(message);}
+ function commit(next,message){get("farm-example-note").hidden=true;clearDebt();next=upgrade(next);project=next;revision++;if(!period())active=project[1][0][0];render();status(message);}
  function draftState(){
   const dirty=dirtyParams||dirtyComponent;
+  if(pendingActivity&&(dirty||pendingActivity.revision!==revision))clearDated("O plano mudou. Confira a atividade novamente.");
+  get("dated-read").disabled=dirty||busy;
+  for(const button of get("impact-rows").querySelectorAll("button"))button.disabled=dirty;
+  if(dirty){rc("result").hidden=true;rcMsg("Confirme a base antes de conciliar.");}
+  rc("add").disabled=dirty||busy;
+  if(dirty)clearTrial("Confirme as alterações do projeto antes de simular.");
   if(pendingDebt&&(dirty||pendingDebt.rev!==revision))clearDebt();
   get("draft-warning").hidden=!dirty;
   get("draft-warning").textContent=dirty?"Existem alterações não confirmadas. Aplique as premissas ou confirme o componente antes de exportar. O relatório abaixo ainda usa somente dados confirmados.":"";
   for(const id of ["save-project","save-period","print-report"])get(id).disabled=dirty;
-  get("discard-drafts").disabled=!dirty;
+  get("discard-drafts").disabled=!dirty;get("discard-drafts").hidden=!dirty;
   for(const id of ["opening","reserve","receipt-shock","cost-shock"])get(id).disabled=dirtyComponent;
   for(const id of ["component-code","component-scope","component-file","read-component","blank-component","commit-component"])get(id).disabled=dirtyParams;
   for(const r of editorRows)for(const [j,input] of r.entries())input.disabled=dirtyParams||!scopes[get("component-scope").value]?.includes(j);
@@ -242,10 +1563,87 @@ if(typeof document!=="undefined"){
   get("commit-component").textContent=existing?"Confirmar substituição":"Confirmar inclusão";
  }
  function blankEditor(){let i=1;while(period()[5].some(x=>x[0]==="atividade_"+i))i++;loadEditor(["atividade_"+i,"activity",zeroRows(),""]);}
+ const trialFields=["trial-code","trial-price","trial-volume","trial-cost","trial-delay"];
+ const settings=()=>trialFields.map(id=>get(id).value);
+ function clearTrial(message="Compare para atualizar os resultados."){
+  get("trial-result").hidden=true;
+  get("trial-info").textContent=message;
+ }
+ function initTrial(report){
+  const choices=get("trial-code");
+  choices.replaceChildren();
+  for(const c of report.components){
+   if(c.scope==="activity"&&c.rows.some(r=>r[0]||r[1]))choices.append(el("option",c.code));
+  }
+  get("trial-form").reset();
+  get("trial-form").hidden=!choices.length;
+  clearTrial(choices.length?"":"Confirme uma atividade com valores na etapa 3 para comparar.");
+ }
+ function showTrial(){
+  clearTrial();
+  try{
+   requireClean();
+   const r=analyze(project).find(x=>x.start===active),base=r.base;
+   const values=settings(),[code,price,volume,cost,delay]=values;
+   const {trial,parts,later,tail}=simulate(r,values);
+   const month=i=>monthLabel(active,i);
+   const first=trial.months.find(m=>m.close<0n);
+   get("trial-title").textContent=code+" · "+month(0)+" a "+month(11);
+   get("trial-terms").textContent="Variações sobre a base em reais nominais · preço "+price+"% · volume "+volume+"% · despesas "+cost+"% · atraso de "+delay+" mês(es).";
+   const cards=get("trial-cards");cards.replaceChildren();
+   for(const [name,value,original] of [
+    ["Para evitar saldo negativo",trial.gap,base.gap],
+    ["Para manter a reserva",trial.reserveGap,base.reserveGap],
+    ["Saldo no fim do período",trial.closing,base.closing]
+   ]){
+    const box=el("div",undefined,"metric");
+    box.append(el("span",name,"muted"),el("strong",micro(value)),el("span","Base "+micro(original),"muted"));
+    cards.append(box);
+   }
+   const atRisk=trial.months.filter(m=>m.amounts[4]&&m.close<0n).map(m=>month(m.month-1));
+   const summary=(first?"Primeiro saldo mensal negativo em "+month(first.month-1):"Nenhum saldo mensal negativo")+
+    ". Menor saldo de "+micro(trial.min)+" "+(trial.minMonth?"em "+month(trial.minMonth-1):"na abertura")+
+    ". Variação do recurso necessário para manter a reserva de "+micro(trial.reserveGap-base.reserveGap)+
+    ". Meses com parcela e saldo final negativo — "+(atRisk.join(", ")||"nenhum")+".";
+   get("trial-alert").textContent=summary;
+   const body=get("trial-parts");body.replaceChildren();
+   for(const part of parts){
+    const margin=part.receipts?num.format(Number(part.net*100n)/Number(part.receipts))+"%":"—";
+    row(body,[part.code,cent(part.base),cent(part.net),margin,part.code===code?cent(tail):"—"]);
+   }
+   get("trial-tail").textContent="¹ Recebimentos deslocados para depois dos 12 meses, sem lançamento automático em outro exercício — "+(later.map(x=>month(x.due)+" "+cent(x.amount)).join(" · ")||"nenhum")+".";
+   const months=get("trial-months"),strip=get("trial-strip");months.replaceChildren();strip.replaceChildren();
+   for(const [i,m] of trial.months.entries()){
+    const shortage=max(0n,trial.reserve-m.close);
+    row(months,[month(i),micro(m.amounts[0]),micro(m.amounts[4]),micro(base.months[i].close),micro(m.close),micro(shortage)]);
+    const box=el("div",undefined,m.close<0n?"deficit":shortage?"low":"covered");
+    box.append(el("span",month(i)),el("strong",m.close<0n?"Negativo":shortage?"Abaixo da reserva":"Coberto"));
+    strip.append(box);
+   }
+   const incomplete=r.components.filter(c=>!c.rows.some(row=>row.some(x=>x))).map(c=>c.code);
+   if(incomplete.length)get("trial-alert").append(" Confira componentes zerados — "+incomplete.join(", ")+".");
+   get("trial-result").hidden=false;
+   get("trial-info").textContent="Comparação atualizada para "+code+".";
+  }catch(e){clearTrial(e.message);}
+ }
+ get("trial-form").addEventListener("input",()=>clearTrial());
+ get("trial-form").addEventListener("submit",e=>{e.preventDefault();showTrial();});
+ get("trial-reset").addEventListener("click",()=>{
+  trialFields.slice(1).forEach(id=>get(id).value="0");showTrial();
+ });
+ get("trial-save").addEventListener("click",()=>{
+  showTrial();
+  if(get("trial-result").hidden)return;
+  download("agrofinbr-comparacao.json",JSON.stringify([TRIAL,project,active,settings()])+"\n","application/json;charset=utf-8");
+ });
+ get("trial-print").addEventListener("click",()=>{showTrial();if(!get("trial-result").hidden)window.print();});
  function render(){
   const empty=period()[5].filter(c=>c[2].every(row=>row.every(v=>Number(v)===0))).map(c=>c[0]);get("empty-components").hidden=!empty.length;get("empty-components").textContent=empty.length?"Componentes sem valores informados: "+empty.join(", ")+". Confira se são estruturas vazias ou zeros reais antes de usar o relatório.":"";
   dirtyParams=false;dirtyComponent=false;
   const reports=analyze(project),r=reports.find(x=>x.start===active),p=period();
+  rcInit(r);clearDated();showImpacts(r);
+  get("dated-period").textContent="Período selecionado de "+monthLabel(active,0)+" a "+monthLabel(active,11)+". O arquivo deve ter os mesmos 12 meses.";
+  initTrial(r);
   const selector=get("period-select");selector.replaceChildren();for(const x of reports){const o=el("option",x.start);o.value=x.start;selector.append(o);}selector.value=active;
   for(const [i,k] of ["opening","reserve","receipt-shock","cost-shock"].entries())get(k).value=p[i+1];
   get("period-info").textContent="Período selecionado: "+monthLabel(active,0)+" a "+monthLabel(active,11)+". "+p[5].length+"/16 componentes.";
@@ -264,24 +1662,26 @@ if(typeof document!=="undefined"){
   const warnings=componentWarnings(r.components);
   get("report-warnings").textContent=warnings.length?warnings.join(" "):"Nenhuma sobreposição óbvia encontrada por estas verificações simples. Confirme os lançamentos; elas não detectam todas as duplicidades.";
   get("report-period").textContent="Relatório de caixa · "+monthLabel(active,0)+" a "+monthLabel(active,11);
-  get("report-assumptions").textContent="Caixa inicial "+cent(cents(p[1]))+" · reserva "+cent(cents(p[2]))+" · estresse de receitas "+p[3]+"% e despesas "+p[4]+"%. Valores nominais em reais.";
+  get("report-assumptions").textContent="Caixa inicial "+cent(cents(p[1]))+" · reserva "+cent(cents(p[2]))+" · estresse de receitas "+p[3].replace(".",",")+"% e despesas "+p[4].replace(".",",")+"%. Valores nominais em reais.";
   const summary=get("report-summary");summary.replaceChildren();
   for(const [label,fn] of [["Recebimentos",x=>micro(x.totals[0])],["Despesas operacionais",x=>micro(x.totals[1])],["Impostos e retiradas",x=>micro(x.totals[2])],["Investimentos pagos",x=>micro(x.totals[3])],["Caixa antes da dívida",x=>micro(x.before)],["Dívidas (principal + juros)",x=>micro(x.totals[4])],["Financiamentos/aportes",x=>micro(x.totals[5])],["Cobertura simplificada",x=>ratio(x.coverage)],["Saldo final",x=>micro(x.closing)],["Menor saldo",x=>micro(x.min)+" · "+(x.minMonth?monthLabel(active,x.minMonth-1):"início")],["Recurso adicional para não ficar negativo",x=>micro(x.gap)],["Recurso adicional para manter reserva",x=>micro(x.reserveGap)]])row(summary,[label,fn(r.base),fn(r.stress)]);
   const cards=get("report-cards");cards.replaceChildren();
   for(const [label,value] of [["Saldo final (base)",micro(r.base.closing)],["Falta máxima de caixa (base)",micro(r.base.gap)],["Falta máxima (estresse)",micro(r.stress.gap)],["Cobertura simplificada (base)",ratio(r.base.coverage)]]){const box=el("div",undefined,"metric");box.append(el("span",label,"muted"),el("strong",value));cards.append(box);}
   const months=get("report-months");months.replaceChildren();for(const [i,m] of r.base.months.entries())row(months,[monthLabel(active,i),...m.amounts.map(micro),micro(m.close),micro(r.stress.months[i].close)]);
+  get("more-periods").hidden=reports.length<2;
+  get("more-references").hidden=!project[2].length;
   const compare=get("compare-periods");compare.replaceChildren();let prev=null;
   for(const v of reports){row(compare,[v.start,micro(v.base.totals[0]),micro(v.base.totals[1]),micro(v.base.before),micro(v.base.totals[4]),ratio(v.base.coverage),micro(v.base.closing),micro(v.base.gap),micro(v.stress.gap),prev===null?"—":micro(v.base.before-prev)]);prev=v.base.before;}
   const reference=get("reference-rows");reference.replaceChildren();for(const x of project[2])row(reference,[x[1],x[2],x[3],num.format(Number(x[4])),x[5],x[6],"CONAB via agrobr"]);
   get("reference-count").textContent=project[2].length+" referência(s) local(is). Não verificadas automaticamente com a fonte; não são previsão da propriedade.";
   blankEditor();draftState();
  }
- async function readSelected(id,limit,handler){
-  if(busy)return;const file=get(id).files[0];if(!file){status("Selecione o arquivo local.");return;}
-  if(file.size>limit){status("Arquivo acima do limite.");return;}
-  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt"];ids.forEach(k=>get(k).disabled=true);
+ async function readSelected(id,limit,handler,onError=status){
+  if(busy)return;const file=get(id).files[0];if(!file){onError("Selecione o arquivo local.");return;}
+  if(file.size>limit){onError("Arquivo acima do limite.");return;}
+  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read","rc-read","g-open"];ids.forEach(k=>get(k).disabled=true);
   try{const s=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());check(rev===revision,"Projeto alterado durante a leitura. Leia novamente.");handler(s);}
-  catch(e){status(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
+  catch(e){onError(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
   finally{busy=false;ids.forEach(k=>get(k).disabled=false);get(id).value="";draftState();}
  }
  get("period-select").addEventListener("change",()=>safe(()=>{if(dirtyParams||dirtyComponent){get("period-select").value=active;requireClean();}active=get("period-select").value;revision++;render();status("Período selecionado.");}));
@@ -298,7 +1698,23 @@ if(typeof document!=="undefined"){
  get("read-component").addEventListener("click",()=>readSelected("component-file",32768,s=>{const part=[get("component-code").value,get("component-scope").value,readBudget(s),""];component(part);loadEditor(part);dirtyComponent=true;draftState();status("Arquivo lido para conferência. Confirme a inclusão ou substituição.");}));
  get("component-form").addEventListener("submit",e=>{e.preventDefault();safe(()=>{check(!dirtyParams,"Aplique ou descarte as premissas antes de confirmar o componente.");const tail=get("future-debt").value;const part=[get("component-code").value,get("component-scope").value,editorRows.map(r=>r.map(input=>textCents(cents(input.value,false)))),tail===""?"":textCents(cents(tail,false))];const next=replaceComponent(project,active,part);commit(next,"Componente confirmado; relatório atualizado.");});});
  get("save-project").addEventListener("click",()=>safe(()=>{analyze(project);download("agrofinbr-projeto.json",JSON.stringify(project)+"\n","application/json;charset=utf-8");status("Arquivo local preparado com componentes e premissas confirmados.");}));
- get("open-project").addEventListener("click",()=>safe(()=>{requireClean();readSelected("project-file",MAX_BYTES,s=>{const next=upgrade(parseProject(s));active=next[1][0][0];commit(next,"Projeto reaberto e todos os resultados recalculados. Informações futuras ausentes permanecem desconhecidas.");});}));
+ get("open-project").addEventListener("click",()=>safe(()=>{requireClean();readSelected("project-file",MAX_BYTES,s=>{
+  const data=decodeLocal(s);
+  if(Array.isArray(data)&&data[0]==="agrofinbr-guide-v1"){loadGuide(data);return;}
+  openDetailed(openPlan(s));
+ });}));
+ function openDetailed(loaded){
+  active=loaded.start||loaded.data[1][0][0];
+  commit(loaded.data,"Projeto reaberto e todos os resultados recalculados. Informações futuras ausentes permanecem desconhecidas.");
+  if(loaded.entries){
+   rcShow(loaded.entries);
+   get("conciliar").dispatchEvent(new Event("agro-show",{bubbles:true}));
+  }else if(loaded.settings){
+   trialFields.forEach((id,i)=>get(id).value=loaded.settings[i]);
+   showTrial();
+   get("simular").dispatchEvent(new Event("agro-show",{bubbles:true}));
+  }else get("relatorio").dispatchEvent(new Event("agro-show",{bubbles:true}));
+ }
  get("debt-code").addEventListener("input",()=>{revision++;clearDebt();});
  get("debt-file").addEventListener("change",()=>{revision++;clearDebt();});
  get("read-debt").addEventListener("click",()=>safe(()=>{requireClean();clearDebt();readSelected("debt-file",32768,s=>{
@@ -317,25 +1733,25 @@ if(typeof document!=="undefined"){
  get("reset-example").addEventListener("click",()=>safe(()=>{if(!confirm("Substituir todo o projeto pelo exemplo fictício?"))return;active="2026-01";commit(makeExample(),"Exemplo fictício restaurado.");}));
  const farmInputs=[...document.querySelectorAll('input[name="farm-choice"]')],farmScopes={credito:"credit",administrativo:"activity",investimentos:"other",impostos_retiradas:"other"};
  const farmExampleTemplates={
-  soja:{label:"soja (100 ha · ref. Conab/IMEA 2024/25)",fn:i=>[i>=2&&i<=4?250000:0,[40000,30000,0,0,0,0,0,0,120000,130000,100000,60000][i],0,0,0,0],tail:""},
-  milho:{label:"milho 2ª safra (100 ha · ref. Conab/IMEA 2024/25)",fn:i=>[i>=7&&i<=9?183000:0,[0,120000,110000,80000,60000,50000,0,0,0,0,0,0][i],0,0,0,0],tail:""},
-  cafe:{label:"café arábica (10 ha · ref. Conab MG/SP)",fn:i=>[i>=6&&i<=9?105000:0,i>=4&&i<=7?22000:10000,0,0,0,0],tail:""},
-  conilon:{label:"café conilon (10 ha · ref. Conab ES)",fn:i=>[i>=5&&i<=8?80000:0,i>=3&&i<=6?18000:8500,0,0,0,0],tail:""},
-  algodao:{label:"algodão (50 ha · ref. Conab MT/BA)",fn:i=>[i>=7&&i<=10?195000:0,i<6?[110000,100000,90000,90000,85000,75000][i]:0,0,0,0,0],tail:""},
-  cana:{label:"cana-de-açúcar (50 ha · ref. Conab SP)",fn:i=>[i>=5&&i<=10?86000:0,i>=5&&i<=10?35000:21000,0,0,0,0],tail:""},
-  trigo:{label:"trigo (50 ha · ref. Conab Sul)",fn:i=>[i===9||i===10?135000:0,i>=4&&i<=7?[75000,55000,45000,35000][i-4]:0,0,0,0,0],tail:""},
-  arroz:{label:"arroz irrigado (50 ha · ref. Conab RS)",fn:i=>[i>=2&&i<=4?180000:0,[30000,30000,0,0,0,0,0,0,0,120000,110000,90000][i],0,0,0,0],tail:""},
-  feijao:{label:"feijão (30 ha · ref. Conab)",fn:i=>[i===3||i===4?120000:0,[30000,25000,15000,0,0,0,0,0,0,40000,30000,25000][i],0,0,0,0],tail:""},
-  sorgo:{label:"sorgo (50 ha · ref. Conab)",fn:i=>[i===6||i===7?97500:0,i>=1&&i<=4?[45000,40000,30000,25000][i-1]:0,0,0,0,0],tail:""},
-  mandioca:{label:"mandioca (20 ha · ref. Conab)",fn:i=>[i>=5&&i<=8?45000:0,10000,0,0,0,0],tail:""},
-  laranja:{label:"laranja (20 ha · ref. Conab)",fn:i=>[i>=6&&i<=10?72000:0,20000,0,0,0,0],tail:""},
-  cria:{label:"cria (100 matrizes · ref. CNA)",fn:i=>[i===4||i===5?115000:0,12500,0,0,0,0],tail:""},
-  recria:{label:"recria (100 cab. · ref. CNA)",fn:i=>[i===9||i===10?195000:0,[180000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000][i],0,0,0,0],tail:""},
-  engorda:{label:"engorda a pasto (100 cab. · ref. CNA)",fn:i=>[i===4||i===10?260000:0,[170000,14000,14000,14000,14000,170000,14000,14000,14000,14000,14000,14000][i],0,0,0,0],tail:""},
-  confinamento:{label:"confinamento (100 cab., 2 giros · ref. CNA/ICAP)",fn:i=>[i===5||i===10?540000:0,[0,0,280000,85000,85000,0,0,280000,85000,85000,0,0][i],0,0,0,0],tail:""},
-  leite:{label:"pecuária leiteira (50 vacas, ~1.000 L/dia · ref. Embrapa/Conab)",fn:i=>[i>=4&&i<=8?70000:78000,i>=4&&i<=8?58000:52000,0,0,0,0],tail:""},
-  suinos:{label:"suinocultura (lote didático · ref. Embrapa/Conab)",fn:()=>[95000,76000,0,0,0,0],tail:""},
-  aves:{label:"avicultura (integração didática · ref. Conab)",fn:i=>[i%2===1?82000:0,i%2===0?38000:12000,0,0,0,0],tail:""},
+  soja:{label:"soja (100 ha)",fn:i=>[i>=2&&i<=4?250000:0,[40000,30000,0,0,0,0,0,0,120000,130000,100000,60000][i],0,0,0,0],tail:""},
+  milho:{label:"milho 2ª safra (100 ha)",fn:i=>[i>=7&&i<=9?183000:0,[0,120000,110000,80000,60000,50000,0,0,0,0,0,0][i],0,0,0,0],tail:""},
+  cafe:{label:"café arábica (10 ha)",fn:i=>[i>=6&&i<=9?105000:0,i>=4&&i<=7?22000:10000,0,0,0,0],tail:""},
+  conilon:{label:"café conilon (10 ha)",fn:i=>[i>=5&&i<=8?80000:0,i>=3&&i<=6?18000:8500,0,0,0,0],tail:""},
+  algodao:{label:"algodão (50 ha)",fn:i=>[i>=7&&i<=10?195000:0,i<6?[110000,100000,90000,90000,85000,75000][i]:0,0,0,0,0],tail:""},
+  cana:{label:"cana-de-açúcar (50 ha)",fn:i=>[i>=5&&i<=10?86000:0,i>=5&&i<=10?35000:21000,0,0,0,0],tail:""},
+  trigo:{label:"trigo (50 ha)",fn:i=>[i===9||i===10?135000:0,i>=4&&i<=7?[75000,55000,45000,35000][i-4]:0,0,0,0,0],tail:""},
+  arroz:{label:"arroz irrigado (50 ha)",fn:i=>[i>=2&&i<=4?180000:0,[30000,30000,0,0,0,0,0,0,0,120000,110000,90000][i],0,0,0,0],tail:""},
+  feijao:{label:"feijão (30 ha)",fn:i=>[i===3||i===4?120000:0,[30000,25000,15000,0,0,0,0,0,0,40000,30000,25000][i],0,0,0,0],tail:""},
+  sorgo:{label:"sorgo (50 ha)",fn:i=>[i===6||i===7?97500:0,i>=1&&i<=4?[45000,40000,30000,25000][i-1]:0,0,0,0,0],tail:""},
+  mandioca:{label:"mandioca (20 ha)",fn:i=>[i>=5&&i<=8?45000:0,10000,0,0,0,0],tail:""},
+  laranja:{label:"laranja (20 ha)",fn:i=>[i>=6&&i<=10?72000:0,20000,0,0,0,0],tail:""},
+  cria:{label:"cria (100 matrizes)",fn:i=>[i===4||i===5?115000:0,12500,0,0,0,0],tail:""},
+  recria:{label:"recria (100 cab.)",fn:i=>[i===9||i===10?195000:0,[180000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000,12000][i],0,0,0,0],tail:""},
+  engorda:{label:"engorda a pasto (100 cab.)",fn:i=>[i===4||i===10?260000:0,[170000,14000,14000,14000,14000,170000,14000,14000,14000,14000,14000,14000][i],0,0,0,0],tail:""},
+  confinamento:{label:"confinamento (100 cab., 2 giros)",fn:i=>[i===5||i===10?540000:0,[0,0,280000,85000,85000,0,0,280000,85000,85000,0,0][i],0,0,0,0],tail:""},
+  leite:{label:"pecuária leiteira (50 vacas, ~1.000 L/dia)",fn:i=>[i>=4&&i<=8?70000:78000,i>=4&&i<=8?58000:52000,0,0,0,0],tail:""},
+  suinos:{label:"suinocultura (lote didático)",fn:()=>[95000,76000,0,0,0,0],tail:""},
+  aves:{label:"avicultura (integração didática)",fn:i=>[i%2===1?82000:0,i%2===0?38000:12000,0,0,0,0],tail:""},
   outra_atividade:{label:"outra atividade (escala didática)",fn:()=>[25000,16000,0,0,0,0],tail:""},
   credito:{label:"custeio rural ilustrativo (R$ 200 mil · 10% a.a.)",fn:i=>[0,0,0,0,i===11?220000:0,i===0?200000:0],tail:"0.00"},
   administrativo:{label:"despesas administrativas compartilhadas",fn:()=>[0,6000,0,0,0,0],tail:""},
@@ -349,17 +1765,17 @@ if(typeof document!=="undefined"){
   requireClean();
   const start=get("farm-start").value;check(validStart(start),"Informe o mês inicial da fazenda.");
   const chosen=farmInputs.filter(x=>x.checked).map(x=>x.value);check(chosen.length>0&&chosen.length<=16&&chosen.every(validCode)&&new Set(chosen).size===chosen.length,"Seleção inválida.");
-  let opening=textCents(cents(get("farm-opening").value,false)),reserve=textCents(cents(get("farm-reserve").value,false));
-  if(opening==="0.00"&&reserve==="0.00"){opening="50000.00";reserve="10000.00";get("farm-opening").value="50000,00";get("farm-reserve").value="10000,00";}
+  const opening=textCents(cents(get("farm-opening").value,false)),reserve=textCents(cents(get("farm-reserve").value,false));
   const built=chosen.map(code=>{const tpl=farmExampleTemplates[code];check(tpl,"Modelo de exemplo não encontrado.");const rows=Array.from({length:12},(_,i)=>tpl.fn(i).map(v=>textCents(BigInt(v)*100n)));return [code,farmScopes[code]||"activity",rows,tpl.tail];});
   const next=[SCHEMA,[[start,opening,reserve,"-15.00","10.00",built]],[]];
   analyze(next);
   if(!confirm("Criar o projeto com cenário de exemplo preenchido e substituir o atual? Você poderá limpar os valores depois."))return;
   const noteBox=get("farm-example-note");
-  noteBox.textContent="Cenário didático carregado ("+chosen.map(c=>farmExampleTemplates[c].label).join("; ")+"). Valores baseados em faixas públicas ilustrativas (Conab, IMEA, Embrapa, CNA/Senar); confira os resultados abaixo e clique em «Limpar valores para preencher os meus» quando quiser digitar os seus números.";
-  noteBox.hidden=false;
+  noteBox.textContent="Cenário didático carregado ("+chosen.map(c=>farmExampleTemplates[c].label).join("; ")+"). Valores fictícios, sem validação regional. Apenas para praticar, confira os resultados abaixo e clique em «Limpar valores para preencher os meus» quando quiser digitar os seus números.";
+
   active=start;
   commit(next,"Cenário de exemplo preenchido. Confira os cálculos abaixo e limpe os valores quando desejar inserir os dados da sua propriedade.");
+  noteBox.hidden=false;
  }));
  get("farm-clear-values").addEventListener("click",()=>safe(()=>{
   requireClean();
@@ -373,9 +1789,186 @@ if(typeof document!=="undefined"){
   get("farm-example-note").hidden=true;get("farm-example-note").textContent="";
   commit(next,"Valores mensais zerados. Edite cada componente ou importe seus CSVs abaixo.");
  }));
- render();status("Exemplo fictício aberto. Altere os componentes ou abra um projeto local. Somente dados confirmados entram no relatório.");
+ render();status("Ferramentas detalhadas · exemplo fictício aberto. Transfira a previsão pelo plano guiado ou abra uma cópia.");
 }
-if(typeof module!=="undefined")module.exports={analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+// Guided planning uses the same project, cash and validation routines as the editor.
+function guidePlan(data){
+ const [version,origin,activities,shock,calendar,actuals]=arr(data,6);
+ check(version==="agrofinbr-guide-v1"&&["demo","own"].includes(origin),"Escolha um plano guiado do AgroFinBR.");
+ check(arr(activities).length>0&&activities.length<=4,"Escolha ao menos uma atividade.");
+ const fixed=(s,positive=false)=>{
+  const n=cents(s);
+  check(!positive||n>0n,"Quantidade e preço devem ser maiores que zero.");return n;
+ };
+ const bounded=n=>{check(n>=0n&&n<=LIMIT,"Verifique a escala dos valores. Limite de um trilhão por valor.");return n;};
+ const product=(a,b)=>bounded((a*b+50n)/100n);
+ const cut=(a,p)=>(a*(10000n-p)+5000n)/10000n;
+ const drops=arr(shock).length?arr(shock,2).map(x=>fixed(x)):[0n,0n];
+ check(drops.every(n=>n<=10000n),"A queda deve ficar entre 0% e 100%.");
+ const items=new Map();
+ for(const entry of activities){
+  const [code,base,yieldText,priceText,costText,basis]=arr(entry,6);
+  check(["soja","milho","corte","leite"].includes(code)&&!items.has(code),"Atividade inválida ou repetida.");
+  const size=fixed(base,true),price=fixed(priceText,true),expense=fixed(costText);
+  check(code!=="corte"||size%100n===0n,"Informe animais inteiros.");
+  check(["total","unit"].includes(basis)&&!(code==="leite"&&yieldText!==""),"Confira a unidade de custo e produção.");
+  const qty=code==="leite"?size:product(size,fixed(yieldText,true));
+  check(qty>0n,"Produção inferior à precisão de 0,01 unidade.");
+  const cost=basis==="unit"?product(size,expense):expense;
+  const sales=product(qty,price),lower=product(cut(qty,drops[1]),cut(price,drops[0]));
+  const floor=(cost*100n+qty-1n)/qty;
+  items.set(code,{code,qty,cost,sales,lower,floor});
+ }
+ const list=[...items.values()],sum=k=>list.reduce((s,x)=>s+x[k],0n);
+ const result={items:list,sales:sum("sales"),cost:sum("cost"),lower:sum("lower"),tracking:[]};
+ arr(actuals);
+ if(!arr(calendar).length){
+  check(!actuals.length,"Defina os meses antes de registrar entregas.");return result;
+ }
+ const [start,opening,reserve,dates,loan,investment,bond]=arr(calendar,7);
+ const offset=calendarIndex(start);
+ check(offset+11<2200*12,"O plano deve terminar até dezembro de 2199.");
+ const index=date=>{
+  const month=calendarIndex(date)-offset;
+  check(month>=0&&month<12,"O mês precisa estar dentro dos 12 meses do plano.");return month;
+ };
+ const split=(n,length,i)=>n/BigInt(length)+(BigInt(i)<n%BigInt(length)?1n:0n);
+ const allocate=(n,date)=>Array.from({length:12},(_,i)=>date==="all"?split(n,12,i):index(date)===i?n:0n);
+ const components=[],lowerParts=[];
+ for(const [i,line] of arr(dates,list.length).entries()){
+  const [code,saleDate,costDate]=arr(line,3),item=list[i];
+  check(code===item.code,"Confira os meses de cada atividade.");
+  item.income=allocate(item.sales,saleDate);item.outgo=allocate(item.cost,costDate);
+  const part=amounts=>[code,"activity",zeroRows().map((r,j)=>{
+   r[0]=textCents(amounts[j]);r[1]=textCents(item.outgo[j]);return r;
+  }),""];
+  components.push(part(item.income));lowerParts.push(part(allocate(item.lower,saleDate)));
+ }
+ function append(part){components.push(part);lowerParts.push(part);}
+ if(arr(loan).length){
+  const [amount,release,total,first,count]=arr(loan,5),a=index(release),b=index(first),rows=zeroRows();
+  check(matches(count,/^(?:[1-9]|1[0-2])$/)&&a<=b&&b+Number(count)<=12,"Confira a liberação e as parcelas. Todas devem caber no período.");
+  const paid=fixed(total,true);
+  check(paid>=BigInt(count),"Total insuficiente para as parcelas.");
+  fixed(amount,true);rows[a][5]=amount;
+  for(let i=0;i<Number(count);i++)rows[b+i][4]=textCents(split(paid,Number(count),i));
+  append(["credito","credit",rows,"0.00"]);
+ }
+ if(arr(investment).length){
+  const [value,date]=arr(investment,2),rows=zeroRows();
+  fixed(value,true);rows[index(date)][3]=value;append(["investimento","other",rows,""]);
+ }
+ const held=Array(12).fill(0n);
+ if(arr(bond).length){
+  const [value,date,refund,back]=arr(bond,4),v=fixed(value,true),r=fixed(refund);
+  const a=index(date),b=r?index(back):12;
+  check(a<=b&&r<=v&&(r||back===""),"A devolução não pode anteceder nem superar a garantia. Sem devolução, deixe o mês vazio.");
+  for(let i=a;i<12;i++)held[i]=v-(i>=b?r:0n);
+ }
+ const build=parts=>[SCHEMA,[[start,opening,reserve,"0.00","0.00",parts]],[]];
+ result.project=build(components);
+ function liquidity(plan){
+  const cash=analyze(plan)[0].base;
+  const balances=cash.months.map((m,i)=>m.close/10000n-held[i]);
+  const minimum=balances.reduce((m,n)=>m<n?m:n,cash.opening/10000n);
+  return {balances,minimum,gap:max(0n,cash.reserve/10000n-minimum),closing:balances[11],
+   debt:cash.months.map(m=>m.amounts[4]/10000n),held};
+ }
+ result.base=liquidity(result.project);result.stress=liquidity(build(lowerParts));
+ const seen=new Set();
+ for(const entry of actuals){
+  const [code,produced,committed,events]=arr(entry,4),item=items.get(code);
+  check(item&&!seen.has(code),"Escolha uma atividade apenas uma vez no acompanhamento.");seen.add(code);
+  const stock=fixed(produced),sold=fixed(committed);
+  check(sold<=stock,"Informe vendas apenas do volume disponível, incluindo o que já entregou.");
+  let delivered=0n,billed=0n,received=0n,spent=0n,last=-1;
+  check(arr(events).length<=12,"Agrupe os movimentos de cada mês.");
+  for(const event of events){
+   const [date,quantity,price,payment,expense]=arr(event,5),i=index(date),q=fixed(quantity);
+   check(i>last,"Use uma linha por mês, em ordem de data.");last=i;
+   check(q||price==="","Deixe o preço vazio nos meses sem entrega.");
+   delivered+=q;billed+=q?product(q,fixed(price,true)):0n;
+   received+=fixed(payment);spent+=fixed(expense);
+   check(delivered<=sold,"A entrega supera a quantidade vendida.");
+   check(received<=billed,"O recebimento acumulado supera o valor entregue até esse mês.");
+  }
+  const toDate=n=>n.slice(0,last+1).reduce(add,0n);
+  result.tracking.push({code,last,delivered,billed,received,spent,free:stock-sold,remaining:sold-delivered,
+   stored:stock-delivered,due:billed-received,plannedIncome:toDate(item.income),plannedExpense:toDate(item.outgo)});
+ }
+ return result;
+}
+if(typeof module!=="undefined")module.exports={guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

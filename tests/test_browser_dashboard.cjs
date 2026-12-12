@@ -54,3 +54,8 @@ near(compareValue(36000,12000,2.5).delta,.5);
 assert.equal(compareValue(0,1,0).pct,null);
 assert.throws(()=>compareValue(10,0,1));
 assert.throws(()=>compareValue(10,1,null));
+
+for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora:"31620",cocoa:"2722",orange:"2733",banana:"2720",grape:"2748",apple:"2735",acai:"45981",mango:"2737",lemon:"2734",papaya:"2736"})){
+ assert.equal(source(name,"31",2025),"https://apisidra.ibge.gov.br/values/t/1613/n3/31/v/216,214,215/p/2024,2025/c82/"+code);
+ assert.throws(()=>source(name,"31",2012));
+}

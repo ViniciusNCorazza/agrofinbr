@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0MS6JVKMAnol1ElmLH1+OVRmIm38aYCe3fI73gBcKdI=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1LuFj+yuZ5yPn4XP5fVCcrgWqLh0mRShXgqHdwp7bko=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Calculadora agrofinanceira gratuita e offline. Simule custos, produtividade, margens e cenários de risco.">
-<title>AgroFinBR | Calculadora de orçamento rural</title>
+<title>AgroFinBR | Planejamento rural e orçamento</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
@@ -18,17 +18,17 @@ p{max-width:85ch;margin:0 0 12px;overflow-wrap:anywhere}
 .note{border-left:3px solid var(--accent);padding-left:12px}
 .warning{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b;border-radius:0 8px 8px 0}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1120px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px 16px;align-items:end}
@@ -66,9 +66,9 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
 #skip-main:focus{width:auto;height:auto;max-width:calc(100% - 1.5rem);overflow:visible;clip-path:none;white-space:normal;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:.4rem;background:#fff;color:var(--ink);text-decoration:underline}
 #conteudo-principal{scroll-margin-top:1rem}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media(max-width:540px){section,.panel{padding:14px}}
@@ -83,10 +83,250 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
   thead{display:table-header-group}
 }
 .chartrow{display:grid;grid-template-columns:145px 1fr 130px;gap:8px;align-items:center;margin:12px 0}.chartrow strong{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.track{height:20px;background:#edf3ed;position:relative;border-radius:4px}.zero{position:absolute;left:50%;height:100%;border-left:1px solid #82958a}.bar{position:absolute;top:2px;bottom:2px;background:var(--accent);border-radius:3px}.bar.loss{background:var(--loss)}.negative{color:var(--loss)}.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0;max-width:100%}.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}.chart-sample{display:inline-block;width:36px;height:12px;border-radius:3px;flex:none;background:var(--accent)}.chart-sample.loss-sample{background:#a33135}.chart-sample.zero-sample{background:linear-gradient(to right,transparent calc(50% - .5px),#82958a calc(50% - .5px),#82958a calc(50% + .5px),transparent calc(50% + .5px));height:20px}.chart-sample.stress-sample{background:#64778f}.chart-sample.own-sample{background:#5c9274}.chart-sample.custom-sample{background:#73869b}.chart-scale-note{overflow-wrap:anywhere;margin:.5rem 0;color:var(--muted);font-size:.9rem}.chartrow>*,.barrow>*{min-width:0;overflow-wrap:anywhere}th,td{text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}caption{text-align:left;padding-bottom:8px}.error{color:var(--loss);font-weight:600;margin-top:12px;min-height:1.5em}@media(max-width:540px){.chartrow{grid-template-columns:96px 1fr 100px;font-size:.78rem}}
-</style>
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+.welcome{position:relative;isolation:isolate;background:#e5efdf;border:1px solid #d1e3cf;border-radius:20px;overflow:hidden;padding:38px 4%;margin-bottom:27px}
+.welcome .land{position:absolute;z-index:-1;right:0;bottom:0;height:100%;width:54%;max-width:none}
+.welcome .guide{margin:0 0 12px}
+main.content .welcome h1{font-size:clamp(2rem,3.8vw,3.15rem);max-width:14em;line-height:1.08;letter-spacing:-.048em;margin-bottom:22px}
+.find-tool{display:flex;align-items:center;gap:8px;padding:0 14px;background:white;border-radius:12px;width:min(460px,52%);border:1px solid #83a491;box-shadow:0 3px 6px #1844330b}
+.find-tool svg{width:22px;height:22px;flex:none;color:#276349}
+main.content .find-tool input#find{width:100%;border:0;background:none;padding:12px 4px;min-height:50px;outline:none}
+.find-tool:focus-within{outline:3px solid #15593c;outline-offset:3px}
+.welcome input::placeholder{color:#53665e}
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 24px}
+.task-link{border:1px solid #d5e1d8;border-radius:15px;display:flex;flex-direction:column;gap:12px;padding:19px;background:white;text-decoration:none;position:relative;color:var(--ink)}
+.task-link:hover,.found a:hover{background:#fafdF7;border-color:#45916b;box-shadow:0 4px 14px #2263480d}
+.task-link strong{font-size:1.07rem;line-height:1.34;letter-spacing:-.018em;max-width:21ch}
+.task-link small{margin-top:auto;font-weight:560;color:var(--muted)}
+.task-link::after,.found a::after{content:"→";font-size:1.32rem;position:absolute;right:18px;top:16px;color:#487263}
+.task-icon{width:42px;height:42px;background:#eaf5e6;color:#1a6549;border-radius:12px;display:grid;place-content:center}
+.task-icon svg{width:25px;height:25px}
+.task-link:nth-child(3n+2) .task-icon{color:#915812;background:#fdf1d9}
+.task-link:nth-child(3n) .task-icon{color:#2d5d80;background:#e9f2f9}
+.found{display:grid;gap:8px;margin:10px 0}
+.found a{position:relative;display:block;padding:16px 42px 16px 18px;background:white;border:1px solid var(--line);border-radius:10px;text-decoration:none;font-weight:600}
+.more-tools{display:flex;gap:10px 21px;flex-wrap:wrap;margin-bottom:36px}
+.more-tools a{font-weight:620;padding:6px 0}
+#orcamento{padding-top:24px;border-top:1px solid var(--line)}
+@media(max-width:960px){.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome .land{height:83%}.welcome h1{width:65%}}
+@media(max-width:620px){
+ .welcome{padding:21px 17px 18px;margin-bottom:20px}
+ .welcome .land{height:118px;bottom:50px;width:61%;right:-16%}
+ .welcome .guide{font-size:.69rem}
+ main.content .welcome h1{font-size:1.75rem;width:79%;max-width:12em;margin-bottom:19px}
+ .find-tool{width:100%;padding:0 10px;gap:5px}
+ main.content .find-tool input#find{min-height:46px;font-size:1rem}
+ .shortcuts{grid-template-columns:1fr;gap:9px}
+ .task-link{display:grid;grid-template-columns:44px 1fr;gap:3px 11px;padding:13px 36px 13px 12px;align-items:center;border-radius:12px}
+ .task-link strong{font-size:1rem;max-width:none}
+ .task-link small{font-size:.82rem}
+ .task-icon{grid-row:span 2}
+ .task-link::after{right:12px;top:calc(50% - 16px)}
+}
+.welcome svg,.task-icon svg{background:transparent}
+.welcome label.find-tool{display:flex;flex-direction:row;align-items:center;font-weight:400}
+.welcome label.find-tool svg{width:21px;flex:none}
+@media(max-width:620px){.welcome .land{bottom:0;right:-10%;width:65%;height:140px}.welcome .guide{margin-bottom:10px}.welcome .find-tool{background:#fff}}
+@media(max-width:360px){.welcome .land{right:-14%}.welcome h1#conteudo-principal{font-size:1.47rem}}
+.welcome .start-plan{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;background:#12573e;color:white;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px;margin-bottom:16px;min-height:48px}
+.welcome .start-plan:hover{background:#0e422f}
+@media(max-width:620px){.welcome .start-plan{width:100%;margin-bottom:10px}.welcome .land{bottom:105px;height:105px;right:-21%;width:58%}}
+/* END INTERFACE */</style>
 </head>
-<body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html" aria-current="page">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Calculadora de orçamento rural</h1><p>Compare o resultado operacional e a sensibilidade de uma atividade agrícola a mudanças de preço, custos e produção.</p><p class="muted">Os dados iniciais são fictícios. Todos os cálculos ocorrem no navegador; não há envio de dados, armazenamento, anúncios ou rastreamento por esta página.</p></header>
-<p class="panel"><strong>Planejando uma safra?</strong> <a href="safra.html">Use o orçamento por hectare e sacas</a>, com custos de insumos, COE/COT/CT e produtividade de equilíbrio. Esta página continua disponível para orçamentos genéricos por unidade.</p>
+<body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" aria-current="page" class="home-link">Início</a>
+<details><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content"><header class="welcome no-paper">
+<svg class="land" aria-hidden="true" viewBox="0 0 640 255" preserveAspectRatio="xMaxYMax slice">
+<defs><linearGradient id="haze"><stop stop-color="#e5efdf"/><stop offset=".38" stop-color="#e5efdf" stop-opacity="0"/></linearGradient></defs>
+<circle cx="463" cy="94" r="55" fill="#f3c86d"/>
+<path d="M0 178Q120 135 212 140T416 124T650 97V265H0" fill="#b7d0ac"/>
+<path d="M0 219Q182 104 362 158Q488 175 645 109V265H0" fill="#79ac83"/>
+<path d="M0 230Q282 215 394 170T650 142V268H0" fill="#427d62"/>
+<g fill="#245f49"><path d="M510 145q-18-10-1-55q19 38 1 55M528 142q-18-11-1-68q21 52 1 68M573 134q-14-6 0-41q15 34 0 41M246 153q-18-10 0-47q18 37 0 47M266 154q-16-11 0-63q17 51 0 63"/>
+<path d="M297 146V83l20-9 19 9v63" fill="#598266"/><path d="M293 84q23-25 47 0" fill="#1f5843"/>
+<path fill="#fff7db" d="M325 158v-38l30-24 63 11v41Z"/><path fill="#ae5c3e" d="m317 122 37-33h50l24 33h-48l-26-22-25 22Z"/>
+<path fill="#e1cda4" d="M380 122h42v38h-42z"/><path d="M342 159v-29h22v29M350 112h8v9h-8M394 128h12v10h-12"/></g>
+<path d="M0 200Q325 93 640 197V255H0" fill="#a9c969"/>
+<path d="M0 215Q230 128 495 163Q298 165 196 255H0M295 255Q364 174 501 165Q383 192 369 255M448 255Q449 192 510 166Q479 203 516 255M591 255Q572 195 520 167Q596 187 640 236V255" fill="#538a54"/>
+<path d="M0 173Q252 168 490 255H0" fill="#235e45"/>
+<path d="M0 183Q271 186 451 255M0 201Q225 195 367 255M0 224Q140 207 281 255M0 247Q76 236 174 255" stroke="#8fb76a" fill="none" stroke-width="7"/>
+<path d="M412 54q9-3 15 5q4-10 14-9m-69 14q7-3 12 3q3-8 10-7" stroke="#42694d" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<path fill="url(#haze)" d="M0 0H640V255H0Z"/>
+</svg>
+<p class="guide">Planejamento rural</p>
+<h1 id="conteudo-principal" tabindex="-1">O que você quer<br> planejar hoje?</h1>
+<a class="start-plan" href="projeto.html#guiado">Planejar minha fazenda <span aria-hidden="true">→</span></a>
+<label class="find-tool" for="find"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg><input id="find" type="search" aria-label="Buscar ferramentas" maxlength="80" placeholder="Buscar safra, crédito, leite…" autocomplete="off"></label>
+</header>
+<div class="no-paper">
+<h2 id="question" aria-live="polite">Por onde começar?</h2>
+<div class="found" id="found" hidden></div>
+<div class="shortcuts" id="shortcuts">
+<a class="task-link" href="safra.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V10M12 17Q3 17 3 8q9 0 9 9ZM12 12Q12 3 21 3q0 9-9 9Z"/></svg></span><strong>Quanto vou lucrar com a safra?</strong><small>Produção e custos</small></a>
+<a class="task-link" href="mercado.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v17h18M6 15l5-6 4 3 6-8M15 4h6v6"/></svg></span><strong>Como está o preço do meu produto?</strong><small>Cotações e históricos</small></a>
+<a class="task-link" href="pecuaria.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10 2 8V4l6 2 4-1 4 1 6-2v4l-3 2-2 9H7ZM9 11h.5M14.5 11h.5M7 17q5-5 10 0"/></svg></span><strong>Quanto custa produzir carne ou leite?</strong><small>Corte e leite</small></a>
+<a class="task-link" href="liquidez.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v16H3zM7 3v5m10-5v5M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg></span><strong>Em quais meses pode faltar dinheiro?</strong><small>Fluxo de caixa</small></a>
+<a class="task-link" href="investimentos.html#credito-sazonal"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18L12 3ZM4 18h16M2 21h20M6 9v9m6-9v9m6-9v9"/></svg></span><strong>Quanto vou pagar pelo crédito?</strong><small>Parcelas e juros</small></a>
+<a class="task-link" href="hedge.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/></svg></span><strong>Como proteger minha margem?</strong><small>Proteção de preço</small></a>
+<a class="task-link" href="propriedade.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-7h3v7Zm7 0V4h3v16Zm7 0V9h3v11Z"/></svg></span><strong>Qual atividade rende mais?</strong><small>Resultado da propriedade</small></a>
+<a class="task-link" href="investimentos.html"><span class="task-icon"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10h10A10 10 0 1 1 12 2ZM16 2v6h6q-1-5-6-6Z"/></svg></span><strong>Vale a pena investir?</strong><small>Retorno e prazo</small></a>
+</div>
+<div class="more-tools"><a href="projeto.html#farm-builder">Montar minha fazenda</a><a href="projeto.html#arquivos">Abrir projeto salvo</a><a href="painel.html#regional-heading">Consultar dados do IBGE</a><a href="#orcamento">Orçamento por unidade</a></div>
+</div>
+<h2 id="orcamento">Calculadora de orçamento rural</h2>
+<p>Compare custos, produção e margem por unidade. O exemplo é fictício. Seus valores ficam nesta página, sem cadastro ou envio.</p>
 <form class="panel" id="budget">
 <h2>1. Premissas da atividade</h2>
 <p class="muted">Use uma única unidade de quantidade (kg, sacas, cabeças etc.) e valores em reais.</p>
@@ -185,7 +425,110 @@ if(typeof document!=="undefined"){
  render();
 }
 if(typeof module!=="undefined")module.exports={calculate,csv,budget};
+if(typeof document!=="undefined"){
+ const find=document.getElementById("find"),found=document.getElementById("found"),shortcuts=document.getElementById("shortcuts");
+ const clean=text=>text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+ const terms={
+  safra:"orçamento rural grãos soja milho arroz trigo algodão café agricultura hectare saca produtividade lucro colheita",
+  mercado:"cotação valor histórico boi soja milho leite inflação ipca preço",
+  investimentos:"juros empréstimo financiamento crédito carência sac price vpl tir payback parcela",
+  liquidez:"quanto preciso financiar falta de caixa mensal dívida capital giro dinheiro pagar",projeto:"fazenda fluxo abrir salvar arquivo caixa simular atraso receita despesa",
+  pecuaria:"gado vaca arroba engorda confinamento leite animal pecuária bezerro",
+  planejamento:"terra arrendamento hectare área",propriedade:"balanço patrimônio margem rentabilidade atividades",
+  atividades:"culturas grãos criação suínos aves",custos:"COE COT CT conab depreciação insumos",
+  hedge:"contrato futuro b3 margem hedge proteção",decisoes:"seguro ração dieta quebra",risco:"simulação monte carlo",
+  maquinas:"trator compra aluguel capacidade",painel:"regional IBGE dados produtividade",continuidade:"sucessão herança"
+ };
+ const links=[...document.querySelectorAll(".menus nav a")];
+ const questions=new Map([...shortcuts.querySelectorAll("a")].map(a=>[a.getAttribute("href"),a.innerText]));
+ const normalize=text=>clean(text).replace(/[^a-z0-9]+/g," ").trim();
+ function search(){
+  const query=normalize(find.value),words=query.split(/\s+/);
+  shortcuts.hidden=!!query;found.hidden=!query;found.replaceChildren();
+  for(const link of links){
+   if(!query)break;
+   const path=link.getAttribute("href"),key=path.split(".")[0];
+   const label=normalize([link.textContent,questions.get(path),path.includes("#")?"":terms[key]].join(" "));
+   if(words.every(word=>label.includes(word)))found.append(link.cloneNode(true));
+  }
+  document.getElementById("question").textContent=!query?"Por onde começar?":found.children.length?
+   (found.children.length===1?"1 ferramenta encontrada":found.children.length+" ferramentas encontradas"):"Tente outro termo, como safra, leite ou caixa.";
+ }
+ find.addEventListener("input",search);
+ find.addEventListener("keydown",e=>{if(e.key==="Enter")found.querySelector("a")?.click();});
+ search();
+}
 </script>
 <script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

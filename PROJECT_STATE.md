@@ -1,37 +1,70 @@
 # Estado do projeto — AgroFinBR
 
-Levantamento de 2026-12-11. A main verificada está em `74c6a52` (ciclo 32). O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, preserva o ciclo 33 de `da019b1`, exige cobertura explícita no comando de seguro e alinha a exibição de centavos dos relatórios ao navegador. Versão do pacote 0.17.0. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
+## 2026-12-12 · plano guiado para avaliação prática
 
-No leitor de leite integrado pelo PR #14 em 2026-12-10, há 187 de 211 abas de custos reconciliadas numericamente, 167 com empreendimento identificado. Há 24 em revisão e 11 índices. Doze das 15 abas com unidade ambígua fecham sob hipótese de coluna anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
+Em `integration/farm-planning` sobre `49a09b3`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+oferece entrada progressiva para quatro atividades. Margem, preço mínimo,
+queda de produção e preço, parcelas, investimento, garantia, estoque e
+entregas usam o mesmo plano. A [demonstração](docs/usability.md) contém
+dados fictícios. Uma linha mensal por atividade para o realizado. Sem
+conciliação automática de faturas, margens diárias ou previsão de preço.
+O plano e a proposta de financiamento usam um calendário
+de 12 meses. Versão 0.17.0 sem publicação.
 
-A branch do PR #14 reconcilia os dois conjuntos de custos por rubrica em 157 abas leiteiras e conserva as demais disposições. O resultado é diagnóstico local. [Evidências por UF](docs/conab-costs-audit.md#reconciliacao-do-leite).
+## 2026-12-12 · caixa de vendas e futuros
 
-Em 2026-12-10 a main está em `8505bce`. O PR #14 inclui o diagnóstico local das planilhas estaduais de leite. A extração preserva as unidades declaradas e mantém as abas em revisão para uso financeiro. [Metodologia e cobertura](docs/conab-costs-audit.md#leite-estadual).
+Em `integration/farm-planning` sobre `1f13d6c`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+reúne Projeto, Proteção e o CSV de Liquidez. Concilia vendas, elimina pares
+internos e compara o efeito mensal dos futuros vendidos de milho e boi.
+JSON local reaberto pelo navegador e pela CLI. A reconciliação depende das
+declarações do usuário. Não há importação de extratos ou identificação
+automática de contratos equivalentes. [Escopo e exemplo](docs/project.md).
+Versão 0.17.0 sem publicação.
 
+## 2026-12-12 · fazenda com atividades datadas
 
-## Ampliação Conab — mamona (10/12)
+Na branch do PR #24 sobre `d7b499e`, Safra e Pecuária geram calendários
+mensais em reais. Projeto mostra o efeito antes da confirmação e preserva
+dívidas e demais componentes. O relatório e a CLI comparam o caixa com e
+sem cada atividade e medem o limite individual de queda nos recebimentos.
+O Painel aceita 22 categorias PAM, bovinos e leite. A extensão é sob demanda,
+com validação por dimensão. As quatro amostras estáticas continuam as mesmas.
 
-O primeiro CI de `5f546e3` ([unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535073580), Python 3.12: 371 testes, uma falha; [normalização](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535062655) interrompida no teste sintético anterior à leitura real) detectou expectativa antiga `other_cost_unit` para `CUSTO / 50 kg`. A classificação diagnóstica intencional agora é `sc50kg`; ajustada a expectativa e acrescentada variante `R$/50 KG`, mantendo assertions de status review, motivo unverified_cost_columns, coordenada e ausência de costs. Nenhum critério de aceitação mudou. CI do commit corretivo pendente.
+Um orçamento geral não permite atribuir risco a atividades desconhecidas.
+Não há autenticação dos arquivos, inferência de recebimentos a partir de
+cotações, nem análise intramensal. [Contrato](docs/project.md) e
+[escopo regional](docs/regional.md). Versão 0.17.0 sem publicação.
 
-HEAD anterior `247c5d89f8e2b7610499b71e035bd0c70ce6ccef` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984389) (368 testes no log Python 3.13), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984239), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984183) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984305) success; três workflows push também success. Evidência exclusiva desse SHA. Main permanece em `8505bce`, PR #14 em branch isolada. A matriz de normalização passa de 12 para 13 arquivos, mamona 2008–2025, com contrato estrito de 60 kg e relatório local portátil em Custos/Safra/Liquidez/Python. As 27 abas foram inspecionadas no catálogo histórico, não normalizadas ainda nesta etapa; a nova execução deve confirmar disposições, hash e importação. 50 kg e outras ambiguidades permanecem review. Sem publicação de dados. Veja [auditoria](docs/conab-costs-audit.md), [fontes](DATA_SOURCES.md) e [testes](TESTS.md).
+## 2026-12-12 · experiência de uso no rascunho #24
 
-## Continuidade da integração financiamento-projeto (10/12)
+Sobre `64a212d` em `integration/farm-planning`, as 18 páginas compartilham
+navegação e estilos. O início reúne busca, oito perguntas e o orçamento
+original. Dez páginas alternam tarefas sem descartar os valores. Safra
+calcula margem, cenários econômicos, caixa de 12 meses, um pagamento
+de crédito e relatório. O JSON datado segue para Projeto por arquivo local.
+Os dados e a versão 0.17.0 permanecem iguais. Sem publicação ou merge.
 
-HEAD anterior `2aa4c61b7895e766068840f245e6d62eda884ef1` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819763) (363 testes no log Python 3.13, quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819884) (107 campos de safra, 18 páginas, 90 cenários de viewport, 417 séries e gerador offline sintético), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819814) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819758) success; três workflows push também success. Evidência exclusiva desse SHA. Main em `8505bce`; PR #14 aberto em branch isolada. Nova etapa: cronograma datado SAC/Price (Python, CLI e navegador) compatível com a importação de projeto, escolha explícita de desembolso e um sistema, correção de precisão da exportação sazonal. Novo CI pendente. Sem mudança de bases, versão ou publicação. Consulte [projeto](docs/project.md) e [testes](TESTS.md).
+[Comparação medida](docs/usability.md) e [limites dos testes](TESTS.md).
+A edição não persiste ao fechar a página. A rota integrada cobre uma
+atividade. Operações com mais parcelas ou várias atividades continuam
+nas ferramentas completas. A validação em campo permanece aberta.
 
-## Continuidade da integração safra-caixa (10/12)
+## 2026-12-11 · candidato em integration/farm-planning
 
-PR #14, HEAD anterior `cefef69e6ef760be89d0d8941f9a45826f2ce216`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655489) (360 testes no log Python 3.13; quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655349) (18 páginas, 90 viewports, 417 séries, 83 campos de paridade de safra), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655390) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655424) success. Também passaram os três workflows push. Evidência exclusiva desse SHA, não do novo commit. Main continua em `8505bce`; o PR #14 ainda é draft, sem merge. Na mesma branch de auditoria, endurecimento da distribuição mensal: conversão/alocação exata de centavos sob contexto Decimal fixo, resolução de seis casas percentuais no Python coerente com navegador, soma visível sem arredondar para 100%, testes de limites/paridade/Chromium. Novo CI pendente. Sem alteração de dados, fontes, versão ou publicação. Ver [integração](docs/integration.md) e [testes](TESTS.md).
+A main conferida é `1795b80`, versão 0.17.0. A [pilha reconciliada](HANDOFF.md)
+até `b5c5a26` reúne os PRs #16–#23. O Mercado preserva nível comercial, CSV
+nominal integral, referências por unidade e IPCA até novembro de 2026.
+Os custos de trigo incluem 15 abas reconciliadas em R$/t. A memória original
+de Londrina continua ausente. Investimentos calcula recuperação sustentada
+e necessidade de capital após financiamento. Crédito rural PF admite
+janelas julho–junho sem misturar estoque e fluxo.
 
-## Revisão independente de 10/12
-
-Main efetivamente observada: `8505bcea3cc8958e2980cb8cac5631d3289564b7`; o commit `ba43f14` difere dela somente em quatro arquivos Markdown. CI/Pages da main confirmado: [unitários 354 no log Python 3.13](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733299), [Pages](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528731338), [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733426), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48528733292); navegador e fontes confirmados no commit de integração. Auditoria e correções N01–N04 em branch isolada, CI do novo HEAD pendente; veja [relatório](docs/auditoria-tecnica-2026-12-10.md). Não significa certificação nem revisão funcional integral independente.
-
-## Estado operacional da integração
-
-A `main` (`8505bce`, após integração de `#11 → #12 → #13` em `ba43f14`) concluiu os workflows do GitHub Actions e o deploy do GitHub Pages com sucesso (`48528733299`, `48528733292`, `48528733426`, `48528731338`). Na branch `feature/conab-cost-reconciliation-r03`, o commit `9f9f1f5` confirmou 4/4 suites verdes (incluindo `Normalize official Conab costs locally` nos 12 arquivos oficiais) e o Ciclo 22 adicionou os relatórios HTML independentes e flags `--html`/`--title` para `economics`, `partial-budget`, `land-payments` e `optimize-plan` com conversão exata de `Fraction` via `_as_decimal` (**364/364** testes Python e **9/9** confiabilidade aprovados localmente). Consulte [TESTS.md](TESTS.md) e [HANDOFF.md](HANDOFF.md).
-
-Decisão: preservar arquitetura, modelos, dados originais, versão `0.17.0` e o trabalho paralelo do PR #14 (`bc0a63b`); confirmar o CI deste novo HEAD no Actions e prosseguir com as correções reais de R03–R09.
+Nesta entrega a [fazenda](docs/project.md) reúne Safra, corte, leite e crédito
+datado. O produtor compara uma atividade com a base, mede faltas mensais
+e reabre premissas privadas. O [Painel](docs/regional.md) aceita mais oito
+culturas via SIDRA. O relatório não guarda a proveniência detalhada das
+cotações ou o modelo zootécnico. Hipóteses locais não são séries observadas.
+Consulte [TESTS](TESTS.md) para distinguir CI, ambientes e evidência anterior.
 
 ## Finalidade e arquitetura
 

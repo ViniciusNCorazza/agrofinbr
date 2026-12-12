@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vb1O+96eBzHoPWPghdUtcy8qMJNBrF+cPA8WHISvvgE=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N8UKeYUHQQ63JfSXrzsSXDeMQJV+ul2CQjZKLZrSAbU=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -16,18 +16,18 @@ h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.18;margin:4px 0 8px;overflo
 h2{font-size:1.2rem;line-height:1.3;overflow-wrap:anywhere}
 h3{overflow-wrap:anywhere}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav{display:block;margin:0}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1140px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{align-items:end}
@@ -45,26 +45,196 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .subnav a{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);text-decoration:none;font-size:.86rem;font-weight:600;color:var(--accent)}
 .subnav a:hover{background:var(--accent-soft);border-color:var(--accent)}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media print{
   body{background:#fff}
-  .sidebar,.subnav,#skip-main{display:none!important}
+
   .app-shell{display:block}
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html" aria-current="page">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><div class="subnav" aria-label="Atalhos desta página"><a href="#corte">Pecuária de corte</a><a href="#leite">Leite · rápido</a><a href="#leite-detalhado">Leite · detalhado</a></div>
-<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Indicadores econômicos da pecuária</h1><p>Simule um lote de terminação ou um período de produção de leite. Os exemplos iniciais são fictícios. A página funciona sem servidor de cálculos e não transmite nem armazena as informações digitadas.</p></header>
-<section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a href="mercado.html">Voltar ao mercado</a></section>
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+/* END INTERFACE */</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" class="home-link">Início</a>
+<details><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details class="current"><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html" aria-current="page">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content">
+<header><h1 id="conteudo-principal" tabindex="-1">Indicadores econômicos da pecuária</h1><p>Escolha um lote ou período. Os valores iniciais são fictícios.</p></header>
+<section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a id="market-reference-back" href="mercado.html">Voltar ao mercado</a></section>
 
 <noscript><p>Ative JavaScript local para executar os cálculos.</p></noscript>
-<section class="panel" id="corte"><h2>Pecuária de corte · Terminação</h2><p>Quanto sobra após comprar, alimentar e vender o lote? Esta ferramenta considera a terminação; não é um orçamento de cria ou ciclo completo. O custo por arroba vendida inclui aquisição e demais custos do lote: não é custo por arroba de ganho de peso.</p><p class="muted">Informe pesos vivos, rendimento de carcaça, preços e custos. O preço de venda é por arroba de 15 kg de carcaça.</p><form id="beef"><div id="beef-fields"></div><div class="actions"><button type="submit">Calcular lote</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="beef-error" role="alert"></p></form><div id="beef-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">Os custos de ganho excluem a compra dos animais, mas incluem despesas pós-compra de todo o lote; o ganho é dos animais vendidos. Informe rendimento inicial apenas se tiver uma estimativa justificável. Arrobas de ganho são estimadas a partir da diferença de carcaça, não do peso vivo. Se não informar animal-dias, todos os animais alojados são cobrados durante o ciclo inteiro. Animais não vendidos não geram receita residual. Inclua os custos pertinentes sem dupla contagem. Deduções de venda são uma premissa informada, não um cálculo de tributos.</p></section>
-<section class="panel" id="leite"><h2>Pecuária leiteira · Modo rápido</h2><p><a href="#leite-detalhado">Prefere separar os custos e ver COE, COT e CT? Use o modo detalhado.</a></p><p>Quanto custa cada litro vendido e quanto sobra no período? Em outros custos, inclua sanidade, reprodução, energia e serviços; separe mão de obra, depreciação e custos fixos conforme seu critério, sem repetir despesas. O resultado cobre apenas os custos informados. Para separar COE, COT e CT, use <a href="custos.html">custos econômicos</a>.</p><p class="muted">Informe os totais de produção, venda, receitas e custos do mesmo período. A média de vacas em lactação pode ser fracionária.</p><form id="milk"><div id="milk-fields"></div><div class="actions"><button type="submit">Calcular período</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="milk-error" role="alert"></p></form><div id="milk-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">O custo por litro considera litros vendidos; a produtividade considera litros produzidos. O preço de equilíbrio desconta outras receitas da atividade. Não são consideradas compras de leite ou variações de estoque.</p></section>
-<section class="panel" id="leite-detalhado"><h2>Leite · Modo detalhado</h2><p>Informe os totais do mesmo período. Este orçamento é independente do modo rápido: os valores de um não são somados ao outro. Inclua cada despesa somente uma vez. Outras receitas reduzem o preço de equilíbrio, mas não o custo bruto por litro.</p><form id="milkdetail"><div id="milkdetail-fields"></div><div class="actions"><button type="submit">Calcular custos do leite</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p id="milkdetail-error" class="error" role="alert"></p></form><div id="milkdetail-results" class="metrics" aria-live="polite"></div><p class="muted note">COE: despesas efetivas. COT: inclui depreciação e trabalho próprio não remunerado. CT: inclui oportunidade dos recursos próprios. Os custos por litro usam o custo integral da atividade, não rateio contábil entre leite e outros produtos. Zero é uma hipótese informada, não uma estimativa.</p></section>
+<section class="panel" id="corte" data-task="Corte"><h2>Pecuária de corte · Terminação</h2><p>Informe o lote, da compra à venda. Uma arroba equivale a 15 kg de carcaça. O custo por arroba vendida inclui a compra.</p><form id="beef"><div id="beef-fields"></div><div class="actions"><button type="submit">Calcular lote</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="beef-error" role="alert"></p></form><div id="beef-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">Os custos de ganho excluem a compra dos animais, mas incluem despesas pós-compra de todo o lote; o ganho é dos animais vendidos. Informe rendimento inicial apenas se tiver uma estimativa justificável. Arrobas de ganho são estimadas a partir da diferença de carcaça, não do peso vivo. Se não informar animal-dias, todos os animais alojados são cobrados durante o ciclo inteiro. Animais não vendidos não geram receita residual. Inclua os custos pertinentes sem dupla contagem. Deduções de venda são uma premissa informada, não um cálculo de tributos.</p></section>
+<section class="panel" id="leite" data-task="Leite rápido"><h2>Pecuária leiteira · Modo rápido</h2><p><a href="#leite-detalhado">Prefere separar os custos e ver COE, COT e CT? Use o modo detalhado.</a></p><p>Quanto custa cada litro vendido e quanto sobra no período? Em outros custos, inclua sanidade, reprodução, energia e serviços; separe mão de obra, depreciação e custos fixos conforme seu critério, sem repetir despesas. O resultado cobre apenas os custos informados. Para separar COE, COT e CT, use <a href="custos.html">custos econômicos</a>.</p><p class="muted">Informe os totais de produção, venda, receitas e custos do mesmo período. A média de vacas em lactação pode ser fracionária.</p><form id="milk"><div id="milk-fields"></div><div class="actions"><button type="submit">Calcular período</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="milk-error" role="alert"></p></form><div id="milk-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">O custo por litro considera litros vendidos; a produtividade considera litros produzidos. O preço de equilíbrio desconta outras receitas da atividade. Não são consideradas compras de leite ou variações de estoque.</p></section>
+<section class="panel" id="leite-detalhado" data-task="Leite detalhado"><h2>Leite · Modo detalhado</h2><p>Informe os totais do mesmo período. Este orçamento é independente do modo rápido: os valores de um não são somados ao outro. Inclua cada despesa somente uma vez. Outras receitas reduzem o preço de equilíbrio, mas não o custo bruto por litro.</p><form id="milkdetail"><div id="milkdetail-fields"></div><div class="actions"><button type="submit">Calcular custos do leite</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p id="milkdetail-error" class="error" role="alert"></p></form><div id="milkdetail-results" class="metrics" aria-live="polite"></div><p class="muted note">COE: despesas efetivas. COT: inclui depreciação e trabalho próprio não remunerado. CT: inclui oportunidade dos recursos próprios. Os custos por litro usam o custo integral da atividade, não rateio contábil entre leite e outros produtos. Zero é uma hipótese informada, não uma estimativa.</p></section>
+<section class="panel" id="pec-caixa" data-task="Levar ao caixa">
+<h2>Planejar o caixa da pecuária</h2>
+<p>Leve um lote de corte ou um período de leite ao <a href="projeto.html#component-form">Projeto da fazenda</a>. O mês 1 é o início do exercício escolhido no Projeto. Use um código por lote ou período.</p>
+<div class="fields"><div class="field"><label for="herd-source">Orçamento de origem</label><select id="herd-source"><option value="beef">Corte · terminação</option><option value="milkdetail">Leite · detalhado</option><option value="milk">Leite · rápido</option></select></div></div>
+<p id="herd-hint" class="muted"></p>
+<button type="button" id="herd-copy">Copiar estimativas para conferência</button>
+<form id="herd-plan" hidden>
+<p>Ajuste os valores ao que realmente será recebido ou pago. Retire depreciação, itens sem desembolso e valores já lançados em outros componentes. O rateio é uniforme entre o primeiro e o último mês, inclusive. Para um pagamento único, use o mesmo mês nos dois campos.</p>
+<div id="herd-calendar"></div>
+<div class="field"><label for="herd-start">Mês 1 do calendário (necessário para o JSON)</label>
+<input id="herd-start" type="month" min="1900-01" max="2199-12"></div>
+<p>Para combinar este orçamento com a fazenda, baixe a atividade datada. Use o mesmo mês inicial do período da fazenda. O CSV mantém os meses relativos.</p>
+<div class="actions"><button type="submit">Baixar CSV de atividade</button><button id="herd-dated" type="submit" class="secondary">Baixar atividade datada (JSON)</button><a href="projeto.html#dated-file">Conferir datas e efeito na fazenda</a><a href="projeto.html#component-form">Importar no Projeto como Atividade</a></div>
+</form><p role="status" id="herd-status"></p>
+</section>
 <footer class="muted"><p>Simulações simplificadas e didáticas; não são preços atuais, recomendações nutricionais ou previsões. O resultado considera somente os valores informados e não equivale necessariamente ao lucro líquido. A página usa ponto flutuante; a biblioteca Python usa Decimal. “—” indica divisão indefinida.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/livestock.md">Metodologia e referências</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main></div><script>
 "use strict";
@@ -79,7 +249,8 @@ function refDecode(hash,asOf=refToday()){
  let a;try{a=JSON.parse(decodeURIComponent(hash.slice(5)));}catch(e){refAssert(false);}
  refAssert(Array.isArray(a)&&a.length===8&&a.every(x=>typeof x==="string"));
  const [product,market,unit,kind,frequency,source,date,price]=a,d=new Date(date+"T00:00:00Z");
- refAssert((refCrops.has(product)||["boi","bezerro","boi_magro","leite"].includes(product))&&/^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ ._()/+-]{0,79}$/.test(market));
+ refAssert((refCrops.has(product)||["boi","bezerro","boi_magro","leite"].includes(product))&&/^[A-Za-z0-9À-ÖØ-öø-ÿ][A-Za-z0-9À-ÖØ-öø-ÿ ._()/+%-]{0,79}$/.test(market));
+ refAssert(!/\b(?:a prazo|prazo\s+\d+\s+dias?)\b/i.test(market));
  refAssert(["conab_siagro","conab_painel","deral","cepea","ibge","b3","local"].includes(source)&&["producer","physical_indicator","local","future_settlement"].includes(kind)&&["daily","weekly","monthly","annual","irregular"].includes(frequency));
  refAssert(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>="1990-01-01"&&Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===date&&date<=asOf);
  refAssert(/^[0-9]{1,9}(?:\.[0-9]{1,6})?$/.test(price)&&Number(price)>0&&Number(price)<=100000000&&(Object.hasOwn(refMass,unit)||["BRL/@","BRL/L","BRL/cabeca"].includes(unit)));
@@ -87,34 +258,37 @@ function refDecode(hash,asOf=refToday()){
  return {product,market,unit,kind,frequency,source,date,price};
 }
 function refTarget(r,page,unit){
- if(page==="hedge"){refAssert(r.source==="b3"&&r.kind==="future_settlement"&&r.market.startsWith(unit));const [a,b=""]=r.price.split("."),scaled=BigInt(a)*1000000n+BigInt(b.padEnd(6,"0")),n=(scaled+5000n)/10000n;refAssert(n>0n);return {id:"future_entry",value:String(n/100n)+"."+String(n%100n).padStart(2,"0")};}
+ if(page==="hedge"){refAssert(r.source==="b3"&&r.kind==="future_settlement"&&r.market.startsWith(unit));const [a,b=""]=r.price.split("."),scaled=BigInt(a)*1000000n+BigInt(b.padEnd(6,"0")),n=(scaled+5000n)/10000n;refAssert(n>0n);return {id:"future_entry",unit:r.unit,value:String(n/100n)+"."+String(n%100n).padStart(2,"0")};}
  refAssert(r.source!=="b3"&&["producer","physical_indicator","local"].includes(r.kind));
- if(page==="crop"){refAssert(refCrops.has(r.product)&&Object.hasOwn(refMass,r.unit)&&["sc","kg","t"].includes(unit));const [a,b=""]=r.price.split("."),scaled=BigInt(a)*1000000n+BigInt(b.padEnd(6,"0")),den=BigInt(refMass[r.unit]),n=(scaled*BigInt({sc:60,kg:1,t:1000}[unit])+den/2n)/den;refAssert(n>0n&&n<=1000000000000000n);return {id:"price",value:String(n/1000000n)+"."+String(n%1000000n).padStart(6,"0")};}
- if(page==="beef"){refAssert(r.product==="boi"&&["BRL/@","BRL/15kg"].includes(r.unit));return {id:"beef-price",value:r.price};}
- if(page==="buy"){refAssert(["boi_magro","bezerro"].includes(r.product)&&r.unit==="BRL/cabeca");return {id:"beef-buy",value:r.price};}
- if(page==="milkdetail"){refAssert(r.product==="leite"&&r.unit==="BRL/L");return {id:"milkdetail-price",value:r.price};}
+ if(page==="crop"){refAssert(refCrops.has(r.product)&&Object.hasOwn(refMass,r.unit)&&["sc","kg","t"].includes(unit));const [a,b=""]=r.price.split("."),scaled=BigInt(a)*1000000n+BigInt(b.padEnd(6,"0")),den=BigInt(refMass[r.unit]),n=(scaled*BigInt({sc:60,kg:1,t:1000}[unit])+den/2n)/den;refAssert(n>0n&&n<=1000000000000000n);return {id:"price",unit:{sc:"BRL/sc60kg",kg:"BRL/kg",t:"BRL/t"}[unit],value:String(n/1000000n)+"."+String(n%1000000n).padStart(6,"0")};}
+ if(page==="beef"){refAssert(r.product==="boi"&&["BRL/@","BRL/15kg"].includes(r.unit));return {id:"beef-price",unit:"BRL/@",value:r.price};}
+ if(page==="buy"){refAssert(["boi_magro","bezerro"].includes(r.product)&&r.unit==="BRL/cabeca");return {id:"beef-buy",unit:r.unit,value:r.price};}
+ if(page==="milkdetail"){refAssert(r.product==="leite"&&r.unit==="BRL/L");return {id:"milkdetail-price",unit:r.unit,value:r.price};}
  refAssert(false);
 }
 function refPanel(get,choose,apply){
  const panel=get("market-reference"),button=get("market-reference-apply"),info=get("market-reference-info"),preview=get("market-reference-preview");
+ const targetUnits={"BRL/sc60kg":"saca de 60 kg","BRL/kg":"kg","BRL/t":"tonelada","BRL/@":"arroba","BRL/cabeca":"cabeça","BRL/L":"litro"};
  let reviewed=null,navTimer=null;
  function refresh(){
   if(navTimer!==null)return;
   reviewed=null;button.disabled=true;info.textContent="";preview.textContent="";
+  get("market-reference-back").href="mercado.html";
   const hash=location.hash;panel.hidden=!hash.startsWith("#ref=");
   if(panel.hidden)return;
   try{
    const r=refDecode(hash);
+   get("market-reference-back").href="mercado.html#"+encodeURIComponent(r.product);
    info.textContent=[r.product,r.market,r.date,r.price+" "+r.unit,r.source,r.kind,r.frequency].join(" · ")+" · Origem declarada, não autenticada. Valor nominal, não cotação ao vivo.";
-   const t=choose(r);preview.textContent="Preço a preencher: "+t.value+" na unidade atual do campo. Nenhum outro valor será alterado.";
-   reviewed={hash,id:t.id,value:t.value};button.disabled=false;
+   const t=choose(r);preview.textContent="Preço a preencher: "+"R$ "+t.value.replace(".",",")+" por "+targetUnits[t.unit]+". Nenhum outro valor será alterado.";
+   reviewed={hash,id:t.id,value:t.value,unit:t.unit};button.disabled=false;
   }catch(e){preview.textContent=e instanceof RangeError?e.message:"Referência inválida.";}
  }
  button.addEventListener("click",()=>{
   try{
    refAssert(!panel.hidden&&!button.disabled&&reviewed&&reviewed.hash===location.hash);
    const t=choose(refDecode(location.hash));
-   refAssert(t.id===reviewed.id&&t.value===reviewed.value);
+   refAssert(t.id===reviewed.id&&t.value===reviewed.value&&t.unit===reviewed.unit);
    apply(t);preview.textContent="Referência aplicada. Confira as demais premissas e o resultado.";
   }catch(e){refresh();if(!panel.hidden)preview.textContent+=" "+(e instanceof RangeError?e.message:"Não foi possível aplicar a referência.")+" Confira a referência e confirme novamente.";}
  });
@@ -184,12 +358,114 @@ const dairyDetailGroups=[
 const dairyDetailMetrics=[["economicProfit","Lucro/prejuízo econômico","money"],["ctBreakEven","Preço de equilíbrio CT/L vendido","money"],["costProduced","CT/L produzido","money"],["costSold","CT/L vendido","money"],["perCow","Produção (L/vaca/dia)","n"],["revenue","Receita total","money"],["coe","COE","money"],["cot","COT","money"],["ct","CT","money"],["grossMargin","Margem sobre COE","money"],["netMargin","Margem sobre COT","money"],["feedProduced","Alimentação/L produzido","money"],["coeBreakEven","Preço de equilíbrio COE/L","money"],["cotBreakEven","Preço de equilíbrio COT/L","money"]];
 const beefMetrics=[["weight","Peso vivo final (kg/cab.)","n"],["carcass","Carcaça (kg/cab.)","n"],["arrobas","Arrobas vendidas","n"],["loss","Cabeças não vendidas (%)","pct"],["feed","Custo de alimentação","money"],["cost","Custo total","money"],["gross","Receita bruta","money"],["net","Receita após deduções","money"],["result","Resultado operacional","money"],["perHead","Resultado/cab. alojada","money"],["margin","Margem sobre receita líquida","pct"],["costArroba","Custo/@ vendida","money"],["breakEven","Preço bruto de equilíbrio/@","money"],["nonpurchase","Despesas pós-compra do lote","money"],["liveGain","Ganho vivo (kg, animais vendidos)","n"],["costLiveGain","Custo/kg de ganho vivo","money"],["carcassGain","Arrobas de carcaça ganhas (estimativa)","n"],["costCarcassGain","Custo/@ de ganho estimado","money"]];
 const milkMetrics=[["perCow","Produção (L/vaca/dia)","n"],["marketed","Leite comercializado","pct"],["soldPerDay","Litros vendidos/dia","n"],["milkRevenue","Receita do leite","money"],["revenue","Receita total","money"],["cost","Custo total","money"],["result","Resultado operacional","money"],["margin","Margem sobre receita total","pct"],["costLiter","Custo/L vendido","money"],["feedLiter","Alimentação/L vendido","money"],["resultLiter","Resultado/L vendido","money"],["breakEven","Preço de equilíbrio/L","money"]];
+const CASH_LIMIT=100000000000000n;
+function cashCents(value){
+ if(typeof value!=="string"||! /^[0-9]{1,13}(?:[.,][0-9]{1,2})?$/.test(value))throw new RangeError("Informe valores não negativos com até dois decimais, sem separador de milhares.");
+ const [a,b=""]=value.split(/[.,]/),n=BigInt(a)*100n+BigInt(b.padEnd(2,"0"));
+ if(n>CASH_LIMIT)throw new RangeError("Valor de caixa acima do limite.");return n;
+}
+function centText(n,mark="."){return (n/100n).toString()+mark+(n%100n).toString().padStart(2,"0");}
+// Standalone crop and livestock pages use the same dated activity format.
+function activityDocument(origin,start,rows){
+ if(!/^(?:19\d\d|20\d\d|21\d\d)-(0[1-9]|1[0-2])$/.test(start))throw new RangeError("Informe o mês inicial da atividade entre 1900 e 2199.");
+ const [year,month]=start.split("-").map(Number);
+ const dated=rows.map(({receipts,operating},i)=>{
+  const m=month+i-1;
+  return [String(year+Math.floor(m/12))+"-"+String(m%12+1).padStart(2,"0"),centText(receipts),centText(operating)];
+ });
+ return JSON.stringify(["agrofinbr-activity-v1",origin,"BRL",dated])+"\n";
+}
+function downloadActivity(text){
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type:"application/json;charset=utf-8"}));
+ a.href=url;a.download="agrofinbr-atividade.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function cropCashCsv(rows){
+ return "\uFEFFmes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes\r\n"+rows.map((x,i)=>[i+1,centText(x.receipts,","),centText(x.operating,","),"0,00","0,00","0,00","0,00"].join(";")).join("\r\n")+"\r\n";
+}
+
+// The crop and livestock files share the same cent and CSV contract.
+function herdSchedule(entries){
+ const rows=Array.from({length:12},()=>({receipts:0n,operating:0n}));
+ for(const [key,value,first,last] of entries){
+  if(!["receipts","operating"].includes(key)||![first,last].every(m=>Number.isInteger(m)&&m>=1&&m<=12)||first>last)
+   throw new RangeError("Use meses de 1 a 12 em ordem crescente.");
+  const total=cashCents(value),count=BigInt(last-first+1);
+  for(let m=first;m<=last;m++){
+   rows[m-1][key]+=total/count+(BigInt(m-first)<total%count?1n:0n);
+   if(rows[m-1][key]>CASH_LIMIT)throw new RangeError("Total mensal acima do limite do Projeto.");
+  }
+ }
+ return rows;
+}
 if(typeof document!=="undefined"){
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}),number=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const get=id=>document.getElementById(id);
+ const estimates=new Map(),source=get("herd-source"),calendar=get("herd-calendar"),plan=get("herd-plan");
+ function invalidate(){
+  if(!plan.hidden)get("herd-status").textContent="Origem alterada. Copie novamente para atualizar o calendário.";
+  plan.hidden=true;
+  calendar.replaceChildren();
+  get("herd-copy").disabled=!estimates.has(source.value);
+  get("herd-hint").textContent={
+   beef:"Receita líquida de deduções, compra dos animais e demais custos do lote em datas independentes.",
+   milkdetail:"Receita total do período (inclusive outras receitas) e custo operacional efetivo. Exclui depreciação, gestão imputada e custo de oportunidade.",
+   milk:"Receita total e custo do período informado no modo rápido. Confira se os custos fixos têm desembolso."
+  }[source.value];
+ }
+ source.addEventListener("change",invalidate);
+ const decimal=new Intl.NumberFormat("en-US",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+ get("herd-copy").addEventListener("click",()=>{
+  const items=estimates.get(source.value);
+  if(!items)return;
+  calendar.replaceChildren();
+  for(const [key,label,value] of items){
+   const fields=el("div",undefined,"fields");
+   fields.dataset.key=key;
+   for(const [suffix,title] of [["value","Total (R$)"],["first","Primeiro mês"],["last","Último mês"]]){
+    const box=el("div",undefined,"field"),lab=el("label",title+" · "+label),input=el("input");
+    lab.htmlFor=input.id="herd-"+key+"-"+suffix;
+    input.required=true;input.autocomplete="off";
+    if(suffix==="value"){input.inputMode="decimal";input.maxLength=16;input.value=decimal.format(value);}
+    else{input.type="number";input.min="1";input.max="12";input.placeholder="1 a 12";}
+    box.append(lab,input);fields.append(box);
+   }
+   calendar.append(fields);
+  }
+  plan.hidden=false;get("herd-status").textContent="Confira os totais do período e defina os meses. Nenhuma repetição automática.";
+ });
+ plan.addEventListener("input",()=>{get("herd-status").textContent="Calendário em edição.";});
+ plan.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(plan.hidden)return;
+  try{
+   const rows=herdSchedule([...calendar.children].map(fields=>{
+    const [value,first,last]=fields.querySelectorAll("input");
+    return [fields.dataset.key==="sale"?"receipts":"operating",value.value,first.valueAsNumber,last.valueAsNumber];
+   }));
+   if(event.submitter===get("herd-dated")){
+    const origin={beef:"corte",milk:"leite",milkdetail:"leite_detalhado"}[source.value];
+    downloadActivity(activityDocument(origin,get("herd-start").value,rows));
+    get("herd-status").textContent="Atividade preparada. Confira o efeito no caixa em Minha fazenda antes de confirmar.";
+    return;
+   }
+   const link=el("a"),url=URL.createObjectURL(new Blob([cropCashCsv(rows)],{type:"text/csv;charset=utf-8"}));
+   link.href=url;link.download="agrofinbr-"+source.value+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   get("herd-status").textContent="CSV preparado. Confira o mês inicial e confirme a importação no Projeto.";
+  }catch(e){get("herd-status").textContent=e.message;}
+ });
  function setup(id,groups,calc,metrics){
   const form=get(id),inputs={},host=get(id+"-fields");
+  const priority={beef:["result","margin","costArroba","breakEven"],milk:["result","margin","costLiter","breakEven"],milkdetail:["economicProfit","grossMargin","costSold","ctBreakEven"]}[id];
+  const output=get(id+"-results"),more=el("button","Ver todos os indicadores","secondary");
+  more.type="button";more.setAttribute("aria-controls",output.id);more.setAttribute("aria-expanded","false");
+  output.after(more);
+  function expand(all){
+   output.querySelectorAll("[data-extra]").forEach(node=>node.hidden=!all);
+   more.textContent=all?"Ver resumo":"Ver todos os indicadores";
+   more.setAttribute("aria-expanded",String(all));
+  }
+  more.addEventListener("click",()=>expand(more.getAttribute("aria-expanded")!=="true"));
   let exposureTouched=false;
   for(const grp of groups){
    const box=el("div",undefined,"field-group"),grid=el("div",undefined,"fields");
@@ -205,18 +481,33 @@ if(typeof document!=="undefined"){
    for(const k of ["placed","sold","days"])inputs[k].addEventListener("input",()=>{if(!exposureTouched&&inputs.exposure.value!=="")inputs.exposure.value="";});
   }
   function render(){
-   const target=get(id+"-results");target.replaceChildren();
+   const target=get(id+"-results");target.replaceChildren();more.hidden=true;
    try{
     if(!form.checkValidity())throw new RangeError("Confira os campos destacados.");
     const x=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,["exposure","initialYield"].includes(k)&&e.value===""?null:e.valueAsNumber]));
     const r=calc(x);
-    for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));target.append(cell);}
+    for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));if(!priority.includes(key))cell.setAttribute("data-extra","");
+     target.append(cell);}
+    expand(more.getAttribute("aria-expanded")==="true");more.hidden=false;
+    estimates.set(id,id==="beef"
+     ?[["sale","venda líquida",r.net],["buy","compra do lote",x.placed*x.buy],["cost","demais custos",r.nonpurchase]]
+     :[["sale","receitas",r.revenue],["cost","custos",id==="milkdetail"?r.coe:r.cost]]);
     get(id+"-error").textContent="";
-   }catch(e){get(id+"-error").textContent=e.message;}
+   }catch(e){estimates.delete(id);get(id+"-error").textContent=e.message;}
+   if(source.value===id)invalidate();
   }
-  form.addEventListener("submit",e=>{e.preventDefault();render();});
+  form.addEventListener("submit",e=>{e.preventDefault();render();if(estimates.has(id))output.scrollIntoView();});
+  const transfer=el("button","Levar este orçamento ao caixa","secondary");transfer.type="button";
+  more.after(transfer);
+  transfer.addEventListener("click",()=>{
+   if(!estimates.has(id)){form.reportValidity();get(id+"-error").scrollIntoView();return;}
+   if(!plan.hidden&&!confirm("Substituir o calendário da pecuária pelas estimativas deste orçamento?"))return;
+   source.value=id;invalidate();get("herd-copy").click();
+   get("pec-caixa").dispatchEvent(new Event("agro-show",{bubbles:true}));
+   source.focus({preventScroll:true});
+  });
   form.addEventListener("input",render);
-  form.addEventListener("reset",()=>{exposureTouched=false;setTimeout(render,0);});
+  form.addEventListener("reset",()=>{exposureTouched=false;estimates.delete(id);if(source.value===id)invalidate();setTimeout(render,0);});
   render();
  }
  setup("beef",beefGroups,beefCalc,beefMetrics);
@@ -224,7 +515,77 @@ if(typeof document!=="undefined"){
  setup("milkdetail",dairyDetailGroups,dairyDetail,dairyDetailMetrics);
  refPanel(get,r=>refTarget(r,r.product==="leite"?"milkdetail":r.product==="boi"?"beef":"buy"),t=>{get(t.id).value=t.value;get(t.id).dispatchEvent(new Event("input",{bubbles:true}));});
 }
-if(typeof module!=="undefined")module.exports={refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
+if(typeof module!=="undefined")module.exports={activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
 </script><script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

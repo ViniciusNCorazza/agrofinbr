@@ -1,5 +1,74 @@
 # Fontes de dados — registro permanente
 
+## Plano guiado · 2026-12-12
+
+Sem coleta de dados da propriedade. Produção disponível, volume vendido,
+preços, custos, pagamentos, garantia e devolução são declarações locais.
+O link de preços abre a atividade em Mercado e não transporta valores.
+A opção Testar exemplo usa números fictícios, sem cotação ou média implícita.
+
+Na revisão das páginas públicas em 2026-12-12, [Aegro](https://aegro.com.br/suporte/financeiro/controle-e-acompanhamento-de-contratos-de-venda/)
+descreve entregas e estoque em contratos e [JetBov](https://jetbov.com/lp-custos/)
+apresenta custos e vendas por arroba. [Agworld](https://www.agworld.com/)
+expõe a comparação planejado e realizado e uso offline. [Farmbrite](https://www.farmbrite.com/)
+relaciona atividades, estoque e finanças. [FINPACK](https://finpack.umn.edu/)
+descreve fluxo projetado e estresse na análise de crédito. Daí a decisão
+de exibir separadamente posição física, valores recebidos e caixa previsto.
+São referências de produto, sem copiar bases, validar sistemas privados
+ou inferir satisfação. A nova consulta a Oklahoma State recebeu HTTP 403.
+Não se atribuiu nova evidência a essa página.
+
+## Conciliação local · 2026-12-12
+
+Sem novas bases ou coleta. Os lotes de referência de CCM e BGI seguem
+[as especificações já registradas](docs/hedge.md). Preços, quantidades,
+taxas, transferências, ajustes e meses são premissas locais declaradas.
+O arquivo de Proteção não comprova uma posição. Os exemplos de teste são
+fictícios. [Cálculo, unidades e limites](docs/project.md).
+
+## 2026-12-12 · PAM 1613 e integração por atividade
+
+IBGE/SIDRA, [tabela 1613](https://sidra.ibge.gov.br/tabela/1613), classe 82.
+Consulta pública explícita sob demanda. Conferidas 12 categorias em 27 UFs,
+2012–2025, área colhida em ha, quantidade em t e produção em mil reais
+nominais. [Consulta, hashes, lacunas e divergências de café](docs/regional.md).
+As respostas não são redistribuídas no repositório. Atribuir ao IBGE,
+identificar tabela e período e respeitar os termos de utilização da fonte.
+
+Os valores de atividade vêm de arquivo selecionado ou simulação declarada
+pelo usuário. Origem e moeda não certificam a autenticidade. As
+[referências de produto e extensão rural](docs/project.md) informam a
+metodologia de uso, sem incorporar preços, cotações ou licenças de terceiros.
+
+## 2026-12-12 · revisão da experiência de uso
+
+As [referências de navegação e formulários](docs/usability.md) foram
+consultadas para desenho da interface. Nenhuma série, licença ou metodologia
+de coleta mudou. A simulação integrada usa premissas informadas e exemplos
+fictícios identificados. O arquivo gerado sob demanda com DERAL e IPCA
+continua restrito a uso local.
+
+## 2026-12-11 · lavouras e planejamento
+
+[IBGE PAM 1612](docs/regional.md) sob demanda. Oito culturas adicionais,
+mesmas variáveis e unidades verificadas para as dez. Consulta, hash, anos e
+marcadores no documento de domínio. Conferência local sem anexar a série
+ou ampliar permissões de redistribuição. As [referências de produto](docs/project.md)
+informaram o desenho das telas. As estruturas preenchidas de fazenda são
+fictícias. Retiramos atribuições institucionais sem evidência de origem dos
+valores. As referências reais já documentadas permanecem separadas.
+
+Em 2026-12-11, consultamos o material da Aegro, da Oklahoma State University e do FINPACK sobre orçamento mensal, vencimentos e projeções. [Aplicação e referências](docs/investment.md#crédito-sazonal-e-capital-adicional). Os exemplos de empréstimo são sintéticos e não usam dados de clientes ou taxas de programas públicos.
+
+Para a comparação financiada de 2026-12-11, consultamos a [Calculadora do Cidadão e o material de avaliação da NYU Stern](docs/investment.md#referências-consultadas-em-2026-12-11). São referências de método. Não importamos taxas, contratos ou séries de clientes. O IPCA até novembro foi verificado separadamente no PR #20.
+
+Em 2026-12-11, a revisão de investimentos consultou referências de gestão rural, orçamento sazonal, payback e crédito. Os casos do oráculo são sintéticos. A conferência de Mercado usa o acervo versionado. A consulta direta à página de milho do CEPEA devolveu HTTP 403. [Referências e escopo](docs/investment.md#referências-consultadas-em-2026-12-11)
+Em 2026-12-11, o catálogo de arquivos agrícolas e o consolidado de custos da Conab foram confrontados com a aba de Londrina de 2004. A série histórica permite reconstruir os totais. A ficha original do painel segue pendente. [Fontes e cobertura](docs/conab-costs-audit.md#londrina-2004)
+
+Em 2026-12-11, a edição oficial de trigo de 1998 a 2025 permitiu conciliar 15 abas com custo em R$/t e produtividade expressa em kg/ha. A auditoria registra o hash do XLS, as coordenadas, a cobertura e as condições de uso local. [Trigo em toneladas e limite da coluna por saca](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca)
+
+Em 2026-12-11, as fichas do BCB confirmaram frequência mensal, milhões de reais e licença ODbL nas duas séries de crédito rural direcionado a pessoas físicas. O [registro de validação](docs/credit.md#período-de-julho-a-junho) identifica duas consultas de 180 meses e seus hashes. O cálculo usa os dados sob demanda, sem incorporar a base ao pacote. O saldo representa estoque no encerramento da janela escolhida.
+
 Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
 
 Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
@@ -18,7 +87,7 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 | [Painel Commodities](https://painelcommodities.com.br/dados/) | Intermediário de dados Conab, 15 CSV revisados, séries separadas. | Identificar provedor original e intermediário, divergências e frequências; não tratar como fonte independente. [Decisões](docs/market-data-017.md). |
 | [CEPEA/ESALQ](https://cepea.org.br/) | 298.960 observações na base histórica estática, incluindo 31 arquivos normalizados e séries anteriores. | CC BY-NC 4.0 conforme documentação da fonte, atribuição e uso não comercial; sem MIT sobre dados. Índice com SHA-256 normalizado no PR #11; acesso opcional agrobr local. [Método](docs/market.md). |
 | [Conab — custos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/) | Importação local: 13 arquivos processados na matriz de normalização, 1.095 abas aceitas localmente, 639 em revisão, 13 índices. Inventário ampliado: 48 arquivos agrícolas/3.786 abas, 18 pecuários/503 abas, 37 de sociobiodiversidade/1.851 abas (incluem edições e índices). | Não são séries independentes nem custos incorridos. Preservar safra, município, sistema, produtividade, unidade, mês, etapa, célula e hash; metodologia Conab não equivale automaticamente a COE/COT. Redistribuição não autorizada pelo projeto. [Auditoria](docs/conab-costs-audit.md). |
-| [IBGE SIDRA](https://sidra.ibge.gov.br/) | API sob demanda; acervo incorporado: 388 meses IPCA (1737, variável 2266, 1994-07 a 2026-10), 118 trimestres de abate bovino (1092, 1997-Q1 a 2026-Q2); dados regionais conforme documentação. | Preservar unidade/dimensão e ausência. Preço real só com índice compatível; IPCA não mede inflação específica agro. [Mercado](docs/market.md), [regional](docs/regional.md). |
+| [IBGE SIDRA](https://sidra.ibge.gov.br/) | API sob demanda; acervo incorporado: [389 meses IPCA](docs/market.md#ipca-de-novembro-de-2026) (1737, variável 2266, 1994-07 a 2026-11), 118 trimestres de abate bovino (1092, 1997-Q1 a 2026-Q2); dados regionais conforme documentação. | Preservar unidade/dimensão e ausência. Preço real só com índice compatível; IPCA não mede inflação específica agro. [Mercado](docs/market.md), [regional](docs/regional.md). |
 | [BCB SGS](https://www3.bcb.gov.br/sgspub/) | Consulta pública sob demanda: Selic, IPCA mensal, câmbio e indicadores de crédito, conforme README. | Conferir ficha/licença de cada série (inclusive ODbL quando aplicável), datas e unidade; não somar estoques. [Crédito](docs/credit.md), [README](README.md). |
 | [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos) | 37 abas mensais do arquivo revisado, 38 séries, 12.345 observações positivas (1995–2025); conversão local. | Não redistribuir sem confirmação específica; manter ruptura de unidade da batata e separar variedades. [Decisões](docs/market-data-017.md). |
 | [ANP — série histórica](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos) | 12 arquivos validados individualmente e em conjunto (48314537768): 77.467 observações, 132 séries, 66 partições, 33 geografias. Conversor local; não integra contagem pública. | Validar conjunto, periodicidade, município, praça e R$/L, diesel genérico/S10, revenda/distribuição; verificar fundamento específico de reutilização antes de redistribuir dados transformados. [Decisões](docs/market-data-017.md), [conversor](scripts/convert_anp_diesel.py). |

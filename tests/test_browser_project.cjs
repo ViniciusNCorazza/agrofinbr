@@ -73,3 +73,158 @@ assert.equal(integrated[1].knownFuture,4400000n);
 assert.equal(JSON.stringify(applyDebt(applied,"credito_1",schedule)),JSON.stringify(applied));
 assert.throws(()=>applyDebt(p,"safra_1",schedule));
 const overlapping=JSON.parse(JSON.stringify(p));overlapping[1][1][0]="2026-12";assert.throws(()=>applyDebt(overlapping,"credito_1",schedule));
+
+// One activity at a time. Verify timing separately from economic changes.
+const {simulate,openPlan}=ctx.module.exports;
+const baseCopy=JSON.stringify(p);
+const params=["safra_1","-10","-20","5","7"];
+const stressed=simulate(r[0],params);
+assert.equal(stressed.tail,64800000n);
+assert.equal(stressed.later[0].due,12);
+assert.equal(stressed.trial.closing,-311000000000n);
+assert.equal(stressed.parts[0].net,-52500000n);
+assert.equal(stressed.parts[1].net,4800000n);
+assert.equal(JSON.stringify(p),baseCopy);
+const wrapper=["agrofinbr-comparison-v1",p,"2026-01",params];
+assert.equal(JSON.stringify(openPlan(JSON.stringify(wrapper)).data),baseCopy);
+for(const invalid of [["credito_1","0","0","0","0"],["safra_1","0","-101","0","0"],
+ ["safra_1","1e2","0","0","1"],["safra_1","0","0","0","13"],["safra_1","0","0","0",2]]){
+ assert.throws(()=>openPlan(JSON.stringify([...wrapper.slice(0,3),invalid])));
+}
+const variants=[];
+for(let delay=0;delay<=12;delay++){
+ const result=simulate(r[0],["leite_1","0","0","0",String(delay)]);
+ assert.equal(result.tail,1000000n*BigInt(delay));
+ assert.equal(result.trial.closing+result.tail*10000n,r[0].base.closing);
+ for(const [i,m] of result.trial.months.entries()){
+  assert.deepEqual(m.amounts.slice(1),r[0].base.months[i].amounts.slice(1));
+ }
+ const settings=["leite_1","-3,75","1.27","7.55",String(delay)];
+ variants.push({settings,...simulate(r[0],settings)});
+}
+const tiny=JSON.parse(baseCopy);
+tiny[1][0][5][0][2][5][0]="0.01";
+assert.equal(simulate(analyze(tiny)[0],["safra_1","-50","0","0","12"]).tail,1n);
+tiny[1][0][5][0][2][5][0]="900000000000.00";
+assert.throws(()=>simulate(analyze(tiny)[0],["safra_1","20","0","0","0"]));
+console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bigint"?String(v):v));
+
+{
+ const {previewActivity,activityImpacts,simulate}=ctx.module.exports;
+ // The same monthly BRL contract on both standalone exporters, including year rollover.
+ const load=name=>{
+  const body=fs.readFileSync(path.join(__dirname,"../docs/"+name+".html"),"utf8");
+  const env={module:{exports:{}}};
+  vm.runInNewContext(body.match(/<script>([\s\S]*?)<\/script>/)[1],env);
+  return env.module.exports.activityDocument;
+ };
+ const generate=load("safra");
+ assert.equal(generate.toString(),load("pecuaria").toString());
+ const example=Array.from({length:12},()=>({receipts:8000000n,operating:5000000n}));
+ const file=generate("leite","2026-07",example);
+ const base=["agrofinbr-project-v2",[["2026-07","0.00","0.00","0.00","0.00",[]]],[]];
+ const first=previewActivity(base,"2026-07",file);
+ assert.equal(first.next[1][0][5].length,1);
+ assert.equal(first.months[6][0],"2027-01");
+ assert.equal(base[1][0][5].length,0);
+ assert.equal(first.after.closing,360000000000n);
+ const second=previewActivity(first.next,"2026-07",file);
+ assert.equal(second.replace,true);
+ assert.equal(JSON.stringify(second.next),JSON.stringify(first.next));
+ assert.equal(previewActivity(first.next,"2026-07",file,"2").warnings.length,1);
+ for(const wrong of [file.replace("BRL","USD"),file.replace("2027-06","2027-05"),
+   file.replace("leite","__proto__"),file.replace("50000.00","-1.00"),file.replace("80000.00","NaN")])
+  assert.throws(()=>previewActivity(base,"2026-07",wrong));
+ const clash=JSON.parse(JSON.stringify(base));
+ clash[1][0][5].push(["leite","credit",example.map(()=>Array(6).fill("0.00")),"0.00"]);
+ assert.throws(()=>previewActivity(clash,"2026-07",file));
+ const check=[{p,r},...cases,{p:first.next,r:analyze(first.next)}];
+ const impacts=check.map(({r})=>r.map(period=>{
+  const items=activityImpacts(period);
+  for(const {code,drop} of items){
+   if(drop===null)continue;
+   const gap=n=>simulate(period,[code,centsText(-n),"0","0","0"]).trial.reserveGap;
+   assert.equal(gap(drop),0n);
+   if(drop<10000n)assert.ok(gap(drop+1n)>0n);
+  }
+  return items;
+ }));
+ assert.equal(impacts.at(-1)[0][0].drop,3750n);
+ console.log("Activity impacts:",JSON.stringify(impacts.slice(0,-1),(_,v)=>typeof v==="bigint"?String(v):v));
+}
+
+// Original monthly receipts are the only sources available to the ledger.
+const {reconcile}=ctx.module.exports;
+const reconciliationCases=[];
+for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],["leite_l",0],["kg",0]]){
+ for(const scenario of ["fixed","free","mixed","advances","loss"]){
+  const quantity=size||100,booked=scenario==="free"?0:quantity,total=scenario==="mixed"||scenario==="advances"||scenario==="loss"?quantity*2:quantity;
+  const prior=scenario==="advances"?[["2026-01","1500.00"],["2026-04","-2500.90"]]:[];
+  const future=size&&total>booked?["1","60.00",scenario==="loss"?"80.00":"55.00","10.45","2026-06",prior]:[];
+  const sale=["sale","safra_1","2026-06","lote",unit,total+".00",booked+".00",booked?"75.01":"",booked?"2026-07":"",
+   total>booked?"52.99":"",total>booked?"2026-06":"",future];
+  const transfer=["internal","leite_1","2026-01","safra_1","8500.00"];
+  const plan=["agrofinbr-reconciliation-v1",p,"2026-01",[sale,transfer]];
+  const result=reconcile(plan);
+  assert.equal(result.rows[0][1],9750000n);
+  assert.equal(result.removed[5],90000000n);
+  assert.ok(ctx.module.exports.openPlan(JSON.stringify(plan)).entries);
+  reconciliationCases.push({plan,result});
+  for(const invalid of [[...plan[3],sale],[transfer,transfer],[["internal","leite_1","2026-01","leite_1","1.00"]],
+      [["internal","leite_1","2026-01","safra_1","10000.01"]]]){
+   assert.throws(()=>reconcile([...plan.slice(0,3),invalid]));
+  }
+  if(future.length){
+   for(const bad of [["2",...future.slice(1)],[...future.slice(0,5),[["2026-06","1.00"]]]])
+    assert.throws(()=>reconcile([...plan.slice(0,3),[[...sale.slice(0,-1),bad]]]));
+  }
+ }
+}
+console.log("Reconciliations:",JSON.stringify(reconciliationCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// Four production units, different calendars, loan cent allocation,
+// collateral, two deliveries and three receipts. All examples are synthetic.
+const {guidePlan}=ctx.module.exports;
+const guide=["agrofinbr-guide-v1","own",[
+ ["soja","30.00","60.00","120.00","5000.00","unit"],
+ ["milho","20.00","100.00","60.00","84000.00","total"],
+ ["corte","100.00","18.00","300.00","4750.00","unit"],
+ ["leite","120000.00","","2.50","2.00","unit"]
+],["10.00","5.00"],["2026-07","30000.00","10000.00",[
+ ["soja","2027-03","2026-10"],["milho","2027-05","2026-12"],
+ ["corte","2027-02","2026-08"],["leite","all","all"]
+],["150000.00","2026-09","165000.01","2027-04","3"],["10000.00","2026-08"],["12000.00","2026-11","10000.00","2027-05"]],
+[["soja","1800.00","1400.00",[["2027-03","900.00","120.00","60000.00","150000.00"],["2027-04","200.00","125.00","45000.00","0.00"],["2027-05","0.00","","12000.00","0.00"]]]]];
+const guideResult=guidePlan(guide);
+assert.equal(guideResult.items[0].floor,8334n);
+assert.equal(guideResult.tracking[0].due,1600000n);
+assert.equal(guideResult.tracking[0].free,40000n);
+assert.equal(guideResult.tracking[0].remaining,30000n);
+assert.equal(guideResult.tracking[0].stored,70000n);
+assert.equal(guideResult.base.debt[9],5500001n);
+assert.equal(guideResult.base.held[11],200000n);
+for(const change of [
+ x=>x[2].push(x[2][0]),x=>x[2][0][0]="invalid",x=>x[2][2][1]="1.10",
+ x=>x[2][1][2]="0.00",x=>x[2][3][2]="1.00",x=>x[3][1]="100.01",
+ x=>x[4][1]="1e3",x=>x[4][3][0][1]="2027-07",x=>x[4][4][4]="4",
+ x=>x[4][6][2]="12000.01",x=>x[4][6][3]="2026-10",x=>x[4][4][1]="2027-05",
+ x=>x[5][0][1]="1000.00",x=>x[5][0][2]="900.00",x=>x[5][0][3][1][0]="2027-03",
+ x=>x[5][0][3][0][3]="108000.01",x=>x[5][0][3][2][2]="1.00",x=>x[5].push(x[5][0]),
+ x=>x[4]=[],x=>x[2][0][1]="1000000000000.00",x=>x[2][0][1]=[1],x=>x[0]=""
+]){
+ const invalid=structuredClone(guide);change(invalid);assert.throws(()=>guidePlan(invalid));
+}
+const guides=[];
+for(let i=0;i<24;i++){
+ const data=structuredClone(guide);
+ data[2][0][1]=(10.11+i).toFixed(2);data[2][0][2]="51.05";
+ data[2][3][1]=(240.23+i).toFixed(2);
+ data[3]=[(i*1.11).toFixed(2),(i*2.41).toFixed(2)];
+ data[4][3][2][1]=i%2?"all":"2027-02";
+ if(i%3===1)data[4][6]=[];
+ if(i%3===2)data[4][6]=["5000.00","2026-07","0.00",""];
+ if(i%2)data[4][4]=[];
+ if(i%4)data[4][5]=[];
+ guides.push({data,result:guidePlan(data)});
+}
+console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));

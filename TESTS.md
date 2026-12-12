@@ -1,6 +1,262 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · primeira resposta e acompanhamento de vendas
+
+Árvore local sobre `49a09b3`, Python 3.12.14, Node 24.22.3 e Chromium
+156 em Linux. Obtenha o commit entregue com `git log -1`. Abertura por
+arquivo local no [CI da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+No ambiente local, as páginas foram servidas em HTTP de loopback.
+
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` com 438
+  testes, 19 suítes Node fora da integração, os 15 scripts de paridade,
+  a sincronização da interface e dos modelos e a estrutura do site.
+- `PYTHONPATH=src python scripts/check_project_parity.py` confere 24 planos
+  com um cálculo Decimal independente dos saldos, tanto na base como no
+  choque, incluindo centavos das parcelas, garantias, estoque, recebíveis e
+  projeto V2. O teste de navegador rejeita datas, quantidades, adiantamentos
+  e arquivos inválidos. [Casos sintéticos](tests/test_browser_project.cjs).
+- Regressão da jornada local em Chromium, 417 séries, Mercado gerado,
+  18 páginas em 320, 360, 390, 768 e 1280 px, contraste básico, Tab,
+  Shift+Tab e atalhos. [Integração](tests/test_browser_csv_integration.cjs).
+  A versão local do ensaio usa HTTP para os mesmos arquivos de teste.
+- [Sete roteiros](docs/usability.md) em 320, 390, 768 e 1366 px com dados
+  fictícios. Conferidos os campos, resultados, transferência, cópia válida,
+  rejeição sem substituir o cenário, reabertura e impressão A4. A primeira
+  impressão quebrava valores monetários. A versão revista tem duas páginas
+  no exemplo. O teste de arquivo inválido passou a aguardar o erro específico
+  e o término da leitura em vez de aceitar a mensagem da operação anterior.
+  Sem aparelhos físicos, leitores de tela ou pesquisa com pessoas.
+
+## 2026-12-12 · conciliação de vendas e futuros
+
+Linux, Python 3.12.14, Chromium 156, Node 24.22.3. Árvore de integração
+sobre 1f13d6c. Consulte o commit por git log -1 e a execução por arquivo
+local nos [checks do PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- PYTHONPATH=src python -m unittest discover -s tests passou com 438 testes.
+  O [oráculo](tests/test_reconciliation.py) confronta os 12 fechamentos,
+  a liquidação após adiantamentos, o BGI com o motor de Proteção e a
+  eliminação contábil dos repasses do exemplo fictício. Uma expectativa
+  inicial do CSV omitia R$ 100 mil da lavoura no quinto mês. A soma
+  independente da lavoura, leite e ajuste confirmou R$ 210 mil.
+- Passaram 19 suítes Node, os 15 scripts de paridade e as verificações de
+  sincronização e estrutura. O [comparador](scripts/check_project_parity.py)
+  confronta 25 cenários de cinco unidades, seis colunas mensais, saldos,
+  ajustes, vendas, repasses e cenário sem os futuros. Conferidos rejeição
+  de excesso de proteção, duplicidade de lote, origem e liquidação, limite
+  de despesas e valor de meio centavo por parcela.
+- No Chromium com arquivos do projeto servidos em HTTP local, reproduzido
+  [o exemplo](docs/project.md) em 320, 390, 768 e 1366 px. O arquivo de
+  Proteção transfere cinco campos após confirmação. Antes não existia
+  essa transferência. Conferidos reabertura, edição, remoção, todos os
+  fechamentos e igualdade byte a byte do CSV da CLI com o navegador.
+  O relatório A4 passou de duas páginas para uma no exemplo. Até 760 px
+  os meses são expansíveis para consultar o saldo sem rolagem lateral.
+- A regressão por HTTP local do roteiro de integração passou em 18 páginas,
+  cinco larguras, Tab, Shift+Tab, contraste básico, 417 séries e Mercado
+  gerado. O comando python scripts/check_browser_smoke.py com arquivo
+  local não completou aqui. A primeira execução terminou com código −6
+  e a repetição com permissão de navegador atingiu o tempo limite já
+  na página Atividades. Não houve teste com usuários, leitor de tela,
+  celular físico ou extrato de corretora.
+
+## 2026-12-12 · integração de atividades e PAM 1613
+
+Árvore local sobre `d7b499e` em `integration/farm-planning`. Recupere o SHA
+entregue por `git log -1` e os resultados por arquivo local nos
+[checks de #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3, Chromium 156.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 432 testes.
+  Inicialmente o teste de produto desconhecido usava café, agora aceito.
+  Trocamos o controle negativo por café torrado e testamos separadamente
+  as 12 novas categorias. Passaram 19 suítes Node fora da integração,
+  os 15 scripts de paridade, a sincronização e a estrutura das 18 páginas.
+- `PYTHONPATH=src python scripts/check_project_parity.py` conferiu 78
+  atividades nos 66 projetos, além de 14.606 valores monetários e 13 atrasos.
+  [Oráculo independente](tests/test_activity.py) com lançamentos em centavos
+  percorreu todos os 10.001 passos de preço de cada uma das duas atividades
+  do [caso fictício](docs/project.md), inclusive o limite de 0,50% no leite.
+- Chromium por HTTP local em 320, 390, 768 e 1366 px. Conferidos o JSON de
+  café arábica de MG, Safra com custeio, exportação de leite e lavoura,
+  rejeição de mês deslocado, descarte da prévia alterada, confirmação,
+  substituição, reabertura, limite no simulador e insuficiência de R$ 40
+  no passo seguinte. O projeto composto pela CLI coincidiu byte a byte
+  com o salvo no navegador. A impressão de exemplo em A4 ficou em duas
+  páginas após ocultar tabelas sem segundo período e sem referências.
+- Ensaio integrado com servidor de HTML em loopback, arquivos de teste
+  sintéticos e históricos versionados. Gráficos das 417 séries, navegação,
+  18 telas em 320, 360, 390, 768 e 1280 px, contraste básico, Tab, Shift+Tab,
+  saltos de navegação e Mercado gerado passaram. Sem ensaio com leitores
+  de tela ou celulares físicos.
+- `PYTHONPATH=src python scripts/check_regional_history.py` conferiu em
+  Python e JavaScript 6.750 pares anteriores e 4.212 adicionais em 27 UFs.
+  [Método e ressalvas](docs/regional.md). Verificação das branches com
+  `git branch -r --no-merged HEAD`, PRs e histórico descrita no [handoff](HANDOFF.md).
+
+## 2026-12-12 · verificação dos painéis ativos
+
+O [CI em b30f8df](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48968318333)
+abriu as 18 páginas por arquivo, mas a integração tentou medir os eixos
+de um gráfico enquanto o painel Custos da Conab estava fora da tela.
+O roteiro agora aciona os botões de tarefa em Custos, Investimentos,
+Continuidade e Máquinas e exige painel ativo e visível. A importação só
+começa após confirmar a presença do seletor em tela. As asserções de eixos,
+unidades e valores permanecem.
+
+Reexecutado em Chromium com uma cópia temporária do teste que encaminha
+as navegações de HTML a um servidor HTTP local. Passaram a integração, os
+gráficos de 417 séries, a busca, a projeção, a invalidação e os controles
+de foco em cinco larguras de layout e duas do salto de navegação. As
+checagens de Tab, Shift+Tab e contraste do corpo cobriram as 18 páginas.
+O CI permanece responsável pela execução original com arquivos locais.
+Na medição por HTTP com JSON disponível, o Mercado aguarda a confirmação
+do histórico CEPEA carregado. A abertura direta em arquivo tem cobertura
+inicial distinta. Veja a [metodologia](docs/usability.md).
+
+## 2026-12-12 · usabilidade no PR #24
+
+Árvore de trabalho sobre `64a212d` em `integration/farm-planning`. Use
+`git log -1` para identificar a revisão que inclui este registro. Evidência
+local de 11 e 12/12, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 426 testes.
+  Passaram as 19 suítes Node fora do ensaio integrado de navegador, os 15
+  scripts `check_*parity.py`, a sincronização de Comparar e de interface e
+  a verificação estrutural das 18 páginas, 35 scripts e 605 links locais.
+- [Roteiro e medições](docs/usability.md) em Chromium com rotas locais para
+  o HTML e JSON do checkout. Antes e depois em cinco larguras, sem erro JS
+  observado nem excesso de largura da página. Na nova versão, testados o
+  salto por teclado nas 18 páginas, 46 seleções de tarefa por largura e
+  dez consultas de busca. Corrigidas a exibição de indicadores recolhidos
+  e uma página extra na impressão. A4 verificado em uma página no exemplo.
+- Em 320, 390, 768 e 1366 px, verificados margem de R$ 400 mil em ambos os
+  modos e lucro econômico de R$ 250 mil. Na projeção de julho de 2026, caixa
+  inicial de R$ 3 mil e reserva de R$ 1 mil. Cinco pagamentos de R$ 100 mil
+  antes de receber R$ 900 mil. Com liberação de R$ 350 mil no mês 1 e
+  pagamento de R$ 392 mil no mês 12 a 12% a.a., o mínimo passa de
+  −R$ 497 mil para −R$ 147 mil e o saldo final de R$ 403 mil para R$ 361 mil.
+  Conferidos mínimo e encerramento em Python, reabertura em Projeto,
+  atraso da venda, taxa inválida e invalidação de estimativas. O
+  [teste Node](tests/test_browser_crop.cjs) compara os 12 saldos reabertos.
+- A geração local do Mercado resultou em 38 séries, 12.345 observações
+  e 389 meses de IPCA. Arquivo privado fora do repositório.
+- A política local do Chromium impede o ensaio direto via `file://` neste
+  ambiente. Consulte os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+  no SHA correspondente para a suíte completa por arquivo. Sem entrevistas,
+  aparelho físico ou leitor de tela. Não extrapolar os resultados para esses usos.
+
+## 2026-12-11 · candidato consolidado
+
+Linux, Python 3.12.14 e Node 24.22.3 em `integration/farm-planning`.
+Evidência local na árvore de trabalho sobre `b5c5a26`. A revisão que inclui
+este registro deve ser identificada por `git log -1`. Consulte o PR consolidado
+para resultados do CI por SHA, sem extrapolar checks das branches originais.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 425 testes
+  após corrigir a cópia do modelo em Comparar e o escopo das colunas.
+  `node scripts/sync_study_browser.cjs` e `python scripts/check_site_structure.py`
+  passaram com 18 páginas, 35 scripts e 520 links locais.
+- Executados todos os `scripts/check_*parity.py` com `PYTHONPATH=src`.
+  Projeto reconciliou 14.606 campos de 66 projetos e 13 atrasos contra
+  lançamentos independentes em Decimal. [Casos de fronteira](tests/test_browser_project.cjs).
+- Chromium local com as páginas do checkout por rotas locais, 320, 360 e
+  1.100 px. JSON da CLI para trigo PR 2025 no Painel. Mercado nominal do boi
+  MT em 02/10/2026 aplicado explicitamente mesmo na visualização real.
+  Corte, leite detalhado e Safra em CSV, cronograma sazonal datado, Projeto,
+  comparação, reabertura e impressão em A4. No exemplo misto, queda de 10%
+  no preço e 20% no volume do lote, despesa +5% e atraso de três meses levam
+  R$ 434.586,05 a janeiro de 2027. Saldo de dezembro de R$ 751.791,74 para
+  R$ 125.735,00. Pico de falta de R$ 267.708,31 em maio nos dois casos.
+  Saldos conferidos por mês com Decimal. O teste local também confrontou
+  as 5.730 linhas nominais do frango resfriado no atacado com o arquivo
+  integral, mesmo em janela real de 90 dias, e confirmou filtro sem dados.
+- `PYTHONPATH=src python scripts/check_regional_history.py` validou 6.750
+  pares no Painel. SHA-256 do JSONL derivado
+  `35b0122877f7bd293a0a47d345dc3d875516d1af1b7732cd652683a0ce93ad40`.
+  [Consulta e limites](docs/regional.md). `PYTHONPATH=src python tests/live_sources.py`
+  confirmou BCB e IBGE. Gerador Mercado local com `--confirm-local-use`
+  produziu 38 séries, 12.345 observações e 389 meses de IPCA, sem redistribuição.
+- O Chromium gerenciado bloqueou a navegação direta por `file://` em
+  `tests/test_browser_csv_integration.cjs` com `ERR_BLOCKED_BY_ADMINISTRATOR`.
+  O teste local de abertura das 18 páginas também excedeu o tempo em atividades.html. A regressão por arquivo, cinco larguras e teclado deve ser conferida
+  em Actions. As simulações locais não são testes de aparelho físico ou de leitor de tela.
+
+## 2026-12-11 — carência, crédito e investimento
+
+Branch `feature/seasonal-cash-comparison`, base #21 `81c15ab`, Linux, Python 3.12.14 e Node 24.22.3. Evidência local antes do commit. Confirmar CI pelo SHA no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 416 testes, ante 415. A oitava de 12 prestações anuais sobre R$ 100,04 a 10% saía por R$ 12,50 nos dois motores. O teste verifica R$ 12,505 no modelo e R$ 12,51 no relatório e na exportação.
+- `PYTHONPATH=src python scripts/check_practical_parity.py` verificou 155 campos e 244 cronogramas. Para 5.610 lançamentos, elevou os limites de meio centavo à potência 12 e comparou com frações exatas. Verificou o CSV datado, o caixa anual, as prestações futuras e quatro orçamentos de safra combinando cenários base e estresse com duas modalidades de carência. `PYTHONPATH=src python scripts/check_core_parity.py` preservou os 375 campos, 1.100 casos de recuperação e 200 cronogramas SAC e Price.
+- Playwright com Chromium em 320, 390 e 1100 px. Testados os dois regimes, expansão por teclado, download e descarte após edição e restauração. Inspeção visual das telas estreitas. `python scripts/check_site_structure.py` verificou 18 páginas, 509 links e 244 rótulos. Dispositivos físicos e leitores de tela não avaliados.
+- No Node local, gerar e datar os dois regimes para R$ 24.000 a 10,25%, primeira amortização em 60 meses e 46 parcelas anuais, passou de 0,646 para 2,088 ms na medição central de 100 repetições após 20 de aquecimento. O cálculo usa precisão maior e reutiliza fatores por intervalo. A medição exclui renderização.
+
+## 2026-12-11 — comparação financiada sobre #19, base `442c14d`
+
+Linux, Python 3.12.14, Node 24.22.3. Evidência local pré-commit da branch `feature/financed-investment-comparison`. Para o SHA e as execuções remotas, consultar o PR correspondente.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 415 testes, ante 414 no #19. A oitava prestação SAC de R$ 100 a 2,5% em 12 meses passava de um valor ligeiramente inferior a 9,375 para R$ 9,37 no CSV. Agora o valor é 9,375 e vai a R$ 9,38. Em JS, R$ 102,60 a 2,5% em um mês passava a R$ 105,16. Agora a prestação e o total exibem R$ 105,17.
+- `PYTHONPATH=src python scripts/check_core_parity.py` passou nos 375 campos e 1.100 casos de recuperação e em 200 cronogramas sintéticos adicionais. O oráculo usa frações e a soma dos fatores de desconto para Price. Compara totais, CSV datado do Python e do navegador, datas, lançamentos, déficit e VPLs. Inclui o exemplo do BCB, taxa zero, virada de ano e prazos de até 120 meses.
+- `PYTHONPATH=src python scripts/check_crop_parity.py` passou em 107 campos. `PYTHONPATH=src python scripts/check_economics_parity.py` passou em 20 verificações econômicas e 16 de custos. Paridade entre implementações não valida uma fonte externa.
+- Chromium local via Playwright em 320, 390 e 1100 px. Conferidos os dois sistemas, bloqueio de periodicidade anual, entrada com perda de precisão, expansão por teclado, CSV de 24 meses e descarte após edição e restauração. A captura de 320 px revelou valores quebrados entre linhas, corrigidos e reinspecionados. `python scripts/check_site_structure.py` passou nas 18 páginas, com 506 links e 243 rótulos. `python scripts/check_privacy.py` passou. Dispositivos físicos, leitores de tela e contratos reais não foram testados.
+
+## 2026-12-11 — investimento, recuperação e déficit
+
+Linux, Python 3.12.14, Node 24.22.3. A main `1795b80` passou em 409 testes. Em Python, o exemplo sintético `[-100,135]` a 35% dava VPL de −1E−38 e payback descontado ausente. No navegador, `[-1000000000000,999999999999.50]` a 0% apontava recuperação no primeiro período. Na árvore de `fix/investment-recovery`, o primeiro caso termina em zero no período 1 e o segundo fecha com déficit de R$ 0,50. A exportação do navegador reproduz 1,005 como 1,01. O teste do relatório diferencia ausência de desembolso de ausência de recuperação.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 414 testes na árvore revisada. O teste SAC combina 24 parcelas com dois orçamentos de 12 meses e confere o saldo, os juros, o VPL e a dívida fora do primeiro ano.
+- `PYTHONPATH=src python scripts/check_core_parity.py` validou 375 campos e oito indicadores nos dois motores contra somas racionais diretas em 1.100 casos sintéticos. Foram 100 taxas inteiras com VPL zero e 1.000 cenários com semente 20261211. A verificação usa tolerância relativa de 10⁻¹³, tolerância absoluta zero e exige correspondência dos valores ausentes.
+- `PYTHONPATH=src python scripts/check_market_parity.py` conferiu 6.672 campos em 417 séries, 39.615 campos de perfil e 13.005 de correlação. A suíte de integridade verifica os hashes e a contagem de 309.212 observações do acervo local.
+- Chromium local com Playwright em 375 e 1100 px. A comparação de duas reversões mostrou a recuperação em 2,8 anos e um saldo negativo no outro projeto. As duas larguras permitiram baixar o CSV. A inspeção da primeira versão mostrou valores fora da área visível da tabela em 375 px. A segunda inspeção confirmou os dois projetos lado a lado para o exemplo. A verificação cobre o exemplo e dois tamanhos emulados.
+- Mediana local de 101 chamadas de `investment` em Node, com fluxo inicial −100000, 120 entradas de 1200,25 e taxa 1,99%. Na main, 0,13 ms. Na implementação com numeradores inteiros, 1,34 ms. A medição inclui o modelo, sem renderização. O ganho de precisão tem custo de processamento. [Método](docs/investment.md)
+## 2026-12-11 — reconstrução de Londrina de 2004
+
+Revisão documental sobre `f3601e6`. Em Python 3.12 com xlrd 2.0.2, a leitura direta do XLS conferiu os registros BIFF8, as 21 rubricas individuais e os dez subtotais, nas colunas B e C. A reconciliação independente com frações reproduziu os dois desvios com erro inferior a 10⁻¹² R$/t. A suíte local passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`). O relatório nativo continua com 15 abas aceitas e 15 em revisão. [Coordenadas, aritmética e fontes](docs/conab-costs-audit.md#londrina-2004).
+
+
+## 2026-12-11 — trigo com coluna adicional de sacas
+
+Linux, Python 3.12.14, xlrd 2.0.2 e Node 24.22.3. Base `ad4d666` com 410 testes. A nova regressão usa uma planilha sintética com três unidades e verifica o cabeçalho simples e repetido, a posição da saca, a unidade de produto, a participação e a rejeição de coordenadas trocadas ou reaproveitadas. A suíte local revisada passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`).
+
+Na planilha oficial, o validador por frações conciliou 15 abas e a leitura direta das 54 células de custo das nove novas referências coincidiu com o relatório. Foram conferidos o marcador em D, a produtividade e a tolerância de cada camada. O teste JavaScript importou as 163 abas em sacas e identificou 86 em revisão. O relatório principal foi comparado integralmente com a execução anterior. [Reprodução e limitações](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca).
+
+## 2026-12-11 — trigo em R$/t
+
+Linux, Python 3.12.14 e Node 24.22.3. Na main `1795b80`, passaram os 409 testes Python. Na árvore revisada da branch `review/conab-trigo-tonelada`, passaram 410 com `PYTHONPATH=src python -m unittest discover -s tests`. A regressão exercita cabeçalho dividido, cabeçalho concorrente na segunda linha, localidade composta e divergências de nome, UF e ano. O validador de frações reconciliou seis abas reais. A leitura direta do XLS com xlrd conferiu as 36 células monetárias pelo endereço exportado. O modelo econômico JavaScript importou 163 abas em sacas e reconheceu 86 em revisão. [Fonte e comandos](docs/conab-costs-audit.md#trigo-em-toneladas).
+
+## 2026-12-11 — IPCA, base main `1795b80`
+
+Branch `fix/ipca-november-2026`, Linux, Python 3.12.14, Node 24.22.3. Evidência local pré-commit. Conferir SHA e navegador no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 411 testes. Os novos casos cobrem metadados incompatíveis ou ausentes, precisão externa baixa e integridade da sequência inteira.
+- `PYTHONPATH=src python scripts/check_market_parity.py` passou em 6.672 campos de 417 séries, 39.615 campos de perfis e 13.005 de correlações. A tabela real usa R$ 330,52 e a cotação nominal continua R$ 329,33 no teste de outubro. [Cálculo e hashes](docs/market.md#ipca-de-novembro-de-2026).
+- `PYTHONPATH=src python scripts/build_market_offline.py --confirm-local-use --output mercado-local.html` gerou localmente 38 séries DERAL, 12.345 observações e 389 meses de IPCA com as fontes oficiais. Não distribuir esse arquivo. Passaram também `python scripts/check_site_structure.py` nas 18 páginas e `python scripts/check_privacy.py`.
+## 2026-12-11 — janela julho a junho do crédito rural
+
+Branch `feature/rural-credit-crop-year`, base main `1795b80`, Linux e Python 3.12.14. Evidência local pré-commit. Ver SHA e CI no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 413 testes, ante 409 na base. Foram reproduzidos com respostas sintéticas um dia 17 convertido no dia 1, uma data duplicada suprimida e um expoente extremo que causava Overflow. Os três casos passam a produzir DataSourceError. Também verificados a virada de junho, o primeiro período completo, lacunas, ordenação, unidade, JSON e CSV.
+- `PYTHONPATH=src python tests/live_sources.py` passou com o BCB e o IBGE. Conferiu o semestre comum aos recortes 2024 e 2024/25, a PAM, os relatórios de soja, milho, bovinos e leite de MG e leite municipal. `PYTHONPATH=src python -m agrofinbr credit-year 2011 --crop-year --csv` e a consulta JSON de 2025 retornaram os períodos completos.
+- Em conferência adicional, as respostas integrais das duas séries foram confrontadas com o leitor SGS em janelas menores. Os mesmos registros, reapresentados localmente em ordem inversa ao leitor, reproduziram as 15 janelas de julho a junho, todos os CSVs mensais e 14 anos civis completos. [Proveniência](docs/credit.md#período-de-julho-a-junho). Uma revisão do BCB pode mudar os resultados.
+- `python scripts/check_site_structure.py` passou nas 18 páginas. Nenhum HTML foi alterado nesta branch. A versão com crédito sazonal pertence à sequência #19, #21 e #22.
+
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
+
+## 2026-12-11 — referências de preço entre Mercado e calculadoras
+
+Base `03c4233` (PR #16), branch `fix/market-reference-transfer`. No modelo anterior, `refDecode` rejeitou “RS 58% inteiros” e aceitou um link direto “RS a prazo” com os demais campos idênticos. Os dados de arroz consultados são os arquivos CEPEA 91 e 126 já distribuídos pelo site.
+
+Em Linux, a suíte Python da base e a da revisão passaram 409 testes cada (`PYTHONPATH=src python -m unittest discover -s tests`). `node tests/test_market_reference.cjs` verificou as duas classificações, preços por 60 kg e por kg, a rejeição de condições a prazo e a identidade do código compartilhado das três páginas. `python scripts/check_site_structure.py` validou 18 páginas, 35 scripts e seus hashes CSP, 504 links e 243 rótulos. `python scripts/check_privacy.py` verificou os arquivos rastreados.
+
+Playwright com Chromium por HTTP local, em 375 e 1100 px: conferidos os quatro pares de classificação/moeda do arroz, o link real da série de 58%, a troca da unidade, a confirmação, a invalidação de uma referência a prazo e o retorno pelo histórico do navegador e o atalho de volta ao arroz. A primeira implementação de formatação do novo preço falhou no teste de integridade visual por introduzir um formatador de seis casas. A prévia passou a reproduzir a string exata do campo, com vírgula decimal. Para reproduzir no CI, `node tests/test_browser_csv_integration.cjs` também percorre o link real e confronta a prévia com os preços por 60 kg e kg. Consultar o workflow de navegador do HEAD da branch para a regressão completa e o gerador offline.
+
+## 2026-12-11 — integração do #15 e revisão de Mercado
+
+Main `1795b80`, [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). Os workflows [unitário](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519656), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519536), [distribuição](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519556), [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770519640) e [Pages](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48770516726) passaram nesse SHA.
+
+Na base e na revisão em `review/market-level-csv`, `PYTHONPATH=src python -m unittest discover -s tests` passou 409 testes em Linux/Python 3.12.14. `node tests/test_browser_market.cjs` conferiu o CSV das 417 séries e 309.212 observações públicas, extremos de seis casas decimais e combinações de fonte e nível. `PYTHONPATH=src python scripts/check_market_parity.py` conferiu 6.672 campos de mercado, 39.615 de perfil e 13.005 de correlação. `python scripts/check_site_structure.py` validou 18 páginas, 35 scripts, 504 links locais e 243 rótulos. `python scripts/check_privacy.py` passou.
+
+Chromium com Playwright, página servida por HTTP local a 375 e 1100 px: duas séries de frango resfriado no atacado CEPEA e nenhuma no varejo. A cotação em BRL/kg foi baixada com recorte de 90 dias e IPCA ativo. As 5.730 linhas conferiram individualmente com o arquivo de origem. No ensaio inicial de 30 dias, o IPCA incorporado não cobria os meses do recorte e o visor retornou ao modo nominal; 90 dias exercita a exportação enquanto a correção está efetivamente ativa. O teste de integração do projeto também verifica o download em arquivo offline gerado com duas observações sintéticas DERAL. Consultar os checks do HEAD da revisão para a regressão completa em Chromium.
 
 ## 2026-12-11 — seguro, apresentação monetária e auditoria Conab
 

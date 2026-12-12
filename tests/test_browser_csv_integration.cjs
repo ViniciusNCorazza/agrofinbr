@@ -119,6 +119,19 @@ async function main() {
       }
       return r.result.value;
     };
+    const chooseTask = async label => {
+      const active = await evalJS(`(()=>{
+        const task=${JSON.stringify(label)};
+        const more=document.getElementById('g-more');
+        if(more?.getClientRects().length&&more.getAttribute('aria-expanded')==='false')more.click();
+        const button=[...document.querySelectorAll('.task-choices button')].find(b=>b.value===task);
+        if(!button?.getClientRects().length)return false;
+        button.click();
+        return button.getAttribute('aria-pressed')==='true'&&
+          [...document.querySelectorAll('main > [data-task]')].some(p=>p.dataset.task===task&&p.getClientRects().length);
+      })()`);
+      assert.ok(active,"Task panel not visible: "+label);
+    };
     // Page.navigate can resolve before the new document has been committed.
     // Check the loader (when changed) and URL/readiness before inspecting DOM.
     // Retry only transient execution-context loss during navigation, never
@@ -238,12 +251,16 @@ async function main() {
     assert.match(await evalJS("document.getElementById('economic-status').textContent"),/Margem percentual indisponível/);
     await evalJS("document.getElementById('economic-form').reset();true");
     await waitFor(()=>evalJS("document.querySelectorAll('#economic-result .metric').length===10"),"economic optional metrics restored");
+    await chooseTask("Depreciação e capital");
     await evalJS("document.getElementById('dep-period').value='0.5';document.getElementById('dep-period').dispatchEvent(new Event('input',{bubbles:true}));true");
     assert.match(await evalJS("document.getElementById('dep-result').textContent"),/9\.000,00/);
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
+    await chooseTask("Mudança de manejo");
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
     {
+    await chooseTask("Custos da Conab");
+    assert.ok(await evalJS("document.getElementById('ref-files').getClientRects().length>0"));
     // Synthetic references: never included in the source-data archive.
     const refSha="a".repeat(64),refUrl="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
     const refRow=(year,ha)=>({sheet:"test-"+year,status:"accepted_local",source_group:"milho1",source_url:refUrl,source_sha256:refSha,municipality:"Carira",uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:["Plantio direto"],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))});
@@ -673,6 +690,49 @@ async function main() {
     const fixedDatedText=await waitFor(async()=>{try{return await fs.readFile(fixedDatedPath,"utf8");}catch(e){return null;}},"fixed dated financing download");
     assert.match(fixedDatedText,/2026-07,1240\.00,24000\.00/);
     assert.match(fixedDatedText,/2028-06,1010\.00,0\.00/);
+    await editField("#flowsA","-30000"+"\n1500".repeat(24));
+    await editField("#discount","1");
+    await editField("#equity-rate","2");
+    await chooseTask("Capital próprio");
+    const submitFunded=()=>evalJS("document.getElementById('funded').requestSubmit();true");
+    await submitFunded();
+    assert.match(await evalJS("document.getElementById('funded-error').textContent"),/Mensal/);
+    await editField("#period","meses");
+    await submitFunded();
+    assert.match(await evalJS("document.getElementById('funded-result').innerText"),/913,93/);
+    await evalJS("document.querySelector('#funded-result button').click();true");
+    const fundedPath=path.join(downloads,"agrofinbr-capital-proprio.csv");
+    const fundedText=await waitFor(async()=>{try{return await fs.readFile(fundedPath,"utf8");}catch(e){return null;}},"equity comparison download");
+    assert.match(fundedText,/SAC;0;2026-07;-30000;24000;0;-6000;-6000/);
+    assert.match(fundedText,/SAC;24;2028-06;1500;0;1010;490;3000/);
+    await editField("#fixed-disbursement","exclude");
+    assert.equal(await evalJS("document.querySelector('#funded-result').childElementCount"),0);
+    await submitFunded();
+    assert.match(await evalJS("document.getElementById('funded-error').textContent"),/nova entrada/);
+    await editField("#fixed-disbursement","include");
+    await submitFunded();
+    await evalJS("document.getElementById('investment').reset();true");
+    assert.equal(await evalJS("document.querySelector('#funded-result').childElementCount"),0);
+    await editField("#period","meses");
+    await editField("#flowsA","-30000\n-3000\n-2000\n0\n0\n0\n10000\n0\n0\n0\n0\n0\n30000");
+    await editField("#funding-source","seasonal");
+    await editField("#seasonal-principal","24000");
+    await editField("#seasonal-rate","10.25");
+    await editField("#seasonal-first","6");
+    await editField("#seasonal-interval","6");
+    await editField("#seasonal-count","2");
+    await editField("#release-date","2026-07");
+    await editField("#disbursement","include");
+    await submitFunded();
+    assert.match(await evalJS("document.querySelector('#funded-result').innerText"),/8\.200,00 em 12\/2026/);
+    await editField("#seasonal-grace","monthly");
+    assert.equal(await evalJS("document.querySelector('#funded-result').childElementCount"),0);
+    await submitFunded();
+    assert.match(await evalJS("document.querySelector('#funded-result').innerText"),/mensais na carência/);
+    await editField("#seasonal-count","3");
+    await submitFunded();
+    assert.match(await evalJS("document.querySelector('#funded-error').innerText"),/todas as parcelas/);
+    assert.equal(await evalJS("document.querySelectorAll('#funded-result button').length"),0);
     await editField("#principal","25000");
     assert.equal(await evalJS("document.getElementById('financing-result').querySelectorAll('button').length"),0);
     await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
@@ -733,6 +793,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('shares').children.length"),3);
     await evalJS("document.getElementById('remove-share').click();document.getElementById('succ-form').requestSubmit();true");
     assert.equal(await evalJS("document.querySelectorAll('#succ-table tbody tr').length"),2);
+    await chooseTask("Risco conjunto");
     await evalJS("document.getElementById('add-activity').click();true");
     assert.equal(await evalJS("document.getElementById('activities').children.length"),3);
     assert.equal(await evalJS("document.getElementById('port-print').disabled"),true);
@@ -747,6 +808,7 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#port-table tbody tr').length"),2);
     // The browser exports only confirmed module inputs and rejects stale results.
     assert.equal(await evalJS("document.getElementById('save-modules').disabled"),false);
+    await chooseTask("Sucessão");
     await editField("#liquid","200001");
     assert.equal(await evalJS("document.getElementById('save-modules').disabled"),true);
     await evalJS("document.getElementById('succ-form').requestSubmit();true");
@@ -842,9 +904,10 @@ async function main() {
     assert.match(await evalJS("document.getElementById('quote-source-link').href"),/desempenho_de_mercado40-2\.pdf$/);
     assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),30);
-    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
+    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/389 meses/);
     await evalJS("document.getElementById('real-mode').value='real';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
-    assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-10/);
+    assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-11/);
+    assert.match(await evalJS("document.getElementById('price-table').textContent"),/330,52/);
     assert.match(await evalJS("document.getElementById('quote').textContent"),/329,33/);
     await evalJS("document.getElementById('real-mode').value='nominal';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
@@ -897,6 +960,36 @@ async function main() {
     await evalJS("document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('beef-price').value")),Number(quoted[7]));
     assert.equal(await evalJS("document.getElementById('beef-placed').value"),"100");
+    await evalJS("document.getElementById('herd-copy').click();true");
+    const sale=await evalJS("document.getElementById('herd-sale-value').value");
+    for(const [key,first,last] of [["sale",12,12],["buy",1,1],["cost",1,4]]){
+      await editField("#herd-"+key+"-first",String(first));
+      await editField("#herd-"+key+"-last",String(last));
+    }
+    await evalJS("document.getElementById('herd-plan').requestSubmit();true");
+    const herdPath=path.join(downloads,"agrofinbr-beef.csv");
+    await waitFor(async()=>{try{return (await fs.readFile(herdPath,"utf8")).includes("12;"+sale.replace(".",",")+";");}catch(e){return false;}},"cattle sale schedule");
+    await editField("#beef-price","250");
+    assert.equal(await evalJS("document.getElementById('herd-plan').hidden"),true);
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
+    await waitFor(()=>evalJS("!!document.getElementById('trial-code')?.options.length"),"farm scenario");
+    await editField("#component-code","terminacao");
+    await projectFile("#component-file",herdPath,"read-component");
+    await evalJS("document.getElementById('component-form').requestSubmit();true");
+    await editField("#trial-code","terminacao");
+    await editField("#trial-delay","1");
+    await evalJS("document.getElementById('trial-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('trial-tail').textContent"),/01\/2027/);
+    const trialText=await evalJS("document.getElementById('trial-months').textContent");
+    await evalJS("document.getElementById('trial-save').click();true");
+    const comparisonPath=path.join(downloads,"agrofinbr-comparacao.json");
+    await waitFor(async()=>{try{return JSON.parse(await fs.readFile(comparisonPath,"utf8"))[0]==="agrofinbr-comparison-v1";}catch(e){return false;}},"comparison download");
+    await editField("#trial-cost","10");
+    assert.equal(await evalJS("document.getElementById('trial-result').hidden"),true);
+    await projectFile("#project-file",comparisonPath,"open-project");
+    assert.equal(await evalJS("document.getElementById('trial-result').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('trial-months').textContent"),trialText);
+    console.log("Chromium market to cattle to farm: dated delay, invalidation and scenario replay passed.");
     const cropLink=pathToFileURL(path.join(__dirname,"../docs/safra.html")).href+"#ref="+encodeURIComponent(JSON.stringify(["milho","MG","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","60"]));
     await navigate(cropLink);
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");
@@ -972,7 +1065,7 @@ async function main() {
     console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));
-    const allowed=new Set(["/mercado.html",...archiveIndex.files.map(f=>"/"+f.file)]);
+    const allowed=new Set(["/mercado.html","/safra.html",...archiveIndex.files.map(f=>"/"+f.file)]);
     let archiveFault="tamper";
     const faultPath="/"+archiveIndex.files[0].file;
     const server=require("node:http").createServer(async(req,res)=>{
@@ -1002,6 +1095,35 @@ async function main() {
       }
       await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"verified archive recovery");
       console.log("Chromium archive integrity: modified interior observation and oversized streamed response rejected; verified data recovered.");
+      const changeMarketSelect=(id,value)=>evalJS("(()=>{const e=document.getElementById("+JSON.stringify(id)+");e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('change',{bubbles:true}));return e.value;})()");
+      await changeMarketSelect("market-type","cepea");
+      await changeMarketSelect("market-level","wholesale");
+      await changeMarketSelect("product","frango_resfriado");
+      await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"load wholesale CEPEA archive directly under level filter");
+      const visibleKeys=await evalJS("Array.from(document.getElementById('series').options,o=>JSON.parse(o.value))");
+      assert.ok(visibleKeys.length>0&&visibleKeys.every(key=>key[3]==="wholesale"&&key[5]==="cepea"));
+      assert.match(await evalJS("document.getElementById('series').selectedOptions[0].text"),/Atacado/);
+      const selectedKey=await evalJS("JSON.parse(document.getElementById('series').value)");
+      const bundle=archiveIndex.files.find(f=>f.series.some(s=>JSON.stringify(s.key)===JSON.stringify(selectedKey)));
+      const sourceJSON=JSON.parse(await fs.readFile(path.join(__dirname,"../docs",bundle.file),"utf8"));
+      const sourcePoints=sourceJSON[1].find(row=>JSON.stringify(row.slice(0,6))===JSON.stringify(selectedKey))[6];
+      await changeMarketSelect("range","90");
+      await changeMarketSelect("real-mode","real");
+      assert.equal(await evalJS("document.getElementById('real-mode').value"),"real");
+      assert.ok(await evalJS("document.querySelectorAll('#price-table tbody tr').length")<sourcePoints.length);
+      await evalJS("document.getElementById('export-history').click();true");
+      const nominalPath=path.join(downloads,"agrofinbr-historico-nominal.csv");
+      const csv=await waitFor(async()=>{try{return await fs.readFile(nominalPath,"utf8");}catch{return null;}},"nominal CSV download");
+      const expectedRows=sourcePoints.map(([date,price])=>[...selectedKey,date,Number(price)].join(";"));
+      assert.equal(csv,"\uFEFFproduct;market;unit;kind;frequency;source;date;price\r\n"+expectedRows.join("\r\n")+"\r\n");
+      await changeMarketSelect("market-level","retail");
+      assert.ok(await evalJS("document.getElementById('export-history').disabled&&document.getElementById('series').disabled&&!document.getElementById('missing').hidden"));
+      await changeMarketSelect("market-level","all");
+      await changeMarketSelect("market-type","all");
+      await changeMarketSelect("real-mode","nominal");
+      await changeMarketSelect("range","0");
+      await changeMarketSelect("product","boi");
+      console.log("Commercial level and origin filters, complete nominal download in real mode and empty selection passed.");
       for(const [product,n,quote] of [["boi",7309,"397,45"],["milho",5567,"66,36"],["bezerro",6676,"3.690,13"]]){
         await navigate(base+"#"+product);
         await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado') && document.getElementById('product').value==="+JSON.stringify(product)),"full archive "+product);
@@ -1081,6 +1203,37 @@ async function main() {
       console.log("Chromium chart audit: "+auditedSeries+" series, full point counts, nominal quotes, units, dates and seasonal visibility passed.");
       console.log("Chromium catalog audit: "+products.length+" products; "+available+" with price data, "+missing+" without, "+seasonal+" default series with seasonal chart; no empty cards.");
       console.log("Chromium full official archives, source provenance and seasonality passed.");
+      await changeMarketSelect("product","boi");
+      const deferred=archiveIndex.files.filter(f=>f.product==="boi").flatMap(f=>f.series).find(s=>s.key[1]==="SP a prazo"&&s.key[2]==="BRL/@");
+      assert.ok(deferred);
+      await changeMarketSelect("series",JSON.stringify(deferred.key));
+      assert.ok(await evalJS("!document.getElementById('price-report').hidden&&document.getElementById('reference-action').hidden"),"deferred quote stays visible in Mercado only");
+      await changeMarketSelect("product","arroz");
+      const grades=archiveIndex.files.filter(f=>f.product==="arroz").flatMap(f=>f.series).filter(s=>s.key[1].includes("%"));
+      assert.equal(grades.length,4);
+      for(const {key} of grades){
+        await changeMarketSelect("series",JSON.stringify(key));
+        assert.equal(await evalJS("!document.getElementById('reference-action').hidden"),key[2]==="BRL/sc50kg");
+      }
+      const rice=grades.find(s=>s.key[1]==="RS 58% inteiros"&&s.key[2]==="BRL/sc50kg");
+      await changeMarketSelect("series",JSON.stringify(rice.key));
+      const destination=await evalJS("document.getElementById('reference-link').href");
+      assert.equal(new URL(destination).pathname,"/safra.html");
+      await navigate(destination);
+      await changeMarketSelect("unit","sc");
+      assert.match(await evalJS("document.getElementById('market-reference-info').textContent"),/RS 58% inteiros/);
+      assert.match(await evalJS("document.getElementById('market-reference-preview').textContent"),/97,224000 por saca de 60 kg/);
+      const priceBefore=await evalJS("document.getElementById('price').value");
+      await changeMarketSelect("unit","kg");
+      assert.match(await evalJS("document.getElementById('market-reference-preview').textContent"),/1,620400 por kg/);
+      assert.equal(await evalJS("document.getElementById('price').value"),priceBefore);
+      await evalJS("document.getElementById('market-reference-apply').click();true");
+      assert.equal(Number(await evalJS("document.getElementById('price').value")),1.6204);
+      const returnURL=await evalJS("document.getElementById('market-reference-back').href");
+      assert.equal(returnURL,base+"#arroz");
+      await navigate(returnURL);
+      await waitFor(()=>evalJS("document.getElementById('product')?.value==='arroz'"),"return to rice in Mercado");
+      console.log("Chromium verified rice grades, BRL/USD eligibility and explicit unit confirmation in Safra.");
     } finally {
       // Chromium can retain speculative/keep-alive sockets after the last
       // archive request. The local test server is disposable: stop accepting
@@ -1142,6 +1295,15 @@ async function main() {
     assert.ok(await evalJS("!document.getElementById('investment-chart')"),"stale investment chart must disappear");
     await evalJS("document.getElementById('investment').requestSubmit();true");
     assertBarGeometry(await barSnapshot("#investment-chart","investment-chart-scale"),true,2,"investment-chart-scale");
+    await editField("#flowsA","-100\n120\n-180\n200");
+    await editField("#flowsB","-100\n120\n-180\n10");
+    await editField("#discount","0");
+    await evalJS("document.getElementById('investment').requestSubmit();true");
+    const recoveryText=await evalJS("document.getElementById('investment-result').innerText");
+    assert.match(recoveryText,/2,8 anos/);
+    assert.match(recoveryText,/termina com saldo negativo/);
+    assert.match(recoveryText,/Déficit máximo de caixa/);
+    assert.match(recoveryText,/160,00/);
     await openPage("liquidez.html");
     await waitFor(()=>evalJS("!document.getElementById('cash-chart-panel').hidden"),"cash bars");
     assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");
@@ -1150,6 +1312,7 @@ async function main() {
     await evalJS("document.getElementById('budget').requestSubmit();true");
     assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");
     await openPage("maquinas.html");
+    await chooseTask("Comprar ou contratar");
     await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine bars");
     assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
     await editField("#residual_value","400000");
@@ -1158,6 +1321,117 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine chart reset");
     assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
     console.log("CSS bar chart audit: budget, investment, cash and machinery scale, direction, geometry, zero and stale states passed.");
+    await openPage("index.html");
+    const questions=await evalJS("Array.from(document.querySelectorAll('.task-link'),a=>[a.innerText.split('?')[0].trim(),a.getAttribute('href')])");
+    assert.equal(questions.length,8);
+    for(const [query,target] of [...questions,["Quanto preciso financiar?","liquidez.html"]]){
+      await editField("#find",query);
+      const matches=await evalJS("Array.from(document.querySelectorAll('#found a'),a=>a.getAttribute('href'))");
+      assert.ok(matches.includes(target),"Missing search result for "+query);
+    }
+    await editField("#find","credito");
+    assert.ok(await evalJS("!!document.querySelector('#found a[href*=investimentos]')"));
+    await openPage("safra.html");
+    await evalJS("document.getElementById('suggest-cash').click();true");
+    await editField("#start-cash","3000");
+    await editField("#keep-cash","1000");
+    const submitSeason=()=>evalJS("document.getElementById('crop-cash-form').requestSubmit();document.getElementById('season-verdict').textContent");
+    assert.match(await submitSeason(),/497[.]000,00/);
+    assert.ok(await evalJS("document.getElementById('save-season').disabled"));
+    await evalJS("document.getElementById('with-loan').click();true");
+    for(const [key,val] of [["crop-start","2026-07"],["loan-value","350000"],["loan-rate","12"],["loan-month","12"]])
+      await editField("#"+key,val);
+    assert.match(await submitSeason(),/147[.]000,00.*361[.]000,00/);
+    assert.ok(await evalJS("!document.getElementById('season-answer').hidden&&!document.getElementById('save-season').disabled"));
+    // Both downloads travel through their normal input controls. The project
+    // gets the seasonal loan once, never via a livestock calendar.
+    const takeJson=async(id,filename)=>{
+      const address=path.join(downloads,filename);
+      await evalJS("document.getElementById("+JSON.stringify(id)+").click();true");
+      await waitFor(async()=>{try{return JSON.parse(await fs.readFile(address,"utf8"));}catch{return false;}},filename);
+      return address;
+    };
+    const cropPlan=await takeJson("save-season","agrofinbr-projeto-safra.json");
+    await editField("#cash-costs","480000");
+    await editField("#price","130");
+    assert.ok(await evalJS("document.getElementById('season-answer').hidden&&!document.getElementById('cash-receipts').value&&document.getElementById('cash-costs').value==='480000'"));
+    console.log("Search, harvest to cash, loan and stale estimates passed.");
+    await openPage("pecuaria.html");
+    await chooseTask("Levar ao caixa");
+    await evalJS("document.getElementById('herd-source').value='milk';document.getElementById('herd-source').dispatchEvent(new Event('change'));document.getElementById('herd-copy').click();true");
+    for(const [key,total] of [["sale","960000"],["cost","600000"]]){
+      await editField("#herd-"+key+"-value",total);
+      await editField("#herd-"+key+"-first","1");
+      await editField("#herd-"+key+"-last","12");
+    }
+    await editField("#herd-start","2026-07");
+    const herdPlan=await takeJson("herd-dated","agrofinbr-atividade.json");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",cropPlan,"open-project");
+    await chooseTask("Atividades");
+    await evalJS("document.querySelector('#atividade-datada summary').click();true");
+    const shifted=path.join(dir,"wrong-month.json");
+    await fs.writeFile(shifted,(await fs.readFile(herdPlan,"utf8")).replace("2026-07","2026-06"));
+    await projectFile("#dated-file",shifted,"dated-read");
+    assert.ok(await evalJS("document.getElementById('dated-apply').disabled&&document.getElementById('dated-status').textContent.includes('incompatível')"));
+    await projectFile("#dated-file",herdPlan,"dated-read");
+    assert.match(await evalJS("document.getElementById('dated-delta').innerText"),/721[.]000,00/);
+    await editField("#dated-suffix","2");
+    assert.ok(await evalJS("document.getElementById('dated-apply').disabled"));
+    await editField("#dated-suffix","");
+    await projectFile("#dated-file",herdPlan,"dated-read");
+    await evalJS("document.getElementById('dated-apply').click();true");
+    assert.match(await evalJS("document.getElementById('impact-rows').innerText"),/0,50%/);
+    await evalJS("document.querySelector('#impact-rows tr:last-child button').click();true");
+    assert.equal(await evalJS("document.getElementById('trial-price').value"),"-0.50");
+    await editField("#trial-price","-0.51");
+    assert.match(await evalJS("document.getElementById('trial-run').click();document.getElementById('trial-cards').innerText"),/40,00/);
+    console.log("Dated dairy plus crop credit, mismatch, stale preview and binding reserve threshold passed.");
+    await chooseTask("Conciliar vendas");
+    const rcFields=async entries=>{for(const [k,v] of Object.entries(entries))await editField("#rc-"+k,v);};
+    await rcFields({source:"safra:2026-12",lot:"lote",unit:"milho_sc60",qty:"15000",booked:"6000",price:"68",date:"2027-01",market:"60",receipt:"2026-12"});
+    await evalJS("document.getElementById('rc-use').click();true");
+    await rcFields({count:"21",entry:"60",exit:"65",fee:"20",settlement:"2026-12","advance-4":"-60000"});
+    const rcSubmit=()=>evalJS("document.getElementById('rc-add').click();document.getElementById('rc-status').textContent");
+    assert.match(await rcSubmit(),/excede/);
+    await rcFields({count:"20"});
+    assert.match(await rcSubmit(),/recalculado/);
+    const rcCards=()=>evalJS("document.getElementById('rc-cards').innerText");
+    assert.match(await rcCards(),/58[.]000,00/);
+    assert.match(await rcCards(),/723[.]600,00/);
+    assert.match(await evalJS("document.getElementById('rc-months').textContent"),/14[.]600,00/);
+    const ledgerPath=await takeJson("rc-save","agrofinbr-conciliacao.json");
+    await rcFields({source:"safra:2026-12",kind:"internal",buyer:"leite",amount:"100"});
+    assert.match(await rcSubmit(),/já conciliado/);
+    assert.ok(await evalJS("document.getElementById('rc-result').hidden"));
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",ledgerPath,"open-project");
+    assert.match(await rcCards(),/723[.]600,00/);
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/721[.]000,00/);
+    console.log("Reconciled crop sale, overhedge, interim payment, final settlement, duplicate and reopening passed.");
+    await openPage("index.html");
+    assert.equal(await evalJS("document.querySelector('.start-plan').getAttribute('href')"),"projeto.html#guiado");
+    await openPage("projeto.html");
+    assert.ok(await evalJS("!!document.getElementById('guiado').getClientRects().length&&!document.querySelector('.task-choices').getClientRects().length"));
+    await evalJS("document.getElementById('g-demo').click();true");
+    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
+    assert.match(await evalJS("document.getElementById('g-inventory').innerText"),/28[.]000,00/);
+    assert.match(await evalJS("document.getElementById('g-sensitivity').innerText"),/77[.]750,00/);
+    const guidedPath=await takeJson("g-save","agrofinbr-plano.json");
+    await editField("#g-soja-price","140");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    assert.match(await evalJS("document.getElementById('g-run').click();document.getElementById('g-income').innerText"),/198[.]000,00/);
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",guidedPath,"open-project");
+    assert.match(await evalJS("document.getElementById('g-income').innerText"),/162[.]000,00/);
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-advanced summary').click();document.getElementById('g-sale').click();true");
+    assert.equal(await evalJS("document.getElementById('rc-qty').value"),"1800.00");
+    assert.equal(await evalJS("document.getElementById('rc-market').value"),"120.00");
+    assert.equal(await evalJS("document.getElementById('rc-receipt').value"),"2027-03");
+    assert.ok(await evalJS("!!document.getElementById('conciliar').getClientRects().length"));
+    console.log("Guided farm: stock, cash, collateral, price stress, saved copy and direct sales transfer passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -1174,6 +1448,14 @@ async function main() {
         await navigate(local);
         loadTimes.push(performance.now()-started);
         const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {viewport:window.innerWidth,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
+        if(width===390){
+          const exposure=await evalJS(`(()=>{
+            const shown=q=>[...document.querySelectorAll(q)].filter(e=>e.getClientRects().length&&!e.closest("details:not([open])"));
+            const fields=shown("main input,main select,main textarea");
+            return {fields:fields.length,required:fields.filter(e=>e.required&&!e.disabled).length,metrics:shown("main .metric").length};
+          })()`);
+          console.log("Initial exposure 390px",name,JSON.stringify(exposure));
+        }
         assert.equal(audit.viewport,width,name+" viewport");
         assert.ok(audit.width>0&&audit.width<=width,name+" client width");
         assert.ok(audit.scroll<=audit.width+2,name+" page overflow "+audit.scroll+" > "+audit.width);
@@ -1299,7 +1581,17 @@ async function main() {
     await evalJS("document.getElementById('skip-main').focus();true");
     await pressKey("Enter","Enter",13);
     assert.ok(await evalJS("document.activeElement.id==='conteudo-principal'&&location.hash==='#boi'&&document.getElementById('product').value==='boi'&&!document.getElementById('offline-banner').hidden"),"offline skip and data retention");
-    console.log("Synthetic generated offline market viewer: data, CSP and keyboard shortcut passed.");
+    await evalJS("document.getElementById('market-type').value='deral';document.getElementById('market-level').value='producer';document.getElementById('market-level').dispatchEvent(new Event('change'));true");
+    assert.ok(await evalJS("!document.getElementById('export-history').disabled&&JSON.parse(document.getElementById('series').value)[5]==='deral'"));
+    const offlineDownloads=path.join(dir,"offline-downloads");
+    await fs.mkdir(offlineDownloads);
+    await cdp.send("Page.setDownloadBehavior",{behavior:"allow",downloadPath:offlineDownloads});
+    await evalJS("document.getElementById('export-history').click();true");
+    const offlineCSV=await waitFor(async()=>{try{return await fs.readFile(path.join(offlineDownloads,"agrofinbr-historico-nominal.csv"),"utf8");}catch{return null;}},"offline DERAL nominal download");
+    assert.equal(offlineCSV,"\uFEFFproduct;market;unit;kind;frequency;source;date;price\r\n"+
+      "boi;PR;BRL/@;producer;monthly;deral;2020-01-31;100\r\n"+
+      "boi;PR;BRL/@;producer;monthly;deral;2020-02-29;110\r\n");
+    console.log("Synthetic generated offline market viewer: data, nominal download, CSP and keyboard shortcut passed.");
 
   } finally {
     if (cdp) cdp.close();

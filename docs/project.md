@@ -1,10 +1,375 @@
 # Projeto integrado de caixa e relatório de crédito
 
-A biblioteca mantém sem dependências obrigatórias.
+## Plano guiado da fazenda
+
+Na [página inicial](index.html) escolha **Planejar minha fazenda** ou
+[comece diretamente](projeto.html#guiado). O botão **Testar exemplo**
+abre um cenário fictício editável. Para usar dados próprios, escolha
+**Começar de novo**. A identificação do exemplo permanece após edições.
+
+1. Escolha uma ou várias atividades. Use sacas de 60 kg por hectare em
+   soja e milho, arrobas de carcaça por animal vendido em corte e litros
+   totais no leite. Informe preço de venda e custo total ou por unidade
+   de escala. Confira o período, os itens de custo e a unidade.
+2. **Ver resultado** mostra a margem sobre os gastos informados e o
+   preço por unidade que cobre esses gastos. A simulação opcional de queda
+   reduz preço e volume de todas as atividades, mantendo os custos.
+3. Para avaliar caixa, escolha o mês inicial, dinheiro disponível, reserva
+   e datas de pagamento e recebimento. Cada fluxo pode ocorrer em um mês
+   ou ser dividido nos 12 meses. É possível incluir uma proposta de
+   financiamento, um investimento e uma garantia em dinheiro.
+4. Em **Acompanhar entregas e recebimentos**, use os registros de uma
+   mesma atividade durante o exercício. Informe o total produzido já
+   disponível e o total vendido, ambos incluindo entregas. Agrupe os
+   movimentos por mês. Registre o volume entregue, o preço efetivo,
+   recebimentos e gastos pagos. Para receber uma parcela posterior sem
+   entregar de novo, use quantidade zero e deixe o preço vazio. Não
+   registre em duplicidade a receita da entrega e o seu pagamento.
+5. **Salvar meu plano** guarda uma cópia local com as opções ativas.
+   **Abrir plano** permite retomá-la no navegador. Guarde o arquivo em
+   ambiente privado. Nada fica salvo automaticamente. Para comparar
+   cenários, altere os valores, gere o relatório e reabra a primeira cópia.
+
+### O que os cálculos medem
+
+A produção estimada é a escala vezes a produtividade ou o volume total
+informado no leite. A receita é o volume vezes o preço. O custo por
+hectare, animal ou litro usa a escala, não a quantidade de arrobas ou
+sacas. A margem subtrai os custos informados da venda prevista. Fatores
+de produção omitidos não estão remunerados automaticamente. Empréstimos
+e garantias não são vendas nem despesas produtivas.
+
+O modelo usa duas casas decimais, inclusive nos volumes. Animais são
+inteiros. Os produtos e as reduções de preço e de volume são arredondados
+separadamente, com meio centavo ou centésimo para cima. O preço de
+equilíbrio arredonda custo dividido pela quantidade para cima ao centavo.
+O rateio distribui primeiro os centavos restantes nos meses iniciais.
+
+O calendário de crédito utiliza o valor líquido liberado e o total a
+pagar informado, com parcelas mensais iguais salvo centavos. Não calcula
+taxa efetiva ou CET e exige todos os vencimentos nos 12 meses. Para
+contratos irregulares ou longos use o cronograma detalhado. A garantia
+indica dinheiro indisponível, separado do custo. Uma devolução pode ser
+parcial ou nula. O saldo bloqueado permanece indisponível no fechamento.
+A falta máxima é a diferença positiva entre a reserva e o menor saldo
+disponível na abertura ou em qualquer fechamento. A análise não cobre o
+dia do vencimento nem comprova capacidade de pagamento.
+
+O estoque físico é a produção disponível menos as entregas. A parcela
+livre exclui tudo o que já foi vendido. A diferença entre vendido e
+entregue é o compromisso pendente. Não são admitidas vendas antecipadas
+acima da produção disponível neste controle. O valor a receber considera
+somente entregas precificadas menos pagamentos recebidos. Não há saldo
+anterior, adiantamento, classificação de inadimplência ou identificação
+de fatura. O realizado compara entradas e gastos informados acumulados
+até o último mês lançado com a previsão da mesma atividade até aquele
+mês. Confira se o histórico está completo. Meses sem lançamento podem
+significar falta de informação. O realizado não se soma à previsão.
+
+### Reutilização sem arquivo intermediário
+
+Com o calendário completo, **Levar o plano para outras análises** oferece
+relatório detalhado, simulação de atraso e conciliação de vendas. Confirme
+a substituição do projeto detalhado. O plano guiado continua na página.
+A cópia de caixa usa V2 e leva as receitas e despesas previstas, o
+investimento e o financiamento. As quedas, registros realizados e garantias
+ficam no plano guiado. A tela explicita a diferença na reserva antes de
+transferir uma previsão com garantia. V2 não tem conta de dinheiro bloqueado.
+Para a conciliação, a primeira atividade com recebimento único sugere lote,
+quantidade, preço e mês. Confira a sugestão antes de incluir o negócio.
+
+O arquivo guiado usa o identificador `agrofinbr-guide-v1`, origem declarada,
+atividades, quedas, calendário e registros. O formato local aceita apenas
+listas e textos com tipos e limites definidos em `guidePlan`. A reabertura
+valida e recalcula antes de trocar os dados. É um arquivo do navegador.
+A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o
+editor detalhado. Nenhum formato autentica as informações declaradas.
+
+## Conciliar vendas físicas, futuros e transferências
+
+Use [Conciliar vendas](projeto.html#conciliar) para responder **em qual mês o
+contrato pode apertar o caixa?** O simulador de variações percentuais continua
+disponível para exposições homogêneas. O relatório da base não incorpora
+cenários. A conciliação compara três situações para o período selecionado.
+
+1. O orçamento original com as dívidas e a reserva confirmadas.
+2. As vendas físicas revistas, com eliminação das transferências indicadas.
+3. As mesmas vendas com os ajustes dos futuros declarados.
+
+### Como usar
+
+- Abra o projeto. A lista mostra atividade, mês e receita original. Escolha
+  uma receita referente a um único lote. Use um código genérico sem dados
+  pessoais. **A linha substitui toda a receita da atividade naquele mês.**
+  Separe antes na base recebimentos de origens distintas. Os demais fluxos
+  permanecem nas datas originais.
+- Escolha milho ou soja em sacas de 60 kg, boi em arrobas de carcaça, leite
+  em litros ou outro produto em kg. Informe volume total, volume de preço
+  fixado, preços em reais por unidade e meses de recebimento das parcelas
+  não vazias. É possível antecipar ou postergar o recebimento no período.
+- Para milho e boi, marque a opção de futuro vendido. Informe contratos,
+  preços de entrada e saída, taxa total por contrato e mês de liquidação.
+  Também pode [trazer o cenário de Proteção](hedge.md). Reveja os valores.
+  A posição deve caber no volume **sem preço fixado**. Um futuro protege
+  preço e não consome uma segunda vez a produção física.
+- Para um repasse entre atividades, selecione o recebimento da vendedora,
+  a compradora e o valor comum no mesmo mês. A conciliação retira o
+  montante dos dois lados. A soma das retiradas não pode exceder a despesa
+  original da compradora. Ganhos, perdas ou receitas novas do cenário não
+  podem servir como contrapartida. A eliminação não altera o saldo mensal.
+- Inclua, edite ou retire linhas no cenário. Salve **base e conciliação**
+  e reabra o JSON em Abrir ou salvar. Salvar apenas o projeto guarda a base.
+  Uma mudança de base ou período separa o cenário anterior. A página oferece
+  o último JSON conciliado para download enquanto a sessão continua aberta.
+  O CSV serve como orçamento inteiro para [Liquidez](liquidez.html).
+  Não adicione esse CSV à base. Ele usa meses relativos de 1 a 12 e não
+  transporta abertura, reserva ou referências. A impressão da conciliação
+  usa o botão próprio.
+
+### Exemplo fictício de julho de 2026 a junho de 2027
+
+Parta da [safra com leite](#safra-leite-e-reserva-da-fazenda). Acrescente
+R$ 4 mil de silagem vendida internamente em julho e o mesmo valor ao custo
+do leite. Elimine ambos no cenário. A base continua fechando em R$ 721 mil.
+
+Substitua os R$ 900 mil da lavoura de dezembro por 15 mil sacas de milho.
+São 6 mil a R$ 68 recebidas em janeiro e 9 mil a R$ 60 em dezembro.
+A receita revisada soma R$ 948 mil. Sem futuros o saldo final é R$ 769 mil.
+Simule 20 contratos vendidos de milho, entrada R$ 60, saída R$ 65 e taxa
+de R$ 20 por contrato. A base local implícita é −R$ 5 por saca.
+
+| Fluxo dos futuros | Saldo em novembro | Falta máxima para a reserva de R$ 1 mil | Saldo final |
+|---|---:|---:|---:|
+| Sem futuros | R$ 3.000 | R$ 0 | R$ 769.000 |
+| Liquidação de −R$ 45.400 em dezembro | R$ 3.000 | R$ 0 | R$ 723.600 |
+| Liquidação de −R$ 45.400 em novembro | −R$ 42.400 | R$ 43.400 | R$ 723.600 |
+| −R$ 60 mil em novembro e +R$ 14.600 em dezembro | −R$ 57.000 | R$ 58.000 | R$ 723.600 |
+
+A saída antecipada de R$ 60 mil é uma hipótese. O modelo não estima
+a trajetória diária necessária para produzi-la. Use quantias coerentes
+com o prazo e a história do contrato que está simulando.
+
+### Cálculo e limites
+
+A receita de cada parcela é o volume vezes o preço, arredondado ao centavo
+com meio centavo para cima. O volume livre é o total menos o fixado.
+Para um futuro vendido, o ajuste total em reais é
+`contratos × [tamanho × (entrada − saída) − taxa]`.
+São 450 sc no CCM ou 330 @ no BGI. [Especificações e método](hedge.md).
+Todo ajuste anterior é um **valor assinado em reais** informado pelo usuário.
+O último mês recebe apenas o total menos a soma dos ajustes anteriores.
+Os pagamentos entram nas saídas operacionais do orçamento de caixa e os
+ganhos nas entradas. O relatório separa os ajustes para conferência.
+Essa classificação no CSV não estabelece tratamento contábil ou fiscal.
+
+A reserva é aferida na abertura e nos 12 fechamentos. Preços físicos,
+cotação futura e ajustes intermediários são premissas. Confira base
+local, vencimento e coerência. Não há conciliação automática de extratos,
+margem de garantia, opções, posição comprada, conversão cambial, liquidação
+diária, entrega física ou cálculo intramensal. Nunca inclua na base ajustes
+já simulados. O programa não identifica o mesmo negócio com códigos ou
+datas diferentes. Não consolide exercícios sobrepostos.
+
+### Formato da conciliação e automação
+
+JSON local de até 256 KiB, com listas e textos. Formato
+`["agrofinbr-reconciliation-v1", projetoV1ouV2, início, linhas]`.
+De 1 a 192 linhas. Meses AAAA-MM do período indicado. Quantidades e valores
+com duas casas e ponto, até 10¹² por campo e por coluna mensal em reais.
+Um lote por código, uma origem por par atividade/mês e uma liquidação por
+produto/mês no cenário. Cada linha é uma das listas abaixo.
+
+- `["sale", atividade, mêsOriginal, lote, unidade, total, fixado, preçoFixo, mêsFixo, preçoLivre, mêsLivre, futuro]`.
+  Use `milho_sc60`, `boi_arroba`, `soja_sc60`, `leite_l` ou `kg`.
+  Use textos vazios para preço e mês das parcelas sem volume.
+- O futuro pode ser `[]` ou `[contratos, entrada, saída, taxa, liquidação, ajustes]`.
+  Contratos inteiros de 1 a 999999999. Ajustes em pares `[mês, valor]`,
+  não nulos, em ordem estritamente crescente e anteriores à liquidação.
+  A lista vazia concentra o resultado na liquidação.
+- `["internal", vendedora, mês, compradora, valor]` para uma transferência
+  interna. Informe apenas o valor já registrado em ambos os lados.
+
+Com esta revisão instalada, a API fornece `reconcile(data)` e
+`parse_reconciliation(text)`. O relatório inclui a base, o cenário físico
+sem os futuros, o cenário conciliado e colunas mensais de conferência.
+As saídas são recalculadas a partir das instruções do arquivo.
+
+```bash
+agrofinbr reconcile conciliacao.json > indicadores.json
+agrofinbr reconcile conciliacao.json --csv > caixa.csv
+```
+
+## Safra, leite e reserva da fazenda
+
+1. Em [Safra](safra.html#safra-caixa), confira o calendário, informe o mês
+   inicial, caixa, reserva e o eventual custeio. Calcule e salve o **projeto**
+   com as dívidas. [Abra o projeto](projeto.html#arquivos) como base.
+2. Em [Pecuária](pecuaria.html#pec-caixa), copie um período de leite ou um
+   lote, confira os valores, defina os meses e use o mesmo mês inicial.
+   Baixe a **atividade datada**. Safra também oferece esta opção separada
+   para acrescentar outra lavoura sem copiar outra vez a dívida.
+3. Em [Atividades](projeto.html#dated-file), selecione o JSON da atividade.
+   Confira a prévia, os 12 meses e as advertências. Um identificador opcional
+   diferencia lotes. Confirme a inclusão ou substituição e salve a fazenda.
+   Ao trocar o arquivo, a base ou o identificador, confira a prévia de novo.
+4. No relatório, compare a contribuição de cada atividade. “Simular limite”
+   transfere a queda para Simular vendas com os outros choques zerados.
+   Se houver mudanças em curso, confirme a substituição das hipóteses.
+   A base permanece intacta.
+
+### Como interpretar
+
+A falta para preservar a reserva é o máximo entre zero e a reserva menos
+o menor saldo, incluindo abertura e os 12 fechamentos. Retiramos apenas
+os recebimentos e gastos operacionais de uma atividade e recalculamos o
+mínimo. O alívio é a falta sem a atividade menos a falta da base. Um
+valor positivo indica redução. As dívidas, impostos, despesas externas,
+investimentos e demais lançamentos permanecem. Não some os efeitos, pois
+o mês crítico pode mudar. Saldo operacional de caixa não mede lucro ou
+retorno sobre capital. A comparação não estima correlação nem prevê perdas.
+
+A queda máxima é a maior redução uniforme dos recebimentos daquela atividade
+que ainda preserva a reserva. Testamos passos de 0,01 ponto percentual entre
+0% e 100%. A cada mês arredondamos o recebimento remanescente ao centavo,
+com meio centavo para cima. Despesas, demais recebimentos e datas ficam
+fixos. Como só há entradas não negativas, a viabilidade nunca melhora ao
+aumentar a queda. Isso permite busca binária. Sem vendas ou com a reserva
+já violada na base, o limite não é calculado. Meses sem lançamentos não
+proporcionam informação sobre saldos entre as datas. Itens zerados e
+componentes fora de `activity` não recebem um limite próprio.
+
+**Exemplo fictício** de 07/2026 a 06/2027. Abertura de R$ 3 mil e reserva
+de R$ 1 mil. A safra paga R$ 100 mil nos meses 1 a 5 e recebe R$ 900 mil no
+mês 6. O custeio libera R$ 350 mil no mês 1 e cobra R$ 392 mil no mês 12.
+O menor saldo é −R$ 147 mil. Para manter a reserva faltam R$ 148 mil.
+Acrescentar leite com recebimentos mensais de R$ 80 mil e despesas de
+R$ 50 mil eleva o saldo do mês 5 para R$ 3 mil. No limite de 0,50% de
+queda no leite, o saldo desse mês é R$ 1 mil. Com 0,51% fica em R$ 960.
+O saldo final sem choque é R$ 721 mil. O custo de reposição de um rebanho
+ou um investimento só entra se for lançado.
+
+### Arquivo datado e automação
+
+O JSON UTF-8 tem até 4 KiB. É uma lista com `agrofinbr-activity-v1`,
+origem (`safra`, `corte`, `leite` ou `leite_detalhado`), moeda `BRL` e
+12 listas com mês `AAAA-MM`, recebimentos e despesas. São textos decimais
+não negativos, com ponto e duas casas, até R$ 1 trilhão por coluna mensal
+incluindo os outros componentes. O período deve coincidir integralmente.
+A origem é declarada, sem autenticação. O código é a origem, com sufixo
+opcional de até oito letras minúsculas ASCII ou algarismos após sublinhado.
+Não use identificadores pessoais. A edição manual posterior do código pode
+remover essa indicação. O JSON do projeto mantém o modelo v2 no navegador,
+com o calendário em reais. Quantidades físicas e a ficha técnica não são
+parte da transferência. O CSV anterior continua relativo, sem datas.
+
+Com o código desta revisão, a CLI aceita o mesmo arquivo. Use uma saída
+nova para não truncar o original. Para substituir uma atividade existente,
+acrescente `--replace`. Outra opção é `--suffix lote2` para um lote distinto.
+Um código financeiro nunca é substituído por esta operação.
+
+```bash
+agrofinbr apply-activity safra.json 2026-07 leite.json > fazenda.json
+agrofinbr project-report fazenda.json --html > relatorio.html
+agrofinbr project-report fazenda.json > indicadores.json
+```
+
+A API expõe `apply_activity` e `activity_impacts`. A segunda recebe um
+`PeriodReport`. A saída JSON de `project-report` inclui `activity_impacts`
+em cada período. Campos de queda sem cálculo são nulos.
+
+### Referências de produto e método conferidas em 2026-12-12
+
+- [Aegro](https://aegro.com.br/) relaciona custos por área ao financeiro.
+  [Cotripal](https://www.cotripal.com.br/) reúne cotações, produção e
+  recebimento. Isso reforça a distinção entre preço de referência e entrada datada.
+- [FINPACK](https://finpack.umn.edu/) apresenta fluxo projetado e estresse
+  na análise de crédito. [Oklahoma State University](https://extension.okstate.edu/fact-sheets/developing-a-cash-flow-plan)
+  descreve um orçamento por meses. A análise de retirada de uma atividade
+  e o limite de recebimentos são cálculos do AgroFinBR, sem endosso externo.
+- A [B3](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/)
+  distingue contratos de café. Não convertemos a PAM anual em preços de
+  contratos ou ajustes diários. As consultas foram a material público.
+
+## Outros caminhos
+
+Para começar com uma única lavoura, calcule os saldos em [Safra](safra.html),
+informe o mês inicial e salve o projeto. Use [Abrir ou salvar](projeto.html#arquivos)
+para retomar os fluxos e simular vendas. O relatório abre após a importação.
+É possível editar cada tarefa ou escolher “Ver tudo”. O JSON não inclui
+a ficha produtiva. [Escopo do calendário e do crédito](crop-season.md).
+
+A biblioteca funciona sem dependências obrigatórias.
 O arquivo de projeto reúne até seis períodos independentes de 12 meses,
 com até 16 componentes de fluxo de caixa por período. Não contém o estado
 de cada calculadora econômica, balanços patrimoniais ou contratos completos:
 contém todos os lançamentos e premissas usados no planejamento de caixa.
+
+## Da venda ao mês de maior aperto
+
+1. Em [Mercado](mercado.html), confira data, praça, produto, nível e unidade.
+   Aplique uma referência nominal compatível na calculadora apenas após revisão.
+2. Em [Safra](safra.html#safra-caixa) ou [Pecuária](pecuaria.html#pec-caixa),
+   revise o que será efetivamente pago e recebido. Baixe o calendário de cada
+   atividade. Guarde os originais e a origem das premissas em local privado.
+3. Abra [Projeto](projeto.html), crie a estrutura e confira o mês de início.
+   Importe cada CSV como Atividade com código próprio. Confirme a prévia.
+   Em Investimentos exporte o cronograma datado e aplique uma só vez.
+4. Na [etapa 5](projeto.html#simular), escolha a atividade e compare com a base.
+   O relatório inclui também o estresse geral independente. Os dois cenários
+   nunca se acumulam. Salve a comparação para reabri-la na etapa 1.
+   O botão normal de projeto e o CSV consolidado continuam exportando a base.
+
+O cenário altera somente o componente de escopo `activity` escolhido.
+Recebimento ajustado = original × (1 + Δpreço/100) × (1 + Δvolume/100).
+Despesa ajustada = original × (1 + Δdespesa/100). Intervalo de −100% a
++1000% com até duas casas. Cada lançamento é arredondado uma vez para
+centavos, com empate para cima, antes da soma. O estresse geral mantém
+sua precisão histórica de milionésimo até a apresentação. Variações de
+volume só representam produtividade com área e fração vendida constantes.
+Separe receitas não vinculadas ao produto antes de variar preço ou volume.
+
+O atraso inteiro de 0 a 12 meses desloca apenas recebimentos. Valores
+posteriores aparecem com mês e valor, fora do caixa do exercício. Não há
+rolagem de dívida, novo aporte, correção monetária ou lançamento automático
+no exercício seguinte. A falta para reserva inclui a abertura. Um mês
+negativo com parcela merece revisão, sem inferir inadimplência. A ordem
+dos pagamentos dentro de um mês pode alterar o pico efetivo.
+
+A contribuição por atividade é o caixa operacional direto em 12 meses.
+A margem é essa contribuição dividida pelos recebimentos do período e
+fica indefinida sem recebimentos. Compare escalas e custos comuns antes
+de interpretar diferenças. Essa análise não mede lucro econômico ou TIR.
+
+O arquivo opcional do navegador tem a forma
+`["agrofinbr-comparison-v1", projeto, inicio, [codigo, preco, volume, despesa, atraso]]`.
+Os cinco parâmetros são strings. Base e hipóteses são validadas antes de substituir
+o projeto. Os resultados são recalculados. Para usar a CLI, salve o projeto
+normal. O CSV não carrega a unidade física, os parâmetros anteriores da
+calculadora, a fonte da cotação ou uma data absoluta de início.
+
+## Referências de produto consultadas em 2026-12-11
+
+- [Aegro](https://aegro.com.br/) aproxima safra e gestão de custos.
+  [Campo Futuro da CNA](https://cnabrasil.org.br/projetos-e-programas/campo-futuro)
+  descreve custos de propriedades modais. Daí a separação entre referência
+  regional e orçamento efetivo editado pelo produtor.
+- [Cotripal](https://www.cotripal.com.br/) oferece cotações e informações
+  meteorológicas. A [Scot Consultoria](https://www.scotconsultoria.com.br/)
+  acompanha preços pecuários. O fluxo exige conferir a referência antes de
+  levar a venda líquida ao calendário do lote.
+- [FINPACK, Universidade de Minnesota](https://finpack.umn.edu/) descreve
+  projeções mensais e testes de estresse para credores. A
+  [Oklahoma State University](https://extension.okstate.edu/fact-sheets/developing-a-cash-flow-plan)
+  aborda o calendário de caixa. O Projeto confronta atrasos com parcelas
+  datadas e separa recebíveis futuros.
+- [AgManager, Kansas State](https://www.agmanager.info/) e
+  [CME](https://www.cmegroup.com/education/courses/introduction-to-grains-and-oilseeds)
+  tratam de risco de preço. A conciliação agora relaciona venda física,
+  volume protegido e ajustes por mês para futuros vendidos de milho ou boi. Uma queda hipotética
+  de preço não simula por si só um contrato de hedge.
+
+A pesquisa usou materiais públicos, sem acesso às áreas privadas, pesquisa
+com produtores ou inferência de licença para copiar bases.
 
 ## Formato versionado
 
@@ -29,7 +394,8 @@ dentro de um período. Escopos: activity (recebimentos e custos),
 credit (dívidas/aportes), other (impostos/retiradas/investimentos),
 general (orçamento inteiro). Valores fora do escopo precisam ser zero.
 Não duplique um orçamento inteiro em componentes separados. Transferências
-internas devem ser removidas antes da importação. O código único evita
+internas devem ser removidas antes da importação para um relatório da base
+sem repasses ou eliminadas uma vez no cenário de conciliação. O código único evita
 duplicação por substituição do mesmo identificador, não detecta contratos
 ou atividades economicamente duplicados com códigos diferentes.
 

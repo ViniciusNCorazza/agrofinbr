@@ -1,5 +1,27 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
+## Transferência para o Projeto
+
+Com o mês inicial explícito, “Baixar atividade datada” gera um JSON do
+calendário confirmado em reais. [Confira os meses e o efeito na reserva](project.md)
+antes de aplicar. As origens de corte, leite rápido e leite detalhado são
+distintas. Não inclua o mesmo leite nos dois modos.
+
+Em [Levar ao caixa](pecuaria.html#pec-caixa), escolha um único orçamento.
+O corte separa venda líquida de deduções, aquisição de animais e outros
+custos do lote. O leite rápido usa receitas e custo do período. O detalhado
+usa receitas totais e COE, excluindo depreciação, gestão imputada e custo
+de oportunidade. Não some os dois modos do leite para o mesmo período.
+
+Confira cada valor em reais antes de definir os meses. As estimativas usam
+os valores arredondados para exibição de cada grupo separadamente. Retire
+custos sem pagamento e valores já incluídos em outras contas. O calendário
+não infere datas pelos dias de produção nem repete o período automaticamente.
+Distribuímos os centavos de cada total entre os meses selecionados, dando um
+centavo adicional aos primeiros meses até esgotar o resto. O CSV usa o mesmo
+contrato da Safra, com mês 1 relativo ao início do exercício. Alterar a origem
+invalida o calendário. [Passos no Projeto](project.md).
+
 Disponível no pacote publicado 0.5.0. Os valores dos exemplos são **hipotéticos**, não cotações, metas de desempenho ou recomendações nutricionais. A API trabalha com Decimal e não exige internet.
 
 [Experimente a calculadora de corte e leite no navegador](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html). A demonstração usa números de ponto flutuante e foi comparada com exemplos e validações da API Python; não transmite dados digitados.

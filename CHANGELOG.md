@@ -2,6 +2,51 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Start a guided farm plan with production, price and costs. Add optional
+  cash timing, financing, investment, blocked collateral, price and output
+  stress, partial deliveries, outstanding receipts and plan versus actuals.
+  Reuse the forecast directly in the existing detailed project, save a
+  local copy and print a short report.
+
+- Reconcile fixed and unpriced sales, split monthly short futures adjustments
+  from their remaining settlement and eliminate matching internal transfers.
+  Compare physical and hedged cash, reopen local worksheets, print results
+  and export cash budgets from the browser or the reconcile command.
+
+- Import dated activity calendars from crop and livestock budgets into a
+  selected farm period. Preview the change, preserve debt and check every month.
+- Compare the peak reserve shortfall with each activity removed separately.
+  Reuse the largest feasible receipts drop in a sales scenario.
+- Add 12 permanent crop categories from IBGE PAM 1613 on demand, including
+  separate coffee species. Audit the published total and report differences.
+
+- Organize all 18 standalone pages around farm decisions, with searchable
+  shortcuts, shared navigation and task-specific views that retain inputs.
+- Carry reviewed crop estimates into a 12-month cash budget, compare a
+  single seasonal payment, print the result and reopen dated flows in Project.
+- Simplify monthly editing and livestock indicators, add confirmed risk
+  assumption copying and test the shared interface and balance reconciliation.
+
+- Consolidate #16–#23 for review against main without changing the package version. Retain #5's market features through the maintained implementations.
+- Transfer reviewed livestock cash schedules into the farm project and compare activity-specific price, volume, expenses and delayed sales against dated debt. Save and replay comparisons locally. Honor zero initial balances and label fictional farm examples.
+- Extend regional reports and dashboard imports to eight additional PAM crops. Validate all state-level annual pairs from 2000–2025 without bundling the data.
+
+- Compare seasonal loans with monthly project cash flows. Report the first funding gap and peak need after initial equity. Reconcile seasonal grace, exact half-cent ties, dated CSV, and operating cash in both engines.
+
+- Reconcile monthly asset and equity cash flows with the dated SAC or Price schedule. Guard against lossy numeric input, partial horizons and duplicate disbursement choices. Fix half-cent installment rounding and compare both engines with independent rational calculations.
+
+- Fix discounted payback at exact break-even and prevent a remaining cash deficit from being treated as recovery. Show sustained recovery and the peak funding gap with its first period. Align CSV rounding with the investment and loan tables, improve mobile comparison, and check both engines against exact rational cash flows.
+- Preserve the rice grade when transferring a BRL reference from Mercado to Safra. Show the target unit and converted price before confirmation in all three calculators. Enforce the same deferred-price restriction on direct reference links.
+
+- Integrate PR #15 at `1795b80` on main. Port the commercial-level filter and complete nominal CSV from PR #5 to the current Market viewer, including on-demand CEPEA archives and local offline histories.
+- Document the reconstruction of the 2004 Londrina wheat operating and total costs, including how the extra cent in the fixed-cost subtotal propagates through the reported BRL/t amounts.
+- Read the explicit hectare and tonne columns in historical three-unit wheat tables. Reconcile four more Cascavel and five more Londrina worksheets. Record the excluded sack header and independently validate the coordinates of all three cost layers.
+
+- Reconcile six historical Conab wheat worksheets in their original BRL/t unit for local use. Recognize split participation headers and verify standalone municipality and state against the sheet name and harvest year. Flag monetary headers on multiple rows in native tonne reports.
+
+- Refresh the embedded Brazilian IPCA index through November 2026, check SIDRA unit and territory metadata and isolate index normalization from caller precision. Verify nominal and inflation-adjusted prices separately.
+- Add July–June reporting for directed rural credit to individuals using BCB SGS 20701 and 20609. Preserve the calendar-year interface and reject duplicate monthly rows, unexpected observation dates and unsafe numeric formats for both series.
+
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 
 - Cycle 33 (`feature/decision-cli-and-protection-html`, `R07`): add `price_protection_report_html` in `src/agrofinbr/reporting.py` (exported in `src/agrofinbr/__init__.py`) and add CLI subcommands `agrofinbr insurance`, `agrofinbr price-protection`, and `agrofinbr feed-budget` with JSON output and `--html`/`--title` flags in `src/agrofinbr/cli.py`, covered by unit and `PYTHONUTF8=0` CLI subprocess tests in `tests/test_decision.py` plus `docs/integration.md`, leaving all 18 static HTML pages unchanged byte-for-byte.
