@@ -27,6 +27,21 @@ Linux, Python 3.12.14, Node 24.22.3. A main `1795b80` passou em 409 testes. Em P
 - `PYTHONPATH=src python scripts/check_market_parity.py` conferiu 6.672 campos em 417 séries, 39.615 campos de perfil e 13.005 de correlação. A suíte de integridade verifica os hashes e a contagem de 309.212 observações do acervo local.
 - Chromium local com Playwright em 375 e 1100 px. A comparação de duas reversões mostrou a recuperação em 2,8 anos e um saldo negativo no outro projeto. As duas larguras permitiram baixar o CSV. A inspeção da primeira versão mostrou valores fora da área visível da tabela em 375 px. A segunda inspeção confirmou os dois projetos lado a lado para o exemplo. A verificação cobre o exemplo e dois tamanhos emulados.
 - Mediana local de 101 chamadas de `investment` em Node, com fluxo inicial −100000, 120 entradas de 1200,25 e taxa 1,99%. Na main, 0,13 ms. Na implementação com numeradores inteiros, 1,34 ms. A medição inclui o modelo, sem renderização. O ganho de precisão tem custo de processamento. [Método](docs/investment.md)
+## 2026-12-11 — reconstrução de Londrina de 2004
+
+Revisão documental sobre `f3601e6`. Em Python 3.12 com xlrd 2.0.2, a leitura direta do XLS conferiu os registros BIFF8, as 21 rubricas individuais e os dez subtotais, nas colunas B e C. A reconciliação independente com frações reproduziu os dois desvios com erro inferior a 10⁻¹² R$/t. A suíte local passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`). O relatório nativo continua com 15 abas aceitas e 15 em revisão. [Coordenadas, aritmética e fontes](docs/conab-costs-audit.md#londrina-2004).
+
+
+## 2026-12-11 — trigo com coluna adicional de sacas
+
+Linux, Python 3.12.14, xlrd 2.0.2 e Node 24.22.3. Base `ad4d666` com 410 testes. A nova regressão usa uma planilha sintética com três unidades e verifica o cabeçalho simples e repetido, a posição da saca, a unidade de produto, a participação e a rejeição de coordenadas trocadas ou reaproveitadas. A suíte local revisada passou com 411 testes (`PYTHONPATH=src python -m unittest discover -s tests`).
+
+Na planilha oficial, o validador por frações conciliou 15 abas e a leitura direta das 54 células de custo das nove novas referências coincidiu com o relatório. Foram conferidos o marcador em D, a produtividade e a tolerância de cada camada. O teste JavaScript importou as 163 abas em sacas e identificou 86 em revisão. O relatório principal foi comparado integralmente com a execução anterior. [Reprodução e limitações](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca).
+
+## 2026-12-11 — trigo em R$/t
+
+Linux, Python 3.12.14 e Node 24.22.3. Na main `1795b80`, passaram os 409 testes Python. Na árvore revisada da branch `review/conab-trigo-tonelada`, passaram 410 com `PYTHONPATH=src python -m unittest discover -s tests`. A regressão exercita cabeçalho dividido, cabeçalho concorrente na segunda linha, localidade composta e divergências de nome, UF e ano. O validador de frações reconciliou seis abas reais. A leitura direta do XLS com xlrd conferiu as 36 células monetárias pelo endereço exportado. O modelo econômico JavaScript importou 163 abas em sacas e reconheceu 86 em revisão. [Fonte e comandos](docs/conab-costs-audit.md#trigo-em-toneladas).
+
 
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 

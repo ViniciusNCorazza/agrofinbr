@@ -5,6 +5,10 @@ Em 2026-12-11, consultamos o material da Aegro, da Oklahoma State University e d
 Para a comparação financiada de 2026-12-11, consultamos a [Calculadora do Cidadão e o material de avaliação da NYU Stern](docs/investment.md#referências-consultadas-em-2026-12-11). São referências de método. Não importamos taxas, contratos ou séries de clientes. O IPCA até novembro foi verificado separadamente no PR #20.
 
 Em 2026-12-11, a revisão de investimentos consultou referências de gestão rural, orçamento sazonal, payback e crédito. Os casos do oráculo são sintéticos. A conferência de Mercado usa o acervo versionado. A consulta direta à página de milho do CEPEA devolveu HTTP 403. [Referências e escopo](docs/investment.md#referências-consultadas-em-2026-12-11)
+Em 2026-12-11, o catálogo de arquivos agrícolas e o consolidado de custos da Conab foram confrontados com a aba de Londrina de 2004. A série histórica permite reconstruir os totais. A ficha original do painel segue pendente. [Fontes e cobertura](docs/conab-costs-audit.md#londrina-2004)
+
+Em 2026-12-11, a edição oficial de trigo de 1998 a 2025 permitiu conciliar 15 abas com custo em R$/t e produtividade expressa em kg/ha. A auditoria registra o hash do XLS, as coordenadas, a cobertura e as condições de uso local. [Trigo em toneladas e limite da coluna por saca](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca)
+
 
 Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
 

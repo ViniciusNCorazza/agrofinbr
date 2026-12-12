@@ -1,4 +1,8 @@
 # Estado do projeto — AgroFinBR
+Em 2026-12-11, main está em `1795b80` após a integração do PR #15. Na branch `review/conab-trigo-tonelada`, o normalizador e o validador independente reconciliam 15 referências locais de trigo em R$/t. Nas nove novas abas, a coluna D de sacas delimita a coluna C de toneladas. As 15 pendências estão discriminadas na [auditoria](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca). A [reconstrução de Londrina 2004](docs/conab-costs-audit.md#londrina-2004) identifica o subtotal C40 na diferença entre unidades. A aba segue em revisão. O pacote está em 0.17.0.
+
+### Levantamento anterior à integração do PR #15
+
 
 ## 2026-12-11 — crédito sazonal em revisão
 

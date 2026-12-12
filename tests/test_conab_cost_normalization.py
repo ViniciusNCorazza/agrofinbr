@@ -384,6 +384,82 @@ class CostNormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_tonne_sheet(modern(),"test","milho1",URL,SHA,CUT,"accepted_local")["status"],
                          "not_applicable")
 
+    def test_native_wheat_split_participation_and_written_place(self):
+        rows = legacy()
+        rows[2][0] = "TRIGO - PLANTIO CONVENCIONAL"
+        rows[3][0] = "SAFRA 2006"
+        rows[4][0] = "BARREIRAS - BA"
+        rows[7][1:3] = ["(R$/ha)", "(R$/t)"]
+        rows[8][1:3] = ["", ""]
+        for i, value in enumerate((333.33, 500, 666.67), start=9):
+            rows[i][2] = value
+
+        def native(name="Barreiras-BA-2006"):
+            primary = run(rows, "trigo", name)
+            self.assertEqual(primary["status"], "review")
+            return normalize_tonne_sheet(rows, name, "trigo", URL, SHA, CUT, primary["status"])
+
+        record = native()
+        self.assertEqual(record["status"], "accepted_native_local")
+        self.assertEqual(record["municipality"], "BARREIRAS")
+        self.assertEqual(record["metadata_cells"]["location"], "A5")
+        self.assertEqual(record["column_headers"], {"brl_ha": "B8", "brl_t": "C8"})
+        for name in ("Outro-BA-2006", "Barreiras-PR-2006", "Barreiras-BA-2007"):
+            self.assertEqual(native(name)["reason"], "missing_location")
+        rows[4][0] = "BARREIRAS/OUTRO - BA"
+        self.assertEqual(native()["reason"], "missing_location")
+        rows[4][0] = "LOCAL: BARREIRAS-BA"
+        rows[6][3] = ""
+        self.assertEqual(native()["reason"], "unverified_cost_columns")
+        rows[6][3] = "PARTICI-"
+        rows[8][1:4] = ["(R$/ha)", "(R$/t)", "(R$/sc)"]
+        rejected = native()
+        self.assertEqual(rejected["review_details"]["rejection_causes"],
+                         ["monetary_headers_on_multiple_rows"])
+        self.assertNotIn("costs", rejected)
+
+    def test_three_unit_wheat_uses_native_tonne_column_only(self):
+        from copy import deepcopy
+
+        rows = legacy()
+        rows[0] = ["", "Unidade de produto:", 1000, "", "kg"]
+        rows[2][0] = "TRIGO - PLANTIO CONVENCIONAL"
+        rows[7] = ["DISCRIMINAÇÃO", "(R$/ha)", "(R$/t)", "", "PAÇÃO"]
+        rows[8] = ["", "(R$/ha)", "(R$/t)", "(R$/sc)", "%"]
+        for i, value in enumerate((333.33, 500, 666.67), start=9):
+            rows[i][2:] = [value, 12, 100]
+
+        def native():
+            primary = run(rows, "trigo")
+            self.assertEqual(primary["status"], "review")
+            return normalize_tonne_sheet(rows, "test", "trigo", URL, SHA, CUT, primary["status"])
+
+        record = native()
+        self.assertEqual(record["excluded_sack_header"], "D9")
+        self.assertEqual(record["column_headers"], {"brl_ha": "B9", "brl_t": "C9"})
+        self.assertEqual(record["costs"]["total"]["cells"], {"brl_ha": "B12", "brl_t": "C12"})
+        side = native_tonne_report("trigo", URL, SHA, [record])
+        primary = {"audit": {"source": "trigo", "url": URL, "sha256": SHA, "worksheets": 1},
+                   "sheets": [run(rows, "trigo")]}
+        self.assertEqual(validate_native(primary, side), 1)
+        for cells in ({"brl_ha": "B12", "brl_t": "D12"}, {"brl_ha": "B12", "brl_t": "C11"},
+                      {"brl_ha": "B11", "brl_t": "C11"}, {"brl_ha": "B9", "brl_t": "C9"}):
+            damaged = deepcopy(side)
+            damaged["worksheets"][0]["costs"]["total"]["cells"] = cells
+            with self.assertRaises(ValueError):
+                validate_native(primary, damaged)
+
+        rows[7][1:3] = ["", ""]
+        self.assertEqual(native()["costs"], record["costs"])
+        for i, j, replacement in ((0, 2, 60), (0, 4, "t"), (7, 2, "(R$/ha)"),
+                                  (8, 3, "(R$/kg)"), (8, 4, ""), (11, 2, 12)):
+            old = rows[i][j]
+            rows[i][j] = replacement
+            rejected = native()
+            self.assertEqual(rejected["status"], "review")
+            self.assertNotIn("costs", rejected)
+            rows[i][j] = old
+
     def test_coffee_stage_and_livestock_disposition(self):
         rows=modern()
         rows[1][0]="AGRICULTURA EMPRESARIAL - CAFÉ - CULTIVO SEMI ADENSADO"
