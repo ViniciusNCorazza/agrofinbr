@@ -1,5 +1,22 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## IPCA de novembro de 2026
+
+Coleta de 2026-12-11. [IBGE/SIDRA 1737](https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all), Brasil (NC 1), variável 2266, número-índice (MC 30), dezembro de 1993 = 100. Dos 564 meses retornados, os 389 desde julho de 1994 conferem com a [API de agregados do mesmo produtor](https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/2266?localidades=N1%5Ball%5D). Os 388 anteriores permaneceram iguais. As variações calculadas por `100 × (índice atual / anterior − 1)`, arredondadas para duas casas, coincidem de janeiro a novembro com a [série SGS 433 do BCB](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/2026&dataFinal=11/12/2026). O BCB divulga o índice do IBGE. Esta comparação verifica a transformação, sem constituir outra pesquisa de preços.
+
+No exemplo do boi, a cotação nominal de 02/10 permanece em R$ 329,33 por arroba. Na tabela de preços reais, `329,33 × 7.734,33 / 7.706,59` resulta em R$ 330,52 de novembro. Meses sem índice ficam de fora. A API oficial precisa informar os códigos de unidade e nível. Extratos locais reduzidos continuam aceitos se omitirem essas colunas integralmente.
+
+SHA-256 dos arquivos brutos, sem redistribuir as respostas de conferência.
+
+| Consulta | SHA-256 |
+| --- | --- |
+| SIDRA 1737 | `e16c5d12c55a51cf5a0335626d88bbc0557b5b98c39a03e9291edb2b6495aade` |
+| Agregados | `ff8f5afe3b3a8dfb3b08c845a4aa42782156ca1ea092920446e1cfaeafc82b20` |
+| BCB SGS 433 | `9e5ce6d0c3831eb4191d6a0d79828ee1b1936b18c7f23bf5b9cd67163a295623` |
+| [SIDRA 1092](https://apisidra.ibge.gov.br/values/t/1092/n1/all/v/284/p/all/c12716/115236/c18/992,56,111735/c12529/118225), 118 trimestres de abate até 2026-Q2 idênticos à base | `faa852a27415a44873251880cb875cbbfbf15ab1f46824eeb10d96b6a8b8015e` |
+
+## Escopo do painel
+
 A página mercado.html separa produto, praça, unidade, nível comercial,
 fonte e frequência. Não é feed em tempo real e não faz consultas automáticas.
 O recorte público ampliado inclui 19 séries, com 550 observações semanais
@@ -210,7 +227,7 @@ Transfira a observação nominal selecionada em fragmento local da URL. A origem
 
 O teste com a planilha histórica oficial de preços recebidos do DERAL, em 08/12/2026 ([execução 48187177142](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48187177142)), conferiu 38 abas totais, das quais 37 apresentavam o leiaute mensal. Todas as 37 foram mapeadas, em 38 séries independentes, contendo 12.345 observações positivas numéricas do arquivo, entre 1995 e 2025. A batata lisa tem duas unidades: 50 kg até junho/2023 e 25 kg desde julho/2023; não se convertem preços nem se unem séries. Café beneficiado sem espécie declarada permanece distinto de arábica e conilon; café em coco mantém a unidade kg/renda, sem conversão. Ovos do DERAL são separados por tamanho, em 30 dúzias, sem confundir com a unidade em revisão da fonte intermediária. Algumas séries são descontinuadas ou têm lacunas. O arquivo é de uso local, não faz parte da base pública ou da distribuição do pacote. A fonte continua [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos).
 
-O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorpora esse índice, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
+O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorporava esse recorte em 08/12, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
 
 O progresso nacional observado de soja, milho 1ª safra, arroz, feijão 1ª safra e trigo vem da primeira página do [Monitoramento Semanal das Condições das Lavouras de 07/12/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-30-11-a-06-12-26/monitoramento-das-condicoes-das-lavouras). Soja 92,0%, milho 1ª safra 72,8%, arroz 84,1%, feijão 1ª safra 63,4% de semeadura; trigo 98,4% de colheita. Não inferir progresso estadual ou por variedade desses percentuais nacionais.
 

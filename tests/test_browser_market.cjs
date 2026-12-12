@@ -58,8 +58,8 @@ assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],7
 assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;2023-07-31;45\n","2026-12-08")[0].unit,"BRL/25kg");
 
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
-const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
-const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);assert.equal(deflated.series.age_days,boi.age_days);
+const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,389);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-11");
+const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-11");assert.ok(Math.abs(deflated.series.latest-329.33*773433/770659)<1e-9);assert.equal(deflated.series.age_days,boi.age_days);
 
 const {CEPEA_HISTORY,CEPEA_HISTORY_META}=ctx.module.exports;
 const coffee=summarize(CEPEA_HISTORY,"2026-12-08");
