@@ -1,5 +1,127 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-11 · primeira visita e uso recorrente
+
+Comparação do PR #24 com a revisão imediatamente anterior `64a212d`.
+Os perfis são cenários de avaliação técnica. Não houve entrevistas, medição
+de satisfação, teste em aparelho físico ou certificação de acessibilidade.
+
+### A decisão antes do formulário
+
+- Produtor iniciante. [Início](index.html) oferece oito perguntas e busca
+  local. [Safra](safra.html) separa a margem após despesas da remuneração
+  dos recursos próprios. A receita de venda não é automaticamente dinheiro recebido.
+- Produtor experiente. Conferir os meses de venda e gasto e a reserva
+  antes de simular crédito. [Caixa](liquidez.html) permite editar um mês ou
+  todos e indica o primeiro déficit e o recurso necessário.
+- Agrônomo e zootecnista. Alternar custo total informado e sete grupos
+  sem somar os dois. Em [Pecuária](pecuaria.html), manter o lote ou o leite
+  ao mudar de tarefa, rever indicadores e enviar o orçamento ao calendário.
+- Consultor. Abrir o JSON em [Projeto](projeto.html#arquivos), testar atraso
+  em vendas e conferir os recebíveis que ficaram fora do período.
+- Banco ou cooperativa. Conferir premissas e comparar o déficit com e sem
+  crédito no relatório de caixa. O fluxo isolado não atesta capacidade
+  global de pagamento ou aprovação bancária.
+- Analista. Usar os links diretos de [crédito sazonal](investimentos.html#credito-sazonal),
+  o nível comercial em [Mercado](mercado.html), o resultado com e sem
+  proteção e a cópia confirmada das 13 premissas A → B em [Risco](risco.html).
+
+Uma barra com Início e cinco grupos substitui a lista única de 18 destinos
+no computador. No celular, o menu abre antes dos grupos. Uma ferramenta
+sem atalho pode exigir uma abertura a mais. A busca aceita as perguntas
+da capa, termos sem acentos e sinônimos previstos. O modelo por tarefas
+preserva os nós e valores ao trocar de painel, com “Ver tudo” em dez páginas.
+Essa opção atende a quem precisa comparar blocos. Os arquivos autônomos
+continuam funcionais sem servidor, sessão ou armazenamento persistente.
+
+### Como reproduzir a comparação
+
+Chromium 156, perfil temporário, HTML e JSON locais por rotas interceptadas,
+altura 844 px, larguras 320, 360, 390, 768 e 1366 px. Na revisão anterior
+use `git archive 64a212d docs` para obter os mesmos arquivos. O roteiro usa
+o exemplo de 100 ha, 60 sacas por ha, R$ 150 por saca e R$ 5.000/ha de COE.
+Recebimento no mês 6, desembolsos iguais do mês 1 ao 5.
+
+| Início até primeira falta de caixa em Safra | Antes | Agora |
+|---|---:|---:|
+| Acionamentos a 390 px | 7 | 3 |
+| Acionamentos a 1366 px | 6 | 3 |
+| Páginas usadas | 3 | 2 |
+| Transferências por arquivo | 1 | 0 |
+| Totais de receita e despesa redigitados | 0 | 0 |
+| Valores de caixa e reserva a preencher para sair do exemplo anterior | 2 | 2 |
+
+Contagem de botões e links, sem rolagem, foco, digitação ou seletor de arquivo.
+Antes, abrir Menu no celular, entrar em Safra, copiar, preparar, baixar,
+seguir para Liquidez, escolher o arquivo e importar. A importação conservava
+R$ 3.000 e R$ 1.000 do exemplo. Agora, entrar pela pergunta da safra, copiar,
+informar explicitamente os mesmos dois valores e calcular. Sem ambos, só
+o calendário pode ser baixado. No exemplo original, portanto, há **duas
+entradas explícitas adicionais** para evitar adotar caixa fictício. A antiga
+importação já evitava redigitar os totais. As duas rotas dão falta de
+R$ 497.000 e de R$ 498.000 para manter a reserva no mês 5.
+
+### O que aparece ao abrir cada página
+
+A 390 px, contar no `main` os controles `input`, `select` e `textarea` que têm
+retângulos de layout, exceto descendentes de `details` fechados. Inclui os
+itens abaixo da dobra. Entre eles, contar os que têm `required` e não têm
+`disabled` no elemento. Indicadores contam só elementos `.metric` expostos
+pelo mesmo critério. O teste de integração registra a medição por página.
+O número de marcas HTML não mede requisitos do modelo. Safra, por exemplo,
+valida em JavaScript os quatro números principais e tem duas seleções.
+Ocultar campos de outro painel não elimina as premissas desse painel.
+
+| Página | Controles | Com required | Indicadores |
+|---|---:|---:|---:|
+| atividades | 0 → 0 | 0 → 0 | 0 → 0 |
+| comparar | 8 → 8 | 0 → 0 | 0 → 0 |
+| continuidade | 47 → 10 | 0 → 0 | 15 → 6 |
+| custos | 22 → 10 | 20 → 9 | 13 → 10 |
+| decisoes | 36 → 11 | 0 → 0 | 24 → 6 |
+| hedge | 12 → 12 | 0 → 0 | 6 → 6 |
+| index | 8 → 9 | 8 → 8 | 5 → 5 |
+| investimentos | 21 → 4 | 12 → 3 | 0 → 0 |
+| liquidez | 79 → 11 | 76 → 10 | 0 → 0 |
+| maquinas | 20 → 4 | 18 → 4 | 7 → 3 |
+| mercado | 10 → 8 | 0 → 0 | 18 → 18 |
+| painel | 7 → 7 | 4 → 4 | 0 → 0 |
+| pecuaria | 39 → 14 | 36 → 12 | 42 → 4 |
+| planejamento | 26 → 15 | 26 → 15 | 7 → 3 |
+| projeto | 118 → 27 | 9 → 0 | 4 → 0 |
+| propriedade | 30 → 18 | 0 → 0 | 12 → 6 |
+| risco | 28 → 28 | 28 → 28 | 0 → 0 |
+| safra | 15 → 7 | 5 → 0 | 6 → 0 |
+| Total das 18 páginas | 526 → 203 | 242 → 93 | 159 → 67 |
+
+A busca acrescentou um campo ao início. Em Risco, o número de controles
+não caiu, mas copiar A evita preencher B inteiro. No Painel, o primeiro
+campo passou de 1.626 para 592 px do topo. A página com todas as ferramentas
+e os painéis avançados continuam extensos. Não foi observado transbordamento
+horizontal do documento em nenhuma das cinco larguras em ambas as revisões.
+Tabelas largas têm rolagem própria. [Testes e limites](../TESTS.md).
+
+### Referências públicas consultadas em 2026-12-11
+
+- [Aegro](https://aegro.com.br/) aproxima planejamento, custos e rentabilidade
+  por safra. [FINPACK, Universidade de Minnesota](https://finpack.umn.edu/)
+  distingue resultado anterior, caixa projetado e testes de estresse.
+  A aplicação conserva a separação entre despesa, resultado e dívida.
+- [Gov.br](https://www.gov.br/pt-br) combina busca e acesso direto.
+  [AgManager, Kansas State](https://www.agmanager.info/) organiza temas
+  de mercado e risco. Aqui a busca percorre os mesmos destinos do menu.
+- [GOV.UK](https://www.gov.uk/service-manual/design/form-structure) orienta
+  perguntar só o necessário e adaptar o caminho às respostas.
+  [W3C WAI](https://www.w3.org/WAI/tutorials/forms/multi-page/) orienta
+  grupos lógicos e indicação de etapas. Adotamos grupos e seções locais
+  para evitar perder o rascunho ao avançar.
+
+Análise de material público, sem acesso às áreas privadas dos produtos.
+As escolhas precisam ser validadas com pessoas dos perfis acima, inclusive
+com leitor de tela, luz externa e celular de baixo desempenho.
+
+## Histórico de 0.12.0
+
 Revisão heurística em 08/12/2026 do código HTML das dez páginas em 0.12.0.
 Não constitui pesquisa com usuários nem teste de acessibilidade formal.
 Referências: [Embrapa — gestão leiteira](https://www.atermaisdigital.cnptia.embrapa.br/web/bovino-de-leite/gestao-da-propriedade),

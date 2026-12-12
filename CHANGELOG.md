@@ -2,6 +2,13 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Organize all 18 standalone pages around farm decisions, with searchable
+  shortcuts, shared navigation and task-specific views that retain inputs.
+- Carry reviewed crop estimates into a 12-month cash budget, compare a
+  single seasonal payment, print the result and reopen dated flows in Project.
+- Simplify monthly editing and livestock indicators, add confirmed risk
+  assumption copying and test the shared interface and balance reconciliation.
+
 - Consolidate #16–#23 for review against main without changing the package version. Retain #5's market features through the maintained implementations.
 - Transfer reviewed livestock cash schedules into the farm project and compare activity-specific price, volume, expenses and delayed sales against dated debt. Save and replay comparisons locally. Honor zero initial balances and label fictional farm examples.
 - Extend regional reports and dashboard imports to eight additional PAM crops. Validate all state-level annual pairs from 2000–2025 without bundling the data.

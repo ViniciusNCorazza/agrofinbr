@@ -1,6 +1,34 @@
 # Orçamento de safra por hectare
 
-A versão 0.13.0 em desenvolvimento oferece uma entrada de orçamento familiar
+## Da margem ao caixa em uma página
+
+Em [Safra](safra.html), confira área, unidade, quantidade para venda, preço
+e despesa operacional por hectare. O campo de custo pode ser substituído
+por sete grupos. A primeira margem é receita menos COE. Abra os custos
+adicionais para conferir trabalho, depreciação e oportunidade antes de usar
+o lucro econômico. Revise também os choques do exemplo.
+
+“Usar estes valores no fluxo de caixa” transfere receita e COE da base,
+arredondados para centavos. Ajuste os totais para regime de caixa e revise
+os meses. Editar a safra limpa as estimativas vinculadas. Valores que você
+substituiu no calendário permanecem independentes. Exclua juros duplicados.
+
+Informe caixa inicial e reserva, inclusive zero se for o caso. O crédito
+opcional entra no mês 1 e vence de uma só vez no fim do mês escolhido,
+com taxa anual efetiva e capitalização pelo prazo em meses dividido por 12.
+O pagamento é arredondado ao centavo. Não inclui tarifas, seguro ou tributos.
+O saldo soma entradas e liberações e deduz gastos e serviço da dívida.
+O menor saldo inclui a abertura. Movimentos dentro do mês podem exigir mais caixa.
+
+O relatório de 12 meses pode ser impresso. O CSV só guarda a atividade.
+Com mês inicial informado, o JSON abre em [Projeto](projeto.html#arquivos)
+com a dívida separada, sem os parâmetros agronômicos e sem aplicar os
+choques econômicos da safra. O estresse geral do projeto inicia em 0%.
+Para várias parcelas, use [Crédito sazonal](investimentos.html#credito-sazonal).
+
+## Método
+
+Desde a versão 0.13.0, o programa oferece uma entrada de orçamento familiar
 para o produtor, em área, produtividade comercializável, preço e custos
 por hectare. A implementação é própria e segue conceitos públicos de
 [Campo Futuro](https://cnabrasil.org.br/projetos-e-programas/campo-futuro)

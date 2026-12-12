@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tbGHXmVacgLvlNE+qj327+gJzBJUboxIXBEmbJxyuW4=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Irf9vQMnWPPCX3LUE5GDSiW7Vvrq8teuYTQcdQkz+l8=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Planejamento sazonal de caixa e capacidade de pagamento rural, com cenários de estresse."><title>AgroFinBR | Liquidez sazonal</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:26px 20px 46px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:8px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}a{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}.muted,footer{color:var(--muted);font-size:.9rem}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input,select{font:inherit;border:1px solid #91a99a;border-radius:7px;padding:8px;width:100%;background:white;color:inherit}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #236b45;outline-offset:3px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;font-weight:600;margin:10px 0}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}thead{background:#edf3ed}th:first-child{text-align:left}#month-inputs input{min-width:110px;max-width:170px}button{background:var(--accent);color:white;padding:10px 15px;border:1px solid var(--accent);border-radius:8px;font:inherit;font-weight:600;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.error{color:var(--loss);font-weight:600;min-height:1.5em}.chartrow{display:grid;grid-template-columns:40px 1fr 1fr;gap:12px;align-items:center;margin:10px 0}.track{height:18px;position:relative;background:#edf3ed;border-radius:3px}.zero{position:absolute;height:100%;left:50%;border-left:1px solid #8c9c90}.bar{position:absolute;top:2px;bottom:2px;background:#236b45;border-radius:2px}.bar.stress{background:#64778f}.bar.loss{background:var(--loss)}.value{font-size:.8rem;display:block;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.note{border-left:3px solid var(--accent);padding-left:10px}details{margin-top:16px}summary{cursor:pointer;font-weight:600}@media(max-width:500px){main{padding:18px 12px}.panel{padding:14px}.chartrow{gap:6px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
 :focus-visible{outline:3px solid #236b45;outline-offset:3px}.scroll:focus-visible{outline-offset:1px}
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -17,18 +17,18 @@ h1{font-size:clamp(1.55rem,4vw,2.3rem);line-height:1.18;margin:4px 0 8px;overflo
 h2{font-size:1.2rem;line-height:1.3;overflow-wrap:anywhere}
 h3{overflow-wrap:anywhere}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav{display:block;margin:0}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1140px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{align-items:end}
@@ -49,25 +49,182 @@ input[type="file"]{max-width:100%}
 .subnav a{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);text-decoration:none;font-size:.86rem;font-weight:600;color:var(--accent)}
 .subnav a:hover{background:var(--accent-soft);border-color:var(--accent)}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media print{
   body{background:#fff}
-  .sidebar,.subnav,#skip-main{display:none!important}
+
   .app-shell{display:block}
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html" aria-current="page">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content">
-<header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Liquidez sazonal e capacidade de pagamento</h1><p>Descubra quando a atividade pode precisar de caixa, mesmo se o resultado anual for suficiente para cobrir a dívida. Compare os cenários base e de estresse sem enviar os valores digitados a um servidor.</p></header>
-<section class="panel" id="conab-transfer"><h2>Referência regional de custos · Conab</h2><p>Importe a referência individual salva na página <a href="custos.html#conab-references">Custos</a>. Ela permanece em memória e não comprova a origem do arquivo. Não substitui os custos reais, COE, COT, caixa ou serviço da dívida.</p><div class="field"><label for="conab-transfer-file">Referência individual JSON (até 32 KiB)</label><input type="file" id="conab-transfer-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="conab-transfer-clear" class="secondary">Limpar referência</button></div><p id="conab-transfer-status" class="muted" role="status">Nenhuma referência importada.</p><div id="conab-transfer-data" hidden><p id="conab-transfer-meta" style="overflow-wrap:anywhere"></p><div id="conab-transfer-metrics" class="metrics"></div><p class="muted">Informe o orçamento e o serviço da dívida efetivos nos campos de liquidez. Custos econômicos de referência não são desembolsos; nenhum valor será aplicado ao caixa automaticamente.</p></div></section><noscript><p>Ative JavaScript local para usar o simulador.</p></noscript>
-<section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Integrar safra e crédito ou importar orçamento (CSV)</h2><p>Para várias atividades e contratos, <a href="projeto.html">use o projeto integrado</a>, que permite salvar exercícios completos.</p><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Escolha quais colunas substituir; caixa inicial, reserva e choques continuam como estão. Para começar um orçamento novo, importe o CSV de caixa da safra como orçamento inteiro e depois o CSV de crédito como somente crédito. Para preservar lançamentos existentes, use os modos parciais. Os componentes representam o total das colunas escolhidas, não valores a somar. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field-group"><div class="fields"><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="field"><label for="import-scope">Quais colunas substituir?</label><select id="import-scope"><option value="all">Orçamento inteiro (12 meses)</option><option value="crop">Somente safra: recebimentos e despesas operacionais</option><option value="credit">Somente crédito: dívidas e financiamentos/aportes</option></select></div></div></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><div id="merge-preview" hidden><h3>Conferir substituição</h3><p id="merge-totals" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col" id="merge-first-label">Primeira coluna</th><th scope="col" id="merge-second-label">Segunda coluna</th></tr></thead><tbody id="merge-rows"></tbody></table></div><div class="actions"><button type="button" id="apply-component" disabled>Confirmar substituição destas colunas</button><button type="button" id="cancel-component" class="secondary">Cancelar</button></div></div><p class="muted"><a href="safra.html#safra-caixa">Preparar caixa da safra</a> · <a href="investimentos.html#credito-sazonal">Preparar crédito sazonal</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/integration.md">Como combinar os arquivos</a></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
-<form class="panel" id="budget"><h2>1. Premissas e orçamento de 12 meses</h2><p class="muted">Valores em reais, regime de caixa. O mês 1 pode ser qualquer mês do ano. Informe somente valores não negativos. O exemplo inicial é fictício.</p>
-<div class="field-group"><h3>1A · Caixa inicial, reserva e cenários de estresse</h3><p class="muted">Saldo de partida, reserva mínima desejada e choques percentuais aplicados ao cenário de estresse.</p><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input type="number" id="opening" min="0" max="1000000000000" step="any" required value="3000"></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input type="number" id="reserve" min="0" max="1000000000000" step="any" required value="1000"></div><div class="field"><label for="receiptShock">Choque de recebimentos (%)</label><input type="number" id="receiptShock" min="-100" max="1000" step="any" required value="-20"></div><div class="field"><label for="costShock">Choque de custos operacionais (%)</label><input type="number" id="costShock" min="-100" max="1000" step="any" required value="15"></div></div></div>
-<div class="scroll" tabindex="0" role="region" aria-label="Tabela de fluxos mensais, com rolagem horizontal"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+/* END INTERFACE */</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" class="home-link">Início</a>
+<details><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details class="current"><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html" aria-current="page">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content">
+<header><h1 id="conteudo-principal" tabindex="-1">Liquidez sazonal e capacidade de pagamento</h1><p>Compare o saldo de cada mês com a reserva desejada. Os valores iniciais são fictícios.</p><div id="first-answer" role="status" class="answer-box"></div></header>
+<details class="fold"><summary>Consultar uma referência da Conab</summary><section class="panel" id="conab-transfer"><h2>Referência regional de custos · Conab</h2><p>Importe a referência individual salva na página <a href="custos.html#conab-references">Custos</a>. Ela permanece em memória e não comprova a origem do arquivo. Não substitui os custos reais, COE, COT, caixa ou serviço da dívida.</p><div class="field"><label for="conab-transfer-file">Referência individual JSON (até 32 KiB)</label><input type="file" id="conab-transfer-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="conab-transfer-clear" class="secondary">Limpar referência</button></div><p id="conab-transfer-status" class="muted" role="status">Nenhuma referência importada.</p><div id="conab-transfer-data" hidden><p id="conab-transfer-meta" style="overflow-wrap:anywhere"></p><div id="conab-transfer-metrics" class="metrics"></div><p class="muted">Informe o orçamento e o serviço da dívida efetivos nos campos de liquidez. Custos econômicos de referência não são desembolsos; nenhum valor será aplicado ao caixa automaticamente.</p></div></section><noscript><p>Ative JavaScript local para usar o simulador.</p></noscript>
+</details><details class="fold" id="files"><summary>Importar ou baixar planilha de caixa (CSV)</summary><section class="panel" aria-labelledby="csv-heading"><h2 id="csv-heading">Integrar safra e crédito ou importar orçamento (CSV)</h2><p>Para várias atividades e contratos, <a href="projeto.html">use o projeto integrado</a>, que permite salvar exercícios completos.</p><p>Baixe o modelo, preencha os valores em sua planilha e importe o CSV UTF-8. Escolha quais colunas substituir; caixa inicial, reserva e choques continuam como estão. Para começar um orçamento novo, importe o CSV de caixa da safra como orçamento inteiro e depois o CSV de crédito como somente crédito. Para preservar lançamentos existentes, use os modos parciais. Os componentes representam o total das colunas escolhidas, não valores a somar. O arquivo escolhido é lido exclusivamente no navegador.</p><div class="field-group"><div class="fields"><div class="field"><label for="budget-file">Arquivo de orçamento local (até 32 KiB)</label><input id="budget-file" type="file" accept=".csv,text/csv,text/plain"></div><div class="field"><label for="import-scope">Quais colunas substituir?</label><select id="import-scope"><option value="all">Orçamento inteiro (12 meses)</option><option value="crop">Somente safra: recebimentos e despesas operacionais</option><option value="credit">Somente crédito: dívidas e financiamentos/aportes</option></select></div></div></div><div class="actions"><button type="button" id="import-budget">Importar e substituir 12 meses</button><button type="button" class="secondary" id="template-budget">Baixar modelo fictício</button><button type="button" class="secondary" id="save-budget">Salvar orçamento de entrada</button></div><p class="muted" role="status" id="import-status"></p><div id="merge-preview" hidden><h3>Conferir substituição</h3><p id="merge-totals" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col" id="merge-first-label">Primeira coluna</th><th scope="col" id="merge-second-label">Segunda coluna</th></tr></thead><tbody id="merge-rows"></tbody></table></div><div class="actions"><button type="button" id="apply-component" disabled>Confirmar substituição destas colunas</button><button type="button" id="cancel-component" class="secondary">Cancelar</button></div></div><p class="muted"><a href="safra.html#safra-caixa">Preparar caixa da safra</a> · <a href="investimentos.html#credito-sazonal">Preparar crédito sazonal</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/integration.md">Como combinar os arquivos</a></p><p class="muted"><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/budget-csv.md">Formato aceito e instruções</a>. Sem fórmulas, dados pessoais, separador de milhares ou valores com mais de duas casas decimais.</p></section>
+</details><form class="panel" id="budget"><h2>1. Premissas e orçamento de 12 meses</h2><p class="muted">Valores em reais, regime de caixa. O mês 1 pode ser qualquer mês do ano. Informe somente valores não negativos. O exemplo inicial é fictício.</p>
+<div class="field-group"><h3>Caixa inicial, reserva e cenário alternativo</h3><p class="muted">Saldo de partida, reserva mínima desejada e choques percentuais aplicados ao cenário de estresse.</p><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input type="number" id="opening" min="0" max="1000000000000" step="any" required value="3000"></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input type="number" id="reserve" min="0" max="1000000000000" step="any" required value="1000"></div><div class="field"><label for="receiptShock">Choque de recebimentos (%)</label><input type="number" id="receiptShock" min="-100" max="1000" step="any" required value="-20"></div><div class="field"><label for="costShock">Choque de custos operacionais (%)</label><input type="number" id="costShock" min="-100" max="1000" step="any" required value="15"></div></div></div>
+<div class="actions"><label for="edit-month">Editar lançamentos de</label><select id="edit-month"><option value="">Todos os meses</option></select><button type="button" id="advance" class="secondary">Próximo mês</button></div>
+<p class="muted">O cálculo sempre usa os 12 meses. Para conferir todos os valores, escolha “Todos os meses”.</p>
+<div id="month-grid" class="scroll" tabindex="0" role="region" aria-label="Tabela de fluxos mensais, com rolagem horizontal"><table><caption>Fluxos mensais (R$)</caption><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Custos operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Financiamentos/aportes</th></tr></thead><tbody id="month-inputs"></tbody></table></div>
 <p class="muted">Não inclua juros da dívida em custos operacionais. Informe principal e juros em dívidas. Novos financiamentos/aportes melhoram caixa, mas não a cobertura.</p>
 <div class="actions"><button type="submit">Calcular cenários</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" role="alert" id="error"></p></form>
 <section class="panel"><h2>2. Vai faltar dinheiro?</h2><div id="cash-answer" role="status" class="note"></div><h3>Comparação anual</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="summary"></tbody></table></div><p class="muted note">Cobertura = caixa após custos, impostos/retiradas e investimentos pagos, antes do serviço da dívida, dividido pelo serviço da dívida anual. Não é um índice contábil padronizado de crédito ou decisão bancária. A reserva é uma meta, não uma despesa.</p></section>
@@ -194,11 +351,29 @@ if(typeof document!=="undefined"){
  for(let i=1;i<=12;i++){
   const row=el("tr"),title=el("th",i);title.scope="row";row.append(title);
   const defaults=[i===6?24000:0,1000,0,0,500,0];
-  const line={};fields.forEach((k,j)=>{const cell=el("td"),input=el("input");input.type="number";input.step="any";input.min="0";input.max="1000000000000";input.required=true;input.defaultValue=String(defaults[j]);input.setAttribute("aria-label","Mês "+i+": "+names[j]);cell.append(input);row.append(cell);line[k]=input;});inputs.push(line);get("month-inputs").append(row);
+  const line={};fields.forEach((k,j)=>{const cell=el("td"),input=el("input");input.type="number";input.step="any";input.min="0";input.max="1000000000000";input.required=true;input.defaultValue=String(defaults[j]);input.setAttribute("aria-label","Mês "+i+": "+names[j]);cell.dataset.label=names[j]+" (R$)";cell.append(input);row.append(cell);line[k]=input;});inputs.push(line);get("month-inputs").append(row);
  }
+ const editor=get("edit-month"),calendar=[...get("month-inputs").rows];
+ for(let m=1;m<=12;m++)editor.append(new Option("Mês "+m,String(m)));
+ function editMonth(m){
+  editor.value=m;
+  get("month-grid").classList.toggle("one-month",!!m);
+  get("advance").hidden=!m||m==="12";
+  calendar.forEach((tr,i)=>tr.hidden=!!m&&i+1!==Number(m));
+ }
+ editMonth("1");
+ editor.addEventListener("change",()=>editMonth(editor.value));
+ get("advance").addEventListener("click",()=>{
+  editMonth(String(Number(editor.value)+1));
+  calendar[Number(editor.value)-1].querySelector("input").focus();
+ });
+ get("budget").addEventListener("invalid",e=>{
+  const row=e.target.closest("tr");
+  if(row?.hidden)editMonth(String(calendar.indexOf(row)+1));
+ },true);
  function clearPreview(){pendingComponent=null;get("merge-preview").hidden=true;get("apply-component").disabled=true;get("merge-rows").replaceChildren();get("merge-totals").textContent="";}
  function clearCashResult(){
-  result=null;get("download").disabled=true;get("cash-chart-panel").hidden=true;get("cash-chart-scale").textContent="";for(const id of ["summary","chart","detail","cash-answer"])get(id).replaceChildren();
+  result=null;get("first-answer").replaceChildren();get("download").disabled=true;get("cash-chart-panel").hidden=true;get("cash-chart-scale").textContent="";for(const id of ["summary","chart","detail","cash-answer"])get(id).replaceChildren();
  }
  function render(){
   clearCashResult();
@@ -210,6 +385,8 @@ if(typeof document!=="undefined"){
     const first=r.rows.find(m=>exactRows.get(m).values.closing<0n);
     const message=(i?"Estresse: ":"Base: ")+(first?"primeiro saldo negativo no mês "+first.month+". Recurso adicional para evitar saldo negativo: "+showMoney(r,"gap")+".":"nenhum saldo negativo no fim dos meses.")+" Para atingir a reserva mínima informada desde o início, falta "+showMoney(r,"shortfall")+". Menor saldo: "+showMoney(r,"min")+(r.minMonth===0?" no início.":" no mês "+r.minMonth+".");
     get("cash-answer").append(el("p",message));
+    if(!i)get("first-answer").append(el("strong",first?"Primeiro saldo negativo no mês "+first.month+" · maior falta de "+showMoney(r,"gap"):"Sem saldo mensal negativo"),
+     el("p","Cenário base de 12 meses. Para manter a reserva faltam "+showMoney(r,"shortfall")+". O saldo dentro do mês pode variar."));
    }
    get("cash-answer").append(el("p","Valores adicionais em relação ao caixa inicial e aos financiamentos/aportes já incluídos. Não representam crédito aprovado nem consideram datas dentro de cada mês.","muted"));
    const rows=[["Cobertura anual simplificada",...result.map(r=>r.coverage===null?"—":r.coverage.toLocaleString("pt-BR",{maximumFractionDigits:2})+"x")],["Saldo final",...result.map(r=>showMoney(r,"closing"))],["Menor saldo (mês)",...result.map(r=>showMoney(r,"min")+" (mês "+r.minMonth+")")],["Caixa inicial necessário",...result.map(r=>showMoney(r,"required"))],["Maior falta para a reserva",...result.map(r=>showMoney(r,"shortfall"))],["Meses abaixo da reserva",...result.map(r=>r.monthsBelow.join(", ")||"Nenhum")]];
@@ -224,9 +401,9 @@ if(typeof document!=="undefined"){
    get("cash-chart-panel").hidden=false;get("error").textContent="";get("download").disabled=false;
   }catch(e){clearCashResult();get("error").textContent=e.message;}
  }
- get("budget").addEventListener("submit",e=>{e.preventDefault();render();});
- get("budget").addEventListener("reset",()=>{revision++;clearPreview();setTimeout(render,0);});
- get("budget").addEventListener("input",()=>{revision++;clearPreview();clearCashResult();get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
+ get("budget").addEventListener("submit",e=>{e.preventDefault();render();if(result)get("cash-answer").scrollIntoView();});
+ get("budget").addEventListener("reset",()=>{revision++;clearPreview();setTimeout(()=>{editMonth("1");render();},0);});
+ get("budget").addEventListener("input",e=>{if(e.target===editor)return;revision++;clearPreview();clearCashResult();get("error").textContent="Valores alterados. Clique em Calcular para atualizar os resultados.";});
  function saveCsv(text,name){const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  get("download").addEventListener("click",()=>{if(result)saveCsv(toCsv(result),"agrofinbr-liquidez.csv");});
  get("template-budget").addEventListener("click",()=>saveCsv(budgetTemplate(),"agrofinbr-modelo-orcamento.csv"));
@@ -258,7 +435,7 @@ if(typeof document!=="undefined"){
    if(started!==revision)throw new RangeError("O orçamento foi editado durante a leitura. Importe novamente para confirmar a substituição.");
    if(scope==="all"){
     data.forEach((m,i)=>fields.forEach(k=>{inputs[i][k].value=String(m[k]);}));
-    revision++;render();get("import-status").textContent="Orçamento de 12 meses importado. Confira os totais e os cenários.";
+    editMonth("");revision++;render();get("import-status").textContent="Orçamento de 12 meses importado. O CSV não altera o caixa inicial (R$ "+get("opening").value+"), a reserva (R$ "+get("reserve").value+") nem os choques. Confira esses valores antes de usar o resultado.";
    }else{
     const current=inputs.map(m=>Object.fromEntries(fields.map(k=>[k,csvAmount(m[k].value,",")])));
     const merged=replaceColumns(current,data,scope),selected=componentScopes[scope];
@@ -355,5 +532,75 @@ if(typeof document!=="undefined"){
 
 if(typeof module!=="undefined")Object.assign(module.exports,{readSelectedCost});
 </script><script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

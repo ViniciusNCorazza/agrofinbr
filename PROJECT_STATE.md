@@ -1,5 +1,19 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-12 · experiência de uso no rascunho #24
+
+Sobre `64a212d` em `integration/farm-planning`, as 18 páginas compartilham
+navegação e estilos. O início reúne busca, oito perguntas e o orçamento
+original. Dez páginas alternam tarefas sem descartar os valores. Safra
+calcula margem, cenários econômicos, caixa de 12 meses, um pagamento
+de crédito e relatório. O JSON datado segue para Projeto por arquivo local.
+Os dados e a versão 0.17.0 permanecem iguais. Sem publicação ou merge.
+
+[Comparação medida](docs/usability.md) e [limites dos testes](TESTS.md).
+A edição não persiste ao fechar a página. A rota integrada cobre uma
+atividade. Operações com mais parcelas ou várias atividades continuam
+nas ferramentas completas. A validação em campo permanece aberta.
+
 ## 2026-12-11 · candidato em integration/farm-planning
 
 A main conferida é `1795b80`, versão 0.17.0. A [pilha reconciliada](HANDOFF.md)

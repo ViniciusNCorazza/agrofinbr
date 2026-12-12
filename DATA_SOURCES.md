@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-12 · revisão da experiência de uso
+
+As [referências de navegação e formulários](docs/usability.md) foram
+consultadas para desenho da interface. Nenhuma série, licença ou metodologia
+de coleta mudou. A simulação integrada usa premissas informadas e exemplos
+fictícios identificados. O arquivo gerado sob demanda com DERAL e IPCA
+continua restrito a uso local.
+
 ## 2026-12-11 · lavouras e planejamento
 
 [IBGE PAM 1612](docs/regional.md) sob demanda. Oito culturas adicionais,

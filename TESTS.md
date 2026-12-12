@@ -1,5 +1,37 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · usabilidade no PR #24
+
+Árvore de trabalho sobre `64a212d` em `integration/farm-planning`. Use
+`git log -1` para identificar a revisão que inclui este registro. Evidência
+local de 11 e 12/12, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 426 testes.
+  Passaram as 19 suítes Node fora do ensaio integrado de navegador, os 15
+  scripts `check_*parity.py`, a sincronização de Comparar e de interface e
+  a verificação estrutural das 18 páginas, 35 scripts e 605 links locais.
+- [Roteiro e medições](docs/usability.md) em Chromium com rotas locais para
+  o HTML e JSON do checkout. Antes e depois em cinco larguras, sem erro JS
+  observado nem excesso de largura da página. Na nova versão, testados o
+  salto por teclado nas 18 páginas, 46 seleções de tarefa por largura e
+  dez consultas de busca. Corrigidas a exibição de indicadores recolhidos
+  e uma página extra na impressão. A4 verificado em uma página no exemplo.
+- Em 320, 390, 768 e 1366 px, verificados margem de R$ 400 mil em ambos os
+  modos e lucro econômico de R$ 250 mil. Na projeção de julho de 2026, caixa
+  inicial de R$ 3 mil e reserva de R$ 1 mil. Cinco pagamentos de R$ 100 mil
+  antes de receber R$ 900 mil. Com liberação de R$ 350 mil no mês 1 e
+  pagamento de R$ 392 mil no mês 12 a 12% a.a., o mínimo passa de
+  −R$ 497 mil para −R$ 147 mil e o saldo final de R$ 403 mil para R$ 361 mil.
+  Conferidos mínimo e encerramento em Python, reabertura em Projeto,
+  atraso da venda, taxa inválida e invalidação de estimativas. O
+  [teste Node](tests/test_browser_crop.cjs) compara os 12 saldos reabertos.
+- A geração local do Mercado resultou em 38 séries, 12.345 observações
+  e 389 meses de IPCA. Arquivo privado fora do repositório.
+- A política local do Chromium impede o ensaio direto via `file://` neste
+  ambiente. Consulte os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+  no SHA correspondente para a suíte completa por arquivo. Sem entrevistas,
+  aparelho físico ou leitor de tela. Não extrapolar os resultados para esses usos.
+
 ## 2026-12-11 · candidato consolidado
 
 Linux, Python 3.12.14 e Node 24.22.3 em `integration/farm-planning`.

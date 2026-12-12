@@ -21,7 +21,7 @@ SCRIPT = re.compile(r"<script>([\s\S]*?)</script>")
 POLICY = re.compile(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">')
 # Only the reviewed navigation helper may accompany the original model.
 # Do not authorize arbitrary extra scripts from a modified template.
-SKIP_HASH = "'sha256-Qhwoc8kYBqzIVmq4t4tOgKcULtYHIt81HxuD2334f7g='"
+SKIP_HASH = "'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='"
 
 
 def script_hash(script):

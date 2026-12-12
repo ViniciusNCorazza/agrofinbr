@@ -1,6 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
-## 2026-12-11 · integração única para revisão
+## 2026-12-12 · experiência de uso no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Retomada na mesma branch `integration/farm-planning` sobre `64a212d`.
+Main verificada em `1795b80`. Use `git log -1` para identificar esta entrega
+e confira os checks nesse SHA. O PR continua rascunho. Sem merge, mudança de
+0.17.0 ou publicação. As instruções permanentes de simplicidade estão em
+[AGENTS](AGENTS.md). A tabela abaixo continua válida para a consolidação.
+
+1. Rode `python scripts/sync_interface.py` e siga a [comparação das 18 telas](docs/usability.md).
+2. Reproduza Safra → caixa → crédito → impressão e abra o JSON em Projeto.
+   Veja [TESTS](TESTS.md) para valores e condições. O JSON conserva fluxos,
+   não o formulário físico. Para múltiplos componentes, mantenha importação explícita.
+3. Priorize R16 em celular físico e leitor de tela e R13 para origem e datas
+   dos componentes. Continuam pendentes a memória de Londrina e a revisão externa.
+
+## 2026-12-11 · histórico da consolidação
 
 `integration/farm-planning` sobre `main` `1795b80` (#15). Último merge de
 consolidação `b5c5a26`. Recupere a revisão desta entrega com `git log -1`.

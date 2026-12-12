@@ -1,5 +1,21 @@
 # AGENTS.md — regras permanentes do AgroFinBR
 
+## Simplicidade de uso como requisito permanente
+
+- Comece pela pergunta e pela decisão do usuário. Preserve o acesso direto,
+  apresente primeiro os dados essenciais com unidades e informe o que falta
+  para interpretar o resultado. Identifique exemplos e efeitos de premissas.
+- Agrupe parâmetros avançados por tarefa. Mantenha o mesmo cálculo para
+  premissas equivalentes. Não preencha lacunas com valores fictícios ocultos.
+  Ao reaproveitar dados, explique a origem, permita revisão e invalide
+  estimativas antigas. Confirme antes de substituir valores manuais.
+- Compare a jornada anterior e a nova em celular e computador. Registre ações,
+  digitação repetida, transferências, campos expostos e requisitos efetivos.
+  Verifique teclado, erros, links antigos, impressão e modo local. Diferencie
+  observação em navegador de pesquisa com pessoas. Consulte [o roteiro](docs/usability.md).
+- Edite a parte comum em `scripts/interface/` e `scripts/sync_interface.py`.
+  Sincronize e revise o diff e os hashes conforme [a arquitetura](ARCHITECTURE.md).
+
 Escopo: todo o repositório. Complementa [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [PRIVACY.md](PRIVACY.md). Instruções explícitas do mantenedor prevalecem; não relaxar integridade, segurança ou licenças.
 
 ## Antes de trabalhar

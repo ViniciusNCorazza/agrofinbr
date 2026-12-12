@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LUGCW3foP+P0dZQzSV2fV2Xlmh+Y7R6vPDJ9fZyp9NQ=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Simulador de proteção de preço e margem com futuros e opções de boi gordo (BGI) e milho (CCM)."><title>AgroFinBR | Proteção de preços</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G/IZz4vkYwv15xpnvNlMZon07eWUAZbES3YVfOjrctI=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Simulador de proteção de preço e margem com futuros e opções de boi gordo (BGI) e milho (CCM)."><title>AgroFinBR | Proteção de preços</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -11,17 +11,17 @@ p{max-width:85ch;margin:0 0 12px;overflow-wrap:anywhere}
 .note{border-left:3px solid var(--accent);padding-left:12px}
 .warning{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b;border-radius:0 8px 8px 0}
 .app-shell{display:block;min-height:100vh}
-.sidebar{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px}
-.brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}
-.brand-title{font-weight:800;font-size:1.12rem;color:var(--accent);letter-spacing:-.01em}
-.brand-sub{font-size:.78rem;color:var(--muted)}
-.nav-drawer>summary{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-alt);font-weight:700;font-size:.92rem;cursor:pointer;list-style:none}
-.nav-drawer>summary::-webkit-details-marker{display:none}
-.nav-group{margin-top:12px}
-.nav-group-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 10px;margin:0 0 4px}
-.sidebar nav a{display:block;padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:.88rem;font-weight:500}
-.sidebar nav a:hover{background:var(--surface-alt);color:var(--accent)}
-.sidebar nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700;box-shadow:inset 3px 0 0 var(--accent)}
+
+
+
+
+
+
+
+
+
+
+
 main.content{max-width:1120px;width:100%;margin:0 auto;padding:18px 14px 44px;min-width:0}
 section,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow);min-width:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px 16px;align-items:end}
@@ -59,9 +59,9 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
 #skip-main:focus{width:auto;height:auto;max-width:calc(100% - 1.5rem);overflow:visible;clip-path:none;white-space:normal;padding:.75rem 1rem;border:2px solid var(--ink);border-radius:.4rem;background:#fff;color:var(--ink);text-decoration:underline}
 #conteudo-principal{scroll-margin-top:1rem}
 @media(min-width:960px){
-  .app-shell{display:grid;grid-template-columns:264px minmax(0,1fr)}
-  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
-  .nav-drawer>summary{display:none}
+
+
+
   main.content{padding:26px 32px 52px}
 }
 @media(max-width:540px){section,.panel{padding:14px}}
@@ -76,11 +76,166 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
   thead{display:table-header-group}
 }
 .chart-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;list-style:none;padding:0;margin:1rem 0 .25rem}.chart-legend li{display:inline-flex;align-items:center;gap:.5rem;font-weight:600}.chart-legend svg{width:44px;height:16px;flex:none;display:block;border:0;background:transparent;margin:0}
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html" aria-current="page">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><header><h1 id="conteudo-principal" tabindex="-1">Hedge agropecuário: proteger preço e margem</h1><p>Compare o resultado sem proteção, com contrato futuro e com opção comprada. Exemplos fictícios em reais; não são cotações ou recomendações. O hedge reduz determinados riscos de preço, não garante lucro nem protege a produção contra quebra de safra.</p></header>
+/* BEGIN INTERFACE */
+/* Shared layout. Source in scripts/interface, embedded for offline use. */
+:root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+.app-shell{display:block}
+.topbar{background:var(--forest);color:#fff;position:relative;z-index:10}
+.mast{max-width:1232px;padding:0 32px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:70px}
+.wordmark{display:flex;align-items:center;gap:9px;font-size:1.26rem;text-decoration:none;letter-spacing:-.045em;font-weight:760;color:white}
+.wordmark b{color:#c8ec88;font-weight:650}
+.mast svg,.task-icon svg{width:34px;height:34px;display:block;flex:none}
+.topbar summary{list-style:none;cursor:pointer}
+.topbar summary::-webkit-details-marker{display:none}
+.topbar summary,.topbar .home-link{color:#fff;display:flex;align-items:center;gap:10px;font-size:.92rem;padding:12px 14px;font-weight:580;border-radius:9px;text-decoration:none}
+.topbar summary::after{content:"";width:6px;height:6px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:-3px 2px 0}
+.topbar details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.topbar summary:hover,.topbar details[open]>summary,.topbar .home-link:hover,.topbar .current>summary,.topbar .home-link[aria-current]{background:#255448;color:#d4f5a0}
+.topbar :focus-visible{outline:3px solid #efbf55;outline-offset:-2px}
+.topbar nav{display:grid;margin:0;gap:2px;padding:8px}
+.topbar nav a{padding:10px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:550;font-size:.93rem;line-height:1.45}
+.topbar nav a:hover,.topbar nav a[aria-current]{background:#e2f4e8;color:#0b553a}
+.topbar nav a:focus-visible{outline-color:var(--accent)}
+.menus{display:flex;align-items:center;gap:3px}
+.menus details{position:relative}
+.menus nav{position:absolute;top:calc(100% + 6px);left:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #153b3126;width:260px}
+.menus details:nth-last-child(-n+2) nav{left:auto;right:0}
+@media(min-width:960px){.topbar #nav-drawer>summary{display:none}}
+@media(max-width:959px){
+ .mast{min-height:62px;padding:8px 16px;flex-wrap:wrap;gap:0}
+ .topbar #nav-drawer>summary{padding:10px 14px;border:1px solid #719388}
+ .menus{display:block;position:absolute;left:0;right:0;top:100%;background:var(--forest);padding:4px 12px 12px;box-shadow:0 12px 28px #102d2526}
+ .menus nav{position:static;width:auto;box-shadow:none}
+ .menus summary{justify-content:space-between}
+}
+.task-choices{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+main .task-choices button{margin:0;border:1px solid #9cb4a8;background:#fff;color:#265145;min-height:43px;border-radius:9px;font-size:.92rem;font-weight:600;padding:9px 14px;line-height:1.3}
+main .task-choices button:hover{background:#ecf5ef}
+main .task-choices button[aria-pressed=true]{background:var(--forest);color:white;border-color:var(--forest)}
+main [data-rest]{display:none!important}
+main :is(a,button,input,select,textarea,summary,.scroll):focus-visible{outline:3px solid #10664c;outline-offset:3px}
+main [id]{scroll-margin-top:12px}
+main .guide{font-weight:650;font-size:.76rem;text-transform:uppercase;letter-spacing:.095em;color:var(--accent);margin:0 0 8px}
+main .answer-box{background:#eef7eb;border-radius:12px;padding:16px 18px;color:#153d32;margin:14px 0;border:1px solid #cde3ce}
+main .answer-box strong{display:block;font-size:1.18rem;line-height:1.4;overflow-wrap:anywhere}
+main .answer-box p{margin:5px 0 0}
+main .answer-box:empty{display:none}
+main .fold{border-top:1px solid var(--line);margin-top:14px}
+main .fold>summary{font-weight:650;color:var(--accent);padding:13px 0;cursor:pointer}
+main .fold[open]>summary{margin-bottom:6px}
+main .actions{flex-wrap:wrap}
+main .error:not(:empty),main [role=alert]:not(:empty){background:#fff4ed;color:#852f16;border-radius:8px;padding:10px}
+@media screen{
+ body{background:#f4f7f3;line-height:1.5}
+ main.content{width:100%;max-width:1232px;margin:auto;padding:32px 32px 60px;min-width:0}
+ main.content>header:not(.welcome){margin-bottom:22px;background:none;color:var(--ink);border:none;padding:0;box-shadow:none}
+ main.content>header:not(.welcome) p{max-width:80ch;color:var(--muted)}
+ main.content>header:not(.welcome) p.guide{color:var(--accent)}
+ main.content h1{font-size:clamp(1.58rem,3.4vw,2.34rem);letter-spacing:-.035em;line-height:1.15;margin:0 0 12px}
+ main.content h2{font-size:1.24rem;line-height:1.35;letter-spacing:-.018em}
+ main.content h3{line-height:1.4}
+ main.content>.panel,main.content>section:not(.plain){margin:16px 0;border-radius:16px;background:white;border:1px solid var(--line);padding:24px;box-shadow:0 3px 8px #17322505}
+ main.content .field-group{border-radius:11px}
+ main.content :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font:inherit;font-size:1rem;line-height:1.35;border:1px solid var(--line-strong);background:white;border-radius:8px;padding:10px;min-height:44px;max-width:100%;color:var(--ink)}
+ main.content :is(input,select,textarea):disabled{background:#f0f3ee;color:#586a63}
+ main.content button{min-height:44px;border-radius:9px;cursor:pointer;font-weight:650;line-height:1.4;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+ main.content button:disabled{cursor:not-allowed}
+ main.content .metric{border-radius:11px;border:1px solid var(--line);background:#f8faf7;min-width:0}
+ main.content .metric strong{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ main.content table{font-variant-numeric:tabular-nums}
+ main.content thead th{background:#edf4ef;color:#21473c}
+ main.content tbody tr:hover{background:#edf6ed}
+ main.content :is(.fields,.metrics)>*{min-width:0}
+ main.content p,main.content label,main.content summary,main.content code{overflow-wrap:anywhere}
+ main.content .scroll{max-width:100%;overflow:auto}
+ main.content .muted{color:var(--muted)}
+}
+@media screen and (max-width:640px){
+ main.content{padding:20px 13px 44px}
+ main.content>.panel,main.content>section:not(.plain){padding:15px;margin:12px 0}
+ main.content h2{font-size:1.1rem}
+ main .task-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+ main .task-choices button{padding:9px 5px;font-size:.88rem}
+ main.content .actions>button{flex:auto}
+ main.content input[type=file]{width:100%}
+}
+@media print{
+ .topbar,.task-choices,.no-paper{display:none!important}
+ main [data-print-report][data-rest]{display:block!important}
+}
+.topbar svg{background:transparent}
+main .step-list{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+main .step-list a{border-radius:8px;text-decoration:none;background:#e0ede4;font-weight:650;font-size:.9rem;color:#18583e;padding:10px 13px}
+main .step-list a:hover{text-decoration:underline}
+main .flow-check{display:flex;align-items:center;gap:10px;margin:16px 0;font-size:1rem}
+main .flow-check input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+@media screen and (max-width:640px){
+ main .flow-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ main .flow-grid .field{display:flex;flex-direction:column;justify-content:end;gap:4px}
+ main.content .flow-grid label{font-size:.89rem;line-height:1.3}
+}
+@media print{
+ main:has(#season-answer:not([hidden]))>section:not(#safra-caixa){display:none!important}
+ #safra-caixa:has(#season-answer:not([hidden]))>:not(#season-answer){display:none!important}
+ #season-answer .scroll{overflow:visible}
+ #season-answer th,#season-answer td{font-size:9px;white-space:normal}
+}
+@media screen{
+ #month-grid.one-month table,#month-grid.one-month tbody{display:block;width:100%;min-width:0}
+ #month-grid.one-month thead,#month-grid.one-month th,#month-grid.one-month caption{display:none}
+ #month-grid.one-month tr:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:13px;background:none}
+ #month-grid.one-month td{display:flex;flex-direction:column;justify-content:end;border:0;text-align:left;white-space:normal;padding:4px}
+ #month-grid.one-month td::before{content:attr(data-label);font-size:.91rem;font-weight:600;margin-bottom:5px}
+ #month-grid.one-month input{width:100%;min-width:0}
+ #quote-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px}
+ #quote-filters label{display:flex;flex-direction:column;justify-content:end;gap:6px;width:100%}
+ #quote-filters select{width:100%;min-width:0}
+ #quote{font-weight:750;font-size:1.5rem}
+ #cash-review fieldset{border:1px solid var(--line);border-radius:12px;min-width:0}
+ #first-answer{background:#e0efde}
+ #edit-month{width:auto}
+ #producao .field-group{padding:12px}
+ #producao .field-group p{font-size:.91rem}
+}
+@media screen and (max-width:540px){
+ #quote-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #quote-filters label[for=series]{grid-column:1/-1;grid-row:3}
+ #quote-filters label[for=range]{grid-row:2}
+ #quote-filters label[for=market-type]{grid-row:2}
+}
+.topbar details,.topbar summary{margin:0}
+.topbar details{padding:0;border:none;background:transparent}
+main [hidden]{display:none!important}
+main .task-choices button:focus-visible,.topbar a:focus-visible,.topbar summary:focus-visible{outline-offset:-4px}
+main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76}
+#safra-caixa>summary{padding:8px 0;color:var(--accent);font-weight:650;font-size:1.1rem}
+#safra-caixa{margin-top:16px}
+@media print{
+ #safra-caixa:has(#season-answer:not([hidden]))>summary{display:none}
+ main:has(#season-answer:not([hidden]))>details:not(#safra-caixa){display:none}
+}
+@media print{
+ .app-shell{min-height:auto}
+ main:has(#season-answer:not([hidden])) header>p,main:has(#season-answer:not([hidden])) footer{display:none}
+ main:has(#season-answer:not([hidden])) h1{font-size:18px}
+}
+/* END INTERFACE */</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="topbar"><div class="mast">
+<a class="wordmark" href="index.html" aria-label="AgroFinBR · início"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none" stroke="#cff092" stroke-width="2.5" stroke-linecap="round">
+<path d="M3 16Q17 16 28 30M3 23Q13 23 20 33M5 30L9 33M17 19Q24 15 33 15M23 23Q28 20 33 20M28 27L32 26"/>
+<circle cx="18" cy="8" r="5" fill="#f7c66d" stroke="none"/></svg><span>AgroFin<b>BR</b></span></a>
+<details id="nav-drawer" open><summary>Menu</summary><div class="menus">
+<a href="index.html" class="home-link">Início</a>
+<details><summary>Propriedade</summary><nav aria-label="Propriedade"><a href="projeto.html">Minha fazenda</a><a href="propriedade.html">Resultado e patrimônio</a><a href="comparar.html">Comparar planos</a><a href="painel.html">Painel e dados do IBGE</a></nav></details>
+<details><summary>Mercado</summary><nav aria-label="Mercado"><a href="mercado.html">Preços e históricos</a><a href="mercado.html#relacoes">Relações de troca</a></nav></details>
+<details><summary>Produção</summary><nav aria-label="Produção"><a href="safra.html">Planejar safra</a><a href="pecuaria.html">Corte e leite</a><a href="custos.html">Custos de produção</a><a href="atividades.html">Culturas e criações</a><a href="maquinas.html">Máquinas</a><a href="planejamento.html">Uso da terra</a></nav></details>
+<details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
+<details class="current"><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html" aria-current="page">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
+</div></details></div></aside><main class="content"><header><h1 id="conteudo-principal" tabindex="-1">Hedge agropecuário: proteger preço e margem</h1><p>Compare o resultado sem proteção, com contrato futuro e com opção comprada. Exemplos fictícios em reais; não são cotações ou recomendações. O hedge reduz determinados riscos de preço, não garante lucro nem protege a produção contra quebra de safra.</p></header>
 <section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a id="market-reference-back" href="mercado.html">Voltar ao mercado</a></section>
 
 <section><div aria-hidden="true" style="height:0;overflow:hidden"><span id="BGI"></span><span id="CCM"></span></div><h2>1. O que quero proteger?</h2><form id="hedge-form"><div class="fields"><label for="contract">Produto de referência<select id="contract"><option value="BGI">Boi gordo — BGI</option><option value="CCM">Milho — CCM</option></select></label><label for="side">Objetivo<select id="side"><option value="sell">Proteger venda contra queda</option><option value="buy">Proteger compra contra alta</option></select></label></div><p id="unit"></p><p id="strategy"></p><p class="note" id="converter-help"></p><p>Desconte vendas/compras já fixadas ou protegidas. O volume conservador é uma hipótese própria, não uma previsão automática. Informe o volume efetivamente livre no cenário de encerramento. Use o mesmo produto, unidade e moeda.</p><h2>2. Premissas e custos</h2><p id="other-help" class="note"></p><p class="note">A base é o preço físico local menos o preço de referência no encerramento. Taxas, prêmio e margem são valores informados por você. Não são tarifas ou exigências atuais. Use até dois decimais, sem separador de milhar.</p><div class="fields" id="fields"></div><div class="actions"><button type="submit">Calcular proteção</button><button type="button" id="reset" class="secondary">Restaurar exemplo</button><button type="button" id="print" class="secondary" disabled>Imprimir / salvar PDF</button></div></form><p id="status" role="status" aria-live="polite"></p></section>
-<div id="results" hidden><section><h2>3. Quantos contratos cabem no volume informado?</h2><div id="cards" class="metrics"></div><p id="warning" class="warning"></p><p class="note">Arredondamento para baixo: volume conservador × percentual ÷ tamanho do contrato. É um dimensionamento aritmético, não uma indicação de quantidade ideal.</p></section><section><h2>4. Resultado e preço efetivo</h2><div class="scroll" id="comparison" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><h3>Comparação por preço futuro no encerramento</h3><p>As três curvas mantêm volume físico, base e custos constantes. Variações de base e produção exigem novos cenários.</p><ul class="chart-legend" id="chart-legend" aria-label="Legenda do gráfico"><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#5f6b76" stroke-width="2.6" stroke-dasharray="5 4"/></svg><span>Sem hedge</span></li><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#256b46" stroke-width="2.6"/></svg><span>Futuro</span></li><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#2255aa" stroke-width="2.6" stroke-dasharray="2 2"/></svg><span>Opção</span></li><li data-reference="zero"><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#687a70" stroke-width="1" stroke-dasharray="4 4"/></svg><span>Resultado zero</span></li></ul><svg id="chart" aria-describedby="chart-legend" viewBox="0 0 640 280" role="img" aria-label="Gráfico de comparação de resultado econômico"></svg><details><summary>Ver valores numéricos do gráfico</summary><div class="scroll" id="curve-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div></details><h3>Limites econômicos no cenário selecionado</h3><div class="scroll" id="limits" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><p class="note">O prêmio máximo é condicionado ao preço final e ao resultado-alvo; não é preço justo da opção nem limite universal. O valor apresentado é arredondado para baixo ao centavo. Se a base ou a produção mudarem, recalcule.</p></section><section><h2>5. A proteção cabe no caixa?</h2><div class="scroll" id="liquidity" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><p class="warning">Futuros têm ajustes diários, podendo exigir caixa antes da venda física. A garantia informada pode mudar. O estresse é ilustrativo, não perda máxima nem margem exigida. Opção comprada exige prêmio e custos; confirme exercício, vencimento e eventual posição futura com a corretora.</p></section></div>
+<div id="results" hidden><div id="protection-answer" class="answer-box" role="status"></div><section><h2>3. Quantos contratos cabem no volume informado?</h2><div id="cards" class="metrics"></div><p id="warning" class="warning"></p><p class="note">Arredondamento para baixo: volume conservador × percentual ÷ tamanho do contrato. É um dimensionamento aritmético, não uma indicação de quantidade ideal.</p></section><section><h2>4. Resultado e preço efetivo</h2><div class="scroll" id="comparison" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><h3>Comparação por preço futuro no encerramento</h3><p>As três curvas mantêm volume físico, base e custos constantes. Variações de base e produção exigem novos cenários.</p><ul class="chart-legend" id="chart-legend" aria-label="Legenda do gráfico"><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#5f6b76" stroke-width="2.6" stroke-dasharray="5 4"/></svg><span>Sem hedge</span></li><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#256b46" stroke-width="2.6"/></svg><span>Futuro</span></li><li><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#2255aa" stroke-width="2.6" stroke-dasharray="2 2"/></svg><span>Opção</span></li><li data-reference="zero"><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true" focusable="false"><line x1="1" y1="8" x2="43" y2="8" stroke="#687a70" stroke-width="1" stroke-dasharray="4 4"/></svg><span>Resultado zero</span></li></ul><svg id="chart" aria-describedby="chart-legend" viewBox="0 0 640 280" role="img" aria-label="Gráfico de comparação de resultado econômico"></svg><details><summary>Ver valores numéricos do gráfico</summary><div class="scroll" id="curve-table" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div></details><h3>Limites econômicos no cenário selecionado</h3><div class="scroll" id="limits" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><p class="note">O prêmio máximo é condicionado ao preço final e ao resultado-alvo; não é preço justo da opção nem limite universal. O valor apresentado é arredondado para baixo ao centavo. Se a base ou a produção mudarem, recalcule.</p></section><section><h2>5. A proteção cabe no caixa?</h2><div class="scroll" id="liquidity" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"></div><p class="warning">Futuros têm ajustes diários, podendo exigir caixa antes da venda física. A garantia informada pode mudar. O estresse é ilustrativo, não perda máxima nem margem exigida. Opção comprada exige prêmio e custos; confirme exercício, vencimento e eventual posição futura com a corretora.</p></section></div>
 <section><h2>6. Técnicas e como consultar a contratação</h2><details open><summary>Futuro, put, call ou contrato físico?</summary><p><strong>Venda de futuro:</strong> o vendedor recebe ajustes quando a referência cai e paga quando sobe. Reduz a exposição de preço na quantidade coberta; risco de base, volume e caixa continuam. <strong>Compra de futuro:</strong> comportamento inverso para o comprador de insumo.</p><p><strong>Put comprada:</strong> proteção do vendedor contra queda do preço de referência, mediante prêmio; preserva a alta descontado o custo. <strong>Call comprada:</strong> proteção do comprador contra alta da referência. O piso/teto físico depende da base local e da quantidade realmente negociada. Opções sobre futuros podem gerar posição futura no exercício; confirme procedimentos.</p><p><strong>Venda a termo/contrato físico:</strong> negociar diretamente com frigorífico, cooperativa, cerealista ou trading. Confira qualidade, local, frete, data, preço líquido, penalidades, entrega e risco de contraparte. Barter envolve troca por insumos e precisa de avaliação contratual e financeira. Collar envolve vender opção e pode exigir margem e gerar obrigações; não é modelado nesta versão.</p></details><details><summary>Onde negociar e o que perguntar</summary><ol><li>Confira uma instituição habilitada na <a href="https://sistemaswebb3-listados.b3.com.br/participantsPage/">lista da B3</a> e seu registro na <a href="https://www.gov.br/cvm/pt-br/assuntos/regulados/consultas-por-participante/corretoras-e-distribuidoras">CVM</a>.</li><li>Solicite à mesa de derivativos agro cotação do vencimento próximo à comercialização, opções disponíveis, spread, volume, garantias, taxas, exercício e política de ajustes. Não confunda margem com custo total.</li><li>Compare com propostas de contrato físico, estoque e compromissos já existentes. Simule preço, base, volume e caixa em cenários adversos. Consulte profissional habilitado antes de operar.</li><li>Monitore exposição física, vencimento, garantias e necessidade de reduzir ou encerrar posições se o volume mudar. Não há conexão com corretora nem execução de ordens neste site.</li></ol></details><details><summary>Soja, café, leite e outros produtos</summary><p>SOY (soja FOB Santos): 34 t, US$/t, liquidação financeira. SJC (mini soja): 450 sacas, US$/saca. ICF (café arábica): 100 sacas, US$/saca, entrega física no vencimento. Exigem tratamento de câmbio, base, calendário e liquidação. Não use o modelo em reais de BGI/CCM para esses contratos. Para leite e demais produtos, investigue contratos físicos ou instrumentos disponíveis; não presuma derivativo líquido ou correlação perfeita.</p></details><p>Especificações consultadas em 08/12/2026: <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/ficha-do-produto-8AA8D0CC9D71B1D8019D78950B2F5D64.htm">B3 BGI</a> · <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/ficha-do-produto-8AA8D0CC9D71B1D8019D78950BC35DE2.htm">B3 CCM</a> · <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/ficha-do-produto-8AE490C99D724062019D78B32C6504F4.htm">opções BGI</a> · <a href="https://b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/ficha-do-produto-8AA8D0CC95C8AC560196116132DF7F74.htm">opções CCM</a>. Confirme regras e séries autorizadas antes de usar dados reais.</p></section><noscript><p>Ative JavaScript local para utilizar as calculadoras e visualizações interativas. Os links de navegação permanecem disponíveis.</p></noscript><footer><p>AgroFinBR · Simulação experimental, não aconselhamento financeiro. Dados ficam no navegador; não há cotações em tempo real, recomendações, ordens ou armazenamento automático. Impostos, custo de financiamento e liquidez real não são inferidos.</p></footer></main></div><script>
 "use strict";
 
@@ -244,6 +399,9 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
  }
  function render(){clear();try{
   const input=read(),r=hedge(input),option=r.side==="sell"?"Put":"Call";
+  get("protection-answer").replaceChildren(el("strong","Resultado final no cenário informado"),
+   el("p","Sem proteção "+money(r.unhedged_result)+" · com futuro "+money(r.futures_result)+" · com opção "+money(r.option_result)+"."),
+   el("p","O futuro pode exigir caixa para garantias e ajustes antes da venda ou compra. Confira os limites e a necessidade de caixa abaixo."));
   cards([["Contratos no cenário de dimensionamento",number(r.contracts)],["Volume protegido",number(r.protected_units)],["Cobertura do volume previsto",pct(r.coverage_expected_pct)],["Cobertura do volume conservador",pct(r.coverage_conservative_pct)],["Cobertura do volume realizado",pct(r.coverage_actual_pct)],["Volume descoberto",number(r.unprotected_actual_units)]]);
   get("warning").textContent=r.excess_units>0?"Atenção: posição superior ao volume físico realizado em "+number(r.excess_units)+" unidades. O excesso é exposição financeira sem contrapartida física.":r.contracts===0?"O volume escolhido não completa um contrato. Não arredonde para cima automaticamente; avalie soluções físicas com cooperativa ou comprador.":"O volume protegido não supera o realizado neste cenário. Isso não garante adequação em outros cenários.";
   get("comparison").replaceChildren(table(["Indicador","Sem proteção","Futuro",option+" comprada"],[["Resultado final",money(r.unhedged_result),money(r.futures_result),money(r.option_result)],["Preço efetivo da exposição",money(r.unhedged_effective_price),money(r.futures_effective_price),money(r.option_effective_price)],["Ajuste líquido do hedge","—",money(r.futures_adjustment),money(r.option_net_payoff)],["Diferença para resultado-alvo",money(r.unhedged_result-r.target_result),money(r.futures_target_gap),money(r.option_target_gap)]],[1,2,3]));
@@ -254,7 +412,7 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
  form.addEventListener("input",()=>{updateLabels();clear();});
  get("contract").addEventListener("change",()=>{preset();});
  get("side").addEventListener("change",()=>{updateLabels();clear();});
- form.addEventListener("submit",e=>{e.preventDefault();render();});
+ form.addEventListener("submit",e=>{e.preventDefault();render();if(!get("results").hidden)get("protection-answer").scrollIntoView();});
  get("reset").addEventListener("click",()=>{preset();render();});
  get("print").addEventListener("click",()=>window.print());
  if(location.hash==="#CCM"||location.hash==="#BGI")get("contract").value=location.hash.slice(1);
@@ -263,5 +421,75 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
 }
 if(typeof module!=="undefined")module.exports={refDecode,refTarget,hedge,curve,examples};
 </script><script>
-(()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
+(()=>{
+ const id=k=>document.getElementById(k);
+ const heading=id("conteudo-principal"),drawer=id("nav-drawer");
+ id("skip-main").addEventListener("click",e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();
+ });
+ const wide=matchMedia("(min-width:960px)");
+ const groups=[...drawer.querySelectorAll("details")];
+ function closeMenus(){
+  groups.forEach(g=>g.open=false);
+  drawer.open=wide.matches;
+ }
+ closeMenus();
+ wide.addEventListener("change",closeMenus);
+ groups.forEach(g=>g.addEventListener("toggle",()=>{
+  if(g.open)groups.forEach(other=>{if(other!==g)other.open=false;});
+ }));
+ document.addEventListener("click",e=>{
+  if(!drawer.contains(e.target)||e.target.closest("a"))closeMenus();
+ });
+ document.addEventListener("focusin",e=>{if(!drawer.contains(e.target))closeMenus();});
+ drawer.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const group=groups.find(g=>g.open);
+  if(group){group.open=false;group.querySelector("summary").focus();}
+  else if(!wide.matches){drawer.open=false;drawer.querySelector("summary").focus();}
+ });
+
+ // Keep the original nodes, inputs and event listeners when changing tasks.
+ const panels=[...document.querySelectorAll("main>[data-task]")];
+ if(panels.length){
+  const choices=document.createElement("div");
+  choices.className="task-choices";
+  choices.setAttribute("role","group");
+  choices.setAttribute("aria-label","Escolha o que deseja fazer");
+  const first=panels[0];
+  first.before(choices);
+  const tasks=[...new Set(panels.map(p=>p.dataset.task))];
+  function select(task){
+   for(const panel of panels)panel.toggleAttribute("data-rest",!!task&&panel.dataset.task!==task);
+   for(const button of choices.children)button.setAttribute("aria-pressed",String(task===button.value));
+  }
+  for(const key of [...tasks,""]){
+   const btn=document.createElement("button");
+   btn.type="button";btn.value=key;btn.textContent=key||"Ver tudo";
+   btn.addEventListener("click",()=>select(key));
+   choices.append(btn);
+  }
+  function reveal(node){
+   const panel=node?.closest("[data-task]");
+   if(panel?.hasAttribute("data-rest"))select(panel.dataset.task);
+   for(let n=node?.parentElement;n;n=n.parentElement)if(n.tagName==="DETAILS")n.open=true;
+  }
+  function follow(){
+   let node;
+   try{node=id(decodeURIComponent(location.hash.slice(1)));}catch{return;}
+   if(!node)return;
+   reveal(node);node.scrollIntoView();
+  }
+  select(tasks[0]);follow();
+  window.addEventListener("hashchange",follow);
+  document.addEventListener("click",e=>{
+   const a=e.target.closest("a");
+   if(a?.getAttribute("href")?.startsWith("#"))reveal(id(a.hash.slice(1)));
+  });
+  document.addEventListener("invalid",e=>reveal(e.target),true);
+  document.addEventListener("input",e=>{if(e.target.closest("#milkdetail"))reveal(e.target);});
+  document.addEventListener("agro-show",e=>{reveal(e.target);e.target.scrollIntoView();});
+ }
+})();
 </script></body></html>

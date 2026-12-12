@@ -1,5 +1,11 @@
 # Projeto integrado de caixa e relatório de crédito
 
+Para começar com uma única lavoura, calcule os saldos em [Safra](safra.html),
+informe o mês inicial e salve o projeto. Use [Abrir ou salvar](projeto.html#arquivos)
+para retomar os fluxos e simular vendas. O relatório abre após a importação.
+É possível editar cada tarefa ou escolher “Ver tudo”. O JSON não inclui
+a ficha produtiva. [Escopo do calendário e do crédito](crop-season.md).
+
 A biblioteca funciona sem dependências obrigatórias.
 O arquivo de projeto reúne até seis períodos independentes de 12 meses,
 com até 16 componentes de fluxo de caixa por período. Não contém o estado

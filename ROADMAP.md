@@ -1,6 +1,6 @@
 # Roadmap operacional — AgroFinBR
 
-Revisão: 2026-12-11. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md); este arquivo é a fila operacional única de prioridades. Estados: pendente, em revisão, implementado (branch), concluído (integrado e verificado), bloqueado (dependência externa). Prioridade P0 = integridade/continuidade; P1 = núcleo e dados; P2 = evolução.
+Revisão: 2026-12-12. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md); este arquivo é a fila operacional única de prioridades. Estados: pendente, em revisão, implementado (branch), concluído (integrado e verificado), bloqueado (dependência externa). Prioridade P0 = integridade/continuidade; P1 = núcleo e dados; P2 = evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
 | --- | --- | --- | --- |
@@ -19,6 +19,7 @@ Revisão: 2026-12-11. A estratégia, critérios de qualidade e evolução histó
 | R13 | P1 | Fazenda integrada na branch | Próximo aceite — importar uma atividade com origem, unidade e mês inicial verificáveis. Detectar incompatibilidade de calendário e preservar o arquivo legado. |
 | R14 | P1 | PAM para dez culturas na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
+| R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os seis perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
 
 A prioridade é preservar as premissas que se perdem no CSV relativo de 12 meses.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

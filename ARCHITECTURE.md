@@ -1,5 +1,27 @@
 # Arquitetura do AgroFinBR
 
+## Interface e caixa de uma safra · 2026-12-12
+
+O menu em `scripts/sync_interface.py` define os destinos das 18 páginas.
+A busca lê os links desse menu. O script comum em `scripts/interface/`
+preserva os nós dos formulários ao alternar tarefas, revela o destino dos
+fragmentos e devolve o foco ao fechar menus com Escape. Estilos e script
+são incorporados ao HTML para que cada arquivo funcione isoladamente.
+
+O gerador também extrai de Investimentos o cálculo sazonal e de Projeto o
+caixa em milionésimos de real. Em Safra, uma ação explícita copia os dois
+totais do orçamento base em centavos. O calendário revisado gera o cenário
+sem dívida e, opcionalmente, outro com um crédito. Os componentes do JSON
+v2 são separados. Não há transmissão de valores privados na URL, gravação
+automática ou dependência de servidor. [Contrato e limites](docs/crop-season.md).
+
+Após revisar os scripts de origem e seus hashes CSP, execute
+`python scripts/sync_interface.py --write`. Confira o diff, inclusive o
+segundo hash fixado em `scripts/build_market_offline.py` se o script comum
+mudou. Verifique com `python scripts/sync_interface.py`,
+`python scripts/check_site_structure.py` e a suíte de navegador. A sincronização
+de Comparar continua independente.
+
 ## Integração da fazenda · 2026-12-11
 
 Safra e Pecuária produzem o mesmo CSV relativo de 12 meses para o escopo

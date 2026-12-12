@@ -191,9 +191,20 @@ validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
 de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).
 
-## Calculadora interativa no navegador
+## Planejamento no navegador
 
-[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
+Abra [Início](docs/index.html) com a pasta docs completa para navegar entre
+as ferramentas. Escolha uma das oito perguntas ou procure por safra, leite,
+caixa ou crédito. Em [Safra](docs/safra.html), reveja os valores do exemplo
+e use a margem para conferir despesas. Transfira os totais ao calendário,
+confira os meses e informe caixa e reserva. É possível simular o crédito,
+imprimir e salvar o projeto datado para [abrir depois](docs/projeto.html#arquivos).
+[Guia de uso e limites](docs/usability.md). O site publicado acompanha a
+main e pode diferir desta revisão.
+
+### Orçamento por unidade
+
+[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [abra o orçamento por unidade](docs/index.html#orcamento) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
 
 ## Demonstração rápida
 

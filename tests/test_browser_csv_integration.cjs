@@ -1300,6 +1300,32 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine chart reset");
     assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
     console.log("CSS bar chart audit: budget, investment, cash and machinery scale, direction, geometry, zero and stale states passed.");
+    await openPage("index.html");
+    const questions=await evalJS("Array.from(document.querySelectorAll('.task-link'),a=>[a.innerText.split('?')[0].trim(),a.getAttribute('href')])");
+    assert.equal(questions.length,8);
+    for(const [query,target] of [...questions,["Quanto preciso financiar?","liquidez.html"]]){
+      await editField("#find",query);
+      const matches=await evalJS("Array.from(document.querySelectorAll('#found a'),a=>a.getAttribute('href'))");
+      assert.ok(matches.includes(target),"Missing search result for "+query);
+    }
+    await editField("#find","credito");
+    assert.ok(await evalJS("!!document.querySelector('#found a[href*=investimentos]')"));
+    await openPage("safra.html");
+    await evalJS("document.getElementById('suggest-cash').click();true");
+    await editField("#start-cash","3000");
+    await editField("#keep-cash","1000");
+    const submitSeason=()=>evalJS("document.getElementById('crop-cash-form').requestSubmit();document.getElementById('season-verdict').textContent");
+    assert.match(await submitSeason(),/497[.]000,00/);
+    assert.ok(await evalJS("document.getElementById('save-season').disabled"));
+    await evalJS("document.getElementById('with-loan').click();true");
+    for(const [key,val] of [["crop-start","2026-07"],["loan-value","350000"],["loan-rate","12"],["loan-month","12"]])
+      await editField("#"+key,val);
+    assert.match(await submitSeason(),/147[.]000,00.*361[.]000,00/);
+    assert.ok(await evalJS("!document.getElementById('season-answer').hidden&&!document.getElementById('save-season').disabled"));
+    await editField("#cash-costs","480000");
+    await editField("#price","130");
+    assert.ok(await evalJS("document.getElementById('season-answer').hidden&&!document.getElementById('cash-receipts').value&&document.getElementById('cash-costs').value==='480000'"));
+    console.log("Search, harvest to cash, loan and stale estimates passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -1316,6 +1342,14 @@ async function main() {
         await navigate(local);
         loadTimes.push(performance.now()-started);
         const audit=await evalJS("(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return {viewport:window.innerWidth,width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,duplicateIds:ids.filter((id,i)=>ids.indexOf(id)!==i),unlabelled:[...document.querySelectorAll('input:not([type=hidden]),textarea,select')].filter(e=>!(e.labels?.length||e.hasAttribute('aria-label')||e.hasAttribute('aria-labelledby'))).map(e=>e.id||e.tagName),links:[...document.querySelectorAll('a[href]')].map(e=>e.getAttribute('href')).filter(v=>!v.startsWith('https:')&&!v.startsWith('http:')&&!v.startsWith('mailto:'))}})()");
+        if(width===390){
+          const exposure=await evalJS(`(()=>{
+            const shown=q=>[...document.querySelectorAll(q)].filter(e=>e.getClientRects().length&&!e.closest("details:not([open])"));
+            const fields=shown("main input,main select,main textarea");
+            return {fields:fields.length,required:fields.filter(e=>e.required&&!e.disabled).length,metrics:shown("main .metric").length};
+          })()`);
+          console.log("Initial exposure 390px",name,JSON.stringify(exposure));
+        }
         assert.equal(audit.viewport,width,name+" viewport");
         assert.ok(audit.width>0&&audit.width<=width,name+" client width");
         assert.ok(audit.scroll<=audit.width+2,name+" page overflow "+audit.scroll+" > "+audit.width);
