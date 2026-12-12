@@ -105,6 +105,30 @@ const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>vali
 const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
 assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
 for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
+const {matchesMarket,nominalSeriesCSV}=ctx.module.exports;
+for(const series of totalPublic){
+ const csv=nominalSeriesCSV(series);
+ const lines=csv.split("\r\n");
+ assert.equal(lines.shift(),"\uFEFF"+header.trimEnd());
+ assert.equal(lines.pop(),"");
+ assert.equal(lines.length,series.points.length);
+ const metadata=JSON.parse(series.key).join(";")+";";
+ series.points.forEach((point,i)=>assert.equal(lines[i],metadata+point.date+";"+point.value));
+}
+for(const kind of ["producer","physical_indicator","wholesale","retail","local","future_settlement"]){
+ const source=kind==="future_settlement"?"b3":"local";
+ for(const level of ["all","producer","physical_indicator","wholesale","retail","local","future_settlement"]){
+  const expected=level==="all"||level===kind;
+  assert.equal(matchesMarket(kind,source,"all",level),expected);
+  assert.equal(matchesMarket(kind,source,"physical",level),expected&&source!=="b3");
+  assert.equal(matchesMarket(kind,source,"future",level),expected&&source==="b3");
+ }
+}
+const precisionRows=header+"milho;São Paulo;BRL/kg;producer;weekly;local;2026-01-02;0.000001\n"+
+ "milho;São Paulo;BRL/kg;producer;weekly;local;2026-01-09;99999999.999999\n";
+const precisionSeries=parseCSV(precisionRows,"2026-12-08")[0];
+assert.deepEqual(parseCSV(nominalSeriesCSV(precisionSeries),"2026-12-08")[0],precisionSeries);
+console.log("Nominal CSV verified for all 417 series, including all 309212 dates and prices. Commercial levels and precision passed.");
 console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");
 
 // Independent reference implementations for the optimized chart inputs.

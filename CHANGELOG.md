@@ -7,6 +7,9 @@
 - Reconcile monthly asset and equity cash flows with the dated SAC or Price schedule. Guard against lossy numeric input, partial horizons and duplicate disbursement choices. Fix half-cent installment rounding and compare both engines with independent rational calculations.
 
 - Fix discounted payback at exact break-even and prevent a remaining cash deficit from being treated as recovery. Show sustained recovery and the peak funding gap with its first period. Align CSV rounding with the investment and loan tables, improve mobile comparison, and check both engines against exact rational cash flows.
+- Preserve the rice grade when transferring a BRL reference from Mercado to Safra. Show the target unit and converted price before confirmation in all three calculators. Enforce the same deferred-price restriction on direct reference links.
+
+- Integrate PR #15 at `1795b80` on main. Port the commercial-level filter and complete nominal CSV from PR #5 to the current Market viewer, including on-demand CEPEA archives and local offline histories.
 
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 
