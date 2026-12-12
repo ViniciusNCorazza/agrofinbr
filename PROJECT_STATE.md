@@ -24,6 +24,12 @@ Na branch `fix/ipca-november-2026`, base main `1795b80`, o índice de referênci
 
 ### Histórico anterior
 
+## 2026-12-11 — BCB, crédito rural a pessoas físicas
+
+Na branch `feature/rural-credit-crop-year`, base main `1795b80`, a biblioteca e o terminal consultam as séries mensais SGS 20701 e 20609 por ano civil ou por período completo de julho a junho. Foram confrontados os 180 meses comuns de julho de 2011 a junho de 2026. Os dados continuam sob demanda e podem ser revisados. O PR #22 de simulação de crédito é independente. [Método e limites](docs/credit.md#período-de-julho-a-junho)
+
+### Histórico anterior à integração do PR #15
+
 Levantamento de 2026-12-11. A main verificada está em `74c6a52` (ciclo 32). O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, preserva o ciclo 33 de `da019b1`, exige cobertura explícita no comando de seguro e alinha a exibição de centavos dos relatórios ao navegador. Versão do pacote 0.17.0. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md).
 Levantamento de 2026-12-11. O [PR #15](https://github.com/ViniciusNCorazza/agrofinbr/pull/15) foi integrado à main em `1795b80` com o ciclo 33, cobertura de seguro explícita e correções na apresentação monetária. Versão do pacote 0.17.0. A branch `review/market-level-csv` adiciona seleção de nível comercial e download nominal no Mercado. [Testes](TESTS.md) e [ponto de retomada](HANDOFF.md). Na branch `fix/market-reference-transfer`, a confirmação de referências também mostra a unidade de destino e admite os indicadores de arroz em reais com percentual de grãos inteiros no nome.
 

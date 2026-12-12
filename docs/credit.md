@@ -30,3 +30,36 @@ print(r.year_end_balance_brl_million)
 A primeira grandeza soma as doze concessões mensais. A segunda usa somente o saldo de dezembro. Somar os saldos dos doze meses seria um erro: são estoques, não fluxos. O relatório rejeita anos incompletos, duplicatas e valores inválidos. O primeiro ano completo comum suportado é 2012.
 
 As séries cobrem um recorte específico de crédito rural, não todo o financiamento ao setor agropecuário. Não representam valores ajustados pela inflação, número de contratos, taxa de juros, nem crédito por município. A API externa pode estar indisponível.
+
+## Período de julho a junho
+
+Use o ano do mês de julho como argumento. A janela 2025/26 vai de julho de 2025 a junho de 2026. É uma forma de agrupar os dados do SGS para comparação. As séries não identificam contratos do Plano Safra, destinação por cultura, taxas de juros ou capacidade de crédito individual.
+
+```bash
+agrofinbr credit-year 2025 --crop-year
+agrofinbr credit-year 2025 --crop-year --csv > credito_2025_26.csv
+```
+
+```python
+from agrofinbr import rural_credit_crop_year
+
+safra = rural_credit_crop_year(2025)
+print(safra.start_year, safra.end_year)
+print(safra.total_originations_brl_million)
+print(safra.june_balance_brl_million)
+```
+
+A soma das concessões mensais mede o volume de novas operações. O estoque em junho inclui operações anteriores e reflete pagamentos e outras variações da carteira. Não se calcula esse estoque somando concessões. O CSV apresenta datas, códigos e valores mensais sem acrescentar uma linha de total que possa entrar duas vezes em uma soma.
+
+O período precisa ter terminado no horário de Brasília e conter 12 observações em cada série. O SGS marca estes meses pelo dia 1. Datas inesperadas ou duplicadas, valores negativos, expoentes e números fora do formato aceito são rejeitados. Para as duas séries, o leitor reserva até 26 algarismos inteiros e 12 casas decimais para manter a soma de 12 parcelas dentro de 40 dígitos de precisão. Uma lacuna gera erro com identificação do mês. A disponibilidade depende do calendário de divulgação.
+
+### Conferência de 2026-12-11
+
+As fichas do Banco Central do Brasil indicam início em março de 2011 para concessões e março de 2007 para saldo. A primeira janela completa comum de julho a junho é 2011/12. Foram verificados os 180 meses de cada série até junho de 2026. Os valores são nominais em milhões de reais, com licença ODbL conforme as fichas acima. O repositório não inclui as respostas brutas.
+
+| Resposta do BCB | SHA-256 do conteúdo coletado |
+| --- | --- |
+| [Concessões PF](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json&dataInicial=01/07/2011&dataFinal=30/06/2026) | `44b76e75d622c932978081d214c2f05ad915efcdc8eb9d2cb9d7fac99993a142` |
+| [Saldo PF](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json&dataInicial=01/07/2011&dataFinal=30/06/2026) | `c9ca289fb999323e232af779d275702b8a88aa964c57a07fa11c3cd087557020` |
+
+Na consulta de 2025/26, o BCB registrou R$ 222.518 milhões em concessões no período e R$ 562.807 milhões de saldo em junho. Uma nova consulta pode refletir revisões do produtor.

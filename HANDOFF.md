@@ -35,6 +35,14 @@ Rascunhos paralelos em 11/12 com destino main incluem #16 (`03c4233`, incorpora 
 
 ### Registro anterior à integração do PR #15
 
+## 2026-12-11 — crédito rural por período de julho a junho
+
+Branch `feature/rural-credit-crop-year`, base main `1795b80` após #15. Conferir `git log -1` e os checks do PR. Rodar `PYTHONPATH=src python -m agrofinbr credit-year 2025 --crop-year` e `PYTHONPATH=src python tests/live_sources.py`. [Fontes, hashes e método](docs/credit.md#período-de-julho-a-junho). Para a próxima janela, conferir a publicação de junho de 2027 nas duas séries antes de comparar o período completo. Não antecipar dados.
+
+Revisão independente dos demais rascunhos. #16 (`03c4233`, base main) incorpora filtro e CSV de #5 (`f22305d`, base main). #17 (`0b91ab4`) depende de #16. #18 (`8b6782c`, trigo) e #20 (`d0cac23`, IPCA) partem de main. Na outra sequência, revisar #19 (`442c14d`, base main), #21 (`81c15ab`, base #19), depois #22 (`589dcb9`, base #21, sete execuções aprovadas). Reconciliar a documentação de continuidade na integração. O arquivo de arquitetura surge no #19. Aqui o contrato da API está em [crédito](docs/credit.md). Versão 0.17.0.
+
+### Registro histórico anterior ao merge de #15
+
 ## Retomada de 2026-12-11
 ## Transferência de referências de Mercado — 2026-12-11
 A base de `review/conab-trigo-tonelada` é a main `1795b80`, com o [PR #15 integrado](https://github.com/ViniciusNCorazza/agrofinbr/pull/15). A branch do trigo pode ser revisada diretamente contra main. O [PR #18](https://github.com/ViniciusNCorazza/agrofinbr/pull/18) está em rascunho. A revisão sobre `ad4d666` eleva a cobertura de seis para 15 abas em R$/t. Reproduza a [auditoria do trigo](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca) e confira os checks do HEAD. Em Londrina-PR-2004, a [reconstrução das linhas 42 e 47](docs/conab-costs-audit.md#londrina-2004) localizou um centavo adicional em C40. A memória original está pendente. Procurar a ficha Conab/Digem/Suinf/Gecup de 29/10/2004 com a regra de arredondamento do subtotal. As outras 14 abas pendentes precisam de documentação da localidade do painel. A versão é 0.17.0.

@@ -16,6 +16,7 @@
 - Reconcile six historical Conab wheat worksheets in their original BRL/t unit for local use. Recognize split participation headers and verify standalone municipality and state against the sheet name and harvest year. Flag monetary headers on multiple rows in native tonne reports.
 
 - Refresh the embedded Brazilian IPCA index through November 2026, check SIDRA unit and territory metadata and isolate index normalization from caller precision. Verify nominal and inflation-adjusted prices separately.
+- Add July–June reporting for directed rural credit to individuals using BCB SGS 20701 and 20609. Preserve the calendar-year interface and reject duplicate monthly rows, unexpected observation dates and unsafe numeric formats for both series.
 
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 

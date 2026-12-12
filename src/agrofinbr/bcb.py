@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
+import re
 from urllib.parse import urlencode
 from .http import get_json, DataSourceError
 
@@ -52,6 +53,13 @@ def sgs(series: int | str, start: date | str, end: date | str, *, timeout: float
                 if not isinstance(row, dict) or not isinstance(row.get("data"), str) or not isinstance(row.get("valor"), str):
                     raise ValueError("Unexpected SGS field types.")
                 d = datetime.strptime(row["data"], "%d/%m/%Y").date()
+                if code in (20701, 20609):
+                    # Nominal monthly credit in BRL millions. Keep two spare
+                    # digits for summing twelve flows at precision 40. Reject
+                    # exponents before expansion in a CSV or JSON report.
+                    if (d.day != 1 or d in points
+                            or not re.fullmatch(r"[0-9]{1,26}(?:\.[0-9]{1,12})?", row["valor"])):
+                        raise ValueError("Invalid monthly credit data.")
                 v = Decimal(row["valor"])
                 if not v.is_finite() or not current <= d <= last:
                     raise ValueError("invalid observation")

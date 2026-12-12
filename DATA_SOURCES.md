@@ -9,6 +9,7 @@ Em 2026-12-11, o catálogo de arquivos agrícolas e o consolidado de custos da C
 
 Em 2026-12-11, a edição oficial de trigo de 1998 a 2025 permitiu conciliar 15 abas com custo em R$/t e produtividade expressa em kg/ha. A auditoria registra o hash do XLS, as coordenadas, a cobertura e as condições de uso local. [Trigo em toneladas e limite da coluna por saca](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca)
 
+Em 2026-12-11, as fichas do BCB confirmaram frequência mensal, milhões de reais e licença ODbL nas duas séries de crédito rural direcionado a pessoas físicas. O [registro de validação](docs/credit.md#período-de-julho-a-junho) identifica duas consultas de 180 meses e seus hashes. O cálculo usa os dados sob demanda, sem incorporar a base ao pacote. O saldo representa estoque no encerramento da janela escolhida.
 
 Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
 

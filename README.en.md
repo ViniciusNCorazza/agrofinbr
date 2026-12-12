@@ -37,9 +37,10 @@ Source references: [BCB](https://dadosabertos.bcb.gov.br/), [IBGE SIDRA](https:/
 
 ```bash
 agrofinbr credit-year 2024 --csv > rural_credit_2024.csv
+agrofinbr credit-year 2025 --crop-year --csv > rural_credit_2025_26.csv
 ```
 
-Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. Annual originations are summed; the year-end balance is December's stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
+Uses official monthly BCB SGS series 20701 (directed rural credit originations to individuals) and 20609 (portfolio balance), in nominal BRL millions. The report sums originations and uses the closing stock in December. With `--crop-year`, enter the starting July year to report through the following June and use June’s closing stock. Partial years are rejected. See [methodology and source metadata](docs/credit.md).
 
 ## Multi-period local cash projects
 
