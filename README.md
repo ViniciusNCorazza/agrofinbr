@@ -36,6 +36,11 @@ Simule proteção de produtividade e preço, custo alimentar de uma dieta inform
 
 ## Projetos integrados de caixa e relatório
 
+[Combine safra e leite](docs/project.md) usando calendários em reais com os
+12 meses identificados. Confira o impacto na reserva antes de confirmar.
+O relatório mostra quanto cada atividade alivia ou aumenta a falta de caixa
+e qual queda dos recebimentos ainda preserva a reserva.
+
 No [Projeto](docs/projeto.html#simular), compare uma venda em dia com um atraso,
 variando também preço, volume e despesas. Importe os calendários da
 [Safra](docs/safra.html#safra-caixa) e da [Pecuária](docs/pecuaria.html#pec-caixa)
@@ -182,11 +187,12 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Painel agrofinanceiro
 
-[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
+[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com atalhos para as ferramentas, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
 
 ## Indicadores econômicos regionais
 
-Consulte soja, milho, trigo, arroz, feijão, sorgo, algodão, cana, mandioca, mamona, bovinos e leite em dados anuais públicos do IBGE, com
+Consulte 22 categorias de lavouras, incluindo café total e por espécie,
+cacau e frutas, além de bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
 de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).
@@ -267,7 +273,7 @@ JSON é emitido na saída padrão; números decimais e datas são strings para e
 ## Fontes e licenças dos dados
 
 - [Banco Central: Portal de Dados Abertos](https://dadosabertos.bcb.gov.br/) e [SGS](https://www3.bcb.gov.br/sgspub/). A série de meta Selic e outras séries do catálogo têm licenças próprias, como ODbL. Verifique a ficha de cada série.
-- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM, tabela 1612](https://sidra.ibge.gov.br/tabela/1612).
+- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM 1612](https://sidra.ibge.gov.br/tabela/1612) e [PAM 1613](https://sidra.ibge.gov.br/tabela/1613).
 
 A licença MIT se aplica ao código desta biblioteca, não altera os termos e direitos das fontes consultadas. Cite a instituição, tabela/série, data da consulta e ano de referência ao reutilizar dados. As fontes podem revisar valores, mudar códigos ou ficar temporariamente indisponíveis.
 

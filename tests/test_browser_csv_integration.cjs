@@ -1341,10 +1341,51 @@ async function main() {
       await editField("#"+key,val);
     assert.match(await submitSeason(),/147[.]000,00.*361[.]000,00/);
     assert.ok(await evalJS("!document.getElementById('season-answer').hidden&&!document.getElementById('save-season').disabled"));
+    // Both downloads travel through their normal input controls. The project
+    // gets the seasonal loan once, never via a livestock calendar.
+    const takeJson=async(id,filename)=>{
+      const address=path.join(downloads,filename);
+      await evalJS("document.getElementById("+JSON.stringify(id)+").click();true");
+      await waitFor(async()=>{try{return JSON.parse(await fs.readFile(address,"utf8"));}catch{return false;}},filename);
+      return address;
+    };
+    const cropPlan=await takeJson("save-season","agrofinbr-projeto-safra.json");
     await editField("#cash-costs","480000");
     await editField("#price","130");
     assert.ok(await evalJS("document.getElementById('season-answer').hidden&&!document.getElementById('cash-receipts').value&&document.getElementById('cash-costs').value==='480000'"));
     console.log("Search, harvest to cash, loan and stale estimates passed.");
+    await openPage("pecuaria.html");
+    await chooseTask("Levar ao caixa");
+    await evalJS("document.getElementById('herd-source').value='milk';document.getElementById('herd-source').dispatchEvent(new Event('change'));document.getElementById('herd-copy').click();true");
+    for(const [key,total] of [["sale","960000"],["cost","600000"]]){
+      await editField("#herd-"+key+"-value",total);
+      await editField("#herd-"+key+"-first","1");
+      await editField("#herd-"+key+"-last","12");
+    }
+    await editField("#herd-start","2026-07");
+    const herdPlan=await takeJson("herd-dated","agrofinbr-atividade.json");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",cropPlan,"open-project");
+    await chooseTask("Atividades");
+    await evalJS("document.querySelector('#atividade-datada summary').click();true");
+    const shifted=path.join(dir,"wrong-month.json");
+    await fs.writeFile(shifted,(await fs.readFile(herdPlan,"utf8")).replace("2026-07","2026-06"));
+    await projectFile("#dated-file",shifted,"dated-read");
+    assert.ok(await evalJS("document.getElementById('dated-apply').disabled&&document.getElementById('dated-status').textContent.includes('incompatível')"));
+    await projectFile("#dated-file",herdPlan,"dated-read");
+    assert.match(await evalJS("document.getElementById('dated-delta').innerText"),/721[.]000,00/);
+    await editField("#dated-suffix","2");
+    assert.ok(await evalJS("document.getElementById('dated-apply').disabled"));
+    await editField("#dated-suffix","");
+    await projectFile("#dated-file",herdPlan,"dated-read");
+    await evalJS("document.getElementById('dated-apply').click();true");
+    assert.match(await evalJS("document.getElementById('impact-rows').innerText"),/0,50%/);
+    await evalJS("document.querySelector('#impact-rows tr:last-child button').click();true");
+    assert.equal(await evalJS("document.getElementById('trial-price').value"),"-0.50");
+    await editField("#trial-price","-0.51");
+    assert.match(await evalJS("document.getElementById('trial-run').click();document.getElementById('trial-cards').innerText"),/40,00/);
+    console.log("Dated dairy plus crop credit, mismatch, stale preview and binding reserve threshold passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

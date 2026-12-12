@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4MZfth6zhWNWbCwpg1V+e7ElPqBoh7B4fArwi26YM9s=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mTHeO6uq94eRFkmE+5EXq1M8SF6MyezzIEhrqsmLmug=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:20px 16px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section,fieldset{background:white;border:1px solid #dbe4dc;border-radius:9px;padding:15px;margin:14px 0;min-width:0}fieldset fieldset{background:#f8faf8}legend{font-weight:700}label{display:block;margin:10px 0;font-weight:600}input,select{display:block;font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}p{max-width:85ch;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-width:100%;margin-bottom:15px}table{border-collapse:collapse;min-width:650px;width:100%;font-size:.9rem}th,td{border:1px solid #dbe4dc;padding:8px;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}.note{color:#52665a;font-size:.9rem}[hidden]{display:none!important}@media print{body{background:white}main{max-width:none;padding:0}nav,#editor,.actions,#status{display:none}section{border:none;padding:0}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px}tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}}@media(max-width:520px){main{padding:12px}section,fieldset{padding:10px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -363,6 +363,52 @@ function replaceComponent(data,start,newPart){
  check(p,"Período não encontrado.");const index=p[5].findIndex(x=>x[0]===newPart[0]);
  if(index>=0)p[5][index]=clone(newPart);else p[5].push(clone(newPart));
  analyze(next);return next;
+}
+const activityNames={safra:"Safra",corte:"Corte",leite:"Leite rápido",leite_detalhado:"Leite detalhado"};
+function previewActivity(project,start,text,suffix=""){
+ check(typeof text==="string"&&text.length<=4096,"Calendário acima de 4 KiB.");
+ const [schema,origin,unit,months]=arr(decodeLocal(text),4);
+ check(schema==="agrofinbr-activity-v1"&&typeof origin==="string"&&Object.hasOwn(activityNames,origin)&&unit==="BRL","Use um JSON de atividade datada da Safra ou Pecuária, em reais.");
+ check(matches(suffix,/^[a-z0-9]{0,8}$/),"Use até oito letras minúsculas sem acentos ou algarismos para distinguir a atividade.");
+ const code=origin+(suffix?"_"+suffix:""),first=calendarIndex(start);
+ const rows=arr(months,12).map((row,i)=>{
+  const [date,sales,costs]=arr(row,3),m=first+i;
+  const expected=Math.floor(m/12)+"-"+String(m%12+1).padStart(2,"0");
+  check(date===expected,"Calendário incompatível. O mês "+(i+1)+" deve ser "+expected+". Confira o período da fazenda e o arquivo de origem.");
+  cents(sales);cents(costs);
+  return [sales,costs,"0.00","0.00","0.00","0.00"];
+ });
+ const data=upgrade(project),report=analyze(data).find(x=>x.start===start);
+ check(report,"Selecione um período válido.");
+ const prior=report.components.find(c=>c.code===code);
+ check(!prior||prior.scope==="activity","Esse código já identifica outro tipo de lançamento. Use um identificador diferente.");
+ const next=replaceComponent(data,start,[code,"activity",rows,""]);
+ const after=analyze(next).find(x=>x.start===start);
+ return {code,origin,replace:!!prior,next,months,before:report.base,after:after.base,warnings:componentWarnings(after.components)};
+}
+
+// Remove only the selected operating flows. Financing and shared payments
+// stay on their original dates. Thresholds use the same price-only simulation.
+function activityImpacts(report){
+ const {base,components,rows}=report,impacts=[];
+ for(const part of components){
+  if(part.scope!=="activity"||!part.rows.some(r=>r[0]||r[1]))continue;
+  const other=rows.map((r,i)=>[r[0]-part.rows[i][0],r[1]-part.rows[i][1],...r.slice(2)]);
+  const without=cash(other,base.opening/10000n,base.reserve/10000n);
+  const net=base.closing-without.closing;
+  let drop=null;
+  if(base.reserveGap===0n&&part.rows.some(r=>r[0])){
+   let low=0n,high=10001n;
+   while(high-low>1n){
+    const mid=(low+high)/2n;
+    const {trial}=simulate(report,[part.code,textCents(-mid),"0","0","0"]);
+    if(trial.reserveGap===0n)low=mid;else high=mid;
+   }
+   drop=low;
+  }
+  impacts.push({code:part.code,net,without:without.reserveGap,relief:without.reserveGap-base.reserveGap,drop});
+ }
+ return impacts;
 }
 function componentWarnings(parts){
  const warnings=[],seen=new Map();

@@ -2,6 +2,11 @@
 
 ## Transferência para o Projeto
 
+Com o mês inicial explícito, “Baixar atividade datada” gera um JSON do
+calendário confirmado em reais. [Confira os meses e o efeito na reserva](project.md)
+antes de aplicar. As origens de corte, leite rápido e leite detalhado são
+distintas. Não inclua o mesmo leite nos dois modos.
+
 Em [Levar ao caixa](pecuaria.html#pec-caixa), escolha um único orçamento.
 O corte separa venda líquida de deduções, aquisição de animais e outros
 custos do lote. O leite rápido usa receitas e custo do período. O detalhado

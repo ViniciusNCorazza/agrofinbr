@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wk21/Q8AHsLZ1y/kOREDLH/dDPJax+7OpfZgTDSGKpc=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Orçamento de safra por hectare, camadas COE/COT/CT, pontos de equilíbrio e cronograma mensal de caixa para a cultura."><title>AgroFinBR | Orçamento de safra</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PV5tWki4Hc03S4UJ95L7hYxd4WdftXcRzMU59s5LvdE=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Orçamento de safra por hectare, camadas COE/COT/CT, pontos de equilíbrio e cronograma mensal de caixa para a cultura."><title>AgroFinBR | Orçamento de safra</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:26px 20px 44px}a{color:var(--accent)}nav{display:flex;flex-wrap:wrap;gap:15px}h1{font-size:clamp(1.8rem,5vw,2.7rem);line-height:1.15;margin:12px 0}h2{font-size:1.3rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}label{font-weight:600;font-size:.9rem}input,select{width:100%;font:inherit;padding:9px;border:1px solid #91a99a;border-radius:8px;color:inherit;background:white}button{background:var(--accent);color:white;font:inherit;font-weight:600;border:1px solid var(--accent);padding:9px 14px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.metric{border:1px solid var(--line);border-radius:8px;padding:12px}.metric strong{display:block;font-size:1.25rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.muted,footer{color:var(--muted);font-size:.9rem}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}summary{cursor:pointer;font-weight:600;margin:12px 0}[hidden]{display:none!important}input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #236b45;outline-offset:3px}@media(max-width:540px){main{padding:16px 12px}.panel{padding:14px}}@media print{body{background:white}.actions,nav{display:none}.scroll{overflow:visible}th,td{white-space:normal;font-size:10px;padding:4px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -232,7 +232,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="fields">
 <div class="field"><label for="start-cash">Caixa antes da safra (R$)</label><input type="text" id="start-cash" maxlength="16" inputmode="decimal" autocomplete="off"></div>
 <div class="field"><label for="keep-cash">Reserva desejada (R$)</label><input type="text" id="keep-cash" maxlength="16" inputmode="decimal" autocomplete="off"></div>
-<div class="field"><label for="crop-start">Mês 1 (opcional)</label><input type="month" id="crop-start" min="1900-01" max="2199-12"></div>
+<div class="field"><label for="crop-start">Mês 1 (para salvar ou integrar)</label><input type="month" id="crop-start" min="1900-01" max="2199-12"></div>
 </div>
 <label class="flow-check"><input type="checkbox" id="with-loan">Simular um crédito com pagamento único</label>
 <fieldset id="one-loan" hidden disabled><legend>Liberação no início do mês 1</legend>
@@ -244,7 +244,9 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 </div>
 </fieldset>
 </div>
-<div class="actions"><button type="submit">Calcular caixa da safra</button><button type="button" id="download-cash" class="secondary" disabled>Baixar calendário sem crédito (CSV)</button></div></form><p id="crop-cash-status" role="status" class="muted"></p><div id="season-answer" hidden tabindex="-1">
+<div class="actions"><button type="submit">Calcular caixa da safra</button><button type="button" id="download-cash" class="secondary" disabled>Baixar calendário sem crédito (CSV)</button>
+<button type="button" id="save-activity" class="secondary" disabled>Baixar atividade datada (JSON)</button>
+</div><p class="muted">Para juntar a outra atividade, informe o mês inicial e calcule. Leve o JSON de atividade para <a href="projeto.html#dated-file">Minha fazenda</a>. Ele contém só recebimentos e despesas. Para incluir também o crédito, salve o projeto completo no resultado.</p></form><p id="crop-cash-status" role="status" class="muted"></p><div id="season-answer" hidden tabindex="-1">
 <h2>Caixa da safra em 12 meses</h2>
 <p id="season-assumptions"></p>
 <div class="answer-box" id="season-verdict" role="status"></div>
@@ -401,6 +403,20 @@ function scheduledCropCash(receipts,cost,receiptShares,operatingShares){
  if(cW.reduce((a,b)=>a+b,0n)!==full)throw new RangeError("Os percentuais de despesas operacionais devem somar exatamente 100%.");
  const rCents=allocateCents(r,rW),cCents=allocateCents(v,cW);
  return Array.from({length:12},(_,i)=>({receipts:rCents[i],operating:cCents[i]}));
+}
+// Standalone crop and livestock pages use the same dated activity format.
+function activityDocument(origin,start,rows){
+ if(!/^(?:19\d\d|20\d\d|21\d\d)-(0[1-9]|1[0-2])$/.test(start))throw new RangeError("Informe o mês inicial da atividade entre 1900 e 2199.");
+ const [year,month]=start.split("-").map(Number);
+ const dated=rows.map(({receipts,operating},i)=>{
+  const m=month+i-1;
+  return [String(year+Math.floor(m/12))+"-"+String(m%12+1).padStart(2,"0"),centText(receipts),centText(operating)];
+ });
+ return JSON.stringify(["agrofinbr-activity-v1",origin,"BRL",dated])+"\n";
+}
+function downloadActivity(text){
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type:"application/json;charset=utf-8"}));
+ a.href=url;a.download="agrofinbr-atividade.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function cropCashCsv(rows){
  return "\uFEFFmes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes\r\n"+rows.map((x,i)=>[i+1,centText(x.receipts,","),centText(x.operating,","),"0,00","0,00","0,00","0,00"].join(";")).join("\r\n")+"\r\n";
@@ -593,7 +609,8 @@ if(typeof document!=="undefined"){
   for(const [name,s] of [["base",r.base],["estresse",r.stress]])for(const a of s.layers)rows.push([name,unit,...[s.area_ha,s.sold_yield_per_ha,s.unit_price].map(csvNum),a.layer,...[a.cost_per_ha,a.total_cost,a.cost_per_sold_unit,a.break_even_yield,a.margin_per_ha,a.margin_total].map(csvNum)]);
   const blob=new Blob(["\uFEFF"+rows.map(row=>row.join(";")).join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=el("a");a.href=url;a.download="agrofinbr-safra.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
- let preparedCash=null;
+ let preparedCash=null,preparedActivity=null;
+ get("save-activity").addEventListener("click",()=>{if(preparedActivity)downloadActivity(preparedActivity);});
  const customInputs=Array.from({length:12},(_,i)=>{
   const m=i+1,rInput=el("input"),cInput=el("input");
   for(const [inp,def,desc] of [[rInput,m===6?"100":"0","Recebimentos no mês "+m+" (%)"],[cInput,m<=5?"20":"0","Despesas operacionais no mês "+m+" (%)"]]){
@@ -672,7 +689,7 @@ if(typeof document!=="undefined"){
   const url=URL.createObjectURL(new Blob([JSON.stringify(savedSeason)+"\n"],{type:"application/json;charset=utf-8"})),a=el("a");
   a.href=url;a.download="agrofinbr-projeto-safra.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
- function invalidateCash(){clearSeason();preparedCash=null;get("download-cash").disabled=true;get("crop-cash-rows").replaceChildren();get("crop-cash-status").textContent="Confira as premissas e prepare novamente o orçamento de caixa.";}
+ function invalidateCash(){clearSeason();preparedActivity=null;get("save-activity").disabled=true;preparedCash=null;get("download-cash").disabled=true;get("crop-cash-rows").replaceChildren();get("crop-cash-status").textContent="Confira as premissas e prepare novamente o orçamento de caixa.";}
  get("cash-schedule-mode").addEventListener("change",()=>{syncCashMode();invalidateCash();});
  get("cash-custom-rows").addEventListener("input",updateCustomTotals);
  get("crop-cash-form").addEventListener("input",invalidateCash);
@@ -694,6 +711,8 @@ if(typeof document!=="undefined"){
    const rows=custom?scheduledCropCash(get("cash-receipts").value,get("cash-costs").value,customInputs.map(x=>x.rInput.value),customInputs.map(x=>x.cInput.value)):cropCash(get("cash-receipts").value,get("cash-costs").value,...["receipt-month","cost-first","cost-last"].map(k=>get(k).valueAsNumber));
    for(const [i,x] of rows.entries())row(get("crop-cash-rows"),[i+1,money.format(Number(x.receipts)/100),money.format(Number(x.operating)/100)]);
    const preview=showSeason(rows);
+   const start=get("crop-start").value;
+   if(start){preparedActivity=activityDocument("safra",start,rows);get("save-activity").disabled=false;}
    preparedCash=cropCashCsv(rows);get("download-cash").disabled=false;get("crop-cash-status").textContent=preview?"Calendário atualizado. O CSV inclui apenas a atividade.":"Calendário preparado. Preencha caixa e reserva para calcular os saldos.";
   }catch(e){get("crop-cash-status").textContent=e.message;get("crop-cash-status").scrollIntoView();}
  });
@@ -702,7 +721,7 @@ if(typeof document!=="undefined"){
  refPanel(get,r=>refTarget(r,"crop",get("unit").value),t=>{get(t.id).value=t.value;unlink();invalidateCash();render();});
  render();
 }
-if(typeof module!=="undefined")module.exports={seasonBudget,refDecode,refTarget,parse,number,calculate,detailedCost,example,cropCash,scheduledCropCash,cropCashCsv,referenceCents,formatShareTotal};
+if(typeof module!=="undefined")module.exports={activityDocument,seasonBudget,refDecode,refTarget,parse,number,calculate,detailedCost,example,cropCash,scheduledCropCash,cropCashCsv,referenceCents,formatShareTotal};
 /* BEGIN CONAB SELECTED REFERENCE MODEL */
 const COST_PRODUCTS={soja:"Soja",milho1:"Milho · arquivo 1ª safra",milho2:"Milho · arquivo 2ª safra",arabica:"Café arábica",conilon:"Café conilon",trigo:"Trigo",sorgo:"Sorgo",aveia:"Aveia",cevada:"Cevada",canola:"Canola",girassol:"Girassol",mamona:"Mamona",frango:"Avicultura"};
 const COST_MARKET={soja:"soja",milho1:"milho",milho2:"milho",arabica:"cafe",conilon:"cafe_robusta",trigo:"trigo",sorgo:"sorgo",aveia:"aveia"};

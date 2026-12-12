@@ -2,6 +2,13 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Import dated activity calendars from crop and livestock budgets into a
+  selected farm period. Preview the change, preserve debt and check every month.
+- Compare the peak reserve shortfall with each activity removed separately.
+  Reuse the largest feasible receipts drop in a sales scenario.
+- Add 12 permanent crop categories from IBGE PAM 1613 on demand, including
+  separate coffee species. Audit the published total and report differences.
+
 - Organize all 18 standalone pages around farm decisions, with searchable
   shortcuts, shared navigation and task-specific views that retain inputs.
 - Carry reviewed crop estimates into a 12-month cash budget, compare a

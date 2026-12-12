@@ -44,7 +44,7 @@ from .market import CEPEA_PRODUCTS, fetch_cepea_market, market_json, read_market
 from .market_history import normalized_market_csv, read_deral_history, download_ipca, download_deral
 from .market_intelligence import trade_ratio, market_return_correlation
 from .price_profile import historical_price_profiles
-from .project import _local_text
+from .project import _local_text, apply_activity, activity_impacts
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
 from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, rural_credit_crop_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json, scheduled_crop_cash_budget, integrated_crop_credit_plan
 
@@ -310,6 +310,12 @@ def main(argv=None):
     study_report.add_argument("path")
     study_report.add_argument("--html", action="store_true")
     study_report.add_argument("--audience", choices=("producer","analyst"), default="analyst")
+    activity = sub.add_parser("apply-activity", help="Add one dated crop or livestock activity to a project")
+    activity.add_argument("project")
+    activity.add_argument("start")
+    activity.add_argument("activity_file")
+    activity.add_argument("--suffix", default="")
+    activity.add_argument("--replace", action="store_true")
     project_budget_cmd = sub.add_parser("project-budget", help="Export consolidated period budget CSV")
     project_budget_cmd.add_argument("path")
     project_budget_cmd.add_argument("start")
@@ -638,6 +644,14 @@ def main(argv=None):
                 _write_utf8(project_report_html(report))
                 return 0
             result = asdict(report)
+            for item, period in zip(result["periods"], report.periods):
+                item["activity_impacts"] = [asdict(row) for row in activity_impacts(period)]
+        elif args.command == "apply-activity":
+            merged = apply_activity(read_project(args.project), args.start,
+                                    _local_text(args.activity_file, 4096),
+                                    suffix=args.suffix, replace=args.replace)
+            _write_utf8(project_json(merged))
+            return 0
         elif args.command == "market-import-csv":
             _write_utf8(market_json(normalized_market_csv(_local_text(args.path, 2*1024*1024))))
             return 0

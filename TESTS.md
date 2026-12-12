@@ -1,5 +1,39 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · integração de atividades e PAM 1613
+
+Árvore local sobre `d7b499e` em `integration/farm-planning`. Recupere o SHA
+entregue por `git log -1` e os resultados por arquivo local nos
+[checks de #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3, Chromium 156.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 432 testes.
+  Inicialmente o teste de produto desconhecido usava café, agora aceito.
+  Trocamos o controle negativo por café torrado e testamos separadamente
+  as 12 novas categorias. Passaram 19 suítes Node fora da integração,
+  os 15 scripts de paridade, a sincronização e a estrutura das 18 páginas.
+- `PYTHONPATH=src python scripts/check_project_parity.py` conferiu 78
+  atividades nos 66 projetos, além de 14.606 valores monetários e 13 atrasos.
+  [Oráculo independente](tests/test_activity.py) com lançamentos em centavos
+  percorreu todos os 10.001 passos de preço de cada uma das duas atividades
+  do [caso fictício](docs/project.md), inclusive o limite de 0,50% no leite.
+- Chromium por HTTP local em 320, 390, 768 e 1366 px. Conferidos o JSON de
+  café arábica de MG, Safra com custeio, exportação de leite e lavoura,
+  rejeição de mês deslocado, descarte da prévia alterada, confirmação,
+  substituição, reabertura, limite no simulador e insuficiência de R$ 40
+  no passo seguinte. O projeto composto pela CLI coincidiu byte a byte
+  com o salvo no navegador. A impressão de exemplo em A4 ficou em duas
+  páginas após ocultar tabelas sem segundo período e sem referências.
+- Ensaio integrado com servidor de HTML em loopback, arquivos de teste
+  sintéticos e históricos versionados. Gráficos das 417 séries, navegação,
+  18 telas em 320, 360, 390, 768 e 1280 px, contraste básico, Tab, Shift+Tab,
+  saltos de navegação e Mercado gerado passaram. Sem ensaio com leitores
+  de tela ou celulares físicos.
+- `PYTHONPATH=src python scripts/check_regional_history.py` conferiu em
+  Python e JavaScript 6.750 pares anteriores e 4.212 adicionais em 27 UFs.
+  [Método e ressalvas](docs/regional.md). Verificação das branches com
+  `git branch -r --no-merged HEAD`, PRs e histórico descrita no [handoff](HANDOFF.md).
+
 ## 2026-12-12 · verificação dos painéis ativos
 
 O [CI em b30f8df](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48968318333)

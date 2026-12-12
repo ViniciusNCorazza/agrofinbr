@@ -1,5 +1,26 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-12 · atividades datadas e reserva no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Retomada sobre `d7b499e` em `integration/farm-planning`. Consulte `git log -1`
+e os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para o SHA entregue. Main conferida em `1795b80`. Nenhuma publicação,
+alteração de 0.17.0 ou integração em main. AGENTS.md revisado, sem nova regra.
+
+- As pontas #16–#23 da tabela histórica continuam ancestrais, sem mudanças.
+  A única branch remota fora da integração é #5 (`f22305d`, base main).
+  O GitHub indica conflito ali. O filtro e o CSV estão no #16, a atualização
+  das referências em main/#17 e o vínculo fonte B3/ajuste em
+  `market_history.validate_b3_row`. Não reaplicar as pilhas. #24 é o candidato único.
+- Reproduza [safra, crédito, leite e reserva](docs/project.md). Verifique o
+  limite no centavo, o calendário incompatível e a reabertura. Confira
+  [o café no Painel](docs/regional.md) e [as evidências](TESTS.md).
+- Próximo passo R17. Conciliar contratos e recebimentos sem duplicar volume
+  e distinguir lançamentos internos. R16 exige pessoas e dispositivos.
+  Londrina 2004 ainda requer a memória original das linhas 42 e 47.
+
+## Histórico de execução
+
 ## 2026-12-12 · retomada dos testes no PR #24
 
 A interface está em `b30f8df`. O ajuste seguinte corrige o percurso do

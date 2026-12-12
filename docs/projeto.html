@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AGUochQTMt3vbC6M8H1u9HtoF8q1cCZFZfMgS09Os/g=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7dDofrwjLLf6FqnwNjqmEIcvEqGVKH/GfyRkO633ZNw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -60,6 +60,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #trial-strip strong{display:block}.deficit{background:#f9d3ca}.low{background:#ffebaf}.covered{background:#ddf1e0}
 #trial-result th,#trial-result td{font-variant-numeric:tabular-nums}
 @media print{[hidden],#trial-strip{display:none!important}th,td{overflow-wrap:anywhere}table{table-layout:fixed}#simular h2{margin-top:0}}
+#impact .impact-label{display:none}
+#impact td,#impact th{white-space:normal;overflow-wrap:anywhere}
+#impact tr{break-inside:avoid}
+#impact td:last-child button{margin:.35rem 0 0 auto;padding:.45rem .6rem;font-size:.85rem;display:block}
+@media screen and (max-width:760px){
+ #impact table,#impact tbody,#impact th,#impact tr{display:block}
+ #impact .scroll{overflow:visible}
+ #impact thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ #impact tbody tr{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+ #impact tbody th{background:#e6f1e7;padding:10px 12px;font-size:1rem}
+ #impact td{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px;align-items:center;font-weight:600}
+ #impact td:last-child{border:0}
+ #impact .impact-label{display:block;text-align:left;font-weight:400}
+ #impact td:last-child button{grid-column:1/-1;margin:6px 0 0;min-height:44px}
+}
+@media print{
+ main.content #simular:has(#trial-result[hidden]),#status,main.content>header>p{display:none!important}
+ #impact h3,#relatorio h3{break-after:avoid}
+ #impact{break-inside:avoid}
+}
 /* BEGIN INTERFACE */
 /* Shared layout. Source in scripts/interface, embedded for offline use. */
 :root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
@@ -219,7 +239,23 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <section class="panel controls" id="farm-builder" data-task="Montar fazenda"><h2>Monte sua fazenda</h2><p>Escolha até 16 itens. Comece com valores fictícios para praticar ou com uma estrutura vazia para preencher.</p><fieldset><legend>Exercício e atividades</legend><div class="field-group"><h3>Saldo inicial e início do período</h3><div class="fields"><div class="field"><label for="farm-start">Início do período</label><input type="month" id="farm-start" value="2027-01" min="1900-01" max="2199-12"></div><div class="field"><label for="farm-opening">Caixa inicial (R$)</label><input type="text" id="farm-opening" inputmode="decimal" value="0,00" maxlength="16"></div><div class="field"><label for="farm-reserve">Reserva mínima (R$)</label><input type="text" id="farm-reserve" inputmode="decimal" value="0,00" maxlength="16"></div></div></div><div class="field-group"><h3>Agricultura</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="soja" checked>Soja</label><label><input type="checkbox" name="farm-choice" value="milho" checked>Milho</label><label><input type="checkbox" name="farm-choice" value="cafe">Café arábica</label><label><input type="checkbox" name="farm-choice" value="conilon">Café conilon</label><label><input type="checkbox" name="farm-choice" value="algodao">Algodão</label><label><input type="checkbox" name="farm-choice" value="cana">Cana-de-açúcar</label><label><input type="checkbox" name="farm-choice" value="trigo">Trigo</label><label><input type="checkbox" name="farm-choice" value="arroz">Arroz</label><label><input type="checkbox" name="farm-choice" value="feijao">Feijão</label><label><input type="checkbox" name="farm-choice" value="sorgo">Sorgo</label><label><input type="checkbox" name="farm-choice" value="mandioca">Mandioca</label><label><input type="checkbox" name="farm-choice" value="laranja">Laranja</label></div></div><div class="field-group"><h3>Pecuária</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="cria">Cria</label><label><input type="checkbox" name="farm-choice" value="recria">Recria</label><label><input type="checkbox" name="farm-choice" value="engorda">Engorda a pasto</label><label><input type="checkbox" name="farm-choice" value="confinamento">Confinamento</label><label><input type="checkbox" name="farm-choice" value="leite" checked>Pecuária leiteira</label><label><input type="checkbox" name="farm-choice" value="suinos">Suinocultura</label><label><input type="checkbox" name="farm-choice" value="aves">Avicultura</label><label><input type="checkbox" name="farm-choice" value="outra_atividade">Outra atividade</label></div></div><div class="field-group"><h3>Complementos</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="credito">Financiamento</label><label><input type="checkbox" name="farm-choice" value="administrativo">Custos operacionais compartilhados</label><label><input type="checkbox" name="farm-choice" value="investimentos">Investimentos / máquinas</label><label><input type="checkbox" name="farm-choice" value="impostos_retiradas">Impostos e retiradas</label></div></div></fieldset><p id="farm-count" class="note" role="status"></p><p id="farm-example-note" class="note muted" role="status" hidden></p><div class="actions"><button type="button" id="farm-build-example">Criar com cenário de exemplo preenchido</button><button type="button" id="farm-build" class="secondary">Criar estrutura vazia (zerada)</button><button type="button" id="farm-clear-values" class="secondary">Limpar valores para preencher os meus</button><a href="atividades.html">Ver calculadoras por atividade</a></div><p class="muted">A estrutura substitui o projeto atual após confirmação. No modo vazio, zeros iniciais não significam ausência real de custos ou dívidas. No cenário de exemplo, os números são fictícios; substitua-os pelos seus dados reais antes de qualquer decisão. Impostos, retiradas e investimentos usam componentes próprios; custos administrativos entram em atividade separada sem duplicação.</p><div class="step-list no-paper"><a href="#lancamentos">Preencher valores das atividades →</a></div></section>
 <section class="panel controls" id="arquivos" data-task="Abrir ou salvar"><h2>Salvar ou reabrir o projeto</h2><p>Para guardar também uma simulação, use a opção Simular vendas. O arquivo JSON contém períodos, componentes, referências e premissas confirmados. Guarde-o privadamente. Abrir substitui todo o projeto. Edite apenas códigos genéricos; não inclua nomes, CPF ou documentos reais.</p><div class="field"><label for="project-file">Projeto ou comparação local em JSON (até 256 KiB)</label><input type="file" id="project-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="open-project">Abrir e substituir projeto</button><button type="button" id="save-project" class="secondary">Salvar projeto confirmado (JSON)</button><button type="button" id="new-project" class="secondary">Novo projeto vazio</button><button type="button" id="reset-example" class="secondary">Restaurar exemplo fictício</button></div></section>
 <section class="panel controls" id="exercicios" data-task="Período e reserva"><h2>2. Escolher exercício ou safra</h2><div class="field-group"><h3>2A · Seleção de exercício</h3><div class="fields"><div class="field"><label for="period-select">Período de 12 meses</label><select id="period-select"></select></div><div class="field"><label for="new-start">Início do novo período (AAAA-MM)</label><input id="new-start" type="month" min="1900-01" max="2199-12" value="2028-01"></div></div><div class="actions"><button type="button" id="add-period" class="secondary">Adicionar período vazio</button><button type="button" id="remove-period" class="secondary">Excluir período selecionado</button></div><p id="period-info" class="muted"></p></div><div class="field-group"><h3>2B · Premissas de caixa e estresse</h3><form id="params"><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input id="opening" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input id="reserve" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="receipt-shock">Variação de receitas (%)</label><input id="receipt-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="cost-shock">Variação de custos (%)</label><input id="cost-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div></div><div class="actions"><button type="submit">Aplicar premissas</button></div></form></div><p class="muted">Até seis exercícios, independentes. Não há saldo transportado automaticamente. Edite e aplique antes de trocar de período.</p></section>
-<section class="panel controls" id="lancamentos" data-task="Atividades"><h2>3. Consolidar atividades e financiamentos</h2><p>Adicione até 16 componentes distintos. Um código já existente é substituído, nunca somado novamente. Não inclua as mesmas receitas, dívidas ou transferências internas em diferentes códigos. Orçamento geral já consolidado não deve se sobrepor aos componentes.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Dívida</th><th scope="col">Aportes</th><th scope="col">Ações</th></tr></thead><tbody id="components"></tbody></table></div><h3>Preparar componente</h3><form id="component-form"><p>Para trazer um calendário da <a href="safra.html#safra-caixa">Safra</a> ou da <a href="pecuaria.html#pec-caixa">Pecuária</a>, escolha Atividade. Confira o mês 1 antes de confirmar. <a href="#simular">Comparar cenários</a></p><div class="fields"><div class="field"><label for="component-code">Código genérico (ex.: safra_2)</label><input id="component-code" maxlength="24" pattern="[a-z][a-z0-9_]{0,23}" required autocomplete="off"></div><div class="field"><label for="component-scope">Grupo de lançamentos</label><select id="component-scope"><option value="activity">Atividade · recebimentos e despesas</option><option value="credit">Crédito · dívidas e aportes</option><option value="other">Outros · impostos, retiradas e investimentos</option><option value="general">Orçamento geral · todos os campos</option></select></div><div class="field"><label for="component-file">CSV local de 12 meses (opcional)</label><input id="component-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-component" class="secondary">Ler CSV para conferir</button><button type="button" id="blank-component" class="secondary">Novo editor vazio</button></div><div class="field"><label for="future-debt">Pagamentos de principal + juros previstos após os 12 meses (R$, crédito/orçamento geral)</label><input id="future-debt" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Em branco = desconhecido"><p class="muted">Informe zero apenas quando não houver pagamentos posteriores previstos. CSV não contém esse dado. Consulte seu cronograma original; o valor não é saldo devedor.</p></div><p class="note muted" id="editor-warning" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th></tr></thead><tbody id="component-editor"></tbody></table></div><div class="actions"><button type="submit" id="commit-component">Confirmar inclusão</button></div></form><p class="muted">Preencha manualmente ou use CSV gerado nas ferramentas de safra, crédito e liquidez. Somente o que foi confirmado entra no relatório. Alterar escopo zera o editor, não o componente salvo.</p><div class="step-list no-paper"><a href="#dividas">Adicionar um financiamento →</a></div></section>
+<section class="panel controls" id="lancamentos" data-task="Atividades"><h2>3. Consolidar atividades e financiamentos</h2><p>Adicione até 16 componentes distintos. Um código já existente é substituído, nunca somado novamente. Não inclua as mesmas receitas, dívidas ou transferências internas em diferentes códigos. Orçamento geral já consolidado não deve se sobrepor aos componentes.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Dívida</th><th scope="col">Aportes</th><th scope="col">Ações</th></tr></thead><tbody id="components"></tbody></table></div><details id="atividade-datada" class="fold">
+<summary>Trazer uma safra, lote ou produção de leite com datas</summary>
+<p>Use o JSON de atividade de <a href="safra.html#safra-caixa">Safra</a> ou <a href="pecuaria.html#pec-caixa">Pecuária</a>. Só entram recebimentos e despesas operacionais em reais. Para importar a dívida da safra junto, abra o projeto completo como base em <a href="#arquivos">Abrir ou salvar</a>.</p>
+<p id="dated-period" class="muted"></p>
+<div class="fields">
+<div class="field"><label for="dated-file">Atividade datada (JSON, até 4 KiB)</label><input id="dated-file" type="file" accept=".json,application/json"></div>
+<div class="field"><label for="dated-suffix">Identificador opcional para distinguir lotes</label><input id="dated-suffix" type="text" maxlength="8" autocomplete="off" placeholder="Ex. lote2"></div>
+</div>
+<button type="button" id="dated-read">Conferir efeito no caixa</button>
+<p role="status" id="dated-status"></p>
+<div id="dated-preview" hidden>
+<div class="answer-box" id="dated-delta"></div><p id="dated-warnings"></p>
+<details><summary>Conferir os 12 meses antes de incluir</summary>
+<div class="scroll" role="region" aria-label="Calendário a importar" tabindex="0"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Despesas</th><th scope="col">Saldo da fazenda após incluir</th></tr></thead><tbody id="dated-rows"></tbody></table></div></details>
+<div class="actions"><button type="button" id="dated-apply" disabled>Confirmar atividade</button><button id="dated-cancel" type="button" class="secondary">Cancelar</button></div>
+</div></details>
+<h3>Preencher ou importar CSV</h3><form id="component-form"><p>Para trazer um calendário da <a href="safra.html#safra-caixa">Safra</a> ou da <a href="pecuaria.html#pec-caixa">Pecuária</a>, escolha Atividade. Confira o mês 1 antes de confirmar. <a href="#simular">Comparar cenários</a></p><div class="fields"><div class="field"><label for="component-code">Código genérico (ex.: safra_2)</label><input id="component-code" maxlength="24" pattern="[a-z][a-z0-9_]{0,23}" required autocomplete="off"></div><div class="field"><label for="component-scope">Grupo de lançamentos</label><select id="component-scope"><option value="activity">Atividade · recebimentos e despesas</option><option value="credit">Crédito · dívidas e aportes</option><option value="other">Outros · impostos, retiradas e investimentos</option><option value="general">Orçamento geral · todos os campos</option></select></div><div class="field"><label for="component-file">CSV local de 12 meses (opcional)</label><input id="component-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-component" class="secondary">Ler CSV para conferir</button><button type="button" id="blank-component" class="secondary">Novo editor vazio</button></div><div class="field"><label for="future-debt">Pagamentos de principal + juros previstos após os 12 meses (R$, crédito/orçamento geral)</label><input id="future-debt" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Em branco = desconhecido"><p class="muted">Informe zero apenas quando não houver pagamentos posteriores previstos. CSV não contém esse dado. Consulte seu cronograma original; o valor não é saldo devedor.</p></div><p class="note muted" id="editor-warning" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th></tr></thead><tbody id="component-editor"></tbody></table></div><div class="actions"><button type="submit" id="commit-component">Confirmar inclusão</button></div></form><p class="muted">Preencha manualmente ou use CSV gerado nas ferramentas de safra, crédito e liquidez. Somente o que foi confirmado entra no relatório. Alterar escopo zera o editor, não o componente salvo.</p><div class="step-list no-paper"><a href="#dividas">Adicionar um financiamento →</a></div></section>
 <section class="panel controls" id="dividas" data-task="Financiamento"><h2>Cronograma de financiamento completo</h2><p>Importe o CSV datado da <a href="investimentos.html#credito-sazonal">calculadora de crédito sazonal</a>. O código escolhido será substituído em todos os exercícios consecutivos; os demais componentes, caixa inicial e reservas ficam intactos. O projeto não guarda o cronograma original: mantenha o CSV privado. Confira a prévia, inclusive parcelas após cada exercício.</p><div class="fields"><div class="field"><label for="debt-code">Código genérico de crédito</label><input id="debt-code" value="credito_1" maxlength="24" autocomplete="off"></div><div class="field"><label for="debt-file">Cronograma datado CSV (até 32 KiB)</label><input id="debt-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-debt">Ler cronograma e conferir</button><button type="button" id="apply-debt" disabled>Confirmar substituição em todos os períodos</button><button type="button" class="secondary" id="cancel-debt">Cancelar</button></div><div id="debt-preview" role="status"></div><div class="step-list no-paper"><a href="#relatorio">Conferir o relatório →</a></div></section>
 <section class="panel controls" id="referencias" data-task="Dados da Conab"><h2>4. Referências públicas (CONAB via agrobr)</h2><p>Importe um CSV local preparado com as colunas documentadas do agrobr, com safra, UF, kg/ha, levantamento e data. Não há coleta automática de dados nem conversão para premissas da fazenda. <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Como exportar no agrobr</a>.</p><div class="field"><label for="reference-file">CSV de levantamento estadual (até 32 KiB)</label><input id="reference-file" type="file" accept=".csv,text/csv"></div><div class="actions"><button type="button" id="open-reference" class="secondary">Importar e substituir referências</button><button type="button" id="clear-reference" class="secondary">Remover referências</button></div></section>
 <section class="panel" id="simular" data-print-report data-task="Simular vendas">
@@ -255,7 +291,16 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="actions"><button type="button" id="trial-save">Salvar base e simulação (JSON)</button><button type="button" id="trial-print" class="secondary">Imprimir relatório com comparação</button></div>
 </div>
 </section>
-<section class="panel" id="relatorio" data-print-report data-task="Relatório"><h2 id="report-period">Relatório de caixa</h2><p id="report-assumptions" class="muted"></p><p id="draft-warning" class="note" role="status" hidden></p><div class="actions"><button id="print-report" type="button">Imprimir / salvar relatório em PDF</button><button id="save-period" type="button" class="secondary">Baixar CSV consolidado</button></div><div class="metrics" id="report-cards" aria-live="polite"></div><h3>Capacidade de pagamento e necessidade de recursos</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="report-summary"></tbody></table></div><p class="muted note">Cobertura = caixa antes do serviço de dívida ÷ principal e juros previstos no horizonte. Novos recursos não entram no numerador. Indicador simplificado, não score de crédito. O saldo negativo não é crédito aprovado. Não há conferência de contratos, garantias ou vencimentos após o horizonte.</p><p id="timing-summary" class="note"></p><h3>Compromissos posteriores ao horizonte</h3><p id="future-summary" class="note"></p><h3>Composição dos fluxos confirmados</h3><p id="empty-components" class="note" hidden></p><p class="note muted" id="report-warnings"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Pagamentos futuros declarados</th></tr></thead><tbody id="report-components"></tbody></table></div><h3>Fluxo de caixa mensal (R$)</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Saldo base</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="report-months"></tbody></table></div><h3>Comparação de exercícios</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Início</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Caixa antes dívida</th><th scope="col">Dívidas</th><th scope="col">Cobertura</th><th scope="col">Saldo final</th><th scope="col">Falta base</th><th scope="col">Falta estresse</th><th scope="col">Variação caixa antes dívida</th></tr></thead><tbody id="compare-periods"></tbody></table></div><p class="muted">Diferença nominal em relação ao período anterior da lista, ordenado por início. Sem correção de inflação; períodos podem se sobrepor e ter premissas distintas. Não interprete como evolução real de lucro.</p><h3>Referências públicas anexadas</h3><p id="reference-count" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Produto</th><th scope="col">Safra</th><th scope="col">UF</th><th scope="col">kg/ha</th><th scope="col">Levantamento</th><th scope="col">Publicação</th><th scope="col">Fonte</th></tr></thead><tbody id="reference-rows"></tbody></table></div><p class="muted">Relatório de caixa baseado somente nas premissas confirmadas; não é DRE, balanço patrimonial, CET ou parecer bancário. Confira os fluxos e dados originais antes de utilizá-lo. Valores de estresse exibidos arredondados para centavos.</p><div class="step-list no-paper"><a href="#simular">Comparar uma venda com atraso →</a></div></section><noscript><p>Ative JavaScript local para usar o planejamento.</p></noscript><footer><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Método e formato</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/user-validation.md">Avaliação voluntária</a></footer></main></div><script>
+<section class="panel" id="relatorio" data-print-report data-task="Relatório"><h2 id="report-period">Relatório de caixa</h2><p id="report-assumptions" class="muted"></p><p id="draft-warning" class="note" role="status" hidden></p><div class="actions"><button id="print-report" type="button">Imprimir / salvar relatório em PDF</button><button id="save-period" type="button" class="secondary">Baixar CSV consolidado</button></div><div class="metrics" id="report-cards" aria-live="polite"></div><h3>Capacidade de pagamento e necessidade de recursos</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Base</th><th scope="col">Estresse</th></tr></thead><tbody id="report-summary"></tbody></table></div><p class="muted note">Cobertura = caixa antes do serviço de dívida ÷ principal e juros previstos no horizonte. Novos recursos não entram no numerador. Indicador simplificado, não score de crédito. O saldo negativo não é crédito aprovado. Não há conferência de contratos, garantias ou vencimentos após o horizonte.</p><p id="timing-summary" class="note"></p><h3>Compromissos posteriores ao horizonte</h3><p id="future-summary" class="note"></p><div id="impact" hidden>
+<h3>Quanto cada atividade ajuda a manter a reserva?</h3>
+<p id="impact-intro"></p>
+<div class="scroll" tabindex="0" role="region" aria-label="Contribuição de cada atividade ao caixa">
+<table><thead><tr><th scope="col">Atividade</th><th scope="col">Saldo operacional</th><th scope="col">Falta sem a atividade</th><th scope="col">Efeito na falta ao incluir</th><th scope="col">Queda máxima dos recebimentos</th></tr></thead><tbody id="impact-rows"></tbody></table>
+</div>
+<p class="muted">Retiramos uma atividade por vez, mantendo as dívidas e os outros lançamentos. Os efeitos não se somam. Saldo operacional é o que entrou menos o que foi pago pela atividade, antes dos demais custos.</p>
+<p class="muted">A queda máxima reduz só os recebimentos dessa atividade, nas mesmas datas, sem mudar despesas. O caixa deve manter a reserva na abertura e nos 12 fechamentos. Passo de 0,01 ponto percentual e arredondamento mensal aos centavos. Não mede risco entre datas.</p>
+</div>
+<h3>Composição dos fluxos confirmados</h3><p id="empty-components" class="note" hidden></p><p class="note muted" id="report-warnings"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Pagamentos futuros declarados</th></tr></thead><tbody id="report-components"></tbody></table></div><h3>Fluxo de caixa mensal (R$)</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th><th scope="col">Saldo base</th><th scope="col">Saldo estresse</th></tr></thead><tbody id="report-months"></tbody></table></div><div id="more-periods"><h3>Comparação de exercícios</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Início</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Caixa antes dívida</th><th scope="col">Dívidas</th><th scope="col">Cobertura</th><th scope="col">Saldo final</th><th scope="col">Falta base</th><th scope="col">Falta estresse</th><th scope="col">Variação caixa antes dívida</th></tr></thead><tbody id="compare-periods"></tbody></table></div><p class="muted">Diferença nominal em relação ao período anterior da lista, ordenado por início. Sem correção de inflação; períodos podem se sobrepor e ter premissas distintas. Não interprete como evolução real de lucro.</p></div><div id="more-references"><h3>Referências públicas anexadas</h3><p id="reference-count" class="muted"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Produto</th><th scope="col">Safra</th><th scope="col">UF</th><th scope="col">kg/ha</th><th scope="col">Levantamento</th><th scope="col">Publicação</th><th scope="col">Fonte</th></tr></thead><tbody id="reference-rows"></tbody></table></div></div><p class="muted">Relatório de caixa baseado somente nas premissas confirmadas; não é DRE, balanço patrimonial, CET ou parecer bancário. Confira os fluxos e dados originais antes de utilizá-lo. Valores de estresse exibidos arredondados para centavos.</p><div class="step-list no-paper"><a href="#simular">Comparar uma venda com atraso →</a></div></section><noscript><p>Ative JavaScript local para usar o planejamento.</p></noscript><footer><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Método e formato</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/user-validation.md">Avaliação voluntária</a></footer></main></div><script>
 "use strict";
 const SCHEMA_V1="agrofinbr-project-v1",SCHEMA="agrofinbr-project-v2",LIMIT=100000000000000n,MAX_BYTES=262144;
 const scopes={activity:[0,1],credit:[4,5],other:[2,3],general:[0,1,2,3,4,5]};
@@ -411,6 +456,52 @@ function replaceComponent(data,start,newPart){
  if(index>=0)p[5][index]=clone(newPart);else p[5].push(clone(newPart));
  analyze(next);return next;
 }
+const activityNames={safra:"Safra",corte:"Corte",leite:"Leite rápido",leite_detalhado:"Leite detalhado"};
+function previewActivity(project,start,text,suffix=""){
+ check(typeof text==="string"&&text.length<=4096,"Calendário acima de 4 KiB.");
+ const [schema,origin,unit,months]=arr(decodeLocal(text),4);
+ check(schema==="agrofinbr-activity-v1"&&typeof origin==="string"&&Object.hasOwn(activityNames,origin)&&unit==="BRL","Use um JSON de atividade datada da Safra ou Pecuária, em reais.");
+ check(matches(suffix,/^[a-z0-9]{0,8}$/),"Use até oito letras minúsculas sem acentos ou algarismos para distinguir a atividade.");
+ const code=origin+(suffix?"_"+suffix:""),first=calendarIndex(start);
+ const rows=arr(months,12).map((row,i)=>{
+  const [date,sales,costs]=arr(row,3),m=first+i;
+  const expected=Math.floor(m/12)+"-"+String(m%12+1).padStart(2,"0");
+  check(date===expected,"Calendário incompatível. O mês "+(i+1)+" deve ser "+expected+". Confira o período da fazenda e o arquivo de origem.");
+  cents(sales);cents(costs);
+  return [sales,costs,"0.00","0.00","0.00","0.00"];
+ });
+ const data=upgrade(project),report=analyze(data).find(x=>x.start===start);
+ check(report,"Selecione um período válido.");
+ const prior=report.components.find(c=>c.code===code);
+ check(!prior||prior.scope==="activity","Esse código já identifica outro tipo de lançamento. Use um identificador diferente.");
+ const next=replaceComponent(data,start,[code,"activity",rows,""]);
+ const after=analyze(next).find(x=>x.start===start);
+ return {code,origin,replace:!!prior,next,months,before:report.base,after:after.base,warnings:componentWarnings(after.components)};
+}
+
+// Remove only the selected operating flows. Financing and shared payments
+// stay on their original dates. Thresholds use the same price-only simulation.
+function activityImpacts(report){
+ const {base,components,rows}=report,impacts=[];
+ for(const part of components){
+  if(part.scope!=="activity"||!part.rows.some(r=>r[0]||r[1]))continue;
+  const other=rows.map((r,i)=>[r[0]-part.rows[i][0],r[1]-part.rows[i][1],...r.slice(2)]);
+  const without=cash(other,base.opening/10000n,base.reserve/10000n);
+  const net=base.closing-without.closing;
+  let drop=null;
+  if(base.reserveGap===0n&&part.rows.some(r=>r[0])){
+   let low=0n,high=10001n;
+   while(high-low>1n){
+    const mid=(low+high)/2n;
+    const {trial}=simulate(report,[part.code,textCents(-mid),"0","0","0"]);
+    if(trial.reserveGap===0n)low=mid;else high=mid;
+   }
+   drop=low;
+  }
+  impacts.push({code:part.code,net,without:without.reserveGap,relief:without.reserveGap-base.reserveGap,drop});
+ }
+ return impacts;
+}
 function componentWarnings(parts){
  const warnings=[],seen=new Map();
  for(const part of parts){
@@ -441,15 +532,86 @@ if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}),num=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
  const micro=formatMicro,cent=n=>micro(n*10000n),ratio=n=>n===null?"—":num.format(n)+"x";
- let project=makeExample(),active="2026-01",revision=0,editorRows=[],busy=false,dirtyParams=false,dirtyComponent=false,pendingDebt=null;
+ let project=makeExample(),active="2026-01",revision=0,editorRows=[],busy=false,dirtyParams=false,dirtyComponent=false,pendingDebt=null,pendingActivity=null;
  const period=()=>project[1].find(p=>p[0]===active);
  const status=(message)=>{get("status").textContent=message;};
  const safe=fn=>{try{fn();}catch(e){status(e instanceof RangeError?e.message:"Não foi possível aplicar a operação.");}};
  const note=(txt)=>el("p",txt,"muted");
+ function clearDated(message=""){
+  pendingActivity=null;
+  get("dated-apply").disabled=true;
+  get("dated-preview").hidden=true;
+  get("dated-status").textContent=message;
+  get("dated-rows").replaceChildren();
+ }
+ function showDated(text){
+  const a=previewActivity(project,active,text,get("dated-suffix").value);
+  const {before,after}=a;
+  const action=a.replace?"Substituir":"Incluir";
+  get("dated-status").textContent=activityNames[a.origin]+" · "+a.code+" · valores em reais. Origem declarada no arquivo, sem autenticação.";
+  get("dated-delta").replaceChildren(
+   el("strong","Para manter a reserva, a falta passa de "+micro(before.reserveGap)+" para "+micro(after.reserveGap)+"."),
+   el("p","Saldo final da fazenda de "+micro(before.closing)+" para "+micro(after.closing)+". O caixa inicial, as dívidas e a reserva permanecem iguais."));
+  get("dated-warnings").textContent=(a.replace?"O calendário anterior deste código será substituído. ":"")+
+   (get("farm-example-note").hidden?"Confira se há valores fictícios remanescentes na base. ":"Atenção aos valores do exemplo aberto. ")+a.warnings.join(" ");
+  for(const [i,[date,sales,costs]] of a.months.entries())
+   row(get("dated-rows"),[date,cent(cents(sales)),cent(cents(costs)),micro(after.months[i].close)]);
+  pendingActivity={next:a.next,code:a.code,revision};
+  get("dated-apply").textContent=action+" "+a.code;
+  get("dated-apply").disabled=false;
+  get("dated-preview").hidden=false;
+ }
+ for(const [id,event] of [["dated-file","change"],["dated-suffix","input"]]){
+  get(id).addEventListener(event,()=>{revision++;clearDated();});
+ }
+ get("dated-read").addEventListener("click",()=>safe(()=>{
+  requireClean();clearDated();
+  readSelected("dated-file",4096,showDated,clearDated);
+ }));
+ get("dated-cancel").addEventListener("click",()=>{clearDated("Inclusão cancelada.");get("dated-read").focus();});
+ get("dated-apply").addEventListener("click",()=>safe(()=>{
+  requireClean();
+  check(pendingActivity?.revision===revision,"Confira a atividade novamente.");
+  const {next,code}=pendingActivity;
+  commit(next,"Atividade "+code+" confirmada. Salve o projeto para guardar a nova composição.");
+  get("dated-suffix").value="";
+  get("relatorio").dispatchEvent(new Event("agro-show",{bubbles:true}));
+ }));
+ function showImpacts(report){
+  const items=activityImpacts(report),table=get("impact-rows");
+  table.replaceChildren();
+  get("impact").hidden=!items.length;
+  get("impact-intro").textContent=(report.base.reserveGap?"Faltam "+micro(report.base.reserveGap)+" para manter a reserva.":"A reserva está coberta na base.")+" Veja o que mudaria sem cada atividade.";
+  const labels=[...get("impact").querySelectorAll("thead th")].slice(1);
+  for(const item of items){
+   const effect=item.relief>0n?"Reduz em "+micro(item.relief):item.relief<0n?"Aumenta em "+micro(-item.relief):"Sem alteração";
+   const limit=item.drop===null?(report.base.reserveGap?"Base abaixo da reserva":"Sem recebimentos"):textCents(item.drop,",")+"%";
+   const tr=row(table,[item.code,micro(item.net),micro(item.without),effect,limit]);
+   for(const [i,td] of tr.querySelectorAll("td").entries()){
+    const label=el("span",labels[i].textContent,"impact-label");label.setAttribute("aria-hidden","true");td.prepend(label);
+   }
+   if(item.drop!==null){
+    const test=btn("Simular limite",()=>{
+     requireClean();
+     if(settings().slice(1).some(v=>v!=="0")&&!confirm("Substituir a simulação de venda atual por esta queda, sem alterar volume, despesas ou datas?"))return;
+     const values=[item.code,textCents(-item.drop),"0","0","0"];
+     trialFields.forEach((id,i)=>get(id).value=values[i]);
+     showTrial();
+     get("simular").dispatchEvent(new Event("agro-show",{bubbles:true}));
+     get("trial-price").focus();
+    });
+    test.setAttribute("aria-label","Simular limite de "+limit+" para "+item.code);
+    test.classList.add("no-paper");tr.lastElementChild.append(test);
+   }
+  }
+ }
  function clearDebt(){pendingDebt=null;get("debt-preview").replaceChildren();get("apply-debt").disabled=true;}
  function commit(next,message){get("farm-example-note").hidden=true;clearDebt();next=upgrade(next);project=next;revision++;if(!period())active=project[1][0][0];render();status(message);}
  function draftState(){
   const dirty=dirtyParams||dirtyComponent;
+  if(pendingActivity&&(dirty||pendingActivity.revision!==revision))clearDated("O plano mudou. Confira a atividade novamente.");
+  get("dated-read").disabled=dirty||busy;
+  for(const button of get("impact-rows").querySelectorAll("button"))button.disabled=dirty;
   if(dirty)clearTrial("Confirme as alterações do projeto antes de simular.");
   if(pendingDebt&&(dirty||pendingDebt.rev!==revision))clearDebt();
   get("draft-warning").hidden=!dirty;
@@ -561,6 +723,8 @@ if(typeof document!=="undefined"){
   const empty=period()[5].filter(c=>c[2].every(row=>row.every(v=>Number(v)===0))).map(c=>c[0]);get("empty-components").hidden=!empty.length;get("empty-components").textContent=empty.length?"Componentes sem valores informados: "+empty.join(", ")+". Confira se são estruturas vazias ou zeros reais antes de usar o relatório.":"";
   dirtyParams=false;dirtyComponent=false;
   const reports=analyze(project),r=reports.find(x=>x.start===active),p=period();
+  clearDated();showImpacts(r);
+  get("dated-period").textContent="Período selecionado de "+monthLabel(active,0)+" a "+monthLabel(active,11)+". O arquivo deve ter os mesmos 12 meses.";
   initTrial(r);
   const selector=get("period-select");selector.replaceChildren();for(const x of reports){const o=el("option",x.start);o.value=x.start;selector.append(o);}selector.value=active;
   for(const [i,k] of ["opening","reserve","receipt-shock","cost-shock"].entries())get(k).value=p[i+1];
@@ -580,24 +744,26 @@ if(typeof document!=="undefined"){
   const warnings=componentWarnings(r.components);
   get("report-warnings").textContent=warnings.length?warnings.join(" "):"Nenhuma sobreposição óbvia encontrada por estas verificações simples. Confirme os lançamentos; elas não detectam todas as duplicidades.";
   get("report-period").textContent="Relatório de caixa · "+monthLabel(active,0)+" a "+monthLabel(active,11);
-  get("report-assumptions").textContent="Caixa inicial "+cent(cents(p[1]))+" · reserva "+cent(cents(p[2]))+" · estresse de receitas "+p[3]+"% e despesas "+p[4]+"%. Valores nominais em reais.";
+  get("report-assumptions").textContent="Caixa inicial "+cent(cents(p[1]))+" · reserva "+cent(cents(p[2]))+" · estresse de receitas "+p[3].replace(".",",")+"% e despesas "+p[4].replace(".",",")+"%. Valores nominais em reais.";
   const summary=get("report-summary");summary.replaceChildren();
   for(const [label,fn] of [["Recebimentos",x=>micro(x.totals[0])],["Despesas operacionais",x=>micro(x.totals[1])],["Impostos e retiradas",x=>micro(x.totals[2])],["Investimentos pagos",x=>micro(x.totals[3])],["Caixa antes da dívida",x=>micro(x.before)],["Dívidas (principal + juros)",x=>micro(x.totals[4])],["Financiamentos/aportes",x=>micro(x.totals[5])],["Cobertura simplificada",x=>ratio(x.coverage)],["Saldo final",x=>micro(x.closing)],["Menor saldo",x=>micro(x.min)+" · "+(x.minMonth?monthLabel(active,x.minMonth-1):"início")],["Recurso adicional para não ficar negativo",x=>micro(x.gap)],["Recurso adicional para manter reserva",x=>micro(x.reserveGap)]])row(summary,[label,fn(r.base),fn(r.stress)]);
   const cards=get("report-cards");cards.replaceChildren();
   for(const [label,value] of [["Saldo final (base)",micro(r.base.closing)],["Falta máxima de caixa (base)",micro(r.base.gap)],["Falta máxima (estresse)",micro(r.stress.gap)],["Cobertura simplificada (base)",ratio(r.base.coverage)]]){const box=el("div",undefined,"metric");box.append(el("span",label,"muted"),el("strong",value));cards.append(box);}
   const months=get("report-months");months.replaceChildren();for(const [i,m] of r.base.months.entries())row(months,[monthLabel(active,i),...m.amounts.map(micro),micro(m.close),micro(r.stress.months[i].close)]);
+  get("more-periods").hidden=reports.length<2;
+  get("more-references").hidden=!project[2].length;
   const compare=get("compare-periods");compare.replaceChildren();let prev=null;
   for(const v of reports){row(compare,[v.start,micro(v.base.totals[0]),micro(v.base.totals[1]),micro(v.base.before),micro(v.base.totals[4]),ratio(v.base.coverage),micro(v.base.closing),micro(v.base.gap),micro(v.stress.gap),prev===null?"—":micro(v.base.before-prev)]);prev=v.base.before;}
   const reference=get("reference-rows");reference.replaceChildren();for(const x of project[2])row(reference,[x[1],x[2],x[3],num.format(Number(x[4])),x[5],x[6],"CONAB via agrobr"]);
   get("reference-count").textContent=project[2].length+" referência(s) local(is). Não verificadas automaticamente com a fonte; não são previsão da propriedade.";
   blankEditor();draftState();
  }
- async function readSelected(id,limit,handler){
-  if(busy)return;const file=get(id).files[0];if(!file){status("Selecione o arquivo local.");return;}
-  if(file.size>limit){status("Arquivo acima do limite.");return;}
-  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt"];ids.forEach(k=>get(k).disabled=true);
+ async function readSelected(id,limit,handler,onError=status){
+  if(busy)return;const file=get(id).files[0];if(!file){onError("Selecione o arquivo local.");return;}
+  if(file.size>limit){onError("Arquivo acima do limite.");return;}
+  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read"];ids.forEach(k=>get(k).disabled=true);
   try{const s=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());check(rev===revision,"Projeto alterado durante a leitura. Leia novamente.");handler(s);}
-  catch(e){status(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
+  catch(e){onError(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
   finally{busy=false;ids.forEach(k=>get(k).disabled=false);get(id).value="";draftState();}
  }
  get("period-select").addEventListener("change",()=>safe(()=>{if(dirtyParams||dirtyComponent){get("period-select").value=active;requireClean();}active=get("period-select").value;revision++;render();status("Período selecionado.");}));
@@ -700,7 +866,7 @@ if(typeof document!=="undefined"){
  }));
  render();status("Exemplo fictício aberto. Para retomar seu trabalho, use Abrir ou salvar.");
 }
-if(typeof module!=="undefined")module.exports={openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

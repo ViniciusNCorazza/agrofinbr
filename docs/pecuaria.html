@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8uuXD5MgmawGPLrV3hv8sg0JywvcdOD/uXIular3ShM=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N8UKeYUHQQ63JfSXrzsSXDeMQJV+ul2CQjZKLZrSAbU=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -229,7 +229,10 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <form id="herd-plan" hidden>
 <p>Ajuste os valores ao que realmente será recebido ou pago. Retire depreciação, itens sem desembolso e valores já lançados em outros componentes. O rateio é uniforme entre o primeiro e o último mês, inclusive. Para um pagamento único, use o mesmo mês nos dois campos.</p>
 <div id="herd-calendar"></div>
-<div class="actions"><button type="submit">Baixar CSV de atividade</button><a href="projeto.html#component-form">Importar no Projeto como Atividade</a></div>
+<div class="field"><label for="herd-start">Mês 1 do calendário (necessário para o JSON)</label>
+<input id="herd-start" type="month" min="1900-01" max="2199-12"></div>
+<p>Para combinar este orçamento com a fazenda, baixe a atividade datada. Use o mesmo mês inicial do período da fazenda. O CSV mantém os meses relativos.</p>
+<div class="actions"><button type="submit">Baixar CSV de atividade</button><button id="herd-dated" type="submit" class="secondary">Baixar atividade datada (JSON)</button><a href="projeto.html#dated-file">Conferir datas e efeito na fazenda</a><a href="projeto.html#component-form">Importar no Projeto como Atividade</a></div>
 </form><p role="status" id="herd-status"></p>
 </section>
 <footer class="muted"><p>Simulações simplificadas e didáticas; não são preços atuais, recomendações nutricionais ou previsões. O resultado considera somente os valores informados e não equivale necessariamente ao lucro líquido. A página usa ponto flutuante; a biblioteca Python usa Decimal. “—” indica divisão indefinida.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/livestock.md">Metodologia e referências</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
@@ -362,6 +365,20 @@ function cashCents(value){
  if(n>CASH_LIMIT)throw new RangeError("Valor de caixa acima do limite.");return n;
 }
 function centText(n,mark="."){return (n/100n).toString()+mark+(n%100n).toString().padStart(2,"0");}
+// Standalone crop and livestock pages use the same dated activity format.
+function activityDocument(origin,start,rows){
+ if(!/^(?:19\d\d|20\d\d|21\d\d)-(0[1-9]|1[0-2])$/.test(start))throw new RangeError("Informe o mês inicial da atividade entre 1900 e 2199.");
+ const [year,month]=start.split("-").map(Number);
+ const dated=rows.map(({receipts,operating},i)=>{
+  const m=month+i-1;
+  return [String(year+Math.floor(m/12))+"-"+String(m%12+1).padStart(2,"0"),centText(receipts),centText(operating)];
+ });
+ return JSON.stringify(["agrofinbr-activity-v1",origin,"BRL",dated])+"\n";
+}
+function downloadActivity(text){
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type:"application/json;charset=utf-8"}));
+ a.href=url;a.download="agrofinbr-atividade.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function cropCashCsv(rows){
  return "\uFEFFmes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes\r\n"+rows.map((x,i)=>[i+1,centText(x.receipts,","),centText(x.operating,","),"0,00","0,00","0,00","0,00"].join(";")).join("\r\n")+"\r\n";
 }
@@ -426,6 +443,12 @@ if(typeof document!=="undefined"){
     const [value,first,last]=fields.querySelectorAll("input");
     return [fields.dataset.key==="sale"?"receipts":"operating",value.value,first.valueAsNumber,last.valueAsNumber];
    }));
+   if(event.submitter===get("herd-dated")){
+    const origin={beef:"corte",milk:"leite",milkdetail:"leite_detalhado"}[source.value];
+    downloadActivity(activityDocument(origin,get("herd-start").value,rows));
+    get("herd-status").textContent="Atividade preparada. Confira o efeito no caixa em Minha fazenda antes de confirmar.";
+    return;
+   }
    const link=el("a"),url=URL.createObjectURL(new Blob([cropCashCsv(rows)],{type:"text/csv;charset=utf-8"}));
    link.href=url;link.download="agrofinbr-"+source.value+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
    get("herd-status").textContent="CSV preparado. Confira o mês inicial e confirme a importação no Projeto.";
@@ -492,7 +515,7 @@ if(typeof document!=="undefined"){
  setup("milkdetail",dairyDetailGroups,dairyDetail,dairyDetailMetrics);
  refPanel(get,r=>refTarget(r,r.product==="leite"?"milkdetail":r.product==="boi"?"beef":"buy"),t=>{get(t.id).value=t.value;get(t.id).dispatchEvent(new Event("input",{bubbles:true}));});
 }
-if(typeof module!=="undefined")module.exports={herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
+if(typeof module!=="undefined")module.exports={activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

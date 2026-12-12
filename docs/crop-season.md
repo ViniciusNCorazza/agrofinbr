@@ -21,7 +21,9 @@ O saldo soma entradas e liberações e deduz gastos e serviço da dívida.
 O menor saldo inclui a abertura. Movimentos dentro do mês podem exigir mais caixa.
 
 O relatório de 12 meses pode ser impresso. O CSV só guarda a atividade.
-Com mês inicial informado, o JSON abre em [Projeto](projeto.html#arquivos)
+Ao informar o mês inicial, é possível baixar só a [atividade datada](project.md)
+para somar a uma fazenda existente. Esse arquivo exclui dívida, abertura e reserva.
+O JSON do **projeto completo** abre em [Projeto](projeto.html#arquivos)
 com a dívida separada, sem os parâmetros agronômicos e sem aplicar os
 choques econômicos da safra. O estresse geral do projeto inicia em 0%.
 Para várias parcelas, use [Crédito sazonal](investimentos.html#credito-sazonal).

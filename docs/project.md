@@ -1,5 +1,98 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Safra, leite e reserva da fazenda
+
+1. Em [Safra](safra.html#safra-caixa), confira o calendário, informe o mês
+   inicial, caixa, reserva e o eventual custeio. Calcule e salve o **projeto**
+   com as dívidas. [Abra o projeto](projeto.html#arquivos) como base.
+2. Em [Pecuária](pecuaria.html#pec-caixa), copie um período de leite ou um
+   lote, confira os valores, defina os meses e use o mesmo mês inicial.
+   Baixe a **atividade datada**. Safra também oferece esta opção separada
+   para acrescentar outra lavoura sem copiar outra vez a dívida.
+3. Em [Atividades](projeto.html#dated-file), selecione o JSON da atividade.
+   Confira a prévia, os 12 meses e as advertências. Um identificador opcional
+   diferencia lotes. Confirme a inclusão ou substituição e salve a fazenda.
+   Ao trocar o arquivo, a base ou o identificador, confira a prévia de novo.
+4. No relatório, compare a contribuição de cada atividade. “Simular limite”
+   transfere a queda para Simular vendas com os outros choques zerados.
+   Se houver mudanças em curso, confirme a substituição das hipóteses.
+   A base permanece intacta.
+
+### Como interpretar
+
+A falta para preservar a reserva é o máximo entre zero e a reserva menos
+o menor saldo, incluindo abertura e os 12 fechamentos. Retiramos apenas
+os recebimentos e gastos operacionais de uma atividade e recalculamos o
+mínimo. O alívio é a falta sem a atividade menos a falta da base. Um
+valor positivo indica redução. As dívidas, impostos, despesas externas,
+investimentos e demais lançamentos permanecem. Não some os efeitos, pois
+o mês crítico pode mudar. Saldo operacional de caixa não mede lucro ou
+retorno sobre capital. A comparação não estima correlação nem prevê perdas.
+
+A queda máxima é a maior redução uniforme dos recebimentos daquela atividade
+que ainda preserva a reserva. Testamos passos de 0,01 ponto percentual entre
+0% e 100%. A cada mês arredondamos o recebimento remanescente ao centavo,
+com meio centavo para cima. Despesas, demais recebimentos e datas ficam
+fixos. Como só há entradas não negativas, a viabilidade nunca melhora ao
+aumentar a queda. Isso permite busca binária. Sem vendas ou com a reserva
+já violada na base, o limite não é calculado. Meses sem lançamentos não
+proporcionam informação sobre saldos entre as datas. Itens zerados e
+componentes fora de `activity` não recebem um limite próprio.
+
+**Exemplo fictício** de 07/2026 a 06/2027. Abertura de R$ 3 mil e reserva
+de R$ 1 mil. A safra paga R$ 100 mil nos meses 1 a 5 e recebe R$ 900 mil no
+mês 6. O custeio libera R$ 350 mil no mês 1 e cobra R$ 392 mil no mês 12.
+O menor saldo é −R$ 147 mil. Para manter a reserva faltam R$ 148 mil.
+Acrescentar leite com recebimentos mensais de R$ 80 mil e despesas de
+R$ 50 mil eleva o saldo do mês 5 para R$ 3 mil. No limite de 0,50% de
+queda no leite, o saldo desse mês é R$ 1 mil. Com 0,51% fica em R$ 960.
+O saldo final sem choque é R$ 721 mil. O custo de reposição de um rebanho
+ou um investimento só entra se for lançado.
+
+### Arquivo datado e automação
+
+O JSON UTF-8 tem até 4 KiB. É uma lista com `agrofinbr-activity-v1`,
+origem (`safra`, `corte`, `leite` ou `leite_detalhado`), moeda `BRL` e
+12 listas com mês `AAAA-MM`, recebimentos e despesas. São textos decimais
+não negativos, com ponto e duas casas, até R$ 1 trilhão por coluna mensal
+incluindo os outros componentes. O período deve coincidir integralmente.
+A origem é declarada, sem autenticação. O código é a origem, com sufixo
+opcional de até oito letras minúsculas ASCII ou algarismos após sublinhado.
+Não use identificadores pessoais. A edição manual posterior do código pode
+remover essa indicação. O JSON do projeto mantém o modelo v2 no navegador,
+com o calendário em reais. Quantidades físicas e a ficha técnica não são
+parte da transferência. O CSV anterior continua relativo, sem datas.
+
+Com o código desta revisão, a CLI aceita o mesmo arquivo. Use uma saída
+nova para não truncar o original. Para substituir uma atividade existente,
+acrescente `--replace`. Outra opção é `--suffix lote2` para um lote distinto.
+Um código financeiro nunca é substituído por esta operação.
+
+```bash
+agrofinbr apply-activity safra.json 2026-07 leite.json > fazenda.json
+agrofinbr project-report fazenda.json --html > relatorio.html
+agrofinbr project-report fazenda.json > indicadores.json
+```
+
+A API expõe `apply_activity` e `activity_impacts`. A segunda recebe um
+`PeriodReport`. A saída JSON de `project-report` inclui `activity_impacts`
+em cada período. Campos de queda sem cálculo são nulos.
+
+### Referências de produto e método conferidas em 2026-12-12
+
+- [Aegro](https://aegro.com.br/) relaciona custos por área ao financeiro.
+  [Cotripal](https://www.cotripal.com.br/) reúne cotações, produção e
+  recebimento. Isso reforça a distinção entre preço de referência e entrada datada.
+- [FINPACK](https://finpack.umn.edu/) apresenta fluxo projetado e estresse
+  na análise de crédito. [Oklahoma State University](https://extension.okstate.edu/fact-sheets/developing-a-cash-flow-plan)
+  descreve um orçamento por meses. A análise de retirada de uma atividade
+  e o limite de recebimentos são cálculos do AgroFinBR, sem endosso externo.
+- A [B3](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/commodities/)
+  distingue contratos de café. Não convertemos a PAM anual em preços de
+  contratos ou ajustes diários. As consultas foram a material público.
+
+## Outros caminhos
+
 Para começar com uma única lavoura, calcule os saldos em [Safra](safra.html),
 informe o mês inicial e salve o projeto. Use [Abrir ou salvar](projeto.html#arquivos)
 para retomar os fluxos e simular vendas. O relatório abre após a importação.

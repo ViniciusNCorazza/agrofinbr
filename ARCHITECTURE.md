@@ -1,5 +1,27 @@
 # Arquitetura do AgroFinBR
 
+## Atividade datada e reserva · 2026-12-12
+
+`agrofinbr-activity-v1` separa dois fluxos operacionais do projeto completo.
+[Formato, limites e modelo](docs/project.md). A transferência local não leva
+valores na URL nem instala armazenamento. O calendário exige 12 datas que
+coincidem com o período ativo, origem enumerada e BRL. O rascunho é
+recalculado e invalidado se o arquivo, o identificador ou o estado da
+fazenda mudar. Mesma chave substitui só uma atividade com confirmação.
+Os leitores de projeto v1/v2 e CSV mantêm os contratos anteriores.
+
+`activity_impacts` usa diferenças acumuladas em Decimal. O navegador
+recalcula a fazenda sem cada atividade e reaproveita `simulate` no teste
+de queda. As duas implementações procuram o maior passo viável na grade
+inteira de centésimos de ponto percentual. A saída é derivada, sem
+armazenar resultados no projeto. Compare o código embarcado de Safra e
+Pecuária e sincronize Comparar ao alterar o motor de Projeto.
+
+O Painel valida também a classificação 82 da tabela 1613. As categorias
+e os pares de anos são verificados por `scripts/check_regional_history.py`.
+Não combinar café total com as espécies nem substituir preços de venda
+pelo valor médio anual.
+
 ## Interface e caixa de uma safra · 2026-12-12
 
 O menu em `scripts/sync_interface.py` define os destinos das 18 páginas.

@@ -1,5 +1,19 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-12 · PAM 1613 e integração por atividade
+
+IBGE/SIDRA, [tabela 1613](https://sidra.ibge.gov.br/tabela/1613), classe 82.
+Consulta pública explícita sob demanda. Conferidas 12 categorias em 27 UFs,
+2012–2025, área colhida em ha, quantidade em t e produção em mil reais
+nominais. [Consulta, hashes, lacunas e divergências de café](docs/regional.md).
+As respostas não são redistribuídas no repositório. Atribuir ao IBGE,
+identificar tabela e período e respeitar os termos de utilização da fonte.
+
+Os valores de atividade vêm de arquivo selecionado ou simulação declarada
+pelo usuário. Origem e moeda não certificam a autenticidade. As
+[referências de produto e extensão rural](docs/project.md) informam a
+metodologia de uso, sem incorporar preços, cotações ou licenças de terceiros.
+
 ## 2026-12-12 · revisão da experiência de uso
 
 As [referências de navegação e formulários](docs/usability.md) foram

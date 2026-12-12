@@ -29,7 +29,23 @@ _CROPS = {
     "cotton": "2689",
     "castor": "2707",
 }
-REGIONAL_PRODUCTS = (*_CROPS, "cattle", "milk")
+# PAM 1613. Limit both years to the reviewed window, after fruit unit
+# changes and the introduction of separate coffee species.
+_PERENNIALS = {
+    "coffee": "2723",
+    "arabica": "31619",
+    "canephora": "31620",
+    "cocoa": "2722",
+    "orange": "2733",
+    "banana": "2720",
+    "grape": "2748",
+    "apple": "2735",
+    "acai": "45981",
+    "mango": "2737",
+    "lemon": "2734",
+    "papaya": "2736",
+}
+REGIONAL_PRODUCTS = (*_CROPS, *_PERENNIALS, "cattle", "milk")
 _CROP_METRICS = (
     ("216", "harvested_area_ha", "hectares", D(1), "ha"),
     ("214", "production_tonnes", "toneladas", D(1), "t"),
@@ -119,6 +135,10 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
     if product in _CROPS:
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
+    elif product in _PERENNIALS:
+        if year < 2013:
+            raise ValueError("For permanent crops compare annual pairs starting with 2012/2013.")
+        table, classification, category, metrics = 1613, "82", _PERENNIALS[product], _CROP_METRICS
     elif product == "milk":
         table, classification, category, metrics = 74, "80", "2682", _MILK_METRICS
     else:
@@ -161,7 +181,7 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     units = {metric: unit for _, metric, _, _, unit in metrics}
     with localcontext() as ctx:
         ctx.prec = 40
-        if product in _CROPS:
+        if metrics is _CROP_METRICS:
             units.update(yield_kg_per_ha="kg/ha", implied_value_brl_per_tonne="BRL/t",
                          production_value_brl_per_ha="BRL/ha")
             for v in values.values():

@@ -108,3 +108,47 @@ assert.equal(simulate(analyze(tiny)[0],["safra_1","-50","0","0","12"]).tail,1n);
 tiny[1][0][5][0][2][5][0]="900000000000.00";
 assert.throws(()=>simulate(analyze(tiny)[0],["safra_1","20","0","0","0"]));
 console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bigint"?String(v):v));
+
+{
+ const {previewActivity,activityImpacts,simulate}=ctx.module.exports;
+ // The same monthly BRL contract on both standalone exporters, including year rollover.
+ const load=name=>{
+  const body=fs.readFileSync(path.join(__dirname,"../docs/"+name+".html"),"utf8");
+  const env={module:{exports:{}}};
+  vm.runInNewContext(body.match(/<script>([\s\S]*?)<\/script>/)[1],env);
+  return env.module.exports.activityDocument;
+ };
+ const generate=load("safra");
+ assert.equal(generate.toString(),load("pecuaria").toString());
+ const example=Array.from({length:12},()=>({receipts:8000000n,operating:5000000n}));
+ const file=generate("leite","2026-07",example);
+ const base=["agrofinbr-project-v2",[["2026-07","0.00","0.00","0.00","0.00",[]]],[]];
+ const first=previewActivity(base,"2026-07",file);
+ assert.equal(first.next[1][0][5].length,1);
+ assert.equal(first.months[6][0],"2027-01");
+ assert.equal(base[1][0][5].length,0);
+ assert.equal(first.after.closing,360000000000n);
+ const second=previewActivity(first.next,"2026-07",file);
+ assert.equal(second.replace,true);
+ assert.equal(JSON.stringify(second.next),JSON.stringify(first.next));
+ assert.equal(previewActivity(first.next,"2026-07",file,"2").warnings.length,1);
+ for(const wrong of [file.replace("BRL","USD"),file.replace("2027-06","2027-05"),
+   file.replace("leite","__proto__"),file.replace("50000.00","-1.00"),file.replace("80000.00","NaN")])
+  assert.throws(()=>previewActivity(base,"2026-07",wrong));
+ const clash=JSON.parse(JSON.stringify(base));
+ clash[1][0][5].push(["leite","credit",example.map(()=>Array(6).fill("0.00")),"0.00"]);
+ assert.throws(()=>previewActivity(clash,"2026-07",file));
+ const check=[{p,r},...cases,{p:first.next,r:analyze(first.next)}];
+ const impacts=check.map(({r})=>r.map(period=>{
+  const items=activityImpacts(period);
+  for(const {code,drop} of items){
+   if(drop===null)continue;
+   const gap=n=>simulate(period,[code,centsText(-n),"0","0","0"]).trial.reserveGap;
+   assert.equal(gap(drop),0n);
+   if(drop<10000n)assert.ok(gap(drop+1n)>0n);
+  }
+  return items;
+ }));
+ assert.equal(impacts.at(-1)[0][0].drop,3750n);
+ console.log("Activity impacts:",JSON.stringify(impacts.slice(0,-1),(_,v)=>typeof v==="bigint"?String(v):v));
+}

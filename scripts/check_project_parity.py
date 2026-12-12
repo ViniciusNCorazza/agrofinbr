@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import math
 import subprocess
-from agrofinbr import analyze_project
+from agrofinbr import analyze_project, activity_impacts
 
 root=Path(__file__).resolve().parents[1]
 p=subprocess.run(["node",str(root/"tests/test_browser_project.cjs")],cwd=root,
@@ -72,3 +72,25 @@ for variant in variants:
     equal(variant["trial"]["reserveGap"], max(D(0), D(period[2]) - low))
     assert D(variant["tail"]) / 100 == sum(receipts[12:])
 print(f"Activity schedules: {len(variants)} delays matched independent Decimal balances and deferred receipts.")
+
+# The Python implementation uses cumulative losses while the browser reruns
+# the monthly price-only scenario. Check every activity in all generated cases.
+browser_impacts = json.loads(next(line.removeprefix("Activity impacts: ")
+                                for line in p.stdout.splitlines() if line.startswith("Activity impacts: ")))
+assert len(cases) == len(browser_impacts)
+compared = 0
+for case, periods in zip(cases, browser_impacts):
+    expected = analyze_project(case["p"]).periods
+    assert len(expected) == len(periods)
+    for period, values in zip(expected, periods):
+        impacts = activity_impacts(period)
+        assert len(values) == len(impacts)
+        for impact, value in zip(impacts, values):
+            assert impact.code == value["code"]
+            equal(value["net"], impact.operating_net)
+            equal(value["without"], impact.reserve_gap_without)
+            equal(value["relief"], impact.reserve_relief)
+            threshold = None if value["drop"] is None else D(value["drop"]) / 100
+            assert threshold == impact.maximum_receipts_drop_pct
+            compared += 1
+print(f"Reserve impact: {compared} activities agreed, including undefined drop thresholds.")

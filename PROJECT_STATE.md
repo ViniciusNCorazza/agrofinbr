@@ -1,5 +1,19 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-12 · fazenda com atividades datadas
+
+Na branch do PR #24 sobre `d7b499e`, Safra e Pecuária geram calendários
+mensais em reais. Projeto mostra o efeito antes da confirmação e preserva
+dívidas e demais componentes. O relatório e a CLI comparam o caixa com e
+sem cada atividade e medem o limite individual de queda nos recebimentos.
+O Painel aceita 22 categorias PAM, bovinos e leite. A extensão é sob demanda,
+com validação por dimensão. As quatro amostras estáticas continuam as mesmas.
+
+Um orçamento geral não permite atribuir risco a atividades desconhecidas.
+Não há autenticação dos arquivos, inferência de recebimentos a partir de
+cotações, nem análise intramensal. [Contrato](docs/project.md) e
+[escopo regional](docs/regional.md). Versão 0.17.0 sem publicação.
+
 ## 2026-12-12 · experiência de uso no rascunho #24
 
 Sobre `64a212d` em `integration/farm-planning`, as 18 páginas compartilham

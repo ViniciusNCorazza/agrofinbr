@@ -16,12 +16,13 @@ Revisão: 2026-12-12. A estratégia, critérios de qualidade e evolução histó
 | R10 | P2 | Confirmado no CI (`55359cd`) | `scripts/check_core_parity.py` (263 campos em `index.html`, `pecuaria.html` e `investimentos.html`) e `scripts/check_economics_parity.py` (orçamento econômico + 16 checagens de referências locais Conab) somados às demais 13 suites cobrem os campos e cenários exercitados em `browser-demo.yml`, sem comprovar cobertura integral da camada Python/JS. |
 | R11 | P2 | Bloqueado por decisão do mantenedor | Publicar versão somente com autorização explícita, CI, build, metadados e revisão de distribuição. Não confundir 0.18 em desenvolvimento com release. |
 | R12 | P1 | Integrado na main (`a54c5c8`) | Correções numéricas `N01`–`N09` (incluindo `copy_abs()` em `hedge`, `wholefarm`, `study`, `regional` e `reporting._money` sob baixa precisão `Decimal`), integração safra-caixa e financiamento datado SAC/PRICE integrados na `main` e validados em [test_numeric_boundaries.py](tests/test_numeric_boundaries.py). |
-| R13 | P1 | Fazenda integrada na branch | Próximo aceite — importar uma atividade com origem, unidade e mês inicial verificáveis. Detectar incompatibilidade de calendário e preservar o arquivo legado. |
-| R14 | P1 | PAM para dez culturas na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
+| R13 | P1 | Entregue no candidato #24 | [Atividade datada](docs/project.md) com origem declarada, BRL e bloqueio por mês. CSV preservado. Confirmar em campo com R16. |
+| R14 | P1 | PAM com 22 categorias na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
 | R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os seis perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
+| R17 | P1 | Próxima integração | Conciliar volumes comprometidos com venda física e recebimentos. Bloquear duplicidade de venda interna e de liquidação de contratos. Exigir datas, unidade física e tratamento de ajustes. |
 
-A prioridade é preservar as premissas que se perdem no CSV relativo de 12 meses.
+A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.
 Para R06, repetir a conferência integral de IPCA na próxima coleta e separar
 as janelas anuais do BCB. A ampliação PAM não preenche lacunas de cotações.
