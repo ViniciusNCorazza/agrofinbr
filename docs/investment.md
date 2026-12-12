@@ -72,9 +72,9 @@ No CSV datado, liberação e primeira prestação aparecem no mesmo mês. Ao atr
 
 Na versão em revisão, abra [investimentos.html](investimentos.html) localmente. Para reproduzir o exemplo sintético com taxas distintas, siga estes passos.
 
-1. Selecione **Mensal** e use taxa de desconto de 1% para o projeto. Na coluna A, informe `-30000` e mais 24 linhas de 1500. A seção 2C usa apenas A e dispensa recalcular A/B.
+1. Selecione **Mensal** e use taxa de desconto de 1% para o projeto. Na coluna A, informe `-30000` e mais 24 linhas de 1500. A seção 4 usa apenas A e dispensa recalcular A/B.
 2. Em 2A, informe 24000, taxa mensal de 1% e prazo de 24 meses. Em 2B, escolha SAC, julho de 2026 e nova entrada. Retire de A qualquer lançamento desse empréstimo.
-3. Em 2C, informe 2% ao mês para o capital próprio e compare. A liberação soma R$ 24.000 ao instante zero. A primeira parcela de R$ 1.240 sai no fim de julho. A última, de R$ 1.010, sai no fim de junho de 2028.
+3. Na seção 4, selecione SAC ou Price e informe 2% ao mês para o capital próprio e compare. A liberação soma R$ 24.000 ao instante zero. A primeira parcela de R$ 1.240 sai no fim de julho. A última, de R$ 1.010, sai no fim de junho de 2028.
 
 | Medida em reais | Projeto antes da dívida | Capital próprio |
 | --- | ---: | ---: |
@@ -88,6 +88,38 @@ O menor aporte inicial vem com R$ 3.000 de juros. Os dois VPLs respondem a pergu
 O principal deve caber no desembolso inicial. A comparação exige valores monetários em centavos e um fluxo por mês até o vencimento, com máximo de 120 meses. Meses posteriores continuam no cálculo. O CSV de conferência distingue o instante zero do fim do primeiro mês pelo período. Para lançar o financiamento no projeto integrado, use somente o cronograma datado de 2B.
 
 Cada parcela do cronograma é arredondada ao centavo mais próximo, com empate para cima. Por exemplo, R$ 100 em três meses sem juros produz três pagamentos de R$ 33,33. O total teórico é R$ 100 e a soma no caixa é R$ 99,99. A simulação não altera a última prestação. Confira o ajuste contratual antes de usar a projeção.
+
+### Crédito sazonal e capital adicional
+
+Em [Investimentos](investimentos.html#capital-proprio), selecione crédito sazonal na seção 4. A taxa do crédito na seção 3 é efetiva anual. As duas taxas de desconto continuam mensais. O mês relativo do orçamento em 3B não altera a data civil da comparação. Informe uma única liberação no início do projeto.
+
+**Exemplo sintético.** Selecione Mensal e desconto de 1% em 1. Em A, cole o investimento e os 12 fluxos líquidos antes da dívida, um por linha.
+
+```text
+-30000
+-3000
+-2000
+0
+0
+0
+10000
+0
+0
+0
+0
+0
+30000
+```
+
+Em 3, simule R$ 24.000 a 10,25% ao ano liberados em julho de 2026 como nova entrada, primeira amortização no mês 6, duas amortizações semestrais, juros acumulados até a primeira. Em 4, use retorno exigido de 2% ao mês. O fator semestral é 1,05. Os pagamentos de dezembro e junho são R$ 13.200 e R$ 12.600.
+
+- O aporte inicial de R$ 6.000 completa a compra. Já em julho faltam R$ 3.000. Em dezembro, os R$ 10.000 recebidos não cobrem a prestação. A maior falta chega a R$ 8.200, além do aporte inicial. O déficit máximo incluindo o investimento é R$ 14.200.
+- O saldo de junho após o aporte inicial chega a R$ 9.200. O fluxo acumulado do investidor é R$ 3.200 após descontar os R$ 6.000 que ele aportou. Nenhum empréstimo extra é introduzido para cobrir os meses negativos.
+- Mudar para juros mensais na carência antecipa cinco pagamentos de juros e altera a maior falta para R$ 8.175,76. O exemplo não considera os efeitos de vencimentos dentro do mês ou o custo de cobrir o déficit.
+
+A amortização é constante. Para principal P, n amortizações, k ainda pendentes, taxa anual decimal i e m meses desde o pagamento anterior, a prestação é `P × [1 + k × ((1 + i)^(m/12) − 1)] / n`. Na carência com juros mensais paga-se apenas o juro sobre P. A comparação soma os pagamentos individualmente arredondados e conserva os meses intermediários sem dívida. A coluna final do CSV mostra o saldo depois de cobrir apenas o investimento inicial. Para incluir outros aportes ou reserva mínima use [Liquidez](liquidez.html).
+
+A [Aegro](https://aegro.com.br/blog/fluxo-de-caixa-rural/) propõe registrar pagamentos e recebimentos programados mês a mês. A [Oklahoma State University](https://extension.okstate.edu/fact-sheets/developing-a-cash-flow-plan) separa posição de caixa, captações e pagamentos por período. O [FINPACK](https://finpack.umn.edu/) descreve projeções mensais e cenários plurianuais. Referências de planejamento consultadas em 2026-12-11. A convenção de carência deste simulador é ilustrativa.
 
 ### Referências consultadas em 2026-12-11
 

@@ -70,35 +70,41 @@ def seasonal_credit(principal, annual_effective_rate_pct, first_principal_month:
         fraction = rate/100
         previous=0
         rows=[]
-        def interest(balance,elapsed):
-            if not fraction:
-                return D(0)
-            # At extremely small rates the first-order term is accurate
-            # to working precision, even for the maximum grace of 60 months.
+        def growth(elapsed):
+            # Compute each distinct compound factor once. Guard the subtraction
+            # at very small rates, without expanding the context indefinitely.
             if fraction < D("1e-42"):
-                return balance*fraction*elapsed/12
-            # Guard digits prevent cancellation when subtracting 1 from
-            # a compound growth factor extremely close to 1.
+                return fraction * elapsed / 12
             with localcontext() as work:
-                work.prec = 40 + max(0, -fraction.adjusted())
-                growth = (1+fraction)**(D(elapsed)/12)-1
-                result = balance*growth
-            return +result
-        if grace_interest=="monthly":
-            for month in range(1,first_principal_month):
-                i=interest(p,1)
-                rows.append(SeasonalPayment(month,1,p,i,D(0),i,p))
-                previous=month
-        for idx in range(principal_installments):
-            month=first_principal_month+idx*interval_months
-            opening=p*D(principal_installments-idx)/principal_installments
-            closing=p*D(principal_installments-idx-1)/principal_installments
-            amort=opening-closing
-            elapsed=month-previous
-            i=interest(opening,elapsed)
-            rows.append(SeasonalPayment(month,elapsed,opening,i,amort,i+amort,closing))
-            previous=month
-        total_interest=sum((r.interest for r in rows),D(0))
+                work.prec = 60 + max(0, -fraction.adjusted())
+                return (1 + fraction) ** (D(elapsed) / 12) - 1
+
+        if grace_interest == "monthly":
+            monthly_interest = p * growth(1)
+            for month in range(1, first_principal_month):
+                rows.append(SeasonalPayment(month, 1, p, monthly_interest, D(0),
+                                            monthly_interest, p))
+                previous = month
+        n = principal_installments
+        initial = growth(first_principal_month - previous)
+        regular = growth(interval_months)
+        amort = p / n
+        for idx in range(n):
+            month = first_principal_month + idx * interval_months
+            remaining = n - idx
+            opening = p * remaining / n
+            closing = p * (remaining - 1) / n
+            factor = initial if idx == 0 else regular
+            # Divide last so that 1/n rounding cannot move a half-cent tie.
+            interest = p * remaining * factor / n
+            payment = p * (1 + remaining * factor) / n
+            rows.append(SeasonalPayment(month, month - previous, opening, interest,
+                                        amort, payment, closing))
+            previous = month
+        # Later opening balances sum to principal * (n - 1) / 2.
+        total_interest = p * (initial + regular * (n - 1) / 2)
+        if grace_interest == "monthly":
+            total_interest += monthly_interest * (first_principal_month - 1)
         return SeasonalCredit(p,rate,first_principal_month,interval_months,
                               principal_installments,grace_interest,total_interest,
                               p+total_interest,tuple(rows))

@@ -19,7 +19,7 @@ Revisão: 2026-12-11. A estratégia, critérios de qualidade e evolução histó
 
 ## Recuperação do investimento e liquidez
 
-Em 2026-12-11, a branch `fix/investment-recovery` implementou a recuperação mantida e o maior déficit em R07/R10. Testes reconciliam caixa em 12 meses e um projeto financiado em SAC com 24 meses. Em R07, a branch `feature/financed-investment-comparison` acrescenta a comparação de perspectivas na interface com mês de liberação e bloqueio de horizonte incompleto. Próximo aceite em R07/R10, reconciliar juros de carência e meses sem prestação de um crédito sazonal com o orçamento da safra e o cronograma datado. [Arquitetura](ARCHITECTURE.md)
+Em 2026-12-11, a branch `fix/investment-recovery` implementou a recuperação mantida e o maior déficit em R07/R10. Testes reconciliam caixa em 12 meses e um projeto financiado em SAC com 24 meses. Em R07, a branch `feature/financed-investment-comparison` acrescenta a comparação de perspectivas na interface com mês de liberação e bloqueio de horizonte incompleto. Em R07/R10, a branch `feature/seasonal-cash-comparison` reconcilia a carência e os meses sem prestação com o orçamento da safra e o cronograma datado. Próximo aceite, simular atraso de recebimentos preservando a dívida e evidenciar o que fica fora do horizonte. [Arquitetura](ARCHITECTURE.md)
 
 ## Dependências e acompanhamento
 

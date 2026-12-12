@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare seasonal loans with monthly project cash flows. Report the first funding gap and peak need after initial equity. Reconcile seasonal grace, exact half-cent ties, dated CSV, and operating cash in both engines.
+
 - Reconcile monthly asset and equity cash flows with the dated SAC or Price schedule. Guard against lossy numeric input, partial horizons and duplicate disbursement choices. Fix half-cent installment rounding and compare both engines with independent rational calculations.
 
 - Fix discounted payback at exact break-even and prevent a remaining cash deficit from being treated as recovery. Show sustained recovery and the peak funding gap with its first period. Align CSV rounding with the investment and loan tables, improve mobile comparison, and check both engines against exact rational cash flows.

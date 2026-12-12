@@ -114,7 +114,7 @@ Estas funções estão disponíveis na versão 0.5.0 publicada.
 
 ## Viabilidade econômica e financiamento
 
-Compare projetos com prazos iguais por VPL, TIR convencional e payback simples e descontado. O código em revisão também mostra o maior déficit acumulado, quando ele ocorre e se o projeto volta a perder caixa após recuperar o investimento. Os cronogramas PRICE e SAC detalham a amortização. A [comparação mensal](docs/investment.md#comparação-mensal-no-navegador) mostra quanto capital próprio o projeto A exige depois de cada prestação.
+Compare projetos com prazos iguais por VPL, TIR convencional e payback simples e descontado. O código em revisão também mostra o maior déficit acumulado, quando ele ocorre e se o projeto volta a perder caixa após recuperar o investimento. Os cronogramas PRICE e SAC detalham a amortização. A [comparação mensal](docs/investment.md#comparação-mensal-no-navegador) mostra o aporte inicial e a maior falta de caixa do projeto A com SAC, Price ou crédito sazonal.
 
 ```bash
 agrofinbr investment 12 -100000 28000 30000 32000 34000 36000

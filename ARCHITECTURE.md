@@ -4,9 +4,9 @@ O pacote Python e as 18 páginas estáticas executam os modelos localmente. O pa
 
 ## Comparação financiada
 
-Em `investimentos.html`, a seção 2C lê as premissas atuais de 1 e 2. O fluxo de A é anterior à dívida. A função `fixedRows` fornece os mesmos meses e centavos à exportação datada e à comparação. A primeira linha mensal do cronograma contém dois eventos. A liberação pertence ao instante zero e a prestação ao fim do mês 1. A projeção cobre todo o empréstimo e mantém meses posteriores com dívida zero. A taxa exigida do capital próprio é independente da taxa do projeto e da taxa do crédito.
+Em `investimentos.html`, a seção 4 lê as premissas atuais de 1 e do crédito selecionado em 2 ou 3. O fluxo de A é anterior à dívida. A função `datedRows` fornece os mesmos meses e centavos à exportação datada e à comparação. A primeira linha mensal do cronograma contém dois eventos. A liberação pertence ao instante zero e a prestação ao fim do mês 1. A projeção cobre todo o empréstimo e mantém meses posteriores com dívida zero. A taxa exigida do capital próprio é independente da taxa do projeto e da taxa do crédito.
 
-O CSV de conciliação tem finalidade analítica. Para importar no projeto, usar apenas o CSV datado de 2B. Alterações nas premissas invalidam a comparação e o download. [Método](docs/investment.md#comparação-mensal-no-navegador)
+O CSV de conciliação tem finalidade analítica. Para importar no projeto, usar apenas o CSV datado de 2B ou 3B. O mês relativo de 3B define o início do crédito no orçamento de 12 meses. A comparação começa no mês civil da liberação. São duas referências com origens diferentes. A coluna `saldo_apos_aporte_inicial_brl` começa em zero e acumula os fluxos após o instante inicial. Alterações nas premissas invalidam a comparação e o download. [Método](docs/investment.md#comparação-mensal-no-navegador)
 
 ## Fluxos de decisão
 

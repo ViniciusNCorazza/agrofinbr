@@ -1,5 +1,9 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-11 — crédito sazonal em revisão
+
+Na branch `feature/seasonal-cash-comparison`, sobre #21 (`81c15ab`), Investimentos compara o projeto A com um crédito SAC, Price ou sazonal, usando o mesmo cronograma datado da exportação. Apresenta a primeira falta de caixa e a necessidade máxima após o aporte inicial. Limites de 120 meses na comparação, 600 meses no cronograma e 12 meses no componente de caixa. [Evidências](TESTS.md) · [Método](docs/investment.md#crédito-sazonal-e-capital-adicional)
+
 ## 2026-12-11 — investimento financiado em revisão
 
 Na branch `feature/financed-investment-comparison`, sobre #19 (`442c14d`), o projeto A mensal pode ser avaliado antes da dívida e pelo capital próprio, com taxas distintas. A simulação compartilha as prestações em centavos com a exportação datada do financiamento. Exige um único empréstimo SAC ou Price, nova entrada e cobertura integral das prestações. A main `1795b80` ainda não inclui essas alterações. O IPCA de novembro pertence ao PR independente #20 (`d0cac23`). Versão 0.17.0.

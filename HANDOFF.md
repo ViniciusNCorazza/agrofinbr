@@ -1,5 +1,13 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-11 — carência e caixa mensal
+
+`feature/seasonal-cash-comparison` parte de [#21](https://github.com/ViniciusNCorazza/agrofinbr/pull/21) em `81c15ab`. Conferir `git log -1` e o CI do PR. Ordem de revisão sobre main `1795b80` após #15, primeiro #19 (`442c14d`), depois #21, depois esta branch. Os demais rascunhos estão no registro anterior. Reconciliar os arquivos de continuidade na integração.
+
+Executar `PYTHONPATH=src python scripts/check_practical_parity.py` e conferir a [safra sintética](docs/investment.md#crédito-sazonal-e-capital-adicional) em Investimentos, seção 4. Próximo caso em R07, comparar recebimentos atrasados com os originais mantendo datas e valores do empréstimo. A comparação ainda exige lançar os fluxos do projeto A. Para importar o CSV de safra e o crédito use [Liquidez](docs/liquidez.html). Versão 0.17.0.
+
+### Histórico do PR #21
+
 ## 2026-12-11 — crédito e capital próprio
 
 A branch `feature/financed-investment-comparison` depende do [PR #19](https://github.com/ViniciusNCorazza/agrofinbr/pull/19) em `442c14d`, base main `1795b80`. Revisar primeiro #19. Confirmar o novo HEAD com `git log -1` e conferir os checks do PR. Rodar `PYTHONPATH=src python scripts/check_core_parity.py` e reproduzir o [exemplo de 24 meses](docs/investment.md#comparação-mensal-no-navegador). Ver [limitações](TESTS.md). Antes de ampliar a comparação para crédito sazonal, testar meses sem pagamento e juros pagos durante a carência.

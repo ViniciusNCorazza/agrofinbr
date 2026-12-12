@@ -1,5 +1,14 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — carência, crédito e investimento
+
+Branch `feature/seasonal-cash-comparison`, base #21 `81c15ab`, Linux, Python 3.12.14 e Node 24.22.3. Evidência local antes do commit. Confirmar CI pelo SHA no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 416 testes, ante 415. A oitava de 12 prestações anuais sobre R$ 100,04 a 10% saía por R$ 12,50 nos dois motores. O teste verifica R$ 12,505 no modelo e R$ 12,51 no relatório e na exportação.
+- `PYTHONPATH=src python scripts/check_practical_parity.py` verificou 155 campos e 244 cronogramas. Para 5.610 lançamentos, elevou os limites de meio centavo à potência 12 e comparou com frações exatas. Verificou o CSV datado, o caixa anual, as prestações futuras e quatro orçamentos de safra combinando cenários base e estresse com duas modalidades de carência. `PYTHONPATH=src python scripts/check_core_parity.py` preservou os 375 campos, 1.100 casos de recuperação e 200 cronogramas SAC e Price.
+- Playwright com Chromium em 320, 390 e 1100 px. Testados os dois regimes, expansão por teclado, download e descarte após edição e restauração. Inspeção visual das telas estreitas. `python scripts/check_site_structure.py` verificou 18 páginas, 509 links e 244 rótulos. Dispositivos físicos e leitores de tela não avaliados.
+- No Node local, gerar e datar os dois regimes para R$ 24.000 a 10,25%, primeira amortização em 60 meses e 46 parcelas anuais, passou de 0,646 para 2,088 ms na medição central de 100 repetições após 20 de aquecimento. O cálculo usa precisão maior e reutiliza fatores por intervalo. A medição exclui renderização.
+
 ## 2026-12-11 — comparação financiada sobre #19, base `442c14d`
 
 Linux, Python 3.12.14, Node 24.22.3. Evidência local pré-commit da branch `feature/financed-investment-comparison`. Para o SHA e as execuções remotas, consultar o PR correspondente.

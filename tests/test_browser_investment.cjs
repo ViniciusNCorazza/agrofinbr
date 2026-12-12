@@ -4,6 +4,20 @@ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context={module:{exports:{}}};vm.runInNewContext(script,context);
 const {parseFlows,investment,compare,financing,investmentCsv,financingCsv}=context.module.exports;
 const {financedInvestment,financedCsv}=context.module.exports;
+if(process.argv.includes("--seasonal-cases")){
+ const {seasonalCredit,creditCash,datedSchedule}=context.module.exports;
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ const results=cases.map(([p,rate,first,step,n,mode,flows])=>{
+  const loan=seasonalCredit(p,rate,first,step,n,mode);
+  const dated=datedSchedule(loan,"2026-07","include");
+  const cash=creditCash(loan,1,"include");
+  const funded=flows?financedInvestment(flows,1,2,loan,"2026-07"):null;
+  return [dated,cash.rows.map(x=>Number(x.debt)),Number(cash.later),
+          funded?.rows.map(x=>x.afterInitial),funded?.additional];
+ });
+ process.stdout.write(JSON.stringify(results));
+ return;
+}
 if(process.argv.includes("--funded-cases")){
  const cases=JSON.parse(fs.readFileSync(0,"utf8"));
  process.stdout.write(JSON.stringify(cases.map(([flows,p,rate,n,method])=>{
@@ -173,3 +187,24 @@ assert.throws(()=>financedInvestment([-120,1.005,0,0],0,0,thirds,"2026-12"),/dua
 assert.throws(()=>financedInvestment([-120,1,0,0,4],0,0,thirds,"2199-10"),/2199/);
 assert.throws(()=>financedInvestment([-120,1,0,0],0,0,thirds,""),/liberação/);
 assert.throws(()=>financedInvestment([-120,1,0,0],0,0,financing(.01,0,3,"PRICE"),"2026-01"),/meio centavo/);
+
+const seasonalTie=seasonalCredit(100.04,10,12,12,12);
+assert.equal(seasonalTie.payments[7].cashPayment,12.51);
+assert.match(seasonalCsv(seasonalTie),/96;12;[^\r\n]*;12,51;/);
+assert.match(datedSchedule(seasonalTie,"2026-07","include"),/2034-06,12\.51,0\.00/);
+assert.equal(creditCash(seasonalCredit(100.05,10,12,12,1),1,"include").rows[11].debt,11006n);
+const cropFlows=[-30000,-3000,-2000,0,0,0,10000,0,0,0,0,0,30000];
+const graceLoan=seasonalCredit(24000,10.25,6,6,2);
+const cropResult=financedInvestment(cropFlows,1,2,graceLoan,"2026-07");
+assert.equal(cropResult.additional,8200);
+assert.equal(cropResult.firstGap,"2026-07");
+assert.equal(cropResult.peakMonth,"2026-12");
+assert.equal(cropResult.rows[5].debt,0);
+assert.equal(cropResult.rows[6].debt,13200);
+assert.equal(cropResult.equity.total,3200);
+assert.equal(cropResult.rows.at(-1).afterInitial,9200);
+assert.throws(()=>financedInvestment(cropFlows.slice(0,-1),1,2,graceLoan,"2026-07"),/todas as parcelas/);
+const freeGrace=seasonalCredit(24000,0,6,6,2,"monthly");
+assert.equal(financedInvestment(cropFlows,1,2,freeGrace,"2026-07").payments,2);
+assert.throws(()=>financedInvestment([-1,...Array(100).fill(1e12),.01],0,0,
+ financing(1,0,1,"SAC"),"2026-07"),/preservar centavos/);
