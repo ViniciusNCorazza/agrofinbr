@@ -1,5 +1,14 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — comparação financiada sobre #19, base `442c14d`
+
+Linux, Python 3.12.14, Node 24.22.3. Evidência local pré-commit da branch `feature/financed-investment-comparison`. Para o SHA e as execuções remotas, consultar o PR correspondente.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 415 testes, ante 414 no #19. A oitava prestação SAC de R$ 100 a 2,5% em 12 meses passava de um valor ligeiramente inferior a 9,375 para R$ 9,37 no CSV. Agora o valor é 9,375 e vai a R$ 9,38. Em JS, R$ 102,60 a 2,5% em um mês passava a R$ 105,16. Agora a prestação e o total exibem R$ 105,17.
+- `PYTHONPATH=src python scripts/check_core_parity.py` passou nos 375 campos e 1.100 casos de recuperação e em 200 cronogramas sintéticos adicionais. O oráculo usa frações e a soma dos fatores de desconto para Price. Compara totais, CSV datado do Python e do navegador, datas, lançamentos, déficit e VPLs. Inclui o exemplo do BCB, taxa zero, virada de ano e prazos de até 120 meses.
+- `PYTHONPATH=src python scripts/check_crop_parity.py` passou em 107 campos. `PYTHONPATH=src python scripts/check_economics_parity.py` passou em 20 verificações econômicas e 16 de custos. Paridade entre implementações não valida uma fonte externa.
+- Chromium local via Playwright em 320, 390 e 1100 px. Conferidos os dois sistemas, bloqueio de periodicidade anual, entrada com perda de precisão, expansão por teclado, CSV de 24 meses e descarte após edição e restauração. A captura de 320 px revelou valores quebrados entre linhas, corrigidos e reinspecionados. `python scripts/check_site_structure.py` passou nas 18 páginas, com 506 links e 243 rótulos. `python scripts/check_privacy.py` passou. Dispositivos físicos, leitores de tela e contratos reais não foram testados.
+
 ## 2026-12-11 — investimento, recuperação e déficit
 
 Linux, Python 3.12.14, Node 24.22.3. A main `1795b80` passou em 409 testes. Em Python, o exemplo sintético `[-100,135]` a 35% dava VPL de −1E−38 e payback descontado ausente. No navegador, `[-1000000000000,999999999999.50]` a 0% apontava recuperação no primeiro período. Na árvore de `fix/investment-recovery`, o primeiro caso termina em zero no período 1 e o segundo fecha com déficit de R$ 0,50. A exportação do navegador reproduz 1,005 como 1,01. O teste do relatório diferencia ausência de desembolso de ausência de recuperação.

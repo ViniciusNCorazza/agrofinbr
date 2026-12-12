@@ -1,5 +1,11 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-11 — investimento financiado em revisão
+
+Na branch `feature/financed-investment-comparison`, sobre #19 (`442c14d`), o projeto A mensal pode ser avaliado antes da dívida e pelo capital próprio, com taxas distintas. A simulação compartilha as prestações em centavos com a exportação datada do financiamento. Exige um único empréstimo SAC ou Price, nova entrada e cobertura integral das prestações. A main `1795b80` ainda não inclui essas alterações. O IPCA de novembro pertence ao PR independente #20 (`d0cac23`). Versão 0.17.0.
+
+### Histórico do PR #19
+
 Em 2026-12-11, a main verificada é `1795b80`, com o PR #15 integrado. A branch `fix/investment-recovery` inclui o cálculo do maior déficit, da primeira recuperação e da recuperação mantida, com validação cruzada em Python e no navegador. O catálogo de arquitetura e as fronteiras dos módulos estão em [ARCHITECTURE.md](ARCHITECTURE.md). O código está em 0.17.0 e o PyPI informou 0.16.0. [Evidências e limites](TESTS.md)
 
 ### Histórico anterior ao merge do PR #15

@@ -2,6 +2,12 @@
 
 O pacote Python e as 18 páginas estáticas executam os modelos localmente. O pacote expõe funções em [src/agrofinbr](src/agrofinbr) e comandos em [cli.py](src/agrofinbr/cli.py). O navegador usa JavaScript embutido, com hashes CSP. Os validadores em [scripts](scripts) comparam resultados das implementações. [Estado das branches](PROJECT_STATE.md) · [Como reproduzir os testes](TESTS.md)
 
+## Comparação financiada
+
+Em `investimentos.html`, a seção 2C lê as premissas atuais de 1 e 2. O fluxo de A é anterior à dívida. A função `fixedRows` fornece os mesmos meses e centavos à exportação datada e à comparação. A primeira linha mensal do cronograma contém dois eventos. A liberação pertence ao instante zero e a prestação ao fim do mês 1. A projeção cobre todo o empréstimo e mantém meses posteriores com dívida zero. A taxa exigida do capital próprio é independente da taxa do projeto e da taxa do crédito.
+
+O CSV de conciliação tem finalidade analítica. Para importar no projeto, usar apenas o CSV datado de 2B. Alterações nas premissas invalidam a comparação e o download. [Método](docs/investment.md#comparação-mensal-no-navegador)
+
 ## Fluxos de decisão
 
 | Etapa | Implementação e limite | O que verificar na passagem |

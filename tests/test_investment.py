@@ -27,6 +27,17 @@ class InvestmentTests(unittest.TestCase):
     def assertClose(self, actual, expected, places=8):
         self.assertAlmostEqual(float(actual), float(expected), places=places)
 
+    def test_installment_exact_half_cents(self):
+        for method, principal, rate, months, index, payment in (
+            ("SAC", 100, "2.5", 12, 7, "9.375"),
+            ("SAC", "100.10", 1, 24, 4, "5.005"),
+            ("PRICE", "102.60", "2.5", 1, 0, "105.165"),
+            ("PRICE", "0.05", 50, 2, 1, "0.045"),
+        ):
+            with self.subTest(method=method, principal=principal):
+                loan = financing_schedule(principal, rate, months, method)
+                self.assertEqual(loan.installments[index].payment, D(payment))
+
     def test_npv_includes_time_zero(self):
         r = evaluate_investment([-1000, 550, 605], 10)
         self.assertClose(r.net_present_value, 0)

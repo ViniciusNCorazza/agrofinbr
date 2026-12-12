@@ -281,6 +281,57 @@ def verify_recovery_cases():
     print(f"Investment recovery: {len(cases)} cases, 8 indicators, both engines verified.")
 
 
+def verify_funded_investments():
+    """Rebuild the dated owner cash flows from independent rational formulas."""
+    rng = Random(7903)
+    terms = [(100, 2.5, 12), (100.10, 1, 24), (102.60, 2.5, 1),
+             (1290, 1.99, 4), (100, 0, 3), (24000, 1, 24), (100000, 100, 120)]
+    for _ in range(93):
+        terms.append((rng.randint(10000, 2000000) / 100,
+                      rng.choice([0, 0.1, 1, 1.99, 2.5, 50]), rng.randint(1, 48)))
+    cases = []
+    for p, rate, n in terms:
+        flows = [-120000] + [rng.randint(-10000, 1900000) / 100
+                             for _ in range(min(120, n + 2))]
+        for method in ("SAC", "PRICE"):
+            cases.append((flows, p, rate, n, method))
+    output = subprocess.check_output(
+        ["node", str(ROOT / "tests/test_browser_investment.cjs"), "--funded-cases"],
+        input=json.dumps(cases), text=True, timeout=30,
+    )
+    for case, result in zip(cases, json.loads(output, parse_float=Decimal), strict=True):
+        flows, p, rate, n, method = case
+        rows, asset_pv, owner_pv, total, peak, csv, theoretical = result
+        principal, r = Fraction(str(p)), Fraction(str(rate)) / 100
+        fixed = principal / sum((1 + r) ** -t for t in range(1, n + 1))
+        loan = financing_schedule(p, rate, n, method)
+        expected_total = fixed * n if method == "PRICE" else principal * (1 + r * (n + 1) / 2)
+        for model_total in (loan.total_paid, theoretical):
+            assert math.isclose(model_total, float(expected_total), rel_tol=1e-13)
+        assert csv == financing_dated_schedule_csv(loan, "2026-12", include_disbursement=True)
+        asset = [Fraction(str(v)) for v in flows]
+        equity = []
+        for t, (amount, row) in enumerate(zip(asset, rows, strict=True)):
+            funding = principal if t == 0 else 0
+            paid = 0
+            if 1 <= t <= n:
+                raw = fixed if method == "PRICE" else principal / n * (1 + (n - t + 1) * r)
+                paid = Fraction(math.floor(raw * 100 + Fraction(1, 2)), 100)
+            net = amount + funding - paid
+            equity.append(net)
+            year, month = divmod(11 + max(0, t - 1), 12)
+            assert row["month"] == f"{2026+year}-{month+1:02d}" and row["t"] == t
+            assert [Fraction(row[k]) for k in ("flow", "funding", "debt", "net")] == [
+                amount, funding, paid, net
+            ], (case, row)
+        assert Fraction(total) == sum(equity)
+        assert Fraction(peak) == max(0, -min(accumulate(equity)))
+        for amounts, pct, actual in ((asset, 1, asset_pv), (equity, 2, owner_pv)):
+            expected = sum(v * Fraction(100, 100 + pct) ** t for t, v in enumerate(amounts))
+            assert math.isclose(actual, float(expected), rel_tol=1e-13)
+    print(f"Financed investment: {len(cases)} schedules, dated CSV and equity flows verified.")
+
+
 def main() -> None:
     total = (
         verify_budget(extract("test_browser_demo.cjs", "Core budget reference: "))
@@ -290,6 +341,7 @@ def main() -> None:
     )
     print(f"Python/JavaScript core parity: {total} fields agree.")
     verify_recovery_cases()
+    verify_funded_investments()
 
 
 if __name__ == "__main__":
