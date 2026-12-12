@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Hns7kNEzLgaDk1/8C7Xnf7cPBJcUy0XhjbWHB6lZSoA=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ggoOTN006y5Ug0UY6VJoxhw2v80SWCGadIZ5cGlstBY=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
-</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html" aria-current="page">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><div class="subnav" aria-label="Atalhos desta página"><a href="#corte">Pecuária de corte</a><a href="#leite">Leite · rápido</a><a href="#leite-detalhado">Leite · detalhado</a></div>
+</style></head><body><a id="skip-main" href="#conteudo-principal">Ir para o conteúdo principal</a><div class="app-shell"><aside class="sidebar"><div class="brand"><span class="brand-title">AgroFinBR</span><span class="brand-sub">Offline · Sem cadastro</span></div><details id="nav-drawer" class="nav-drawer" open><summary><span>Menu de ferramentas</span><span>5 áreas ▾</span></summary><div class="nav-group"><p class="nav-group-title">Visão Geral</p><nav aria-label="Visão Geral"><a href="painel.html">Painel da fazenda</a><a href="propriedade.html">Consolidar propriedade</a><a href="projeto.html">Projeto multi-safra</a></nav></div><div class="nav-group"><p class="nav-group-title">Mercado & Custos</p><nav aria-label="Mercado & Custos"><a href="mercado.html">Preços e ciclos</a><a href="custos.html">Custos Conab</a></nav></div><div class="nav-group"><p class="nav-group-title">Produção</p><nav aria-label="Produção"><a href="safra.html">Orçamento de safra</a><a href="pecuaria.html" aria-current="page">Pecuária corte e leite</a><a href="atividades.html">Atividades</a><a href="planejamento.html">Planejamento de áreas</a><a href="maquinas.html">Máquinas</a></nav></div><div class="nav-group"><p class="nav-group-title">Financeiro & Crédito</p><nav aria-label="Financeiro & Crédito"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Investimentos e crédito</a><a href="index.html">Orçamento genérico</a><a href="comparar.html">Comparar cenários</a></nav></div><div class="nav-group"><p class="nav-group-title">Proteção & Patrimônio</p><nav aria-label="Proteção & Patrimônio"><a href="hedge.html">Proteção de preço (Hedge)</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simulação de risco</a><a href="continuidade.html">Sucessão e patrimônio</a></nav></div></details></aside><main class="content"><div class="subnav" aria-label="Atalhos desta página"><a href="#corte">Pecuária de corte</a><a href="#leite">Leite · rápido</a><a href="#leite-detalhado">Leite · detalhado</a><a href="#pec-caixa">Levar ao caixa</a></div>
 <header><p class="muted">AgroFinBR · Código aberto · MIT</p><h1 id="conteudo-principal" tabindex="-1">Indicadores econômicos da pecuária</h1><p>Simule um lote de terminação ou um período de produção de leite. Os exemplos iniciais são fictícios. A página funciona sem servidor de cálculos e não transmite nem armazena as informações digitadas.</p></header>
 <section class="panel" id="market-reference" hidden><h2>Preço de referência selecionado</h2><p id="market-reference-info"></p><p>Confirme produto, praça, qualidade, unidade, data e contrato antes de usar. Uma referência histórica não é proposta de compra/venda. A conversão altera apenas preço por unidade; nunca muda quantidades.</p><p id="market-reference-preview" role="status"></p><button type="button" id="market-reference-apply" disabled>Confirmo a referência e quero preencher o preço</button> <a id="market-reference-back" href="mercado.html">Voltar ao mercado</a></section>
 
@@ -65,6 +65,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <section class="panel" id="corte"><h2>Pecuária de corte · Terminação</h2><p>Quanto sobra após comprar, alimentar e vender o lote? Esta ferramenta considera a terminação; não é um orçamento de cria ou ciclo completo. O custo por arroba vendida inclui aquisição e demais custos do lote: não é custo por arroba de ganho de peso.</p><p class="muted">Informe pesos vivos, rendimento de carcaça, preços e custos. O preço de venda é por arroba de 15 kg de carcaça.</p><form id="beef"><div id="beef-fields"></div><div class="actions"><button type="submit">Calcular lote</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="beef-error" role="alert"></p></form><div id="beef-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">Os custos de ganho excluem a compra dos animais, mas incluem despesas pós-compra de todo o lote; o ganho é dos animais vendidos. Informe rendimento inicial apenas se tiver uma estimativa justificável. Arrobas de ganho são estimadas a partir da diferença de carcaça, não do peso vivo. Se não informar animal-dias, todos os animais alojados são cobrados durante o ciclo inteiro. Animais não vendidos não geram receita residual. Inclua os custos pertinentes sem dupla contagem. Deduções de venda são uma premissa informada, não um cálculo de tributos.</p></section>
 <section class="panel" id="leite"><h2>Pecuária leiteira · Modo rápido</h2><p><a href="#leite-detalhado">Prefere separar os custos e ver COE, COT e CT? Use o modo detalhado.</a></p><p>Quanto custa cada litro vendido e quanto sobra no período? Em outros custos, inclua sanidade, reprodução, energia e serviços; separe mão de obra, depreciação e custos fixos conforme seu critério, sem repetir despesas. O resultado cobre apenas os custos informados. Para separar COE, COT e CT, use <a href="custos.html">custos econômicos</a>.</p><p class="muted">Informe os totais de produção, venda, receitas e custos do mesmo período. A média de vacas em lactação pode ser fracionária.</p><form id="milk"><div id="milk-fields"></div><div class="actions"><button type="submit">Calcular período</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="error" id="milk-error" role="alert"></p></form><div id="milk-results" class="metrics" aria-live="polite"></div><p class="muted note" style="margin-top:16px">O custo por litro considera litros vendidos; a produtividade considera litros produzidos. O preço de equilíbrio desconta outras receitas da atividade. Não são consideradas compras de leite ou variações de estoque.</p></section>
 <section class="panel" id="leite-detalhado"><h2>Leite · Modo detalhado</h2><p>Informe os totais do mesmo período. Este orçamento é independente do modo rápido: os valores de um não são somados ao outro. Inclua cada despesa somente uma vez. Outras receitas reduzem o preço de equilíbrio, mas não o custo bruto por litro.</p><form id="milkdetail"><div id="milkdetail-fields"></div><div class="actions"><button type="submit">Calcular custos do leite</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p id="milkdetail-error" class="error" role="alert"></p></form><div id="milkdetail-results" class="metrics" aria-live="polite"></div><p class="muted note">COE: despesas efetivas. COT: inclui depreciação e trabalho próprio não remunerado. CT: inclui oportunidade dos recursos próprios. Os custos por litro usam o custo integral da atividade, não rateio contábil entre leite e outros produtos. Zero é uma hipótese informada, não uma estimativa.</p></section>
+<section class="panel" id="pec-caixa">
+<h2>Planejar o caixa da pecuária</h2>
+<p>Leve um lote de corte ou um período de leite ao <a href="projeto.html#component-form">Projeto da fazenda</a>. O mês 1 é o início do exercício escolhido no Projeto. Use um código por lote ou período.</p>
+<div class="fields"><div class="field"><label for="herd-source">Orçamento de origem</label><select id="herd-source"><option value="beef">Corte · terminação</option><option value="milkdetail">Leite · detalhado</option><option value="milk">Leite · rápido</option></select></div></div>
+<p id="herd-hint" class="muted"></p>
+<button type="button" id="herd-copy">Copiar estimativas para conferência</button>
+<form id="herd-plan" hidden>
+<p>Ajuste os valores ao que realmente será recebido ou pago. Retire depreciação, itens sem desembolso e valores já lançados em outros componentes. O rateio é uniforme entre o primeiro e o último mês, inclusive. Para um pagamento único, use o mesmo mês nos dois campos.</p>
+<div id="herd-calendar"></div>
+<div class="actions"><button type="submit">Baixar CSV de atividade</button><a href="projeto.html#component-form">Importar no Projeto como Atividade</a></div>
+</form><p role="status" id="herd-status"></p>
+</section>
 <footer class="muted"><p>Simulações simplificadas e didáticas; não são preços atuais, recomendações nutricionais ou previsões. O resultado considera somente os valores informados e não equivale necessariamente ao lucro líquido. A página usa ponto flutuante; a biblioteca Python usa Decimal. “—” indica divisão indefinida.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/livestock.md">Metodologia e referências</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/issues/new/choose">Enviar feedback (sem dados pessoais)</a></p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade e tratamento dos dados</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança e comunicação de problemas</a></p></footer>
 </main></div><script>
 "use strict";
@@ -188,10 +200,82 @@ const dairyDetailGroups=[
 const dairyDetailMetrics=[["economicProfit","Lucro/prejuízo econômico","money"],["ctBreakEven","Preço de equilíbrio CT/L vendido","money"],["costProduced","CT/L produzido","money"],["costSold","CT/L vendido","money"],["perCow","Produção (L/vaca/dia)","n"],["revenue","Receita total","money"],["coe","COE","money"],["cot","COT","money"],["ct","CT","money"],["grossMargin","Margem sobre COE","money"],["netMargin","Margem sobre COT","money"],["feedProduced","Alimentação/L produzido","money"],["coeBreakEven","Preço de equilíbrio COE/L","money"],["cotBreakEven","Preço de equilíbrio COT/L","money"]];
 const beefMetrics=[["weight","Peso vivo final (kg/cab.)","n"],["carcass","Carcaça (kg/cab.)","n"],["arrobas","Arrobas vendidas","n"],["loss","Cabeças não vendidas (%)","pct"],["feed","Custo de alimentação","money"],["cost","Custo total","money"],["gross","Receita bruta","money"],["net","Receita após deduções","money"],["result","Resultado operacional","money"],["perHead","Resultado/cab. alojada","money"],["margin","Margem sobre receita líquida","pct"],["costArroba","Custo/@ vendida","money"],["breakEven","Preço bruto de equilíbrio/@","money"],["nonpurchase","Despesas pós-compra do lote","money"],["liveGain","Ganho vivo (kg, animais vendidos)","n"],["costLiveGain","Custo/kg de ganho vivo","money"],["carcassGain","Arrobas de carcaça ganhas (estimativa)","n"],["costCarcassGain","Custo/@ de ganho estimado","money"]];
 const milkMetrics=[["perCow","Produção (L/vaca/dia)","n"],["marketed","Leite comercializado","pct"],["soldPerDay","Litros vendidos/dia","n"],["milkRevenue","Receita do leite","money"],["revenue","Receita total","money"],["cost","Custo total","money"],["result","Resultado operacional","money"],["margin","Margem sobre receita total","pct"],["costLiter","Custo/L vendido","money"],["feedLiter","Alimentação/L vendido","money"],["resultLiter","Resultado/L vendido","money"],["breakEven","Preço de equilíbrio/L","money"]];
+const CASH_LIMIT=100000000000000n;
+function cashCents(value){
+ if(typeof value!=="string"||! /^[0-9]{1,13}(?:[.,][0-9]{1,2})?$/.test(value))throw new RangeError("Informe valores não negativos com até dois decimais, sem separador de milhares.");
+ const [a,b=""]=value.split(/[.,]/),n=BigInt(a)*100n+BigInt(b.padEnd(2,"0"));
+ if(n>CASH_LIMIT)throw new RangeError("Valor de caixa acima do limite.");return n;
+}
+function centText(n,mark="."){return (n/100n).toString()+mark+(n%100n).toString().padStart(2,"0");}
+function cropCashCsv(rows){
+ return "\uFEFFmes;recebimentos;despesas_operacionais;impostos_retiradas;investimentos;servico_divida;financiamentos_aportes\r\n"+rows.map((x,i)=>[i+1,centText(x.receipts,","),centText(x.operating,","),"0,00","0,00","0,00","0,00"].join(";")).join("\r\n")+"\r\n";
+}
+
+// The crop and livestock files share the same cent and CSV contract.
+function herdSchedule(entries){
+ const rows=Array.from({length:12},()=>({receipts:0n,operating:0n}));
+ for(const [key,value,first,last] of entries){
+  if(!["receipts","operating"].includes(key)||![first,last].every(m=>Number.isInteger(m)&&m>=1&&m<=12)||first>last)
+   throw new RangeError("Use meses de 1 a 12 em ordem crescente.");
+  const total=cashCents(value),count=BigInt(last-first+1);
+  for(let m=first;m<=last;m++){
+   rows[m-1][key]+=total/count+(BigInt(m-first)<total%count?1n:0n);
+   if(rows[m-1][key]>CASH_LIMIT)throw new RangeError("Total mensal acima do limite do Projeto.");
+  }
+ }
+ return rows;
+}
 if(typeof document!=="undefined"){
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2}),number=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const get=id=>document.getElementById(id);
+ const estimates=new Map(),source=get("herd-source"),calendar=get("herd-calendar"),plan=get("herd-plan");
+ function invalidate(){
+  if(!plan.hidden)get("herd-status").textContent="Origem alterada. Copie novamente para atualizar o calendário.";
+  plan.hidden=true;
+  calendar.replaceChildren();
+  get("herd-copy").disabled=!estimates.has(source.value);
+  get("herd-hint").textContent={
+   beef:"Receita líquida de deduções, compra dos animais e demais custos do lote em datas independentes.",
+   milkdetail:"Receita total do período (inclusive outras receitas) e custo operacional efetivo. Exclui depreciação, gestão imputada e custo de oportunidade.",
+   milk:"Receita total e custo do período informado no modo rápido. Confira se os custos fixos têm desembolso."
+  }[source.value];
+ }
+ source.addEventListener("change",invalidate);
+ const decimal=new Intl.NumberFormat("en-US",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+ get("herd-copy").addEventListener("click",()=>{
+  const items=estimates.get(source.value);
+  if(!items)return;
+  calendar.replaceChildren();
+  for(const [key,label,value] of items){
+   const fields=el("div",undefined,"fields");
+   fields.dataset.key=key;
+   for(const [suffix,title] of [["value","Total (R$)"],["first","Primeiro mês"],["last","Último mês"]]){
+    const box=el("div",undefined,"field"),lab=el("label",title+" · "+label),input=el("input");
+    lab.htmlFor=input.id="herd-"+key+"-"+suffix;
+    input.required=true;input.autocomplete="off";
+    if(suffix==="value"){input.inputMode="decimal";input.maxLength=16;input.value=decimal.format(value);}
+    else{input.type="number";input.min="1";input.max="12";input.placeholder="1 a 12";}
+    box.append(lab,input);fields.append(box);
+   }
+   calendar.append(fields);
+  }
+  plan.hidden=false;get("herd-status").textContent="Confira os totais do período e defina os meses. Nenhuma repetição automática.";
+ });
+ plan.addEventListener("input",()=>{get("herd-status").textContent="Calendário em edição.";});
+ plan.addEventListener("submit",event=>{
+  event.preventDefault();
+  if(plan.hidden)return;
+  try{
+   const rows=herdSchedule([...calendar.children].map(fields=>{
+    const [value,first,last]=fields.querySelectorAll("input");
+    return [fields.dataset.key==="sale"?"receipts":"operating",value.value,first.valueAsNumber,last.valueAsNumber];
+   }));
+   const link=el("a"),url=URL.createObjectURL(new Blob([cropCashCsv(rows)],{type:"text/csv;charset=utf-8"}));
+   link.href=url;link.download="agrofinbr-"+source.value+".csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   get("herd-status").textContent="CSV preparado. Confira o mês inicial e confirme a importação no Projeto.";
+  }catch(e){get("herd-status").textContent=e.message;}
+ });
  function setup(id,groups,calc,metrics){
   const form=get(id),inputs={},host=get(id+"-fields");
   let exposureTouched=false;
@@ -215,12 +299,16 @@ if(typeof document!=="undefined"){
     const x=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,["exposure","initialYield"].includes(k)&&e.value===""?null:e.valueAsNumber]));
     const r=calc(x);
     for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));target.append(cell);}
+    estimates.set(id,id==="beef"
+     ?[["sale","venda líquida",r.net],["buy","compra do lote",x.placed*x.buy],["cost","demais custos",r.nonpurchase]]
+     :[["sale","receitas",r.revenue],["cost","custos",id==="milkdetail"?r.coe:r.cost]]);
     get(id+"-error").textContent="";
-   }catch(e){get(id+"-error").textContent=e.message;}
+   }catch(e){estimates.delete(id);get(id+"-error").textContent=e.message;}
+   if(source.value===id)invalidate();
   }
   form.addEventListener("submit",e=>{e.preventDefault();render();});
   form.addEventListener("input",render);
-  form.addEventListener("reset",()=>{exposureTouched=false;setTimeout(render,0);});
+  form.addEventListener("reset",()=>{exposureTouched=false;estimates.delete(id);if(source.value===id)invalidate();setTimeout(render,0);});
   render();
  }
  setup("beef",beefGroups,beefCalc,beefMetrics);
@@ -228,7 +316,7 @@ if(typeof document!=="undefined"){
  setup("milkdetail",dairyDetailGroups,dairyDetail,dairyDetailMetrics);
  refPanel(get,r=>refTarget(r,r.product==="leite"?"milkdetail":r.product==="boi"?"beef":"buy"),t=>{get(t.id).value=t.value;get(t.id).dispatchEvent(new Event("input",{bubbles:true}));});
 }
-if(typeof module!=="undefined")module.exports={refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
+if(typeof module!=="undefined")module.exports={herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
 </script><script>
 (()=>{const link=document.getElementById("skip-main"),target=document.getElementById("conteudo-principal");if(link&&target){link.addEventListener("click",event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"start"});});}const drawer=document.getElementById("nav-drawer");if(drawer){const sync=()=>{drawer.open=window.innerWidth>=960;};sync();window.addEventListener("resize",sync);}})();
 </script></body></html>

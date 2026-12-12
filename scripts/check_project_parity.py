@@ -1,5 +1,5 @@
 """Compare exact browser micro-BRL cashflows to Python Decimal reports."""
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path
 import json
 import math
@@ -42,3 +42,33 @@ for data in cases:
                 equal(m["close"],n.closing_cash)
                 for v,k in zip(m["amounts"],fields): equal(v,getattr(n,k))
 print(f"Python/JavaScript project parity: {count} exact monetary fields agree across {len(cases)} projects.")
+
+# Independent cash ledger. Rebuild every month from the original components,
+# including the dates that move beyond month twelve, using Decimal only.
+
+variants = json.loads(next(line.removeprefix("Activity scenarios: ")
+                           for line in p.stdout.splitlines() if line.startswith("Activity scenarios: ")))
+period = cases[0]["p"][1][0]
+for variant in variants:
+    code, price, volume, costs, delay = variant["settings"]
+    receipts = [D(0)] * 24
+    expenses = [D(0)] * 12
+    revenue_factor, volume_factor, cost_factor = [
+        1 + D(s.replace(",", ".")) / 100 for s in (price, volume, costs)
+    ]
+    for name, _, entries, _ in period[5]:
+        for i, values in enumerate(entries):
+            sale, cost, taxes, investment, debt, inflow = map(D, values)
+            if name == code:
+                sale = (sale * revenue_factor * volume_factor).quantize(D(".01"), ROUND_HALF_UP)
+                cost = (cost * cost_factor).quantize(D(".01"), ROUND_HALF_UP)
+            receipts[i + (int(delay) if name == code else 0)] += sale
+            expenses[i] += cost + taxes + investment + debt - inflow
+    balance = low = D(period[1])
+    for i, month in enumerate(variant["trial"]["months"]):
+        balance += receipts[i] - expenses[i]
+        equal(month["close"], balance)
+        low = min(low, balance)
+    equal(variant["trial"]["reserveGap"], max(D(0), D(period[2]) - low))
+    assert D(variant["tail"]) / 100 == sum(receipts[12:])
+print(f"Activity schedules: {len(variants)} delays matched independent Decimal balances and deferred receipts.")

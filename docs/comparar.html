@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LYig0VQqth+OI9V04uept4P+Y5qFf60v70kb2mYqGU0=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4MZfth6zhWNWbCwpg1V+e7ElPqBoh7B4fArwi26YM9s=' 'sha256-UH0RoxKsR65v8cjR/IZdsILp2w1Oml4G1Ul33ow6OfY='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:20px 16px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section,fieldset{background:white;border:1px solid #dbe4dc;border-radius:9px;padding:15px;margin:14px 0;min-width:0}fieldset fieldset{background:#f8faf8}legend{font-weight:700}label{display:block;margin:10px 0;font-weight:600}input,select{display:block;font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}p{max-width:85ch;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-width:100%;margin-bottom:15px}table{border-collapse:collapse;min-width:650px;width:100%;font-size:.9rem}th,td{border:1px solid #dbe4dc;padding:8px;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}.note{color:#52665a;font-size:.9rem}[hidden]{display:none!important}@media print{body{background:white}main{max-width:none;padding:0}nav,#editor,.actions,#status{display:none}section{border:none;padding:0}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px}tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}}@media(max-width:520px){main{padding:12px}section,fieldset{padding:10px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -134,7 +134,54 @@ function analyze(data){
   return {start,components,rows,knownFuture:debts.reduce((a,x)=>a+(x.future??0n),0n),unknownFuture:debts.filter(x=>x.future===null).map(x=>x.code),base:cash(rows,opening,reserve),stress:cash(rows,opening,reserve,receiptShock,costShock)};
  }).sort((a,b)=>a.start.localeCompare(b.start));
 }
-function parseProject(s){check(typeof s==="string"&&s.length<=MAX_BYTES,"Projeto excede 256 KiB.");let p;try{p=JSON.parse(s.replace(/^\uFEFF/,""));}catch(e){fail("JSON inválido.");}analyze(p);return p;}
+const TRIAL="agrofinbr-comparison-v1";
+function simulate(report,settings){
+ const [code,price,volume,cost,delay]=arr(settings,5);
+ const factors=[price,volume,cost].map(value=>{
+  const change=cents(value,false,true);
+  check(change>=-10000n&&change<=100000n,"Use variações de −100% a 1000%.");
+  return 10000n+change;
+ });
+ check(matches(delay,/^(?:[0-9]|1[0-2])$/),"Atraso inválido. Use de 0 a 12 meses inteiros.");
+ const activities=report.components.filter(c=>c.scope==="activity");
+ const chosen=activities.find(c=>c.code===code);
+ check(chosen&&chosen.rows.some(r=>r[0]||r[1]),"Escolha uma atividade com lançamentos confirmados.");
+ const rows=report.rows.map(r=>r.slice()),later=[];
+ // Remove original receipts once. Round each new payment once, in cents.
+ chosen.rows.forEach(([sale,expense],i)=>{
+  const adjusted=(sale*factors[0]*factors[1]+50000000n)/100000000n;
+  const due=i+Number(delay);
+  rows[i][0]-=sale;
+  if(due<12)rows[due][0]+=adjusted;
+  else if(adjusted)later.push({due,amount:adjusted});
+  rows[i][1]+=(expense*factors[2]+5000n)/10000n-expense;
+ });
+ check(rows.every(r=>r[0]<=LIMIT&&r[1]<=LIMIT),"Simulação acima do limite mensal de R$ 1 trilhão.");
+ const base=report.base,trial=cash(rows,base.opening/10000n,base.reserve/10000n);
+ const parts=activities.map(c=>{
+  const sales=c.rows.reduce((s,r)=>s+r[0],0n),costs=c.rows.reduce((s,r)=>s+r[1],0n);
+  const delta=j=>c===chosen?(trial.totals[j]-base.totals[j])/10000n:0n;
+  const receipts=sales+delta(0);
+  return {code:c.code,base:sales-costs,receipts,net:receipts-costs-delta(1)};
+ });
+ return {trial,parts,later,tail:later.reduce((a,v)=>a+v.amount,0n)};
+}
+function decodeLocal(s){
+ check(typeof s==="string"&&s.length<=MAX_BYTES,"Arquivo acima de 256 KiB.");
+ let data;
+ try{data=JSON.parse(s.replace(/^\uFEFF/,""));}catch(e){fail("JSON inválido.");}
+ return data;
+}
+function openPlan(s){
+ const data=decodeLocal(s);
+ if(!Array.isArray(data)||data[0]!==TRIAL)return {data:upgrade(data)};
+ const [,raw,start,settings]=arr(data,4),next=upgrade(raw);
+ const report=analyze(next).find(r=>r.start===start);
+ check(report,"Período da comparação inválido.");
+ simulate(report,settings);
+ return {data:next,start,settings};
+}
+function parseProject(s){const data=decodeLocal(s);analyze(data);return data;}
 function upgrade(data){analyze(data);const next=clone(data);if(next[0]===SCHEMA_V1){next[0]=SCHEMA;for(const period of next[1])for(const part of period[5])part.push("");}return next;}
 function calendarIndex(s){check(validStart(s),"Mês inválido. Use AAAA-MM.");return Number(s.slice(0,4))*12+Number(s.slice(5))-1;}
 function parseDebt(s){

@@ -41,3 +41,17 @@ const detail=context.module.exports.dairyDetail({days:30,cows:50,produced:30000,
 near(detail.coe,45000);near(detail.cot,57000);near(detail.ct,61000);near(detail.economicProfit,13500);near(detail.costProduced,61000/30000);near(detail.costSold,61000/29000);near(detail.ctBreakEven,59000/29000);
 console.log("Practical livestock reference:",JSON.stringify({gain,detail}));
 console.log("Core livestock reference:", JSON.stringify({beef: r, dairy: d}));
+
+const {herdSchedule,cropCashCsv}=context.module.exports;
+const project={module:{exports:{}}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8").match(/<script>([\s\S]*?)<\/script>/)[1],project);
+const budget=herdSchedule([["receipts","300.02",1,3],["operating","10",1,1],["operating","100,01",1,3]]);
+const imported=project.module.exports.readBudget(cropCashCsv(budget));
+assert.equal(imported[0][0],"100.01");
+assert.equal(imported[0][1],"43.34");
+assert.equal(imported[1][1],"33.34");
+assert.equal(imported[2][0],"100.00");
+assert.equal(imported[2][1],"33.33");
+assert.equal(imported[11][4],"0.00");
+assert.throws(()=>herdSchedule([["operating","1.00",5,4]]));
+assert.throws(()=>herdSchedule([["operating","1000000000000",1,1],["operating","0.01",1,1]]));

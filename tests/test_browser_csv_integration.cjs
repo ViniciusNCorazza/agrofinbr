@@ -940,6 +940,36 @@ async function main() {
     await evalJS("document.getElementById('market-reference-apply').click();true");
     assert.equal(Number(await evalJS("document.getElementById('beef-price').value")),Number(quoted[7]));
     assert.equal(await evalJS("document.getElementById('beef-placed').value"),"100");
+    await evalJS("document.getElementById('herd-copy').click();true");
+    const sale=await evalJS("document.getElementById('herd-sale-value').value");
+    for(const [key,first,last] of [["sale",12,12],["buy",1,1],["cost",1,4]]){
+      await editField("#herd-"+key+"-first",String(first));
+      await editField("#herd-"+key+"-last",String(last));
+    }
+    await evalJS("document.getElementById('herd-plan').requestSubmit();true");
+    const herdPath=path.join(downloads,"agrofinbr-beef.csv");
+    await waitFor(async()=>{try{return (await fs.readFile(herdPath,"utf8")).includes("12;"+sale.replace(".",",")+";");}catch(e){return false;}},"cattle sale schedule");
+    await editField("#beef-price","250");
+    assert.equal(await evalJS("document.getElementById('herd-plan').hidden"),true);
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
+    await waitFor(()=>evalJS("!!document.getElementById('trial-code')?.options.length"),"farm scenario");
+    await editField("#component-code","terminacao");
+    await projectFile("#component-file",herdPath,"read-component");
+    await evalJS("document.getElementById('component-form').requestSubmit();true");
+    await editField("#trial-code","terminacao");
+    await editField("#trial-delay","1");
+    await evalJS("document.getElementById('trial-form').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('trial-tail').textContent"),/01\/2027/);
+    const trialText=await evalJS("document.getElementById('trial-months').textContent");
+    await evalJS("document.getElementById('trial-save').click();true");
+    const comparisonPath=path.join(downloads,"agrofinbr-comparacao.json");
+    await waitFor(async()=>{try{return JSON.parse(await fs.readFile(comparisonPath,"utf8"))[0]==="agrofinbr-comparison-v1";}catch(e){return false;}},"comparison download");
+    await editField("#trial-cost","10");
+    assert.equal(await evalJS("document.getElementById('trial-result').hidden"),true);
+    await projectFile("#project-file",comparisonPath,"open-project");
+    assert.equal(await evalJS("document.getElementById('trial-result').hidden"),false);
+    assert.equal(await evalJS("document.getElementById('trial-months').textContent"),trialText);
+    console.log("Chromium market to cattle to farm: dated delay, invalidation and scenario replay passed.");
     const cropLink=pathToFileURL(path.join(__dirname,"../docs/safra.html")).href+"#ref="+encodeURIComponent(JSON.stringify(["milho","MG","BRL/sc60kg","producer","weekly","conab_painel","2026-11-30","60"]));
     await navigate(cropLink);
     await waitFor(()=>evalJS("document.readyState==='complete' && !document.getElementById('market-reference-apply')?.disabled"),"crop reference confirmation");

@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-11 · lavouras e planejamento
+
+[IBGE PAM 1612](docs/regional.md) sob demanda. Oito culturas adicionais,
+mesmas variáveis e unidades verificadas para as dez. Consulta, hash, anos e
+marcadores no documento de domínio. Conferência local sem anexar a série
+ou ampliar permissões de redistribuição. As [referências de produto](docs/project.md)
+informaram o desenho das telas. As estruturas preenchidas de fazenda são
+fictícias. Retiramos atribuições institucionais sem evidência de origem dos
+valores. As referências reais já documentadas permanecem separadas.
+
 Em 2026-12-11, consultamos o material da Aegro, da Oklahoma State University e do FINPACK sobre orçamento mensal, vencimentos e projeções. [Aplicação e referências](docs/investment.md#crédito-sazonal-e-capital-adicional). Os exemplos de empréstimo são sintéticos e não usam dados de clientes ou taxas de programas públicos.
 
 Para a comparação financiada de 2026-12-11, consultamos a [Calculadora do Cidadão e o material de avaliação da NYU Stern](docs/investment.md#referências-consultadas-em-2026-12-11). São referências de método. Não importamos taxas, contratos ou séries de clientes. O IPCA até novembro foi verificado separadamente no PR #20.

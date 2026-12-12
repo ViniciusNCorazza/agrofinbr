@@ -132,7 +132,7 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/p
 
 ## Regional benchmarks
 
-Annual soybean, corn, cattle and milk indicators from official IBGE SIDRA,
+Annual soybean, corn, wheat, rice, beans, sorghum, cotton, sugarcane, cassava, castor bean, cattle and milk indicators from official IBGE SIDRA,
 with validated geography, dimensions, units, prior-year comparison and
 derived yield or implied production unit values, with local CSV and static HTML reports. These are not market quotes.
 See [regional methodology](docs/regional.md).

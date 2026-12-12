@@ -1,5 +1,41 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 · candidato consolidado
+
+Linux, Python 3.12.14 e Node 24.22.3 em `integration/farm-planning`.
+Evidência local na árvore de trabalho sobre `b5c5a26`. A revisão que inclui
+este registro deve ser identificada por `git log -1`. Consulte o PR consolidado
+para resultados do CI por SHA, sem extrapolar checks das branches originais.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 425 testes
+  após corrigir a cópia do modelo em Comparar e o escopo das colunas.
+  `node scripts/sync_study_browser.cjs` e `python scripts/check_site_structure.py`
+  passaram com 18 páginas, 35 scripts e 520 links locais.
+- Executados todos os `scripts/check_*parity.py` com `PYTHONPATH=src`.
+  Projeto reconciliou 14.606 campos de 66 projetos e 13 atrasos contra
+  lançamentos independentes em Decimal. [Casos de fronteira](tests/test_browser_project.cjs).
+- Chromium local com as páginas do checkout por rotas locais, 320, 360 e
+  1.100 px. JSON da CLI para trigo PR 2025 no Painel. Mercado nominal do boi
+  MT em 02/10/2026 aplicado explicitamente mesmo na visualização real.
+  Corte, leite detalhado e Safra em CSV, cronograma sazonal datado, Projeto,
+  comparação, reabertura e impressão em A4. No exemplo misto, queda de 10%
+  no preço e 20% no volume do lote, despesa +5% e atraso de três meses levam
+  R$ 434.586,05 a janeiro de 2027. Saldo de dezembro de R$ 751.791,74 para
+  R$ 125.735,00. Pico de falta de R$ 267.708,31 em maio nos dois casos.
+  Saldos conferidos por mês com Decimal. O teste local também confrontou
+  as 5.730 linhas nominais do frango resfriado no atacado com o arquivo
+  integral, mesmo em janela real de 90 dias, e confirmou filtro sem dados.
+- `PYTHONPATH=src python scripts/check_regional_history.py` validou 6.750
+  pares no Painel. SHA-256 do JSONL derivado
+  `35b0122877f7bd293a0a47d345dc3d875516d1af1b7732cd652683a0ce93ad40`.
+  [Consulta e limites](docs/regional.md). `PYTHONPATH=src python tests/live_sources.py`
+  confirmou BCB e IBGE. Gerador Mercado local com `--confirm-local-use`
+  produziu 38 séries, 12.345 observações e 389 meses de IPCA, sem redistribuição.
+- O Chromium gerenciado bloqueou a navegação direta por `file://` em
+  `tests/test_browser_csv_integration.cjs` com `ERR_BLOCKED_BY_ADMINISTRATOR`.
+  O teste local de abertura das 18 páginas também excedeu o tempo em atividades.html. A regressão por arquivo, cinco larguras e teclado deve ser conferida
+  em Actions. As simulações locais não são testes de aparelho físico ou de leitor de tela.
+
 ## 2026-12-11 — carência, crédito e investimento
 
 Branch `feature/seasonal-cash-comparison`, base #21 `81c15ab`, Linux, Python 3.12.14 e Node 24.22.3. Evidência local antes do commit. Confirmar CI pelo SHA no PR.

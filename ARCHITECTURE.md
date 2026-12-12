@@ -1,5 +1,21 @@
 # Arquitetura do AgroFinBR
 
+## Integração da fazenda · 2026-12-11
+
+Safra e Pecuária produzem o mesmo CSV relativo de 12 meses para o escopo
+`activity`. Projeto reúne componentes confirmados e cronogramas datados.
+A [comparação local](docs/project.md) deriva da base validada e substitui
+só as entradas e despesas da atividade escolhida. Os outros lançamentos
+permanecem iguais. Recebíveis após o período ficam em lista independente.
+Trocar de base invalida a simulação. O JSON opcional encapsula o projeto e
+as cinco hipóteses, sem resultados ou persistência automática. A CLI continua
+usando o projeto simples. Sincronize o modelo embutido de Comparar com
+`node scripts/sync_study_browser.cjs --write` e confira o diff e o CSP.
+
+O Painel valida JSON regional pelas dimensões da tabela e refaz as razões
+econômicas. O conjunto de produtos importáveis independe dos quatro exemplos
+estáticos. Os dados do SIDRA não substituem preços de venda do produtor.
+
 O pacote Python e as 18 páginas estáticas executam os modelos localmente. O pacote expõe funções em [src/agrofinbr](src/agrofinbr) e comandos em [cli.py](src/agrofinbr/cli.py). O navegador usa JavaScript embutido, com hashes CSP. Os validadores em [scripts](scripts) comparam resultados das implementações. [Estado das branches](PROJECT_STATE.md) · [Como reproduzir os testes](TESTS.md)
 
 ## Comparação financiada

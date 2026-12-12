@@ -1,10 +1,77 @@
 # Projeto integrado de caixa e relatório de crédito
 
-A biblioteca mantém sem dependências obrigatórias.
+A biblioteca funciona sem dependências obrigatórias.
 O arquivo de projeto reúne até seis períodos independentes de 12 meses,
 com até 16 componentes de fluxo de caixa por período. Não contém o estado
 de cada calculadora econômica, balanços patrimoniais ou contratos completos:
 contém todos os lançamentos e premissas usados no planejamento de caixa.
+
+## Da venda ao mês de maior aperto
+
+1. Em [Mercado](mercado.html), confira data, praça, produto, nível e unidade.
+   Aplique uma referência nominal compatível na calculadora apenas após revisão.
+2. Em [Safra](safra.html#safra-caixa) ou [Pecuária](pecuaria.html#pec-caixa),
+   revise o que será efetivamente pago e recebido. Baixe o calendário de cada
+   atividade. Guarde os originais e a origem das premissas em local privado.
+3. Abra [Projeto](projeto.html), crie a estrutura e confira o mês de início.
+   Importe cada CSV como Atividade com código próprio. Confirme a prévia.
+   Em Investimentos exporte o cronograma datado e aplique uma só vez.
+4. Na [etapa 5](projeto.html#simular), escolha a atividade e compare com a base.
+   O relatório inclui também o estresse geral independente. Os dois cenários
+   nunca se acumulam. Salve a comparação para reabri-la na etapa 1.
+   O botão normal de projeto e o CSV consolidado continuam exportando a base.
+
+O cenário altera somente o componente de escopo `activity` escolhido.
+Recebimento ajustado = original × (1 + Δpreço/100) × (1 + Δvolume/100).
+Despesa ajustada = original × (1 + Δdespesa/100). Intervalo de −100% a
++1000% com até duas casas. Cada lançamento é arredondado uma vez para
+centavos, com empate para cima, antes da soma. O estresse geral mantém
+sua precisão histórica de milionésimo até a apresentação. Variações de
+volume só representam produtividade com área e fração vendida constantes.
+Separe receitas não vinculadas ao produto antes de variar preço ou volume.
+
+O atraso inteiro de 0 a 12 meses desloca apenas recebimentos. Valores
+posteriores aparecem com mês e valor, fora do caixa do exercício. Não há
+rolagem de dívida, novo aporte, correção monetária ou lançamento automático
+no exercício seguinte. A falta para reserva inclui a abertura. Um mês
+negativo com parcela merece revisão, sem inferir inadimplência. A ordem
+dos pagamentos dentro de um mês pode alterar o pico efetivo.
+
+A contribuição por atividade é o caixa operacional direto em 12 meses.
+A margem é essa contribuição dividida pelos recebimentos do período e
+fica indefinida sem recebimentos. Compare escalas e custos comuns antes
+de interpretar diferenças. Essa análise não mede lucro econômico ou TIR.
+
+O arquivo opcional do navegador tem a forma
+`["agrofinbr-comparison-v1", projeto, inicio, [codigo, preco, volume, despesa, atraso]]`.
+Os cinco parâmetros são strings. Base e hipóteses são validadas antes de substituir
+o projeto. Os resultados são recalculados. Para usar a CLI, salve o projeto
+normal. O CSV não carrega a unidade física, os parâmetros anteriores da
+calculadora, a fonte da cotação ou uma data absoluta de início.
+
+## Referências de produto consultadas em 2026-12-11
+
+- [Aegro](https://aegro.com.br/) aproxima safra e gestão de custos.
+  [Campo Futuro da CNA](https://cnabrasil.org.br/projetos-e-programas/campo-futuro)
+  descreve custos de propriedades modais. Daí a separação entre referência
+  regional e orçamento efetivo editado pelo produtor.
+- [Cotripal](https://www.cotripal.com.br/) oferece cotações e informações
+  meteorológicas. A [Scot Consultoria](https://www.scotconsultoria.com.br/)
+  acompanha preços pecuários. O fluxo exige conferir a referência antes de
+  levar a venda líquida ao calendário do lote.
+- [FINPACK, Universidade de Minnesota](https://finpack.umn.edu/) descreve
+  projeções mensais e testes de estresse para credores. A
+  [Oklahoma State University](https://extension.okstate.edu/fact-sheets/developing-a-cash-flow-plan)
+  aborda o calendário de caixa. O Projeto confronta atrasos com parcelas
+  datadas e separa recebíveis futuros.
+- [AgManager, Kansas State](https://www.agmanager.info/) e
+  [CME](https://www.cmegroup.com/education/courses/introduction-to-grains-and-oilseeds)
+  tratam de risco de preço. Conciliar volume vendido e protegido por data,
+  incluindo fluxo de ajustes, é uma próxima etapa. Uma queda hipotética
+  de preço não simula por si só um contrato de hedge.
+
+A pesquisa usou materiais públicos, sem acesso às áreas privadas, pesquisa
+com produtores ou inferência de licença para copiar bases.
 
 ## Formato versionado
 

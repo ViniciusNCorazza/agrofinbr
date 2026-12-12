@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Consolidate #16–#23 for review against main without changing the package version. Retain #5's market features through the maintained implementations.
+- Transfer reviewed livestock cash schedules into the farm project and compare activity-specific price, volume, expenses and delayed sales against dated debt. Save and replay comparisons locally. Honor zero initial balances and label fictional farm examples.
+- Extend regional reports and dashboard imports to eight additional PAM crops. Validate all state-level annual pairs from 2000–2025 without bundling the data.
+
 - Compare seasonal loans with monthly project cash flows. Report the first funding gap and peak need after initial equity. Reconcile seasonal grace, exact half-cent ties, dated CSV, and operating cash in both engines.
 
 - Reconcile monthly asset and equity cash flows with the dated SAC or Price schedule. Guard against lossy numeric input, partial horizons and duplicate disbursement choices. Fix half-cent installment rounding and compare both engines with independent rational calculations.

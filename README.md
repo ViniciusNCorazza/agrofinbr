@@ -36,6 +36,12 @@ Simule proteção de produtividade e preço, custo alimentar de uma dieta inform
 
 ## Projetos integrados de caixa e relatório
 
+No [Projeto](docs/projeto.html#simular), compare uma venda em dia com um atraso,
+variando também preço, volume e despesas. Importe os calendários da
+[Safra](docs/safra.html#safra-caixa) e da [Pecuária](docs/pecuaria.html#pec-caixa)
+e o cronograma datado de Investimentos. A [etapa 5](docs/project.md) salva a base
+e as hipóteses para reabrir no navegador e imprimir juntas.
+
 Salve períodos, atividades, financiamentos, demais desembolsos e
 referências públicas da CONAB via agrobr em um arquivo local versionado.
 Consolide componentes em centavos e compare exercícios nominais.
@@ -180,7 +186,7 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Indicadores econômicos regionais
 
-Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
+Consulte soja, milho, trigo, arroz, feijão, sorgo, algodão, cana, mandioca, mamona, bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
 de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).

@@ -73,3 +73,38 @@ assert.equal(integrated[1].knownFuture,4400000n);
 assert.equal(JSON.stringify(applyDebt(applied,"credito_1",schedule)),JSON.stringify(applied));
 assert.throws(()=>applyDebt(p,"safra_1",schedule));
 const overlapping=JSON.parse(JSON.stringify(p));overlapping[1][1][0]="2026-12";assert.throws(()=>applyDebt(overlapping,"credito_1",schedule));
+
+// One activity at a time. Verify timing separately from economic changes.
+const {simulate,openPlan}=ctx.module.exports;
+const baseCopy=JSON.stringify(p);
+const params=["safra_1","-10","-20","5","7"];
+const stressed=simulate(r[0],params);
+assert.equal(stressed.tail,64800000n);
+assert.equal(stressed.later[0].due,12);
+assert.equal(stressed.trial.closing,-311000000000n);
+assert.equal(stressed.parts[0].net,-52500000n);
+assert.equal(stressed.parts[1].net,4800000n);
+assert.equal(JSON.stringify(p),baseCopy);
+const wrapper=["agrofinbr-comparison-v1",p,"2026-01",params];
+assert.equal(JSON.stringify(openPlan(JSON.stringify(wrapper)).data),baseCopy);
+for(const invalid of [["credito_1","0","0","0","0"],["safra_1","0","-101","0","0"],
+ ["safra_1","1e2","0","0","1"],["safra_1","0","0","0","13"],["safra_1","0","0","0",2]]){
+ assert.throws(()=>openPlan(JSON.stringify([...wrapper.slice(0,3),invalid])));
+}
+const variants=[];
+for(let delay=0;delay<=12;delay++){
+ const result=simulate(r[0],["leite_1","0","0","0",String(delay)]);
+ assert.equal(result.tail,1000000n*BigInt(delay));
+ assert.equal(result.trial.closing+result.tail*10000n,r[0].base.closing);
+ for(const [i,m] of result.trial.months.entries()){
+  assert.deepEqual(m.amounts.slice(1),r[0].base.months[i].amounts.slice(1));
+ }
+ const settings=["leite_1","-3,75","1.27","7.55",String(delay)];
+ variants.push({settings,...simulate(r[0],settings)});
+}
+const tiny=JSON.parse(baseCopy);
+tiny[1][0][5][0][2][5][0]="0.01";
+assert.equal(simulate(analyze(tiny)[0],["safra_1","-50","0","0","12"]).tail,1n);
+tiny[1][0][5][0][2][5][0]="900000000000.00";
+assert.throws(()=>simulate(analyze(tiny)[0],["safra_1","20","0","0","0"]));
+console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bigint"?String(v):v));
