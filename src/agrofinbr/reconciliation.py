@@ -10,7 +10,7 @@ from .project import (_arr, _code, _money, _pattern, _period, _reject,
                       MAX_PROJECT_BYTES, analyze_project)
 
 SCHEMA = "agrofinbr-reconciliation-v1"
-UNITS = ("milho_sc60", "boi_arroba", "soja_sc60", "leite_l", "kg")
+UNITS = ("milho_sc60", "boi_arroba", "soja_sc60", "arabica_sc60", "canephora_sc60", "leite_l", "kg")
 FUTURES = {"milho_sc60": "CCM", "boi_arroba": "BGI"}
 
 

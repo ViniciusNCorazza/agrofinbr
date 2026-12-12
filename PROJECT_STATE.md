@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-12 · auditoria integrada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), sobre
+`3176e02`, main `1795b80`. [Auditoria e limites](docs/auditoria-2026-12-12.md).
+O painel oferece 38 categorias de produção em 28 recortes territoriais sem
+rede. O plano aceita seis atividades, quatro com referência de produtividade.
+A conciliação permite escolher a venda. Café somente físico em BRL. Risco
+oferece simulação de preço com cinco entradas e trata o equilíbrio de
+orçamentos fixos em base decimal. Dados locais ANP e DERAL fora do pacote.
+
 ## 2026-12-12 · plano guiado para avaliação prática
 
 Em `integration/farm-planning` sobre `49a09b3`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

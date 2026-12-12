@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2DdZRVPmRcl77ubRR4UZQCBzCZyGHEVGm7a3+fvSUuA=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Simulador de proteção de preço e margem com futuros e opções de boi gordo (BGI) e milho (CCM)."><title>AgroFinBR | Proteção de preços</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1kcFGOPqvXhjB/BijEU9r7DkxMKKMC5IS7uqc7wqc6Q=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Simulador de proteção de preço e margem com futuros e opções de boi gordo (BGI) e milho (CCM)."><title>AgroFinBR | Proteção de preços</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -387,16 +387,40 @@ function niceAxis(min,max,target=5){
 }
 function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFractionDigits:2});}
 // END CHART AXES v1
+// BEGIN RESPONSIVE AXES
+function chartSize(svg,axis,redraw){
+ const width=Math.max(200,Math.min(700,svg.clientWidth||window.innerWidth-64));
+ const left=Math.ceil(Math.max(...axis.ticks.map(v=>formatAxisTick(v).length))*7.9)+10;
+ svg.setAttribute("viewBox","0 0 "+width+" "+svg.viewBox.baseVal.height);
+ svg.setAttribute("font-size","13");
+ if(typeof ResizeObserver!=="undefined"){
+  svg.redraw=redraw;
+  svg.layoutWidth=width;
+  if(!svg.layoutObserver){
+   svg.layoutObserver=new ResizeObserver(()=>{
+    if(svg.clientWidth&&svg.childElementCount&&Math.max(200,Math.min(700,svg.clientWidth))!==svg.layoutWidth)svg.redraw();
+   });
+   svg.layoutObserver.observe(svg);
+  }
+ }
+ return {width,left,right:width-12};
+}
+// END RESPONSIVE AXES
  function plot(points){
   const svg=get("chart"),ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const tag=(name,attrs,text)=>{const n=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   tag("title",{},"Resultado econômico por preço futuro de encerramento");
-  const X=points.map(p=>p.price),Y=points.flatMap(p=>[p.unhedged,p.future,p.option]),xaxis=niceAxis(Math.min(...X),Math.max(...X)),yaxis=niceAxis(Math.min(0,...Y),Math.max(0,...Y)),sx=x=>95+505*(x-xaxis.min)/(xaxis.max-xaxis.min),sy=y=>225-190*(y-yaxis.min)/(yaxis.max-yaxis.min);
-  for(const y of yaxis.ticks){tag("line",{x1:95,x2:600,y1:sy(y),y2:sy(y),stroke:"#dce5df"});tag("text",{x:89,y:sy(y)+4,"text-anchor":"end","font-size":10,"data-axis-tick":"y"},formatAxisTick(y));}
-  tag("line",{x1:95,x2:600,y1:sy(0),y2:sy(0),stroke:"#687a70","stroke-dasharray":"4 4"});
-  for(const x of xaxis.ticks)tag("text",{x:sx(x),y:247,"text-anchor":x===xaxis.min?"start":x===xaxis.max?"end":"middle","font-size":10,"data-axis-tick":"x"},formatAxisTick(x));
+  const X=points.map(p=>p.price),Y=points.flatMap(p=>[p.unhedged,p.future,p.option]),yaxis=niceAxis(Math.min(0,...Y),Math.max(0,...Y)),
+   {width,left,right}=chartSize(svg,yaxis,()=>plot(points)),
+   xaxis=niceAxis(Math.min(...X),Math.max(...X),Math.max(1,Math.min(5,Math.floor((right-left)/92)))),
+   sx=x=>left+(right-left)*(x-xaxis.min)/(xaxis.max-xaxis.min),sy=y=>225-190*(y-yaxis.min)/(yaxis.max-yaxis.min);
+  for(const y of yaxis.ticks){tag("line",{x1:left,x2:right,y1:sy(y),y2:sy(y),stroke:"#dce5df"});tag("text",{x:left-6,y:sy(y)+4,"text-anchor":"end","font-size":13,"data-axis-tick":"y"},formatAxisTick(y));}
+  tag("line",{x1:left,x2:right,y1:sy(0),y2:sy(0),stroke:"#687a70","stroke-dasharray":"4 4"});
+  const span=8*Math.max(...xaxis.ticks.map(x=>formatAxisTick(x).length));
+  const labels=(xaxis.ticks.length*span>right-left)?[xaxis.min,xaxis.max]:xaxis.ticks;
+  for(const x of labels)tag("text",{x:labels.length===2&&x===xaxis.min?Math.min(left,Math.max(4,right-2*span)):sx(x),y:247,"text-anchor":x===xaxis.min?"start":x===xaxis.max?"end":"middle","font-size":13,"data-axis-tick":"x"},formatAxisTick(x));
   for(const [key,color,dash] of [["unhedged","#5f6b76","5 4"],["future","#256b46",""],["option","#2255aa","2 2"]])tag("polyline",{points:points.map(p=>sx(p.price)+","+sy(p[key])).join(" "),fill:"none",stroke:color,"stroke-width":2.6,"stroke-dasharray":dash});
-  tag("text",{x:335,y:271,"text-anchor":"middle","font-size":12},"Preço futuro final (R$/unidade)");tag("text",{x:10,y:20,"font-size":12},"Resultado (R$)");
+  tag("text",{x:width/2,y:271,"text-anchor":"middle","font-size":12},"Preço futuro final (R$/unidade)");tag("text",{x:10,y:20,"font-size":12},"Resultado (R$)");
   get("curve-table").replaceChildren(table(["Preço futuro","Sem hedge","Com futuro","Com opção"],points.map(p=>[money(p.price),money(p.unhedged),money(p.future),money(p.option)]),[0,1,2,3]));
  }
  function render(){clear();try{

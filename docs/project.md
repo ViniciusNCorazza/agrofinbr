@@ -8,7 +8,7 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
 **Começar de novo**. A identificação do exemplo permanece após edições.
 
 1. Escolha uma ou várias atividades. Use sacas de 60 kg por hectare em
-   soja e milho, arrobas de carcaça por animal vendido em corte e litros
+   soja, milho, café arábica e café canephora, arrobas de carcaça por animal vendido em corte e litros
    totais no leite. Informe preço de venda e custo total ou por unidade
    de escala. Confira o período, os itens de custo e a unidade.
 2. **Ver resultado** mostra a margem sobre os gastos informados e o
@@ -30,6 +30,16 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    ambiente privado. Nada fica salvo automaticamente. Para comparar
    cenários, altere os valores, gere o relatório e reabra a primeira cópia.
 
+### Rendimento de referência
+
+Use **Consultar rendimento do IBGE** ou venha do [Painel](painel.html#historico).
+Confira espécie, local e ano antes de aplicar a média. Ela é calculada localmente
+sobre os agregados oficiais. A cópia salva pode incluir ao final da atividade o par
+de textos `[código IBGE, ano]`. O leitor confere a conversão e recusa divergências.
+Editar o rendimento remove a origem. Para café em produção inclua os custos de
+colheita, beneficiamento e formação apropriados ao período. A conciliação aceita
+`arabica_sc60` e `canephora_sc60` para venda física em reais, sem futuros.
+
 ### O que os cálculos medem
 
 A produção estimada é a escala vezes a produtividade ou o volume total
@@ -48,7 +58,7 @@ O rateio distribui primeiro os centavos restantes nos meses iniciais.
 O calendário de crédito utiliza o valor líquido liberado e o total a
 pagar informado, com parcelas mensais iguais salvo centavos. Não calcula
 taxa efetiva ou CET e exige todos os vencimentos nos 12 meses. Para
-contratos irregulares ou longos use o cronograma detalhado. A garantia
+descontos que reduzam o total abaixo do valor liberado, contratos irregulares ou longos, use o cronograma detalhado. O plano simples recusa esses valores para evitar omitir parcelas. A garantia
 indica dinheiro indisponível, separado do custo. Uma devolução pode ser
 parcial ou nula. O saldo bloqueado permanece indisponível no fechamento.
 A falta máxima é a diferença positiva entre a reserva e o menor saldo
@@ -75,7 +85,7 @@ A cópia de caixa usa V2 e leva as receitas e despesas previstas, o
 investimento e o financiamento. As quedas, registros realizados e garantias
 ficam no plano guiado. A tela explicita a diferença na reserva antes de
 transferir uma previsão com garantia. V2 não tem conta de dinheiro bloqueado.
-Para a conciliação, a primeira atividade com recebimento único sugere lote,
+Para a conciliação, escolha entre as atividades com recebimento único. A escolha sugere lote,
 quantidade, preço e mês. Confira a sugestão antes de incluir o negócio.
 
 O arquivo guiado usa o identificador `agrofinbr-guide-v1`, origem declarada,

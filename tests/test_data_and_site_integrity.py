@@ -27,6 +27,20 @@ def _extract_js_json(html: str, name: str):
 
 @unittest.skipUnless((ROOT / ".git").exists(), "Requires a repository checkout")
 class DataAndSiteIntegrityTests(unittest.TestCase):
+    def test_ibge_production_snapshot_and_missing_values(self):
+        from scripts.check_production_history import check, normalize
+        check(False)
+        rows = [{"NC": "Nível"}, *[
+            {"NC": "1", "D1C": "1", "D2C": "105", "D3C": str(y),
+             "D4C": c, "MN": "Cabeças", "V": "0" if y == 1974 else "-"}
+            for y in range(1974, 2026)
+            for c in "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()]]
+        self.assertEqual(normalize(rows, 3939, 1)["2670"]["1"][0][:2], [0, "-"])
+        for bad in (rows[:-1], rows+[rows[1]], rows[:-1]+[dict(rows[-1], MN="Toneladas")],
+                    rows[:-1]+[dict(rows[-1], V="NaN")], rows[:-1]+[dict(rows[-1], D1C="31")]):
+            with self.assertRaises(ValueError):
+                normalize(bad, 3939, 1)
+
     def test_standalone_pages_share_navigation_styles_and_season_models(self):
         from scripts.sync_interface import MENU, render
 

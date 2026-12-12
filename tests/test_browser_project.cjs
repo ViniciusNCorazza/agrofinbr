@@ -156,7 +156,7 @@ console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bi
 // Original monthly receipts are the only sources available to the ledger.
 const {reconcile}=ctx.module.exports;
 const reconciliationCases=[];
-for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],["leite_l",0],["kg",0]]){
+for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],["arabica_sc60",0],["canephora_sc60",0],["leite_l",0],["kg",0]]){
  for(const scenario of ["fixed","free","mixed","advances","loss"]){
   const quantity=size||100,booked=scenario==="free"?0:quantity,total=scenario==="mixed"||scenario==="advances"||scenario==="loss"?quantity*2:quantity;
   const prior=scenario==="advances"?[["2026-01","1500.00"],["2026-04","-2500.90"]]:[];
@@ -228,3 +228,13 @@ for(let i=0;i<24;i++){
  guides.push({data,result:guidePlan(data)});
 }
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
+
+const {regionalYield}=ctx.module.exports;
+assert.equal(regionalYield("cafe","31","2025"),"23.73");
+assert.equal(regionalYield("cafe","31","2009"),null);
+assert.equal(regionalYield("cafe","99","2025"),null);
+assert.equal(regionalYield("cafe","31","2025\n"),null);
+const coffee=["agrofinbr-guide-v1","own",[["cafe","10.00","23.73","1800.00","300000.00","total",["31","2025"]]],[],[],[]];
+assert.equal(guidePlan(coffee).sales,42714000n);
+coffee[2][0][2]="23.74";assert.throws(()=>guidePlan(coffee));
+const partial=structuredClone(guide);partial[4][4][2]="50000.00";assert.throws(()=>guidePlan(partial));

@@ -166,6 +166,8 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         key = (int(period), metric)
         if key in observations:
             raise DataSourceError("Duplicate regional observation.")
+        if row.value is None and row.raw_value not in {"...", "..", "-", "X"}:
+            raise DataSourceError("Unknown regional source marker.")
         if row.value is not None and (not row.value.is_finite() or not 0 <= row.value <= D('1e24')):
             raise DataSourceError("Invalid regional observation.")
         names.add(name)

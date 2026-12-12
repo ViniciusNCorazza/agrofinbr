@@ -12,10 +12,13 @@ Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o p
 
 Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
 fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
-aceita soja, milho, boi e leite. Comece por vendas e gastos, depois confira
+aceita soja, milho, café arábica, café canephora, boi e leite. Comece por vendas e gastos, depois confira
 os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
+
+[Produção regional do IBGE](docs/painel.html#historico) ·
+[Risco de preço](docs/risco.html) · [Resultados da auditoria](docs/auditoria-2026-12-12.md).
 
 ## Instalação
 

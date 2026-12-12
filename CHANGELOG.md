@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Fix spurious losses and gains at break-even in fixed risk budgets and
+  portfolios. Add a five-field price scenario and responsive chart labels.
+- Explore 38 IBGE production categories offline. Carry regional yields
+  into farm plans, plan both coffee species and choose which sale to reconcile.
+
 - Start a guided farm plan with production, price and costs. Add optional
   cash timing, financing, investment, blocked collateral, price and output
   stress, partial deliveries, outstanding receipts and plan versus actuals.

@@ -1,5 +1,13 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Conferência de 2026-12-12
+
+[Resultados por fonte e limites da atualização](auditoria-2026-12-12.md).
+Os 389 meses do IPCA foram reconferidos no IBGE. O acesso ao SGS falhou
+na nova tentativa. A comparação com o BCB abaixo é da coleta de 11/12.
+O novo [histórico de produção física](regional.md) não amplia o acervo de
+preços de Mercado. Os eixos se ajustam à largura sem alterar observações.
+
 ## IPCA de novembro de 2026
 
 Coleta de 2026-12-11. [IBGE/SIDRA 1737](https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all), Brasil (NC 1), variável 2266, número-índice (MC 30), dezembro de 1993 = 100. Dos 564 meses retornados, os 389 desde julho de 1994 conferem com a [API de agregados do mesmo produtor](https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/2266?localidades=N1%5Ball%5D). Os 388 anteriores permaneceram iguais. As variações calculadas por `100 × (índice atual / anterior − 1)`, arredondadas para duas casas, coincidem de janeiro a novembro com a [série SGS 433 do BCB](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/2026&dataFinal=11/12/2026). O BCB divulga o índice do IBGE. Esta comparação verifica a transformação, sem constituir outra pesquisa de preços.

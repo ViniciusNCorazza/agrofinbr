@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kXpTTmlKXWO2zdULMShWiEXv1ivWx62KPZNb5SuwBdg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Preços históricos, séries oficiais Conab e CEPEA, ciclos produtivos, abate bovino, progresso de safra e relações de troca."><title>AgroFinBR | Mercado e ciclos</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UrYqEBlH7JWbCKjRYBxcNsiJRlPkdt2j8F6Po/If/4Q=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Preços históricos, séries oficiais Conab e CEPEA, ciclos produtivos, abate bovino, progresso de safra e relações de troca."><title>AgroFinBR | Mercado e ciclos</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:18px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section{background:white;border:1px solid #dbe4dc;border-radius:10px;padding:16px;margin:14px 0;min-width:0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}label{display:flex;flex-direction:column;font-weight:600;gap:5px;min-width:0}input,select{font:inherit;width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}.metric{display:flex;flex-direction:column;justify-content:space-between;gap:6px;background:#fafcfa;border:1px solid #d5e0d8;border-radius:10px;padding:13px 14px;overflow-wrap:anywhere}.metric strong{display:block;font-size:1.28rem;line-height:1.25;font-variant-numeric:tabular-nums;color:#14281f}.metric strong.pos{color:#1c643c}.metric strong.neg{color:#a33135}.metric span,.note{font-size:.9rem;color:#52665a}.scroll{overflow-x:auto;max-width:100%;margin-bottom:12px}table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border:1px solid #dbe4dc;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed;font-weight:700;border-bottom:2px solid #c5d5ca}th.num,td.num{text-align:right;white-space:nowrap}tbody tr:nth-child(even){background:#f7faf8}tbody tr:hover{background:#eef5f0}p{max-width:85ch;overflow-wrap:anywhere}svg{display:block;width:100%;height:auto;background:#fff}summary{font-weight:600;cursor:pointer}code{overflow-wrap:anywhere;white-space:pre-wrap}#quote{font-size:clamp(1.8rem,6vw,2.8rem);margin:0;font-weight:750;font-variant-numeric:tabular-nums;color:#14281f}#freshness{font-weight:600;border-left:4px solid #a86a22;padding-left:10px}[hidden]{display:none!important}@media print{body{background:white}main{padding:0}nav,.actions,#local-input{display:none}section{border:none;padding:0}.scroll{overflow:visible}tr,.metric{break-inside:avoid}thead{display:table-header-group}}@media(max-width:520px){main{padding:12px}section{padding:12px}nav a{padding:5px 2px}.scroll table{min-width:520px}#overview-filter{font-size:16px}}
 .chart-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:0;margin:.5rem 0;list-style:none}.chart-legend li{display:flex;align-items:center;gap:.45rem;font-weight:600}.chart-legend svg{width:44px;height:16px;flex:none;display:block}.actions a{overflow-wrap:anywhere;min-width:0}
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -400,7 +400,9 @@ function cropProgress(product){const key=["feijao_preto","feijao_cores","feijao_
 if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
  const cleanZero=n=>Object.is(n,-0)||(n<0&&n>-0.005)?0:n;
- const fmt=n=>n===null?"Não disponível":cleanZero(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const fmt=n=>n===null?"Não disponível":n!==0&&Math.abs(n)<0.005?
+  (n<0?"> −0,01":"< 0,01"):
+  cleanZero(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const pct=n=>{if(n===null)return "Não disponível";const v=Math.abs(n)<0.005?0:n;return (v>0?"+":"")+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";};
  const MONTH_SHORT=["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
  const dateLabel=d=>d.split("-").reverse().join("/");
@@ -474,13 +476,33 @@ function niceAxis(min,max,target=5){
 }
 function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFractionDigits:2});}
 // END CHART AXES v1
+// BEGIN RESPONSIVE AXES
+function chartSize(svg,axis,redraw){
+ const width=Math.max(200,Math.min(700,svg.clientWidth||window.innerWidth-64));
+ const left=Math.ceil(Math.max(...axis.ticks.map(v=>formatAxisTick(v).length))*7.9)+10;
+ svg.setAttribute("viewBox","0 0 "+width+" "+svg.viewBox.baseVal.height);
+ svg.setAttribute("font-size","13");
+ if(typeof ResizeObserver!=="undefined"){
+  svg.redraw=redraw;
+  svg.layoutWidth=width;
+  if(!svg.layoutObserver){
+   svg.layoutObserver=new ResizeObserver(()=>{
+    if(svg.clientWidth&&svg.childElementCount&&Math.max(200,Math.min(700,svg.clientWidth))!==svg.layoutWidth)svg.redraw();
+   });
+   svg.layoutObserver.observe(svg);
+  }
+ }
+ return {width,left,right:width-12};
+}
+// END RESPONSIVE AXES
  function plot(s,svgId="chart",noteId="plot-note"){
   const svg=get(svgId),ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const tag=(name,attrs,text)=>{const n=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   tag("title",{},"Observações de "+CATALOG[s.product]+" em "+s.market+", "+s.unit);
   const points=s.points,lo=s.minimum,hi=s.maximum,pad=Math.max((hi-lo)*.1,hi*.015,0.000001),axis=niceAxis(Math.max(0,lo-pad),hi+pad),y0=axis.min,y1=axis.max,t0=points[0].time,t1=points.at(-1).time;
-  const x=t=>t1===t0?325:80+535*(t-t0)/(t1-t0),y=v=>220-185*(v-y0)/(y1-y0);
-  for(const v of axis.ticks){tag("line",{x1:80,x2:615,y1:y(v),y2:y(v),stroke:"#dce5df"});tag("text",{x:74,y:y(v)+4,"text-anchor":"end","font-size":11,"data-axis-tick":"y"},formatAxisTick(v));}
+  const {width,left,right}=chartSize(svg,axis,()=>plot(s,svgId,noteId));
+  const x=t=>t1===t0?(left+right)/2:left+(right-left)*(t-t0)/(t1-t0),y=v=>220-185*(v-y0)/(y1-y0);
+  for(const v of axis.ticks){tag("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:"#dce5df"});tag("text",{x:left-6,y:y(v)+4,"text-anchor":"end","font-size":13,"data-axis-tick":"y"},formatAxisTick(v));}
   // Every observation enters the SVG, with a single path per geometry rather
   // than thousands of DOM nodes. No synthetic observations or sampling.
   const gap={daily:4,weekly:9,monthly:35,annual:370,irregular:0}[s.frequency]*86400000;
@@ -489,21 +511,37 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
   tag("path",{d:line,fill:"none",stroke:"#236b45","stroke-width":1.5,"data-observations":points.length});
   tag("path",{d:dots,fill:"none",stroke:"#236b45","stroke-width":points.length>150?2:6,"stroke-linecap":"round","data-observations":points.length});
   const labels=[points[0],points[Math.floor((points.length-1)/2)],points.at(-1)].filter((p,i,a)=>a.findIndex(x=>x.date===p.date)===i);
-  for(const p of labels)tag("text",{x:x(p.time),y:242,"text-anchor":p===points[0]?"start":p===points.at(-1)?"end":"middle","font-size":11},dateLabel(p.date));
-  tag("text",{x:80,y:16,"font-size":12},s.unit+" · observações");
+  for(const p of labels){
+   if(p!==points[0]&&p!==points.at(-1)&&Math.min(x(p.time)-left,right-x(p.time))<120)continue;
+   const narrow=right-left<158;
+   tag("text",{x:narrow&&points.length>1?(p===points[0]?8:right):x(p.time),y:242,"text-anchor":points.length===1?"middle":p===points[0]?"start":p===points.at(-1)?"end":"middle"},dateLabel(p.date));
+  }
+  tag("text",{x:8,y:16,"font-size":13},s.unit+" · observações");
   get(noteId).textContent=points.length===1?"Apenas 1 observação disponível neste recorte; um ponto isolado não forma tendência histórica.":"Todas as "+points.length.toLocaleString("pt-BR")+" observações do recorte representadas no gráfico. Datas reais; linhas apenas entre observações próximas. Sem preenchimento de lacunas.";
  }
  function simpleChart(svg,points,unit,center=null){
   const ns="http://www.w3.org/2000/svg";svg.replaceChildren();
   const tag=(name,attrs,text)=>{const n=document.createElementNS(ns,name);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!==undefined)n.textContent=text;svg.append(n);return n;};
   if(!points.length){tag("text",{x:20,y:35,"font-size":14},"Dados insuficientes para o gráfico.");return;}
-  const ys=points.map(p=>p.value),low=Math.min(...ys,...(center===null?[]:[center])),high=Math.max(...ys,...(center===null?[]:[center])),pad=Math.max((high-low)*.1,high*.015,0.001),axis=niceAxis(low-pad,high+pad),y0=axis.min,y1=axis.max,x=i=>points.length===1?340:80+520*i/(points.length-1),y=v=>174-145*(v-y0)/(y1-y0);
+  const ys=points.map(p=>p.value),low=Math.min(...ys,...(center===null?[]:[center])),high=Math.max(...ys,...(center===null?[]:[center])),pad=Math.max((high-low)*.1,high*.015,0.001),axis=niceAxis(low-pad,high+pad),y0=axis.min,y1=axis.max,{width,left,right}=chartSize(svg,axis,()=>simpleChart(svg,points,unit,center)),x=i=>points.length===1?(left+right)/2:left+(right-left)*i/(points.length-1),y=v=>174-145*(v-y0)/(y1-y0);
   tag("title",{},unit);
-  for(const v of axis.ticks){tag("line",{x1:80,x2:600,y1:y(v),y2:y(v),stroke:"#dce5df"});tag("text",{x:74,y:y(v)+4,"text-anchor":"end","font-size":10,"data-axis-tick":"y"},formatAxisTick(v));}
-  if(center!==null)tag("line",{x1:80,x2:600,y1:y(center),y2:y(center),stroke:"#ac671e","stroke-dasharray":"4 4"});
+  for(const v of axis.ticks){tag("line",{x1:left,x2:right,y1:y(v),y2:y(v),stroke:"#dce5df"});tag("text",{x:left-6,y:y(v)+4,"text-anchor":"end","font-size":13,"data-axis-tick":"y"},formatAxisTick(v));}
+  if(center!==null)tag("line",{x1:left,x2:right,y1:y(center),y2:y(center),stroke:"#ac671e","stroke-dasharray":"4 4"});
   if(points.length>1)tag("polyline",{points:points.map((p,i)=>x(i)+","+y(p.value)).join(" "),fill:"none",stroke:"#236b45","stroke-width":2});
-  const step=Math.max(1,Math.ceil(points.length/12));points.forEach((p,i)=>{const pt=tag("circle",{cx:x(i),cy:y(p.value),r:3,fill:"#236b45"}),tt=document.createElementNS(ns,"title");tt.textContent=p.label+" · "+fmt(p.value);pt.append(tt);if(i===points.length-1||(i%step===0&&(points.length-1-i)>=Math.ceil(step*0.6)))tag("text",{x:x(i),y:192,"text-anchor":"middle","font-size":10},p.label);});
-  tag("text",{x:80,y:12,"font-size":11},unit);
+  const space=Math.max(...points.map(p=>p.label.length))*8+10;
+  let next=-Infinity;
+  points.forEach((p,i)=>{
+   const pt=tag("circle",{cx:x(i),cy:y(p.value),r:3,fill:"#236b45"}),tt=document.createElementNS(ns,"title");
+   tt.textContent=p.label+" · "+fmt(p.value);pt.append(tt);
+   const end=i===points.length-1;
+   if(end||x(i)>=next&&right-x(i)>=space*(i?1.5:1)){
+    tag("text",{x:x(i),y:195,"text-anchor":points.length===1?"middle":end?"end":i?"middle":"start"},p.label);
+    next=x(i)+space*(i?1:1.5);
+   }
+  });
+  const caption=width<365?unit.replace("Fêmeas no total abatido · janela móvel (%)","Fêmeas · 4 trimestres (%)").replace("Índice sazonal · 100 = média anual","Sazonal · média = 100"):unit;
+  tag("text",{x:6,y:14},caption);
+
  }
  const RECENT_CONTEXT={"boi":"Oferta restrita para abate e demanda firme sustentaram os preços na última semana de novembro. Isso não elimina risco de reposição cara ou retração da demanda.","bezerro":"A restrição recente no boi gordo não determina o preço de reposição; ainda é necessário medir preços regionais e a relação de troca.","boi_magro":"O quadro recente do boi gordo deve ser confrontado com a reposição, o ganho de peso e o custo alimentar. O boletim não apresenta preço próprio de boi magro.","leite":"Oferta sazonal mais elevada pressionou leite spot e derivados. O spot não equivale ao preço pago ao produtor.","arroz":"Semeadura 2026/27 atingiu 80,4% da área acompanhada em sete estados, chegando a 98% no RS. A baixa liquidez e os estoques ainda condicionam preços.","milho":"Exportações de novembro ajudaram a reduzir a oferta interna. A janela da segunda safra, o câmbio e o consumo continuam relevantes.","cafe":"Risco climático e bienalidade negativa esperada na próxima safra de arábica podem sustentar referências; não garantem alta.","cafe_robusta":"Avanço da colheita no Vietnã e expectativa de elevada oferta pressionaram referências internacionais.","algodao":"Recuperação de referências internacionais no fim de novembro, com incerteza sobre demanda externa.","suino":"Oferta elevada e consumo retraído pressionaram referências na granja e no atacado.","suino_integrado":"O mercado de carne suína enfrentou pressão de oferta; remuneração da integração depende de contrato e desempenho.","frango_congelado":"Maior oferta e demanda interna comedida no mercado avícola. Diferencie preços de frango vivo, congelado e resfriado.","frango_resfriado":"Oferta e demanda interna condicionam o mercado; não use o preço de frango congelado como cotação do resfriado.","feijao_preto":"Menores estoques remanescentes e incertezas sobre a primeira safra deram sustentação às referências.","feijao_cores":"Incertezas sobre a primeira safra e retenção de lotes superiores contribuíram para valorização.","etanol_hidratado":"Compras das distribuidoras perderam força no fim de novembro. Observe a competitividade com gasolina.","etanol_anidro":"Observe moagem, compras das distribuidoras e mistura obrigatória; não confundir com hidratado."};
 
@@ -592,10 +630,10 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
   get("quote").textContent=fmt(s.latest)+" "+s.unit;get("meta").textContent=dateLabel(s.latest_date)+" · "+s.market+" · "+KINDS[s.kind]+" · "+FREQUENCIES[s.frequency]+" · "+sourceName(s);get("freshness").textContent=freshness(s)+" · "+s.age_days+" dia(s) desde a data da observação.";
   const report=!s.imported&&!s.offline&&s.source==="conab_siagro"?REPORTS.find(r=>r[0]===s.latest_date):null,secondary=!s.imported&&s.source==="conab_painel"?SUPPLEMENTAL_META.find(r=>r[0]===s.product):null;const cepea=!s.imported&&s.source==="cepea"?CEPEA_HISTORY_META.find(r=>r[0]===s.product):null;const archived=s.archive&&!s.imported?s.archive:null;get("quote-source").hidden=!report&&!secondary&&!cepea&&!archived;if(report){get("quote-source-link").href=report[1];get("quote-source-link").textContent="Boletim Conab "+report[2]+" · "+dateLabel(report[0]);}else if(secondary){get("quote-source-link").href=secondary[1];get("quote-source-link").textContent="CSV Conab via Painel Commodities · semana iniciada em "+dateLabel(s.latest_date);}else if(archived){get("quote-source-link").href=archived.source;get("quote-source-link").textContent=archived.title+" · "+dateLabel(s.latest_date);}else if(cepea){get("quote-source-link").href=cepea[1];get("quote-source-link").textContent="Arquivo histórico oficial CEPEA/ESALQ · "+dateLabel(s.latest_date);}
   get("coverage").textContent="Base da série: "+s.observations+" observações de "+dateLabel(s.first_date)+" até "+dateLabel(s.latest_date)+". O recorte não preenche lacunas; arquivos históricos estáticos são disponibilizados por produto.";
-  let w=windowed(s,Number(get("range").value));get("real-note").textContent="Preço nominal; cotação acima permanece nominal.";if(get("real-mode").value==="real"){try{const r=realWindow(w,ipca);w=r.series;get("real-note").textContent="Valores em reais de "+r.reference+"; "+r.missing+" observações sem IPCA omitidas. "+ipcaOrigin+".";}catch(e){get("real-mode").value="nominal";get("real-note").textContent=e.message+" Exibindo preços nominais.";}}get("range-label").textContent="Recorte: "+dateLabel(w.first_date)+" a "+dateLabel(w.latest_date)+"; "+w.observations+" observações.";
+  let w=windowed(s,Number(get("range").value)),baseMonth="";get("real-note").textContent="Preço nominal; cotação acima permanece nominal.";if(get("real-mode").value==="real"){try{const r=realWindow(w,ipca);w=r.series;baseMonth=r.reference;get("real-note").textContent="Valores em reais de "+r.reference+"; "+r.missing+" observações sem IPCA omitidas. "+ipcaOrigin+".";}catch(e){get("real-mode").value="nominal";get("real-note").textContent=e.message+" Exibindo preços nominais.";}}get("range-label").textContent="Recorte: "+dateLabel(w.first_date)+" a "+dateLabel(w.latest_date)+"; "+w.observations+" observações.";
   const pctTone=n=>n===null||Math.abs(n)<0.005?null:n>0?"pos":"neg";
   const root=get("metrics");const metrics= [["Variação nominal entre as duas últimas observações",pct(s.change_pct),pctTone(s.change_pct)],["Mínimo no recorte",fmt(w.minimum)],["Máximo no recorte",fmt(w.maximum)],["Média simples no recorte",fmt(w.mean)]];metricRows(root,metrics);
-  renderProfile(w);plot(w);const maxPage=Math.max(0,Math.ceil(w.points.length/100)-1);page=Math.min(maxPage,Math.max(0,page));const rows=newestPage(w.points,page);table(get("price-table"),["Data de referência","Preço ("+s.unit+")"],rows.map(p=>[dateLabel(p.date),fmt(p.value)]),[1]);get("prev-page").disabled=page===0;get("next-page").disabled=page===maxPage;get("history-note").textContent="Página "+(page+1)+" de "+(maxPage+1)+" · "+w.points.length+" observações no recorte. Todas acessíveis por paginação.";const seasonal=seasonality(w.points);const hasSeason=seasonal.some(x=>x.index!==null);get("season-panel").hidden=!hasSeason;if(hasSeason){table(get("season-table"),["Mês","Anos com 12 meses","Índice (100 = média do ano)"],seasonal.map(x=>[String(x.month).padStart(2,"0")+" · "+MONTH_SHORT[x.month-1],x.years,fmt(x.index)]),[1,2]);simpleChart(get("season-chart"),seasonal.filter(x=>x.index!==null).map(x=>({label:String(x.month).padStart(2,"0"),value:x.index})),"Índice sazonal · 100 = média anual",100);}
+  renderProfile(w);plot(baseMonth?{...w,unit:s.unit+" · "+baseMonth}:w);const maxPage=Math.max(0,Math.ceil(w.points.length/100)-1);page=Math.min(maxPage,Math.max(0,page));const rows=newestPage(w.points,page);table(get("price-table"),["Data de referência","Preço ("+s.unit+(baseMonth?" de "+baseMonth:" nominal")+")"],rows.map(p=>[dateLabel(p.date),fmt(p.value)]),[1]);get("prev-page").disabled=page===0;get("next-page").disabled=page===maxPage;get("history-note").textContent="Página "+(page+1)+" de "+(maxPage+1)+" · "+w.points.length+" observações no recorte. Todas acessíveis por paginação.";const seasonal=seasonality(w.points);const hasSeason=seasonal.some(x=>x.index!==null);get("season-panel").hidden=!hasSeason;if(hasSeason){table(get("season-table"),["Mês","Anos com 12 meses","Índice (100 = média do ano)"],seasonal.map(x=>[String(x.month).padStart(2,"0")+" · "+MONTH_SHORT[x.month-1],x.years,fmt(x.index)]),[1,2]);simpleChart(get("season-chart"),seasonal.filter(x=>x.index!==null).map(x=>({label:String(x.month).padStart(2,"0"),value:x.index})),"Índice sazonal · 100 = média anual",100);}
  }
  function overview(){
   const query=get("overview-filter").value.toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g,""),all=get("overview-all").checked,rows=[];

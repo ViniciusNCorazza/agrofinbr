@@ -205,6 +205,7 @@ async function main() {
     const badReport=JSON.parse(python.stdout);badReport.indicators[0].current_value="999";
     await fs.writeFile(badReportPath,JSON.stringify(badReport));
     await navigate(pathToFileURL(path.join(__dirname,"../docs/painel.html")).href);
+    await evalJS("document.querySelector('#regional-tools summary').click();true");
     await waitFor(()=>evalJS("!!document.getElementById('regional-values') && document.querySelectorAll('#regional-values tr').length===6"),"dashboard initialization");
     assert.match(await evalJS("document.getElementById('region-title').textContent"),/Soja/);
     await evalJS("document.getElementById('production').value='350000';document.getElementById('area').value='100';document.getElementById('yield-form').requestSubmit();true");
@@ -488,6 +489,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('risk-answer').textContent"),/simulações tiveram resultado operacional negativo/);
     assert.ok(await evalJS("!document.getElementById('risk-chart-panel').hidden&&!document.getElementById('risk-result-panel').hidden"));
     assert.match(await evalJS("document.getElementById('risk-scale').textContent"),/Escala comum \(R\$\)/);
+    await evalJS("document.querySelector('#risk-advanced summary').click();true");
     await editField("#samples","100");
     assert.equal(await evalJS("document.getElementById('risk-answer').textContent"),"");
     assert.equal(await evalJS("document.getElementById('download').disabled"),true);
@@ -495,6 +497,15 @@ async function main() {
     await evalJS("document.getElementById('model').requestSubmit();true");
     assert.match(await evalJS("document.getElementById('status').textContent"),/100 simulações/);
     assert.ok(await evalJS("!document.getElementById('risk-chart-panel').hidden&&!document.getElementById('risk-result-panel').hidden&&document.querySelectorAll('#chart .chartrow').length===2"));
+    await evalJS("window.confirm=()=>true;true");
+    for(const [k,v] of Object.entries({volume:"100",cost:"10",min:"0,05",mid:"0,10",max:"0,15"}))await editField("#quick-"+k,v);
+    await evalJS("document.getElementById('price-only').requestSubmit();true");
+    assert.match(await evalJS("document.getElementById('risk-answer').textContent"),/Sistema A: 0%.*Sistema B: 50,17%/);
+    await editField("#quick-mid","0,50");
+    await evalJS("document.getElementById('price-only').requestSubmit();true");
+    assert.ok(await evalJS("document.getElementById('download').disabled&&document.getElementById('risk-chart-panel').hidden"));
+    assert.match(await evalJS("document.getElementById('quick-message').textContent"),/entre o mínimo/);
+    console.log("Price-only comparison, decimal tie and invalid interval passed.");
     await navigate(pathToFileURL(path.join(__dirname,"../docs/investimentos.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('financing-result') && document.getElementById('financing-result').querySelectorAll('button').length===1"),"financing initial export");
     await editField("#principal","200000");
@@ -758,6 +769,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('feed-results').textContent"),/97\.500,00/);
     console.log("Chromium dated schedule and decision workflows passed.");
     await navigate(pathToFileURL(path.join(__dirname,"../docs/painel.html")).href);
+    await evalJS("document.querySelector('#regional-tools summary').click();true");
     await waitFor(()=>evalJS("!!document.getElementById('value-section') && !document.getElementById('value-section').hidden"),"regional economic comparator");
     await editField("#farm-production-value","900000");
     await editField("#farm-denominator","600");
@@ -1432,6 +1444,43 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('rc-receipt').value"),"2027-03");
     assert.ok(await evalJS("!!document.getElementById('conciliar').getClientRects().length"));
     console.log("Guided farm: stock, cash, collateral, price stress, saved copy and direct sales transfer passed.");
+    await openPage("painel.html");
+    const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
+    const historyCount=await evalJS(`(()=>{
+      const el=id=>document.getElementById("h-"+id),product=el("product"),place=el("place");
+      let checked=0;
+      for(const p of product.options)for(const g of place.options){
+        product.value=p.value;place.value=g.value;place.dispatchEvent(new Event("change"));
+        const m=el("choice").hidden?0:2,ref=annual(p.value,g.value,m,0);
+        const svg=el("chart"),circles=svg.querySelectorAll("circle");
+        if(el("picture").hidden!==(ref.valid.length<2)||circles.length!==(ref.valid.length<2?0:ref.valid.length)
+           ||el("body").rows.length!==ref.rows.length||svg.querySelector("path")?.getAttribute("d").includes("NaN"))
+          throw new Error("IBGE history geometry mismatch "+p.value+" "+g.value);
+        if(circles.length){
+          const segments=ref.rows.filter((r,i,all)=>r.value!==null&&(!i||all[i-1].value===null)).length;
+          if(svg.querySelector("path").getAttribute("d").split("M").length-1!==segments)throw new Error("Missing year connected");
+        }
+        checked++;
+      }
+      return checked;
+    })()`);
+    assert.equal(historyCount,1064);
+    console.log(historyCount+" IBGE product and geography combinations rendered with dates, markers and segment counts.");
+    await filterHistory("product","31619");await filterHistory("place","31");
+    assert.equal(await evalJS("document.querySelectorAll('#h-chart circle').length"),14);
+    await filterHistory("range","5");
+    assert.equal(await evalJS("document.querySelectorAll('#h-chart circle').length"),5);
+    const pamHash=await evalJS("document.getElementById('h-plan').hash");
+    assert.equal(pamHash,"#pam-cafe-31-2025");
+    await filterHistory("place","11");await filterHistory("product","2685");
+    assert.ok(await evalJS("document.getElementById('h-plan').hidden&&document.getElementById('h-choice').hidden"));
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+pamHash);
+    assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.querySelector('#g-cafe-yield').value"),"23,73");
+    await editField("#g-cafe-size","10");await editField("#g-cafe-price","1800");await editField("#g-cafe-cost","300000");
+    assert.match(await evalJS("document.getElementById('g-run').click();document.getElementById('g-income').innerText"),/127[.]140,00/);
+    await editField("#g-cafe-yield","22");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden&&!document.getElementById('g-cafe-origin').textContent"));
+    console.log("Regional history, coffee productivity and removal of stale attribution passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -1464,7 +1513,10 @@ async function main() {
         if(width===360)for(const href of audit.links){
           const [target,fragment]=href.split("#");
           const content=await fs.readFile(path.join(__dirname,"../docs",target||name),"utf8");
-          if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment&&target==="mercado.html")marketDeepLinks.add(fragment);else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
+          if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment?.startsWith("pam-")){
+            assert.equal(target,"projeto.html");assert.match(fragment,/^pam-(soja|milho|cafe|canephora)-[0-9]{1,2}-[0-9]{4}$/);
+            assert.ok(content.includes('id="g-pam"'));
+          }else if(fragment&&target==="mercado.html")marketDeepLinks.add(fragment);else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
         }
       }
       loadTimes.sort((a,b)=>a-b);

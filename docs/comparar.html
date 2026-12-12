@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SLSn+liuEEw0fJwgFERdJJ4BXM/0D6QpBJXmWY/MZv4=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-X+DZ56bHavynTpBZy2MXr889PcY7bvkS+BX+afUyqBs=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:20px 16px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section,fieldset{background:white;border:1px solid #dbe4dc;border-radius:9px;padding:15px;margin:14px 0;min-width:0}fieldset fieldset{background:#f8faf8}legend{font-weight:700}label{display:block;margin:10px 0;font-weight:600}input,select{display:block;font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}p{max-width:85ch;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-width:100%;margin-bottom:15px}table{border-collapse:collapse;min-width:650px;width:100%;font-size:.9rem}th,td{border:1px solid #dbe4dc;padding:8px;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}.note{color:#52665a;font-size:.9rem}[hidden]{display:none!important}@media print{body{background:white}main{max-width:none;padding:0}nav,#editor,.actions,#status{display:none}section{border:none;padding:0}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px}tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}}@media(max-width:520px){main{padding:12px}section,fieldset{padding:10px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -290,7 +290,8 @@ function analyze(data){
  }).sort((a,b)=>a.start.localeCompare(b.start));
 }
 const RECON="agrofinbr-reconciliation-v1";
-const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",kg:"Outro · kg"};
+const guideUnits={soja:"soja_sc60",milho:"milho_sc60",corte:"boi_arroba",leite:"leite_l",cafe:"arabica_sc60",canephora:"canephora_sc60"};
+const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",arabica_sc60:"Café arábica · sc de 60 kg",canephora_sc60:"Café canephora · sc de 60 kg",kg:"Outro · kg"};
 const contractSizes={milho_sc60:450n,boi_arroba:330n};
 function reconcile(data){
  const [tag,raw,start,entries]=arr(data,4);
@@ -566,9 +567,24 @@ function at(d,u){const a=d.low,m=d.mode,b=d.high;if(a===b)return a;return u<(m-a
 function rng(seed){requireValue(Number.isInteger(seed)&&seed>=1&&seed<=4294967295,"Semente inválida.");let x=seed>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
 function sum(values){let s=0,c=0;for(const v of values){const t=s+v;c+=Math.abs(s)>=Math.abs(v)?(s-t)+v:(v-t)+s;s=t;}return s+c;}
 function summary(values){
- const o=values.slice().sort((a,b)=>a-b),n=o.length,mean=sum(o)/n,sd=Math.sqrt(sum(o.map(v=>(v-mean)**2))/(n-1)),q=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?o[i]:o[i]+(o[i+1]-o[i])*(pos-i);},k=Math.ceil(n/20),neg=o.filter(x=>x<0).length,zero=o.filter(x=>x===0).length;
- return {minimum:o[0],p05:q(.05),median:q(.5),p95:q(.95),maximum:o[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:sum(o.slice(0,k))/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
+ const o=values.slice().sort((a,b)=>a-b),n=o.length,mean=o[0]===o[n-1]?o[0]:sum(o)/n,sd=n===1?0:Math.sqrt(sum(o.map(v=>(v-mean)**2))/(n-1)),q=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?o[i]:o[i]+(o[i+1]-o[i])*(pos-i);},k=Math.ceil(n/20),neg=o.filter(x=>x<0).length,zero=o.filter(x=>x===0).length;
+ return {minimum:o[0],p05:q(.05),median:q(.5),p95:q(.95),maximum:o[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:o[0]===o[n-1]?o[0]:sum(o.slice(0,k))/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
 }
+// BEGIN FIXED BUDGET
+// The shortest decimal of a finite binary64 number has at most 324
+// fractional places. Use this scale only once for fixed inputs, never
+// in the Monte Carlo loop. Products have twice as many places.
+function decimalUnits(n){
+ const [mantissa,exp="0"]=String(n).split("e"),[whole,part=""]=mantissa.split(".");
+ return BigInt(whole+part)*10n**BigInt(324+Number(exp)-part.length);
+}
+function fixedBudget(inputs){
+ if(inputs.some(([lo,,hi])=>lo!==hi))return null;
+ const [q,p,v,f]=inputs.map(([x])=>decimalUnits(x));
+ return q*(p-v)-f*decimalUnits(1);
+}
+function fixedNumber(v){return v===null?null:Number(String(v)+"e-648");}
+// END FIXED BUDGET
 function outcome(a,u){let [uq,up,choice,uv,uf]=u;const k=a.price_quantity_coupling;if(choice<Math.abs(k))up=k>0?uq:1-uq;return at(a.quantity,uq)*(at(a.price,up)-at(a.variable_cost,uv))-at(a.fixed_cost,uf);}
 function portfolio(input){
  const n=input.samples,seed=input.seed,shared=triangular(input.shared_cost),target=finite(input.target_result,-1e27,1e27);
@@ -576,7 +592,17 @@ function portfolio(input){
  requireValue(input.activities.length>=1&&input.activities.length<=20,"Use de uma a vinte atividades.");
  const seen=new Set(),items=input.activities.map(a=>{code(a.code);requireValue(!seen.has(a.code),"Código repetido.");seen.add(a.code);const assumptions={};for(const k of ["quantity","price","variable_cost","fixed_cost"])assumptions[k]=triangular(a.assumptions[k]);assumptions.price_quantity_coupling=finite(a.assumptions.price_quantity_coupling,-1,1);return{code:a.code,assumptions,common_shock_weight:finite(a.common_shock_weight,0,1)};});
  const next=rng(seed),ranks=()=>Array.from({length:5},next),values=items.map(()=>[]),net=[];let below=0,anyNegative=0;
- for(let i=0;i<n;i++){const common=ranks(),row=items.map((a,j)=>{const v=outcome(a.assumptions,next()<a.common_shock_weight?common:ranks());values[j].push(v);return v;});const result=sum(row)-at(shared,next());net.push(result);if(result<target)below++;if(row.some(x=>x<0))anyNegative++;}
+ const exact=items.map(({assumptions:a})=>fixedBudget(["quantity","price","variable_cost","fixed_cost"].map(k=>{
+  const x=a[k];return [x.low,x.mode,x.high];
+ }))),fixed=exact.map(fixedNumber);
+ if(!exact.includes(null)&&shared.low===shared.high){
+  const total=exact.reduce((a,b)=>a+b,0n)-decimalUnits(shared.low)*decimalUnits(1);
+  net.push(fixedNumber(total));fixed.forEach((v,i)=>values[i].push(v));
+  below=total<decimalUnits(target)*decimalUnits(1)?n:0;
+  anyNegative=exact.some(v=>v<0n)?n:0;
+ }else for(let i=0;i<n;i++){const common=ranks(),row=items.map((a,j)=>{
+  const u=next()<a.common_shock_weight?common:ranks();
+  const v=fixed[j]??outcome(a.assumptions,u);values[j].push(v);return v;});const result=sum(row)-at(shared,next());net.push(result);if(result<target)below++;if(row.some(x=>x<0))anyNegative++;}
  return {samples:n,seed,generator:"xorshift32-portfolio-v1",shared_cost:shared,target_result:target,summary:summary(net),fraction_below_target:below/n,fraction_any_activity_negative:anyNegative/n,activities:items.map((activity,i)=>({activity,summary:summary(values[i])}))};
 }
 function encodeModules(period,risk,settlement){

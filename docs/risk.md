@@ -1,12 +1,30 @@
 # Risco produtivo e econômico — Monte Carlo
 
-Versão 0.7.0 em desenvolvimento. Exemplo didático de orçamento de uma atividade em
+Exemplo didático de orçamento de uma atividade em
 um período. Quantidade vendida, preço, custo variável por unidade e custo fixo
 são representados por distribuições triangulares (mínimo, moda, máximo).
 Os valores dos exemplos são fictícios, não cotações, estimativas agronômicas,
 recomendações ou uma distribuição calibrada para uma propriedade.
 
 [Simulador no navegador](https://viniciusncorazza.github.io/agrofinbr/risco.html): comparação dos dois sistemas e exportação CSV de premissas e indicadores, sem transmitir dados. Usa o mesmo algoritmo de sorteios e ordem de operações; pequenas diferenças numéricas são possíveis entre os ambientes.
+
+## Simulação rápida de preço e empate decimal
+
+[Simular](risco.html) com quantidade, custo total e três preços. A mantém
+o preço central e B usa as três hipóteses. O custo total entra uma vez
+como fixo porque o volume não muda. Confira a classificação se passar a
+variar a quantidade no modo completo. O formulário detalhado e o CSV
+mostram todas as premissas, inclusive 10.000 cenários e semente 42.
+
+Faixas totalmente fixas usam a representação decimal curta das entradas
+numéricas já validadas. Python usa frações e o navegador usa inteiros em
+base dez. Calcula-se uma vez, sem tolerância artificial perto de zero.
+O mesmo vale para a diferença entre dois sistemas fixos e o custo comum
+na carteira totalmente fixa. Resumos continuam em ponto flutuante.
+O número solicitado de cenários idênticos é preservado no relatório.
+Para faixas mistas, os sorteios mantêm a ordem anterior. As distribuições
+não degeneradas, a representação original em binary64 e os resultados
+fora de sua faixa de representação continuam sujeitos à precisão numérica.
 
 ## API e CLI
 

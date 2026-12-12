@@ -1,5 +1,43 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · auditoria sobre 3176e02
+
+Linux, Python 3.12.14, Node 24.22.3, Chromium 156. [Escopo e resultados](docs/auditoria-2026-12-12.md).
+Árvore de entrega na branch do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24).
+Os resultados deste bloco são locais. Confira a revisão de integração no
+[CI](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou com 445 testes.
+  `tests/test_audit_reference.py` verifica valor presente de 24 tabelas SAC/Price
+  com frações, TIR conhecida, VPL, retorno do investimento, ponto de equilíbrio,
+  COE/COT/CT, leite, carcaça, futuros, put e insuficiência de garantia.
+- Passaram as 18 suítes Node de modelo e `node tests/test_market_reference.cjs`,
+  os 15 scripts `scripts/check_*_parity.py`, a estrutura das 18 páginas e a
+  sincronização de interface e modelos. Entre os confrontos, 303 orçamentos
+  (89.082 valores), 1.100 casos de recuperação, 200 cronogramas financiados,
+  244 de crédito sazonal, 35 conciliações e 24 planos com oráculo Decimal.
+- `PYTHONPATH=src python scripts/check_production_history.py --online`
+  confirmou as oito consultas e as cópias. O modelo do painel verificou
+  9.184 combinações de série, indicador e período com CSV. As 13 aquisições
+  `normalize_conab_costs.py` passaram com `test_browser_economics.cjs`
+  e `check_conab_tonne_report.py`. ANP via `convert_anp_diesel.py` e
+  `check_anp_market_partitions.cjs` passou. Visualizador local DERAL e IPCA
+  refeito e aberto no Chromium.
+- O roteiro de `tests/test_browser_csv_integration.cjs` foi executado
+  localmente com navegação adaptada para HTTP de loopback. Passaram
+  1.064 combinações regionais, 417 séries de mercado, 18 páginas em 320,
+  360, 390, 768 e 1280 px, navegação, teclado, contraste básico, políticas
+  de script, importações, impressão, exportações e gerador offline.
+  Em Playwright, nove perfis em quatro larguras e conferência separada
+  de Risco. Modo por arquivo diretamente no CI. Sem aparelho físico.
+- `PYTHONPATH=src python scripts/benchmark_stability.py` passou. Carteira
+  de 20 atividades × 50.000 simulações, mediana local de 1.869,21 ms e
+  pico rastreado pelo Python de 10,271 MiB. Sem garantia de latência.
+- Falhas corrigidas e retestadas incluem uso de campo antes de anexar ao
+  formulário, colisão de nome no total da dívida, comparação de modelos
+  desatualizada e limite de casas decimais. Preço positivo que arredondaria
+  para zero agora indica valor menor que 0,01. Exportação preserva a precisão.
+
 ## 2026-12-12 · primeira resposta e acompanhamento de vendas
 
 Árvore local sobre `49a09b3`, Python 3.12.14, Node 24.22.3 e Chromium

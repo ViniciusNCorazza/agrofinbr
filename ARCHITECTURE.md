@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## Séries regionais e risco · 2026-12-12
+
+[Histórico de produção](docs/regional.md) usa vetores por categoria, território
+e variável. A cópia reduzida do Projeto deve ser idêntica ao recorte do Painel.
+A chave pública no fragmento contém atividade, código IBGE e ano. O plano
+recalcula, pede confirmação e guarda a referência. Editar o rendimento retira
+a atribuição. Não há consulta remota ou dados da fazenda no fragmento.
+
+Os módulos de risco tratam as [faixas fixas](docs/risk.md) antes da simulação.
+Em casos mistos o gerador mantém a ordem dos sorteios. Edite os blocos comuns
+em `scripts/interface/fixed_budget.js` e `responsive_axes.js`. Execute
+`python scripts/sync_interface.py --write` e depois
+`node scripts/sync_study_browser.cjs --write`. A comparação de projetos
+embute o modelo de carteira. Cada página conserva sua política de scripts.
+
 ## Plano guiado · 2026-12-12
 
 O [fluxo guiado](docs/project.md) está em Projeto. O modelo puro

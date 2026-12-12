@@ -110,6 +110,10 @@ class RegionalTests(unittest.TestCase):
 
     @patch("agrofinbr.regional.sidra")
     def test_source_schema_fails_closed(self, source):
+        marker = replace(row("216", 2023, None, "Hectares"), raw_value="NaN")
+        source.return_value = [marker] + crops()[1:]
+        with self.assertRaises(DataSourceError):
+            regional_benchmark("soybean", "31", 2024)
         for bad in (crops()[:-1], crops()+[crops()[0]],
                     [row("216",2023,"100","Toneladas")]+crops()[1:],
                     [row("216",2023,"100","Hectares","2711")]+crops()[1:],

@@ -59,3 +59,31 @@ for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora
  assert.equal(source(name,"31",2025),"https://apisidra.ibge.gov.br/values/t/1613/n3/31/v/216,214,215/p/2024,2025/c82/"+code);
  assert.throws(()=>source(name,"31",2012));
 }
+
+const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;
+let combinations=0;
+assert.equal(Object.keys(HISTORY).length,38);
+for(const [code,places] of Object.entries(PRODUCTION)){
+ assert.equal(Object.keys(places).length,28);
+ for(const [place,series] of Object.entries(places)){
+  for(const metric of series.length===2?[0,1,2]:[0])for(const range of [0,5,10,20]){
+   const r=annual(code,place,metric,range),csv=historyCsv(code,place,metric,range).trimEnd().split("\r\n");
+   assert.equal(r.rows.length,range||series[0].length);
+   assert.equal(csv.length,r.rows.length+1);
+   for(const [i,row] of r.rows.entries()){
+    const j=row.year+series[0].length-2026;
+    const v=metric===2?(series[0][j]>0&&Number.isFinite(series[1][j])?series[1][j]*1000/series[0][j]:null):series[metric][j];
+    assert.equal(row.value,Number.isFinite(v)?v:null);
+    const fields=csv[i+1].split(";");
+    assert.equal(fields[6],String(row.year));assert.equal(fields.at(-2),r.unit);
+    assert.equal(fields.at(-1),row.value===null?"":String(row.value).replace(".",","));
+   }
+   combinations++;
+  }
+ }
+}
+assert.equal(annual("2714","24",0,0).rows.find(r=>r.year===1998).value,0);
+assert.equal(annual("2714","24",2,0).rows.find(r=>r.year===1998).value,null);
+assert.throws(()=>annual("2670","31",2,0));
+assert.throws(()=>annual("__proto__","31",0,0));
+console.log("IBGE series, windows, units, absent markers and CSV:",combinations);

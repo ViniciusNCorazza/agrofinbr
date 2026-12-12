@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-12 · auditoria do plano, produção regional e risco
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) · `integration/farm-planning`
+sobre `3176e02`, main `1795b80`. Dez PRs conferidos, mesmas pontas e bases da
+retomada. Verifique `git log -1` e [Actions](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para a revisão de entrega. Versão 0.17.0, sem merge ou publicação. AGENTS
+revisado, sem mudança de regra.
+
+1. [Reproduzir](docs/auditoria-2026-12-12.md) o empate decimal e o café
+   do [Painel](docs/painel.html#historico) ao plano. [Evidências](TESTS.md).
+2. Próximo passo em R19 é vincular um recebimento a uma fatura entre duas
+   vendas da mesma atividade e testar a liquidação parcial sem duplicação.
+   R16 exige pessoas e aparelhos. Londrina permanece em revisão documental.
+
 ## 2026-12-12 · plano guiado no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
 
 Branch `integration/farm-planning` sobre `49a09b3`, main `1795b80`. Obtenha

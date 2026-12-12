@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MgW/0xhbkhhCl//yrccPyDvljZ+AxSy2eaKP8xkXFAo=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simule risco conjunto das atividades e necessidade de caixa na continuidade patrimonial de propriedades rurais."><title>AgroFinBR | Risco conjunto e continuidade</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HfaTbd582RSmfTSPBgJf6EF88c8D8wti7ILfFG8a/4g=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simule risco conjunto das atividades e necessidade de caixa na continuidade patrimonial de propriedades rurais."><title>AgroFinBR | Risco conjunto e continuidade</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:22px 18px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15}h2{font-size:1.35rem}h3{font-size:1.05rem}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0}.fields,.triple,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}label{display:flex;flex-direction:column;gap:5px;min-width:0;font-weight:600;font-size:.9rem}input{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #236b45;outline-offset:3px}fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:12px;min-width:0}legend{font-weight:700}.triple{margin:8px 0}.note{color:var(--muted);font-size:.9rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}thead{background:#edf3ed}.metric{border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}.metric span{font-size:.85rem;color:var(--muted)}.metric strong{display:block;font-size:1.15rem;overflow-wrap:anywhere}.metrics{margin:12px 0}@media(max-width:520px){main{padding:14px 12px}.panel{padding:12px}}@media print{body{background:white}main{max-width:none;padding:0}nav,.actions,#export-modules{display:none}body[data-print="succ"] #portfolio,body[data-print="port"] #succession{display:none}.panel{border:none;padding:0}.metric,fieldset,tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}input{border:none;padding:2px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -260,9 +260,24 @@ function at(d,u){const a=d.low,m=d.mode,b=d.high;if(a===b)return a;return u<(m-a
 function rng(seed){requireValue(Number.isInteger(seed)&&seed>=1&&seed<=4294967295,"Semente inválida.");let x=seed>>>0;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296;};}
 function sum(values){let s=0,c=0;for(const v of values){const t=s+v;c+=Math.abs(s)>=Math.abs(v)?(s-t)+v:(v-t)+s;s=t;}return s+c;}
 function summary(values){
- const o=values.slice().sort((a,b)=>a-b),n=o.length,mean=sum(o)/n,sd=Math.sqrt(sum(o.map(v=>(v-mean)**2))/(n-1)),q=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?o[i]:o[i]+(o[i+1]-o[i])*(pos-i);},k=Math.ceil(n/20),neg=o.filter(x=>x<0).length,zero=o.filter(x=>x===0).length;
- return {minimum:o[0],p05:q(.05),median:q(.5),p95:q(.95),maximum:o[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:sum(o.slice(0,k))/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
+ const o=values.slice().sort((a,b)=>a-b),n=o.length,mean=o[0]===o[n-1]?o[0]:sum(o)/n,sd=n===1?0:Math.sqrt(sum(o.map(v=>(v-mean)**2))/(n-1)),q=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?o[i]:o[i]+(o[i+1]-o[i])*(pos-i);},k=Math.ceil(n/20),neg=o.filter(x=>x<0).length,zero=o.filter(x=>x===0).length;
+ return {minimum:o[0],p05:q(.05),median:q(.5),p95:q(.95),maximum:o[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:o[0]===o[n-1]?o[0]:sum(o.slice(0,k))/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
 }
+// BEGIN FIXED BUDGET
+// The shortest decimal of a finite binary64 number has at most 324
+// fractional places. Use this scale only once for fixed inputs, never
+// in the Monte Carlo loop. Products have twice as many places.
+function decimalUnits(n){
+ const [mantissa,exp="0"]=String(n).split("e"),[whole,part=""]=mantissa.split(".");
+ return BigInt(whole+part)*10n**BigInt(324+Number(exp)-part.length);
+}
+function fixedBudget(inputs){
+ if(inputs.some(([lo,,hi])=>lo!==hi))return null;
+ const [q,p,v,f]=inputs.map(([x])=>decimalUnits(x));
+ return q*(p-v)-f*decimalUnits(1);
+}
+function fixedNumber(v){return v===null?null:Number(String(v)+"e-648");}
+// END FIXED BUDGET
 function outcome(a,u){let [uq,up,choice,uv,uf]=u;const k=a.price_quantity_coupling;if(choice<Math.abs(k))up=k>0?uq:1-uq;return at(a.quantity,uq)*(at(a.price,up)-at(a.variable_cost,uv))-at(a.fixed_cost,uf);}
 function portfolio(input){
  const n=input.samples,seed=input.seed,shared=triangular(input.shared_cost),target=finite(input.target_result,-1e27,1e27);
@@ -270,7 +285,17 @@ function portfolio(input){
  requireValue(input.activities.length>=1&&input.activities.length<=20,"Use de uma a vinte atividades.");
  const seen=new Set(),items=input.activities.map(a=>{code(a.code);requireValue(!seen.has(a.code),"Código repetido.");seen.add(a.code);const assumptions={};for(const k of ["quantity","price","variable_cost","fixed_cost"])assumptions[k]=triangular(a.assumptions[k]);assumptions.price_quantity_coupling=finite(a.assumptions.price_quantity_coupling,-1,1);return{code:a.code,assumptions,common_shock_weight:finite(a.common_shock_weight,0,1)};});
  const next=rng(seed),ranks=()=>Array.from({length:5},next),values=items.map(()=>[]),net=[];let below=0,anyNegative=0;
- for(let i=0;i<n;i++){const common=ranks(),row=items.map((a,j)=>{const v=outcome(a.assumptions,next()<a.common_shock_weight?common:ranks());values[j].push(v);return v;});const result=sum(row)-at(shared,next());net.push(result);if(result<target)below++;if(row.some(x=>x<0))anyNegative++;}
+ const exact=items.map(({assumptions:a})=>fixedBudget(["quantity","price","variable_cost","fixed_cost"].map(k=>{
+  const x=a[k];return [x.low,x.mode,x.high];
+ }))),fixed=exact.map(fixedNumber);
+ if(!exact.includes(null)&&shared.low===shared.high){
+  const total=exact.reduce((a,b)=>a+b,0n)-decimalUnits(shared.low)*decimalUnits(1);
+  net.push(fixedNumber(total));fixed.forEach((v,i)=>values[i].push(v));
+  below=total<decimalUnits(target)*decimalUnits(1)?n:0;
+  anyNegative=exact.some(v=>v<0n)?n:0;
+ }else for(let i=0;i<n;i++){const common=ranks(),row=items.map((a,j)=>{
+  const u=next()<a.common_shock_weight?common:ranks();
+  const v=fixed[j]??outcome(a.assumptions,u);values[j].push(v);return v;});const result=sum(row)-at(shared,next());net.push(result);if(result<target)below++;if(row.some(x=>x<0))anyNegative++;}
  return {samples:n,seed,generator:"xorshift32-portfolio-v1",shared_cost:shared,target_result:target,summary:summary(net),fraction_below_target:below/n,fraction_any_activity_negative:anyNegative/n,activities:items.map((activity,i)=>({activity,summary:summary(values[i])}))};
 }
 function encodeModules(period,risk,settlement){

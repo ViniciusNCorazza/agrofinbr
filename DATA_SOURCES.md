@@ -1,5 +1,21 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-12 · produção física do IBGE e revisão de fontes
+
+[Consultas, atribuição, unidades e hashes](docs/regional.md) ·
+[matriz de fontes, comparabilidade e acessos indisponíveis](docs/auditoria-2026-12-12.md).
+IBGE/SIDRA PAM 1612/1613 e PPM 3939/74. Agregados estatísticos públicos
+identificados, sem microdados, textos de terceiros ou respostas brutas no
+repositório. Preservar atribuição, proveniência e abertura dos dados. Ver
+[política do IBGE](https://www.ibge.gov.br/acesso-informacao/dados-abertos.html)
+e [orientação da CGU](https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos).
+A licença do software não licencia as fontes. A referência do plano é
+calculada, nunca um preço observado ou previsão individual.
+
+A coleta local da ANP resultou em 77.532 observações nas 132 séries.
+As demais contagens da matriz anterior permanecem históricas. DERAL e
+Conab conferidos localmente, sem licença nova ou redistribuição.
+
 ## Plano guiado · 2026-12-12
 
 Sem coleta de dados da propriedade. Produção disponível, volume vendido,

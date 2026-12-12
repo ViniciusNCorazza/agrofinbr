@@ -1,5 +1,13 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-12 · nove jornadas e comparação visual
+
+[Resultados e roteiro da auditoria](auditoria-2026-12-12.md). No
+[Painel](painel.html#historico), escolha Café em grão · arábica, Minas
+Gerais e últimos cinco anos. Use o rendimento no plano e confira que o preço
+ficou vazio. Na [simulação de preço](risco.html), compare uma venda fixa
+com uma faixa de preços. O modo completo fica logo depois do formulário.
+
 ## 2026-12-12 · roteiro para avaliação prática
 
 Use a [entrada do plano guiado](projeto.html#guiado). Os números abaixo

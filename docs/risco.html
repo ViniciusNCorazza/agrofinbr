@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rL4RRiUbdfqW+AVSt3QwqesKea/U2Cc20R6P/wd56f0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Risco econômico de sistemas agropecuários, simulação de Monte Carlo e comparação reproduzível."><title>AgroFinBR | Risco Monte Carlo</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3eQau3VnKbUv8zVKFXNTodR05JLdN8mtFuk7+euNn50=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Risco econômico de sistemas agropecuários, simulação de Monte Carlo e comparação reproduzível."><title>AgroFinBR | Risco Monte Carlo</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:26px 20px 48px}nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}a{color:var(--accent)}h1{font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0;line-height:1.15}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1rem;margin:12px 0}p{margin:0 0 12px}.muted,footer{font-size:.9rem;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:5px}input{border:1px solid #91a99a;border-radius:8px;padding:8px;width:100%;font:inherit;background:white;color:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}label{font-weight:600;font-size:.9rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}table input{min-width:98px;max-width:160px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}button{border:1px solid var(--accent);background:var(--accent);color:white;border-radius:8px;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}button.secondary{color:var(--accent);background:white}button:disabled{opacity:.5;cursor:not-allowed}.note{border-left:3px solid var(--accent);padding-left:12px}.chartrow{display:grid;grid-template-columns:90px 1fr 115px;gap:12px;align-items:center;margin:14px 0}.track{height:24px;background:#edf3ed;position:relative;border-radius:4px}.range{position:absolute;height:12px;top:6px;background:#90b5a0;border-radius:3px}.marker{position:absolute;height:20px;top:2px;border-left:3px solid #236b45}.zero{position:absolute;height:100%;border-left:1px solid #84998b}.value{font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}@media(max-width:540px){main{padding:18px 12px}.panel{padding:14px}.chartrow{grid-template-columns:72px 1fr 90px;font-size:.8rem;gap:5px}}@media print{body{background:white}.actions{display:none}.scroll{overflow:visible}}
 .chart-legend{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:0;margin:.75rem 0;list-style:none}.chart-legend li{display:flex;align-items:center;gap:.5rem;font-weight:600}.chart-legend svg{flex:none;display:block;width:44px;height:24px}
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -50,6 +50,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   main.content{padding:0;max-width:none}
   section,.panel{box-shadow:none;border:none;padding:0}
 }
+#price-only .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:14px}
+#price-only label{display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#price-only [aria-invalid=true]{border:2px solid #953c14}
+#quick-message:empty{display:none}
+#risk-advanced{margin-bottom:16px}
+@media screen and (max-width:600px){#price-only .fields{grid-template-columns:1fr 1fr}#price-only .fields label:last-child{grid-column:1/-1}#price-only{padding:14px}}
 /* BEGIN INTERFACE */
 /* Shared layout. Source in scripts/interface, embedded for offline use. */
 :root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
@@ -206,8 +212,23 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <details><summary>Financeiro</summary><nav aria-label="Financeiro"><a href="liquidez.html">Fluxo de caixa</a><a href="investimentos.html">Viabilidade e crédito</a><a href="investimentos.html#credito-sazonal">Crédito sazonal</a><a href="index.html#orcamento">Orçamento por unidade</a></nav></details>
 <details class="current"><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html" aria-current="page">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
 </div></details></div></aside><main class="content">
-<header><h1 id="conteudo-principal" tabindex="-1">Risco econômico — Monte Carlo</h1><p>Qual seria o resultado se produção, preços e custos variassem? Compare dois sistemas em milhares de combinações simuladas, com premissas explícitas e resultado reproduzível. Os exemplos são fictícios; todos os cálculos acontecem localmente.</p></header>
+<header><h1 id="conteudo-principal" tabindex="-1">Risco de prejuízo na produção</h1><p>Qual seria o resultado se produção, preços e custos variassem? Compare dois sistemas em milhares de combinações simuladas, com premissas explícitas e resultado reproduzível. Os exemplos são fictícios; todos os cálculos acontecem localmente.</p></header>
 <noscript><p>Ative JavaScript local para simular.</p></noscript>
+<form id="price-only" class="panel" novalidate autocomplete="off">
+<h2>Se só o preço variar, posso ter prejuízo?</h2>
+<p>Compare uma venda pelo preço central (A) com uma venda a preço incerto (B). Informe a mesma unidade em todos os campos, por exemplo, sacas de 60 kg.</p>
+<div class="fields">
+<label for="quick-volume">Quantidade para vender<input id="quick-volume" inputmode="decimal" required maxlength="18"></label>
+<label for="quick-cost">Custo total (R$)<input id="quick-cost" inputmode="decimal" required maxlength="18"></label>
+<label for="quick-min">Preço mínimo (R$)<input id="quick-min" inputmode="decimal" required maxlength="18"></label>
+<label for="quick-mid">Preço mais provável (R$)<input id="quick-mid" inputmode="decimal" required maxlength="18"></label>
+<label for="quick-max">Preço máximo (R$)<input id="quick-max" inputmode="decimal" required maxlength="18"></label>
+</div>
+<p class="muted">Quantidade e custo permanecem iguais. O preço de B segue uma distribuição triangular com os três valores acima. São 10.000 cenários com semente 42. As hipóteses são suas.</p>
+<button type="submit">Simular o risco de preço</button>
+<p id="quick-message" role="status"></p>
+</form>
+<details class="fold" id="risk-advanced"><summary>Comparar dois sistemas e ajustar todas as premissas</summary>
 <form class="panel" id="model"><h2>1. Premissas dos sistemas</h2><p class="muted">Use a mesma moeda, unidade, período e escala de decisão. Para cada variável, a distribuição triangular usa mínimo, moda (valor mais provável) e máximo. Valores iguais tornam a variável constante. Não inclua custos em duas categorias.</p>
 <p class="muted">Relação negativa: valores altos de produção tendem a acompanhar preços menores; positiva: tendem a variar juntos; zero: sem associação de postos imposta. É uma hipótese do modelo, não uma correlação estimada com dados históricos.</p><h3>Sistema A</h3><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Variável</th><th scope="col">Mínimo</th><th scope="col">Moda</th><th scope="col">Máximo</th></tr></thead><tbody id="inputs-a"></tbody></table></div><div class="field" style="margin:12px 0"><label for="coupling-a">Relação assumida entre preço e quantidade (−1 a 1) — A</label><input type="number" id="coupling-a" min="-1" max="1" step="any" required value="-.3"></div>
 <h3>Sistema B</h3>
@@ -217,9 +238,10 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p class="muted note">Associação 0: sorteios independentes. −1: postos invertidos; +1: postos compartilhados. Valores intermediários usam uma mistura. Não é correlação de Pearson estimada. Os dois sistemas usam os mesmos sorteios de postos; a diferença pressupõe choques comuns.</p>
 <div class="fields"><div class="field"><label for="samples">Simulações por sistema (100 a 50.000)</label><input id="samples" type="number" min="100" max="50000" step="1" value="10000" required></div><div class="field"><label for="seed">Semente inteira (1 a 4294967295)</label><input id="seed" type="number" min="1" max="4294967295" step="1" value="42" required></div></div>
 <div class="actions"><button type="submit">Simular e comparar</button><button type="reset" class="secondary">Restaurar exemplo</button></div><p class="muted" id="status" role="status"></p></form>
+</details><p class="answer-box" id="risk-origin" tabindex="-1"></p>
 <section class="panel" id="risk-chart-panel" hidden><h2>2. Faixa central de resultados</h2><p class="muted">Os percentis não são intervalo de confiança nem garantia de resultado.</p><ul class="chart-legend" id="risk-legend" aria-label="Legenda do gráfico"><li><svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><rect x="2" y="6" width="40" height="12" rx="3" fill="#90b5a0"/></svg>Faixa P5–P95</li><li><svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><line x1="22" y1="2" x2="22" y2="22" stroke="#236b45" stroke-width="3"/></svg>Mediana (P50)</li><li><svg width="44" height="24" viewBox="0 0 44 24" aria-hidden="true"><line x1="22" y1="0" x2="22" y2="24" stroke="#84998b" stroke-width="1"/></svg>Zero</li></ul><div id="chart" role="img" aria-label="Faixas centrais dos dois sistemas" aria-describedby="risk-legend risk-scale"></div><p id="risk-scale" class="muted"></p></section>
 <section class="panel" id="risk-result-panel" hidden><h2>3. Resultado e risco</h2><div id="risk-answer" class="note" role="status"></div><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Sistema A</th><th scope="col">Sistema B</th><th scope="col">Diferença B − A</th></tr></thead><tbody id="results"></tbody></table></div><p class="muted note">A fração negativa é a frequência simulada de valores abaixo de zero, não uma previsão de perda. Na diferença B − A, a fração positiva mostra a frequência em que B superou A sob os choques comuns assumidos. O erro-padrão Monte Carlo mede variabilidade numérica da média, não a qualidade das hipóteses.</p><div class="actions"><button type="button" class="secondary" id="download" disabled>Baixar resultados e premissas (CSV)</button></div></section>
-<footer><p>Resultado = quantidade × (preço − custo variável) − custo fixo. As faixas limitam eventos possíveis; não há previsão climática, dados históricos, seguro ou financiamento implícito. O modelo usa ponto flutuante e gerador pseudoaleatório xorshift32-v1, não criptográfico. Não envia nem armazena valores digitados. Não compartilhe arquivos exportados com informações privadas.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/risk.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
+<footer><p>Resultado = quantidade × (preço − custo variável) − custo fixo. As faixas limitam eventos possíveis; não há previsão climática, dados históricos, seguro ou financiamento implícito. Quando todas as faixas são fixas, o orçamento é calculado uma vez em base decimal. Para sorteios, o modelo usa ponto flutuante e gerador pseudoaleatório xorshift32-v1, não criptográfico. Não envia nem armazena valores digitados. Não compartilhe arquivos exportados com informações privadas.</p><p><a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/risk.md">Metodologia</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/PRIVACY.md">Privacidade</a> · <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/SECURITY.md">Segurança</a></p></footer>
 </main></div><script>
 "use strict";
 const keys=["quantity","price","variable","fixed"];
@@ -228,18 +250,37 @@ function tri(x){if(!Array.isArray(x)||x.length!==3)throw new RangeError("Informe
 function validated(a){return {...Object.fromEntries(keys.map(k=>[k,tri(a[k])])),coupling:bound(a.coupling,-1,1)};}
 function generator(seed){let x=bound(seed,1,4294967295);if(!Number.isInteger(x))throw new RangeError("A semente deve ser inteira.");return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;return x/4294967296;};}
 function at([a,m,b],u){if(a===b)return a;return u<(m-a)/(b-a)?a+Math.sqrt(u*(b-a)*(m-a)):b-Math.sqrt((1-u)*(b-a)*(b-m));}
+// BEGIN FIXED BUDGET
+// The shortest decimal of a finite binary64 number has at most 324
+// fractional places. Use this scale only once for fixed inputs, never
+// in the Monte Carlo loop. Products have twice as many places.
+function decimalUnits(n){
+ const [mantissa,exp="0"]=String(n).split("e"),[whole,part=""]=mantissa.split(".");
+ return BigInt(whole+part)*10n**BigInt(324+Number(exp)-part.length);
+}
+function fixedBudget(inputs){
+ if(inputs.some(([lo,,hi])=>lo!==hi))return null;
+ const [q,p,v,f]=inputs.map(([x])=>decimalUnits(x));
+ return q*(p-v)-f*decimalUnits(1);
+}
+function fixedNumber(v){return v===null?null:Number(String(v)+"e-648");}
+// END FIXED BUDGET
 function outcome(a,[uq,up,uc,uv,uf]){if(uc<Math.abs(a.coupling))up=a.coupling>0?uq:1-uq;return at(a.quantity,uq)*(at(a.price,up)-at(a.variable,uv))-at(a.fixed,uf);}
 function summary(data){
  const x=[...data].sort((a,b)=>a-b),n=x.length;
- const mean=x.reduce((a,b)=>a+b,0)/n,sd=Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
+ const mean=x[0]===x[n-1]?x[0]:x.reduce((a,b)=>a+b,0)/n,sd=n===1?0:Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
  const pct=p=>{const pos=(n-1)*p,i=Math.floor(pos);return i===n-1?x[i]:x[i]+(x[i+1]-x[i])*(pos-i);};
  const k=Math.ceil(n/20),neg=x.filter(v=>v<0).length,zero=x.filter(v=>v===0).length;
- return {minimum:x[0],p05:pct(.05),median:pct(.5),p95:pct(.95),maximum:x[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:x.slice(0,k).reduce((a,b)=>a+b,0)/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
+ return {minimum:x[0],p05:pct(.05),median:pct(.5),p95:pct(.95),maximum:x[n-1],mean,sample_stddev:sd,mean_mcse:sd/Math.sqrt(n),lower_5pct_mean:x[0]===x[n-1]?x[0]:x.slice(0,k).reduce((a,b)=>a+b,0)/k,fraction_negative:neg/n,fraction_zero:zero/n,fraction_positive:(n-neg-zero)/n};
 }
 function compare(a,b,n,seed){
  a=validated(a);b=validated(b);bound(n,100,50000);if(!Number.isInteger(n))throw new RangeError("Número de simulações deve ser inteiro.");
  const next=generator(seed),av=[],bv=[],dv=[];
- for(let i=0;i<n;i++){const u=Array.from({length:5},next),x=outcome(a,u),y=outcome(b,u);av.push(x);bv.push(y);dv.push(y-x);}
+ const left=fixedBudget(keys.map(k=>a[k])),right=fixedBudget(keys.map(k=>b[k]));
+ const first=fixedNumber(left),second=fixedNumber(right);
+ if(left!==null&&right!==null){
+  av.push(first);bv.push(second);dv.push(fixedNumber(right-left));
+ }else for(let i=0;i<n;i++){const u=Array.from({length:5},next),x=first??outcome(a,u),y=second??outcome(b,u);av.push(x);bv.push(y);dv.push(y-x);}
  return {a:summary(av),b:summary(bv),difference:summary(dv),samples:n,seed,generator:"xorshift32-v1"};
 }
 const defaultA={quantity:[800,1000,1200],price:[90,120,150],variable:[65,75,95],fixed:[18000,20000,24000],coupling:-.3};
@@ -264,6 +305,44 @@ if(typeof document!=="undefined"){
    for(const [i,part] of ["mínimo","moda","máximo"].entries()){const cell=el("td"),input=el("input");input.type="number";input.min="0";input.max="1000000000000";input.step="any";input.required=true;input.defaultValue=String(defaults[k][i]);input.setAttribute("aria-label","Sistema "+name.toUpperCase()+": "+labels[k]+", "+part);cell.append(input);tr.append(cell);inputs[name][k].push(input);}body.append(tr);}
   get("coupling-"+name).defaultValue=String(defaults.coupling);
  }
+ let advancedDirty=false;
+ const quickStatus=get("quick-message");
+ function quickError(id,message){
+  const input=get("quick-"+id);
+  input.setAttribute("aria-invalid","true");input.setAttribute("aria-describedby","quick-message");
+  quickStatus.textContent=message;input.focus();
+ }
+ get("price-only").oninput=e=>{
+  e.target.removeAttribute("aria-invalid");e.target.removeAttribute("aria-describedby");
+  clearResult();get("status").textContent="";quickStatus.textContent="Simule para atualizar os resultados.";
+ };
+ get("price-only").onsubmit=e=>{
+  e.preventDefault();
+  const nums=[];
+  for(const id of ["volume","cost","min","mid","max"]){
+   const field=get("quick-"+id),value=field.value.trim(),n=Number(value.replace(",","."));
+   if(!/^[0-9]{1,13}(?:[.,][0-9]{1,4})?$/.test(value)||n>1e12)
+    return quickError(id,"Informe de zero a um trilhão, com até quatro casas decimais e sem separador de milhar.");
+   nums.push(n);
+  }
+  const [q,c,lo,m,hi]=nums;
+  if(!q)return quickError("volume","Informe uma quantidade maior que zero.");
+  if(lo>m||m>hi)return quickError("mid","O preço mais provável deve estar entre o mínimo e o máximo.");
+  if(advancedDirty&&!confirm("Substituir as premissas editadas dos dois sistemas pelos cinco valores desta simulação?"))return;
+  for(const system of ["a","b"]){
+   for(const [k,v] of Object.entries({quantity:q,price:m,variable:0,fixed:c}))
+    inputs[system][k].forEach((x,i)=>x.value=k==="price"&&system==="b"?[lo,m,hi][i]:v);
+   get("coupling-"+system).value=0;
+  }
+  advancedDirty=false;
+  get("samples").value=10000;get("seed").value=42;get("copy-status").textContent="";
+  get("risk-advanced").open=false;render();
+  quickStatus.textContent=latest?"As premissas detalhadas agora correspondem a esta simulação.":get("status").textContent;
+  if(latest){
+   get("risk-origin").textContent="Simulação de preço · A usa o preço mais provável fixo. Em B, só o preço varia entre os limites informados. O custo total foi lançado uma vez, como custo fixo.";
+   get("risk-origin").focus();get("risk-origin").scrollIntoView({block:"start"});
+  }
+ };
  function read(name){return {...Object.fromEntries(keys.map(k=>[k,inputs[name][k].map(x=>x.valueAsNumber)])),coupling:get("coupling-"+name).valueAsNumber};}
  get("copy-risk").addEventListener("click",()=>{
   try{
@@ -271,12 +350,12 @@ if(typeof document!=="undefined"){
    if(!confirm("Substituir todas as 13 premissas de B pelos valores de A?"))return;
    for(const k of keys)inputs.b[k].forEach((field,i)=>field.value=inputs.a[k][i].value);
    get("coupling-b").value=get("coupling-a").value;
-   clearResult();get("status").textContent="Simule novamente após alterar o sistema B.";
+   advancedDirty=true;quickStatus.textContent="";clearResult();get("status").textContent="Simule novamente após alterar o sistema B.";
    get("copy-status").textContent="Valores copiados. Ajuste o que muda no sistema B.";
   }catch(e){get("copy-status").textContent="Confira o sistema A. "+e.message;}
  });
  function clearResult(){
-  latest=null;get("download").disabled=true;get("risk-chart-panel").hidden=true;get("risk-result-panel").hidden=true;get("risk-scale").textContent="";for(const id of ["results","chart","risk-answer"])get(id).replaceChildren();
+  get("risk-origin").textContent="";latest=null;get("download").disabled=true;get("risk-chart-panel").hidden=true;get("risk-result-panel").hidden=true;get("risk-scale").textContent="";for(const id of ["results","chart","risk-answer"])get(id).replaceChildren();
  }
  function render(){
   clearResult();
@@ -291,10 +370,11 @@ if(typeof document!=="undefined"){
    }
    get("risk-answer").append(el("p","Frequências condicionadas às hipóteses informadas, não probabilidades calibradas com dados reais. Compare também custos, capital, escala e capacidade de suportar perdas.","muted"));
    get("risk-scale").textContent="Escala comum (R$): "+currency.format(low)+" a "+currency.format(high)+". Valores de P5, P50 e P95 na tabela abaixo.";
+   get("risk-origin").textContent=advancedDirty?"Premissas detalhadas · confira eventuais valores do exemplo que você manteve.":"Exemplo fictício · confira os dois sistemas nas premissas detalhadas.";
    latest={r,a,b};get("risk-chart-panel").hidden=false;get("risk-result-panel").hidden=false;get("download").disabled=false;
   }catch(e){get("status").textContent=e.message;}
  }
- get("model").addEventListener("submit",e=>{e.preventDefault();render();if(latest)get("risk-answer").scrollIntoView();});get("model").addEventListener("reset",()=>{get("copy-status").textContent="";setTimeout(render,0);});get("model").addEventListener("input",()=>{get("copy-status").textContent="";clearResult();get("status").textContent="Premissas alteradas. Clique em Simular para atualizar os resultados.";});
+ get("model").addEventListener("submit",e=>{e.preventDefault();quickStatus.textContent="";advancedDirty=true;render();if(latest)get("risk-answer").scrollIntoView();});get("model").addEventListener("reset",()=>{advancedDirty=false;get("price-only").reset();quickStatus.textContent="";get("copy-status").textContent="";clearResult();setTimeout(render,0);});get("model").addEventListener("input",()=>{advancedDirty=true;quickStatus.textContent="";get("copy-status").textContent="";clearResult();get("status").textContent="Premissas alteradas. Clique em Simular para atualizar os resultados.";});
  get("download").addEventListener("click",()=>{if(!latest)return;const url=URL.createObjectURL(new Blob([toCsv(latest.r,latest.a,latest.b)],{type:"text/csv;charset=utf-8"}));const a=el("a");a.href=url;a.download="agrofinbr-risco.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
  render();
 }

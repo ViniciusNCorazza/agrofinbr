@@ -1,5 +1,59 @@
 # Indicadores regionais do IBGE
 
+## Histórico local no Painel · coleta de 2026-12-12
+
+Fonte dos agregados de produção física · IBGE, SIDRA, PAM e PPM. Brasil e
+27 UFs em 38 categorias. Os intervalos indicam o período consultado. A
+disponibilidade varia por produto, local e ano.
+
+- PAM 1612, dez lavouras temporárias de 1974 a 2025. PAM 1613, doze
+  permanentes de 2002 a 2025, com café por espécie a partir de 2012 e
+  açaí a partir de 2015. Os códigos constam da tabela da API abaixo.
+  Consultamos área colhida (216, ha) e quantidade produzida (214, t).
+  O corte comum das permanentes evita encadear mudanças de unidade de
+  frutas e de apresentação do café. Ainda há períodos anteriores a revisar.
+- PPM 3939, variável 105, de 1974 a 2025, em cabeças. Bovinos, búfalos,
+  equinos, suínos totais e matrizes, caprinos, ovinos, galináceos totais,
+  galinhas e codornas. Não somar totais aos subgrupos.
+- PPM 74, variável 106, de 1974 a 2025. Leite em mil litros, ovos de
+  galinha e de codorna em mil dúzias, mel de abelha, casulos do bicho-da-seda
+  e lã em kg.
+
+Das 68.544 células, 50.967 são positivas e 151 contêm zero numérico.
+Preservamos os 14.812 sinais `-` e os 2.614 sinais `...` nos dados de
+origem do CSV. O traço pode indicar zero absoluto na convenção da fonte.
+Por cautela, o painel só calcula sobre números explícitos. Não interpola
+nem transforma símbolos em números. O CSV distingue os campos de origem
+do valor do indicador, que fica vazio quando não calculável.
+
+Com toneladas numéricas e área colhida positiva, kg/ha = t × 1.000 ÷ ha.
+O plano para soja, milho, arábica e canephora divide também por 60 para
+obter sc/ha, sem arredondamento intermediário. Arredonda para o centésimo
+mais próximo, elevando empates, e pede confirmação. A média regional não
+prevê a produtividade da fazenda. O histórico local não contém preços,
+valores de produção nem municípios.
+
+[Política de dados e atribuição](../DATA_SOURCES.md). As consultas abaixo
+identificam o recorte de cada tabela. Apenas os agregados normalizados
+integram o Painel. Para repetir a comparação de todas as células e da cópia
+parcial do plano, rode `PYTHONPATH=src python scripts/check_production_history.py --online`.
+O SHA-256 do conjunto normalizado na serialização do verificador é
+`bb7b4ad3f1354982b98b3251b6ca632f07ceb8105a048de7bb86d0227f5c80bc`.
+Uma revisão pelo IBGE exige examinar as diferenças antes de atualizar a base.
+
+| Consulta SIDRA | SHA-256 da resposta na coleta |
+|---|---|
+| [1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | `883afbe4779e36190b57065393d4e4d8ab26cda449fb88c4196080669383399e` |
+| [1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | `3a08253bdeaa0c2084d7e457c22726c9b98235b92b417defba15889d86bf20aa` |
+| [1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736) | `1a6befe900e57902583517a7bda891e9fac2ade77f5c71acbce7e9e51cdd3bb0` |
+| [1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736) | `ec706d5d782d73cb0d4e9e0720034a0950937e3c8aabfbe87d24e7056fe1e68d` |
+| [3939 · Brasil](https://apisidra.ibge.gov.br/values/t/3939/n1/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | `93ed8288e31fcdda8be7649087332d0518c3b63703ec80043b4e891e1c32527c` |
+| [3939 · UF](https://apisidra.ibge.gov.br/values/t/3939/n3/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | `be950647ffbb29df33091b13652c5b598eb42b2ade9eb87de477cc656b46630b` |
+| [74 · Brasil](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | `59b1e5ca58782c83cf9b26738130a718ad4c27cab34ebaa872054b515dc9e991` |
+| [74 · UF](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | `bed5f8aa9440e4888dfed2a12f82f3dd59580546b1c0f677b1409af72781fa37` |
+
+## API de dois anos e consulta municipal
+
 A API `regional_benchmark` consulta dois anos
 consecutivos para um produto e um território público. Não é cotação em
 tempo real nem avaliação de uma propriedade individual.

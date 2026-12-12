@@ -69,6 +69,18 @@ def shared_season(html):
     return html.replace(before, after, 1).replace(digest(before), digest(after))
 
 
+def shared_model(html, key):
+    """Replace one delimited block only inside the reviewed primary script."""
+    tag = key.upper().replace("_", " ")
+    before = re.search(r"<script>(.*?)</script>", html, re.S)[1]
+    start, end = f"// BEGIN {tag}\n", f"// END {tag}"
+    assert before.count(start) == before.count(end) == 1
+    i = before.index(start) + len(start)
+    after = before[:i] + (PARTS / (key + ".js")).read_text() + before[before.index(end, i):]
+    assert html.count(digest(before)) == 1
+    return html.replace(before, after, 1).replace(digest(before), digest(after))
+
+
 def render(path):
     raw = path.read_text()
     name = path.stem
@@ -78,6 +90,10 @@ def render(path):
         style += (PARTS / "home.css").read_text()
     html = re.sub(r'(?:/\* BEGIN INTERFACE \*/.*?/\* END INTERFACE \*/)?</style>',
                   lambda _: '/* BEGIN INTERFACE */\n' + style + '/* END INTERFACE */</style>', html, count=1, flags=re.S)
+    if name in ("mercado", "hedge", "custos"):
+        html = shared_model(html, "responsive_axes")
+    if name in ("risco", "continuidade"):
+        html = shared_model(html, "fixed_budget")
     if name == "safra":
         html = shared_season(html)
     scripts = list(re.finditer(r"<script>(.*?)</script>", html, re.S))
