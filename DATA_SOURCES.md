@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## Conciliação local · 2026-12-12
+
+Sem novas bases ou coleta. Os lotes de referência de CCM e BGI seguem
+[as especificações já registradas](docs/hedge.md). Preços, quantidades,
+taxas, transferências, ajustes e meses são premissas locais declaradas.
+O arquivo de Proteção não comprova uma posição. Os exemplos de teste são
+fictícios. [Cálculo, unidades e limites](docs/project.md).
+
 ## 2026-12-12 · PAM 1613 e integração por atividade
 
 IBGE/SIDRA, [tabela 1613](https://sidra.ibge.gov.br/tabela/1613), classe 82.

@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-12 · conciliação de vendas no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Branch `integration/farm-planning` sobre `1f13d6c`, main `1795b80`. Veja
+`git log -1` e [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Os dez PRs foram conferidos antes da alteração. Sem mudanças em #5 e #16–23
+desde a última revisão. #5 é a única ponta remota não ancestral. Sem merge,
+publicação ou mudança de 0.17.0. AGENTS.md revisado, sem alteração de regra.
+
+- Reproduza o [exemplo de venda e liquidação](docs/project.md), confira
+  R$ 58 mil para manter a reserva no cenário antecipado, a reversão de
+  R$ 14.600 e a [paridade do CSV](TESTS.md).
+- R18 deve tratar recebimentos fracionados do mesmo lote e garantias.
+  R16 depende de testes com pessoas e aparelhos. A [ficha de Londrina](docs/conab-costs-audit.md#londrina-2004)
+  segue pendente. Não atribuir à Conab regra de arredondamento sem a fonte.
+
 ## 2026-12-12 · atividades datadas e reserva no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
 
 Retomada sobre `d7b499e` em `integration/farm-planning`. Consulte `git log -1`

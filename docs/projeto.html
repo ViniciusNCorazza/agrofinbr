@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7dDofrwjLLf6FqnwNjqmEIcvEqGVKH/GfyRkO633ZNw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y+yLqAEgvOVPgpEg9zl2/5eM4EJzLlLSxr+rsD9sJ1s=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -80,7 +80,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  #impact h3,#relatorio h3{break-after:avoid}
  #impact{break-inside:avoid}
 }
-/* BEGIN INTERFACE */
+#conciliar [hidden]{display:none!important}
+#rc-use{width:auto;min-height:0}
+#rc-form .fields{margin:14px 0}
+#rc-lines,#rc-cards{overflow-wrap:anywhere}
+#rc-mobile{display:none}
+@media screen and (max-width:760px){
+ #rc-result .scroll{display:none}
+ #rc-mobile{display:block}
+ #rc-mobile summary{cursor:pointer;font-weight:600;min-height:44px;padding:.7rem}
+ #rc-mobile details{border-bottom:1px solid var(--line)}
+ #rc-mobile p{margin:0;padding:0 .7rem .5rem}
+ #rc-mobile strong{display:block}
+}
+#rc-cards .metric{min-width:0}
+@media print{
+ main.content #conciliar:has(#rc-result[hidden]),body.rc-paper main.content #simular,body.rc-paper main.content #relatorio,body:not(.rc-paper) main.content #conciliar{display:none!important}
+ #rc-result tr,#rc-lines .field-group{break-inside:avoid}
+ #rc-cards{grid-template-columns:repeat(3,1fr)}
+ #rc-cards .metric,#rc-lines .field-group{padding:6px;margin:5px 0}
+ #rc-lines p,#rc-cards p{margin:0}
+ #rc-result{font-size:10.5pt}
+ #rc-result th,#rc-result td{padding:4px 2px}
+ #rc-result .scroll{overflow:visible}
+}
+ /* BEGIN INTERFACE */
 /* Shared layout. Source in scripts/interface, embedded for offline use. */
 :root{--ink:#16372f;--accent:#106548;--accent-soft:#e8f4ea;--line:#d6e2da;--muted:#4c635d;--forest:#103c33;--line-strong:#819b91}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
@@ -237,7 +261,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <details><summary>Riscos</summary><nav aria-label="Riscos"><a href="hedge.html">Proteger o preço</a><a href="decisoes.html">Seguro e alimentação</a><a href="risco.html">Simular perdas</a><a href="continuidade.html">Risco conjunto e sucessão</a></nav></details>
 </div></details></div></aside><main class="content"><header><h1 id="conteudo-principal" tabindex="-1">Projeto integrado de caixa</h1><p>Reúna as atividades e as dívidas da fazenda. Escolha uma tarefa ou veja tudo.</p></header><p id="status" class="status note" role="status" aria-live="polite"></p><div class="actions"><button type="button" class="secondary" id="discard-drafts" disabled>Descartar edições pendentes</button></div>
 <section class="panel controls" id="farm-builder" data-task="Montar fazenda"><h2>Monte sua fazenda</h2><p>Escolha até 16 itens. Comece com valores fictícios para praticar ou com uma estrutura vazia para preencher.</p><fieldset><legend>Exercício e atividades</legend><div class="field-group"><h3>Saldo inicial e início do período</h3><div class="fields"><div class="field"><label for="farm-start">Início do período</label><input type="month" id="farm-start" value="2027-01" min="1900-01" max="2199-12"></div><div class="field"><label for="farm-opening">Caixa inicial (R$)</label><input type="text" id="farm-opening" inputmode="decimal" value="0,00" maxlength="16"></div><div class="field"><label for="farm-reserve">Reserva mínima (R$)</label><input type="text" id="farm-reserve" inputmode="decimal" value="0,00" maxlength="16"></div></div></div><div class="field-group"><h3>Agricultura</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="soja" checked>Soja</label><label><input type="checkbox" name="farm-choice" value="milho" checked>Milho</label><label><input type="checkbox" name="farm-choice" value="cafe">Café arábica</label><label><input type="checkbox" name="farm-choice" value="conilon">Café conilon</label><label><input type="checkbox" name="farm-choice" value="algodao">Algodão</label><label><input type="checkbox" name="farm-choice" value="cana">Cana-de-açúcar</label><label><input type="checkbox" name="farm-choice" value="trigo">Trigo</label><label><input type="checkbox" name="farm-choice" value="arroz">Arroz</label><label><input type="checkbox" name="farm-choice" value="feijao">Feijão</label><label><input type="checkbox" name="farm-choice" value="sorgo">Sorgo</label><label><input type="checkbox" name="farm-choice" value="mandioca">Mandioca</label><label><input type="checkbox" name="farm-choice" value="laranja">Laranja</label></div></div><div class="field-group"><h3>Pecuária</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="cria">Cria</label><label><input type="checkbox" name="farm-choice" value="recria">Recria</label><label><input type="checkbox" name="farm-choice" value="engorda">Engorda a pasto</label><label><input type="checkbox" name="farm-choice" value="confinamento">Confinamento</label><label><input type="checkbox" name="farm-choice" value="leite" checked>Pecuária leiteira</label><label><input type="checkbox" name="farm-choice" value="suinos">Suinocultura</label><label><input type="checkbox" name="farm-choice" value="aves">Avicultura</label><label><input type="checkbox" name="farm-choice" value="outra_atividade">Outra atividade</label></div></div><div class="field-group"><h3>Complementos</h3><div class="farm-choices"><label><input type="checkbox" name="farm-choice" value="credito">Financiamento</label><label><input type="checkbox" name="farm-choice" value="administrativo">Custos operacionais compartilhados</label><label><input type="checkbox" name="farm-choice" value="investimentos">Investimentos / máquinas</label><label><input type="checkbox" name="farm-choice" value="impostos_retiradas">Impostos e retiradas</label></div></div></fieldset><p id="farm-count" class="note" role="status"></p><p id="farm-example-note" class="note muted" role="status" hidden></p><div class="actions"><button type="button" id="farm-build-example">Criar com cenário de exemplo preenchido</button><button type="button" id="farm-build" class="secondary">Criar estrutura vazia (zerada)</button><button type="button" id="farm-clear-values" class="secondary">Limpar valores para preencher os meus</button><a href="atividades.html">Ver calculadoras por atividade</a></div><p class="muted">A estrutura substitui o projeto atual após confirmação. No modo vazio, zeros iniciais não significam ausência real de custos ou dívidas. No cenário de exemplo, os números são fictícios; substitua-os pelos seus dados reais antes de qualquer decisão. Impostos, retiradas e investimentos usam componentes próprios; custos administrativos entram em atividade separada sem duplicação.</p><div class="step-list no-paper"><a href="#lancamentos">Preencher valores das atividades →</a></div></section>
-<section class="panel controls" id="arquivos" data-task="Abrir ou salvar"><h2>Salvar ou reabrir o projeto</h2><p>Para guardar também uma simulação, use a opção Simular vendas. O arquivo JSON contém períodos, componentes, referências e premissas confirmados. Guarde-o privadamente. Abrir substitui todo o projeto. Edite apenas códigos genéricos; não inclua nomes, CPF ou documentos reais.</p><div class="field"><label for="project-file">Projeto ou comparação local em JSON (até 256 KiB)</label><input type="file" id="project-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="open-project">Abrir e substituir projeto</button><button type="button" id="save-project" class="secondary">Salvar projeto confirmado (JSON)</button><button type="button" id="new-project" class="secondary">Novo projeto vazio</button><button type="button" id="reset-example" class="secondary">Restaurar exemplo fictício</button></div></section>
+<section class="panel controls" id="arquivos" data-task="Abrir ou salvar"><h2>Salvar ou reabrir o projeto</h2><p>Para guardar um cenário com a base, salve o JSON em Simular vendas ou Conciliar vendas. O arquivo JSON contém períodos, componentes, referências e premissas confirmados. Guarde-o privadamente. Abrir substitui todo o projeto. Edite apenas códigos genéricos; não inclua nomes, CPF ou documentos reais.</p><div class="field"><label for="project-file">Projeto, conciliação ou comparação local em JSON (até 256 KiB)</label><input type="file" id="project-file" accept=".json,application/json"></div><div class="actions"><button type="button" id="open-project">Abrir e substituir projeto</button><button type="button" id="save-project" class="secondary">Salvar projeto confirmado (JSON)</button><button type="button" id="new-project" class="secondary">Novo projeto vazio</button><button type="button" id="reset-example" class="secondary">Restaurar exemplo fictício</button></div></section>
 <section class="panel controls" id="exercicios" data-task="Período e reserva"><h2>2. Escolher exercício ou safra</h2><div class="field-group"><h3>2A · Seleção de exercício</h3><div class="fields"><div class="field"><label for="period-select">Período de 12 meses</label><select id="period-select"></select></div><div class="field"><label for="new-start">Início do novo período (AAAA-MM)</label><input id="new-start" type="month" min="1900-01" max="2199-12" value="2028-01"></div></div><div class="actions"><button type="button" id="add-period" class="secondary">Adicionar período vazio</button><button type="button" id="remove-period" class="secondary">Excluir período selecionado</button></div><p id="period-info" class="muted"></p></div><div class="field-group"><h3>2B · Premissas de caixa e estresse</h3><form id="params"><div class="fields"><div class="field"><label for="opening">Caixa inicial (R$)</label><input id="opening" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="reserve">Reserva mínima (R$)</label><input id="reserve" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="receipt-shock">Variação de receitas (%)</label><input id="receipt-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div><div class="field"><label for="cost-shock">Variação de custos (%)</label><input id="cost-shock" type="text" inputmode="decimal" maxlength="16" autocomplete="off" value="" required></div></div><div class="actions"><button type="submit">Aplicar premissas</button></div></form></div><p class="muted">Até seis exercícios, independentes. Não há saldo transportado automaticamente. Edite e aplique antes de trocar de período.</p></section>
 <section class="panel controls" id="lancamentos" data-task="Atividades"><h2>3. Consolidar atividades e financiamentos</h2><p>Adicione até 16 componentes distintos. Um código já existente é substituído, nunca somado novamente. Não inclua as mesmas receitas, dívidas ou transferências internas em diferentes códigos. Orçamento geral já consolidado não deve se sobrepor aos componentes.</p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Código</th><th scope="col">Escopo</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Dívida</th><th scope="col">Aportes</th><th scope="col">Ações</th></tr></thead><tbody id="components"></tbody></table></div><details id="atividade-datada" class="fold">
 <summary>Trazer uma safra, lote ou produção de leite com datas</summary>
@@ -258,6 +282,72 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <h3>Preencher ou importar CSV</h3><form id="component-form"><p>Para trazer um calendário da <a href="safra.html#safra-caixa">Safra</a> ou da <a href="pecuaria.html#pec-caixa">Pecuária</a>, escolha Atividade. Confira o mês 1 antes de confirmar. <a href="#simular">Comparar cenários</a></p><div class="fields"><div class="field"><label for="component-code">Código genérico (ex.: safra_2)</label><input id="component-code" maxlength="24" pattern="[a-z][a-z0-9_]{0,23}" required autocomplete="off"></div><div class="field"><label for="component-scope">Grupo de lançamentos</label><select id="component-scope"><option value="activity">Atividade · recebimentos e despesas</option><option value="credit">Crédito · dívidas e aportes</option><option value="other">Outros · impostos, retiradas e investimentos</option><option value="general">Orçamento geral · todos os campos</option></select></div><div class="field"><label for="component-file">CSV local de 12 meses (opcional)</label><input id="component-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-component" class="secondary">Ler CSV para conferir</button><button type="button" id="blank-component" class="secondary">Novo editor vazio</button></div><div class="field"><label for="future-debt">Pagamentos de principal + juros previstos após os 12 meses (R$, crédito/orçamento geral)</label><input id="future-debt" type="text" inputmode="decimal" maxlength="16" autocomplete="off" placeholder="Em branco = desconhecido"><p class="muted">Informe zero apenas quando não houver pagamentos posteriores previstos. CSV não contém esse dado. Consulte seu cronograma original; o valor não é saldo devedor.</p></div><p class="note muted" id="editor-warning" role="status"></p><div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Mês</th><th scope="col">Recebimentos</th><th scope="col">Operacionais</th><th scope="col">Impostos/retiradas</th><th scope="col">Investimentos</th><th scope="col">Dívidas</th><th scope="col">Aportes</th></tr></thead><tbody id="component-editor"></tbody></table></div><div class="actions"><button type="submit" id="commit-component">Confirmar inclusão</button></div></form><p class="muted">Preencha manualmente ou use CSV gerado nas ferramentas de safra, crédito e liquidez. Somente o que foi confirmado entra no relatório. Alterar escopo zera o editor, não o componente salvo.</p><div class="step-list no-paper"><a href="#dividas">Adicionar um financiamento →</a></div></section>
 <section class="panel controls" id="dividas" data-task="Financiamento"><h2>Cronograma de financiamento completo</h2><p>Importe o CSV datado da <a href="investimentos.html#credito-sazonal">calculadora de crédito sazonal</a>. O código escolhido será substituído em todos os exercícios consecutivos; os demais componentes, caixa inicial e reservas ficam intactos. O projeto não guarda o cronograma original: mantenha o CSV privado. Confira a prévia, inclusive parcelas após cada exercício.</p><div class="fields"><div class="field"><label for="debt-code">Código genérico de crédito</label><input id="debt-code" value="credito_1" maxlength="24" autocomplete="off"></div><div class="field"><label for="debt-file">Cronograma datado CSV (até 32 KiB)</label><input id="debt-file" type="file" accept=".csv,text/csv"></div></div><div class="actions"><button type="button" id="read-debt">Ler cronograma e conferir</button><button type="button" id="apply-debt" disabled>Confirmar substituição em todos os períodos</button><button type="button" class="secondary" id="cancel-debt">Cancelar</button></div><div id="debt-preview" role="status"></div><div class="step-list no-paper"><a href="#relatorio">Conferir o relatório →</a></div></section>
 <section class="panel controls" id="referencias" data-task="Dados da Conab"><h2>4. Referências públicas (CONAB via agrobr)</h2><p>Importe um CSV local preparado com as colunas documentadas do agrobr, com safra, UF, kg/ha, levantamento e data. Não há coleta automática de dados nem conversão para premissas da fazenda. <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/project.md">Como exportar no agrobr</a>.</p><div class="field"><label for="reference-file">CSV de levantamento estadual (até 32 KiB)</label><input id="reference-file" type="file" accept=".csv,text/csv"></div><div class="actions"><button type="button" id="open-reference" class="secondary">Importar e substituir referências</button><button type="button" id="clear-reference" class="secondary">Remover referências</button></div></section>
+<section class="panel" id="conciliar" data-print-report data-task="Conciliar vendas">
+<h2>Quanto entra no caixa depois dos contratos?</h2>
+<div class="controls">
+<p>Monte um cenário a partir do projeto confirmado. Uma venda substitui a receita inteira da atividade no mês escolhido. Separe recebimentos mistos em atividades distintas antes de começar.</p>
+<button type="button" class="secondary" id="rc-backup" hidden>Baixar conciliação da base anterior</button><p id="rc-empty" role="status"></p>
+<form id="rc-form">
+<div class="fields">
+<div class="field"><label for="rc-source">Receita original · atividade, mês e valor</label><select id="rc-source"></select></div>
+<div class="field"><label for="rc-kind">O que ocorreu?</label><select id="rc-kind"><option value="sale">Venda para terceiros</option><option value="internal">Transferência entre atividades</option></select></div>
+</div>
+<div id="rc-internal" hidden>
+<p>Retire o mesmo valor da receita e da despesa já registradas no mês. O saldo da fazenda deve permanecer igual.</p>
+<div class="fields">
+<div class="field"><label for="rc-buyer">Atividade compradora e despesa do mês</label><select id="rc-buyer"></select></div>
+<div class="field"><label for="rc-amount">Valor interno (R$)</label><input id="rc-amount" inputmode="decimal" maxlength="16"></div>
+</div></div>
+<div id="rc-sale">
+<div class="fields">
+<div class="field"><label for="rc-lot">Código único do lote, sem dados pessoais</label><input id="rc-lot" maxlength="24" placeholder="Ex. lote_1" autocomplete="off"></div>
+<div class="field"><label for="rc-unit">Produto e unidade de venda</label><select id="rc-unit"><option value="">Escolha a unidade</option></select></div>
+<div class="field"><label for="rc-qty">Volume total vendável</label><input id="rc-qty" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-booked">Volume com preço fixado</label><input id="rc-booked" inputmode="decimal" value="0" maxlength="16"></div>
+</div>
+<p id="rc-free" class="muted" role="status"></p>
+<div class="fields" id="rc-fixed" hidden>
+<div class="field"><label for="rc-price">Preço fixado (R$/unidade)</label><input id="rc-price" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-date">Quando recebe a parcela fixa?</label><select id="rc-date"></select></div>
+</div>
+<div class="fields" id="rc-open">
+<div class="field"><label for="rc-market">Preço estimado da parcela livre (R$/unidade)</label><input id="rc-market" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-receipt">Quando recebe a parcela livre?</label><select id="rc-receipt"></select></div>
+</div>
+<label for="rc-use"><input type="checkbox" id="rc-use"> Incluir futuro vendido de milho ou boi gordo</label>
+<div id="rc-future" hidden>
+<p>Use só o volume sem preço fixado. Cada CCM cobre 450 sc de milho e cada BGI cobre 330 @ de boi. A base deve excluir estes ajustes. A ferramenta calcula o total a partir dos preços e das taxas.</p>
+<div class="field"><a href="hedge.html">Simular em Proteção</a><label for="rc-file">Opcional · arquivo de futuro vendido</label><input id="rc-file" type="file" accept=".json,application/json"></div>
+<button type="button" id="rc-read" class="secondary">Conferir arquivo de proteção</button>
+<div class="fields">
+<div class="field"><label for="rc-count">Contratos inteiros</label><input id="rc-count" inputmode="numeric" maxlength="9"></div>
+<div class="field"><label for="rc-entry">Futuro na entrada (R$/unidade)</label><input id="rc-entry" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-exit">Futuro na saída (R$/unidade)</label><input id="rc-exit" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-fee">Taxas totais por contrato (R$)</label><input id="rc-fee" inputmode="decimal" maxlength="16"></div>
+<div class="field"><label for="rc-settlement">Mês da liquidação do futuro</label><select id="rc-settlement"></select></div>
+</div>
+<details id="rc-advances" class="fold"><summary>Ajustes do futuro antes da liquidação (opcional)</summary>
+<p>Escolha o mês de liquidação acima. Registre o total de cada mês em reais, negativo para pagamento, positivo para recebimento. Deixe em branco se não simular ajuste naquele mês. O saldo restante entra na liquidação. Não inclua garantias ou taxas aqui.</p>
+<div id="rc-prior" class="fields"></div></details>
+</div></div>
+<div class="actions"><button id="rc-add" type="submit">Incluir no cenário</button><button id="rc-reset" type="button" class="secondary">Limpar formulário</button></div>
+</form>
+<p id="rc-status" role="status" tabindex="-1"></p>
+</div>
+<div id="rc-result" hidden>
+<h3 id="rc-title" tabindex="-1"></h3>
+<div id="rc-cards" class="metrics"></div>
+<p id="rc-summary"></p>
+<p id="rc-contrast"></p>
+<div id="rc-lines"></div>
+<div id="rc-mobile"></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Conciliação mensal de vendas e ajustes">
+<table><thead><tr><th scope="col">Mês</th><th scope="col">Venda retirada</th><th scope="col">Receita fixa</th><th scope="col">Receita livre</th><th scope="col">Futuro líquido</th><th scope="col">Interno retirado de cada lado</th><th scope="col">Saldo original</th><th scope="col">Novo saldo</th></tr></thead><tbody id="rc-months"></tbody></table></div>
+<p class="muted">A liquidação desconta taxas e ajustes mensais informados. Pagamentos entram nas saídas e ganhos nas entradas. Inclui dívidas da base. Não simula margens, ajustes diários ou opções.</p>
+<div class="controls"><p>Salve o cenário antes de alterar a base ou trocar de período. Reabra o JSON em “Abrir ou salvar”. O CSV contém o orçamento consolidado inteiro. Não o some ao original.</p>
+<div class="actions"><button id="rc-save" type="button">Salvar base e conciliação (JSON)</button><button id="rc-csv" type="button" class="secondary">Baixar caixa conciliado (CSV)</button><button id="rc-print" type="button" class="secondary">Imprimir conciliação</button></div></div>
+</div>
+</section>
 <section class="panel" id="simular" data-print-report data-task="Simular vendas">
 <h2>5. E se o recebimento mudar?</h2>
 <div class="controls">
@@ -381,6 +471,77 @@ function analyze(data){
   return {start,components,rows,knownFuture:debts.reduce((a,x)=>a+(x.future??0n),0n),unknownFuture:debts.filter(x=>x.future===null).map(x=>x.code),base:cash(rows,opening,reserve),stress:cash(rows,opening,reserve,receiptShock,costShock)};
  }).sort((a,b)=>a.start.localeCompare(b.start));
 }
+const RECON="agrofinbr-reconciliation-v1";
+const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",kg:"Outro · kg"};
+const contractSizes={milho_sc60:450n,boi_arroba:330n};
+function reconcile(data){
+ const [tag,raw,start,entries]=arr(data,4);
+ check(tag===RECON&&arr(entries).length>=1&&entries.length<=192,"Use de 1 a 192 lançamentos.");
+ const offset=calendarIndex(start),report=analyze(raw).find(r=>r.start===start);
+ check(report,"Período ausente no projeto.");
+ const index=date=>{
+  const i=calendarIndex(date)-offset;
+  check(i>=0&&i<12,"Mês fora do período confirmado.");return i;
+ };
+ const activity=code=>{
+  const a=report.components.find(c=>c.code===code&&c.scope==="activity");
+  check(a,"Escolha uma atividade confirmada.");return a;
+ };
+ const positive=s=>{const v=cents(s);check(v>0n,"Informe volume e preço positivos para cada parcela em uso.");return v;};
+ const payment=(volume,price,date,column)=>{
+  if(volume)column[index(date)]+=(volume*positive(price)+50n)/100n;
+  else check(price===""&&date==="","Retire o preço e a data da parcela sem volume.");
+ };
+ const [fixed,spot,adjustments,internal,removed,gains,losses]=Array.from({length:7},()=>Array(12).fill(0n));
+ const post=(i,v)=>{adjustments[i]+=v;gains[i]+=max(v,0n);losses[i]+=max(-v,0n);};
+ const sources=new Set(),lots=new Set(),settlements=new Set(),buyers=new Map();
+ for(const line of entries){
+  check(["internal","sale"].includes(arr(line)[0]),"Tipo de lançamento inválido.");
+  const [kind,code,month,...terms]=arr(line,line[0]==="internal"?5:12);
+  const i=index(month),source=activity(code).rows[i][0],key=code+":"+month;
+  check(source&&!sources.has(key),"Recebimento ausente ou já conciliado. Edite a linha existente.");
+  sources.add(key);
+  if(kind==="internal"){
+   const [buyer,value]=terms,amount=positive(value),cost=activity(buyer).rows[i][1],k=buyer+":"+month;
+   const used=(buyers.get(k)||0n)+amount;
+   check(buyer!==code&&amount<=source&&used<=cost,"Use atividades distintas e confira a receita e o saldo de despesas da compradora no mesmo mês.");
+   buyers.set(k,used);internal[i]+=amount;continue;
+  }
+  const [lot,unit,qty,committed,price,date,market,receipt,future]=terms;
+  check(validCode(lot)&&!lots.has(lot),"Use um lote único de até 24 caracteres, começando por letra minúscula, com letras sem acento, números ou _.");
+  check(typeof unit==="string"&&Object.hasOwn(saleUnits,unit),"Unidade física inválida.");
+  lots.add(lot);
+  const total=positive(qty),booked=cents(committed),free=total-booked;
+  check(free>=0n,"Volume fixado maior que o volume físico.");
+  removed[i]+=source;
+  payment(booked,price,date,fixed);payment(free,market,receipt,spot);
+  if(arr(future).length){
+   const [count,entry,exit,fee,settlement,prior]=arr(future,6),j=index(settlement),k=unit+":"+settlement;
+   check(Object.hasOwn(contractSizes,unit)&&!settlements.has(k),"Futuro incompatível ou ajuste do mesmo produto já lançado neste mês.");
+   settlements.add(k);
+   check(matches(count,/^[1-9][0-9]{0,8}$/),"Use uma quantidade inteira positiva de contratos.");
+   const n=BigInt(count),covered=n*contractSizes[unit];
+   check(covered*100n<=free,"O futuro excede o volume sem preço fixado.");
+   let net=covered*(positive(entry)-positive(exit))-n*cents(fee);
+   let previous=-1;
+   for(const item of arr(prior)){
+    const [when,value]=arr(item,2),t=index(when),advance=cents(value,true,true);
+    check(previous<t&&t<j&&advance!==0n,"Use ajustes mensais não nulos, em ordem e anteriores à liquidação.");
+    previous=t;post(t,advance);net-=advance;
+   }
+   post(j,net);
+  }
+ }
+ const rows=report.rows.map((source,i)=>{
+  const r=source.slice();
+  r[0]+=fixed[i]+spot[i]+gains[i]-removed[i]-internal[i];r[1]+=losses[i]-internal[i];
+  check(r.every(x=>x>=0n&&x<=LIMIT),"Total mensal fora dos limites do orçamento.");return r;
+ });
+ const base=report.base,trial=cash(rows,base.opening/10000n,base.reserve/10000n);
+ const physical=rows.map(([r,c,...other],i)=>[r-gains[i],c-losses[i],...other]);
+ const without=cash(physical,base.opening/10000n,base.reserve/10000n);
+ return {base,trial,without,rows,fixed,spot,adjustments,internal,removed};
+}
 const TRIAL="agrofinbr-comparison-v1";
 function simulate(report,settings){
  const [code,price,volume,cost,delay]=arr(settings,5);
@@ -421,6 +582,12 @@ function decodeLocal(s){
 }
 function openPlan(s){
  const data=decodeLocal(s);
+ if(Array.isArray(data)&&data[0]===RECON){
+  reconcile(data);
+  const raw=upgrade(data[1]);
+  check(JSON.stringify([RECON,raw,data[2],data[3]]).length<MAX_BYTES,"Arquivo convertido acima de 256 KiB.");
+  return {data:raw,start:data[2],entries:data[3]};
+ }
  if(!Array.isArray(data)||data[0]!==TRIAL)return {data:upgrade(data)};
  const [,raw,start,settings]=arr(data,4),next=upgrade(raw);
  const report=analyze(next).find(r=>r.start===start);
@@ -537,6 +704,201 @@ if(typeof document!=="undefined"){
  const status=(message)=>{get("status").textContent=message;};
  const safe=fn=>{try{fn();}catch(e){status(e instanceof RangeError?e.message:"Não foi possível aplicar a operação.");}};
  const note=(txt)=>el("p",txt,"muted");
+ const rc=k=>get("rc-"+k),value=k=>rc(k).value,amount=k=>textCents(cents(value(k),false));
+ const rcMsg=message=>rc("status").textContent=message;
+ const rcOption=(node,label,key)=>{const option=el("option",label);option.value=key;node.append(option);};
+ const rcMonths=["date","receipt","settlement"],rcTerms=["count","entry","exit","fee"];
+ let rcLines=[],rcEditing=-1,rcSnapshot="",rcReport,rcRevision=0;
+ for(const [k,name] of Object.entries(saleUnits))rcOption(rc("unit"),name,k);
+ function rcChoices(){
+  const [,date]=value("source").split(":");
+  const i=date?calendarIndex(date)-calendarIndex(active):-1;
+  rc("buyer").replaceChildren();
+  rcOption(rc("buyer"),"Escolha a compradora","");
+  for(const c of rcReport.components)if(c.scope==="activity"&&i>=0&&c.rows[i][1])
+   rcOption(rc("buyer"),c.code+" · "+cent(c.rows[i][1]),c.code);
+ }
+ function rcPrior(){
+  const settlement=value("settlement");
+  for(const x of rc("prior").querySelectorAll("input")){
+   x.parentElement.hidden=(!settlement||x.dataset.month>=settlement)&&!x.value;
+  }
+ }
+ function rcFields(){
+  rcPrior();
+  const sale=value("kind")==="sale";
+  rc("internal").hidden=sale;rc("sale").hidden=!sale;
+  rc("future").hidden=!rc("use").checked;
+  let total=null,booked=null;
+  try{booked=cents(value("booked"),false);total=cents(value("qty"),false);}catch{}
+  rc("fixed").hidden=booked===0n;
+  rc("open").hidden=total!==null&&total===booked;
+  const unit=value("unit"),size=contractSizes[unit];
+  let text="Informe o volume total e a parcela fixada, na mesma unidade.";
+  if(total!==null){
+   const free=total-booked;
+   text=free<0n?"O volume fixado excede o total.":"Sem preço fixado · "+textCents(free,",")+" unidades"+(size?" · cabem até "+free/(size*100n)+" contratos inteiros.":".");
+  }
+  rc("free").textContent=text;
+ }
+ function rcReset(){
+  rcEditing=-1;rcRevision++;rc("form").reset();rc("advances").open=false;rc("source").disabled=false;
+  rc("add").textContent="Incluir no cenário";rcChoices();rcFields();
+  rc("result").hidden=!rcLines.length||dirtyParams||dirtyComponent;rcMsg("");
+ }
+ function rcInit(report){
+  if(rcSnapshot){
+   const old=rcSnapshot;
+   rc("backup").hidden=false;
+   rc("backup").onclick=()=>download("agrofinbr-conciliacao-anterior.json",old,"application/json");
+  }
+  rcSnapshot="";rcLines=[];rcReport=report;
+  const select=rc("source");select.replaceChildren();rcOption(select,"Escolha a receita","");
+  rc("prior").replaceChildren();
+  for(const k of rcMonths){rc(k).replaceChildren();rcOption(rc(k),"Escolha o mês","");}
+  for(let i=0;i<12;i++){
+   const label=monthLabel(active,i),date=label.slice(3)+"-"+label.slice(0,2);
+   if(i<11){
+    const l=el("label",label+" (R$)"),x=el("input");
+    x.id="rc-advance-"+i;l.htmlFor=x.id;x.maxLength=17;x.dataset.month=date;
+    l.append(x);rc("prior").append(l);
+   }
+   for(const k of rcMonths)rcOption(rc(k),label,date);
+   for(const c of report.components)if(c.scope==="activity"&&c.rows[i][0])
+    rcOption(select,c.code+" · "+label+" · "+cent(c.rows[i][0]),c.code+":"+date);
+  }
+  rc("form").hidden=select.options.length===1;
+  rc("empty").textContent=rc("form").hidden?"Inclua uma atividade com recebimentos para começar.":"Exercício de "+monthLabel(active,0)+" a "+monthLabel(active,11)+". A base fica intacta.";
+  rcReset();
+ }
+ function rcEntry(){
+  const [code,month]=value("source").split(":");
+  check(month,"Escolha a receita original.");
+  if(value("kind")==="internal")return ["internal",code,month,value("buyer"),amount("amount")];
+  const total=cents(value("qty"),false),booked=cents(value("booked"),false);
+  const prior=[];
+  if(rc("use").checked)for(const x of rc("prior").querySelectorAll("input")){
+   if(x.value)prior.push([x.dataset.month,textCents(cents(x.value,false,true))]);
+  }
+  const future=rc("use").checked?[value("count"),...rcTerms.slice(1).map(amount),value("settlement"),prior]:[];
+  return ["sale",code,month,value("lot"),value("unit"),textCents(total),textCents(booked),
+   booked?amount("price"):"",booked?value("date"):"",total>booked?amount("market"):"",total>booked?value("receipt"):"",future];
+ }
+ function rcEdit(i){
+  rcReset();rcEditing=i;
+  const [kind,code,month,...terms]=rcLines[i];
+  rc("source").value=code+":"+month;rc("source").disabled=true;rcChoices();rc("kind").value=kind;
+  if(kind==="internal"){rc("buyer").value=terms[0];rc("amount").value=terms[1];}
+  else{
+   ["lot","unit","qty","booked","price","date","market","receipt"].forEach((k,n)=>rc(k).value=terms[n]);
+   rc("use").checked=!!terms[8].length;
+   if(rc("use").checked){
+    [...rcTerms,"settlement"].forEach((k,n)=>rc(k).value=terms[8][n]);
+    for(const [date,v] of terms[8][5])rc("advance-"+(calendarIndex(date)-calendarIndex(active))).value=v;
+    rc("advances").open=!!terms[8][5].length;
+   }
+  }
+  rc("add").textContent="Substituir no cenário";rcFields();rc("result").hidden=true;rc("kind").focus();
+ }
+ function rcShow(lines){
+  if(!lines.length){rcLines=[];rcSnapshot="";rcReset();return;}
+  const plan=[RECON,project,active,lines],snapshot=JSON.stringify(plan)+"\n";
+  check(snapshot.length<=MAX_BYTES,"Conciliação acima de 256 KiB.");
+  const {trial,base,without,rows,fixed,spot,adjustments,internal,removed}=reconcile(plan);
+  rcSnapshot=snapshot;rcLines=lines;rcReset();
+  rc("title").textContent="Caixa conciliado · "+monthLabel(active,0)+" a "+monthLabel(active,11);
+  rc("cards").replaceChildren();
+  for(const [name,key] of [["Falta para a reserva","reserveGap"],["Menor saldo","min"],["Saldo final","closing"]]){
+   const box=el("div",undefined,"metric");box.append(el("span",name),el("strong",micro(trial[key])),note("Base "+micro(base[key])));rc("cards").append(box);
+  }
+  rc("summary").textContent="Reserva de "+micro(trial.reserve)+". Menor saldo "+(trial.minMonth?"em "+monthLabel(active,trial.minMonth-1):"na abertura")+
+   ". Transferências retiradas de cada lado · "+cent(internal.reduce(add,0n))+". Ajuste líquido · "+cent(adjustments.reduce(add,0n))+".";
+  rc("contrast").hidden=!lines.some(line=>line[0]==="sale"&&line[11].length);
+  rc("contrast").textContent="Com as mesmas vendas físicas, sem estes futuros, faltariam "+micro(without.reserveGap)+
+    " para a reserva e o saldo final seria "+micro(without.closing)+".";
+  rc("lines").replaceChildren();
+  for(const [i,line] of lines.entries()){
+   const [kind,code,month,lot,unit,qty,booked,price,date,market,receipt,future]=line;
+   let label=code+" · "+month+" · ";
+   if(kind==="internal")label+="transferência para "+lot+" de "+cent(cents(unit));
+   else{
+    label+=lot+" · "+saleUnits[unit]+" · "+qty.replace(".",",")+" unidades.";
+    if(price)label+=" Fixadas "+booked.replace(".",",")+" a "+cent(cents(price))+" em "+date+".";
+    if(market)label+=" Livres "+textCents(cents(qty)-cents(booked),",")+" a "+cent(cents(market))+" em "+receipt+".";
+    if(future.length){
+     const [count,entry,exit,fee,settlement,prior]=future,covered=BigInt(count)*contractSizes[unit];
+     label+=" "+count+" "+(unit==="milho_sc60"?"CCM":"BGI")+" · "+covered+" unidades protegidas, "+textCents(cents(qty)-cents(booked)-covered*100n,",")+" sem proteção. Entrada "+cent(cents(entry))+", saída "+cent(cents(exit))+", taxa "+cent(cents(fee))+" por contrato. Liquidação em "+settlement+".";
+     for(const [d,v] of prior)label+=" Ajuste em "+d+" de "+cent(cents(v,true,true))+".";
+    }
+   }
+   const box=el("div",undefined,"field-group"),buttons=el("div",undefined,"actions controls");
+   const edit=btn("Editar",()=>rcEdit(i)),remove=btn("Retirar",()=>{if(confirm("Retirar esta linha da conciliação?"))rcShow(lines.filter((_,n)=>n!==i));});
+   edit.setAttribute("aria-label","Editar "+code+" de "+month);
+   remove.setAttribute("aria-label","Retirar "+code+" de "+month);
+   buttons.append(edit,remove);
+   box.append(el("p",label),buttons);rc("lines").append(box);
+  }
+  rc("months").replaceChildren();rc("mobile").replaceChildren();
+  const headers=[...rc("result").querySelectorAll("thead th")].map(h=>h.textContent);
+  for(const [i,m] of trial.months.entries()){
+   const tr=row(rc("months"),[monthLabel(active,i),...[removed,fixed,spot,adjustments,internal].map(a=>cent(a[i])),micro(base.months[i].close),micro(m.close)]);
+   const card=el("details"),summary=el("summary",monthLabel(active,i)+" · "+micro(m.close));
+   card.append(summary,note("Base "+micro(base.months[i].close)));
+   [removed,fixed,spot,adjustments,internal].forEach((column,k)=>{
+    if(column[i])card.append(el("p",headers[k+1]+" · "+cent(column[i])));
+   });
+   rc("mobile").append(card);
+   if(m.close<trial.reserve){
+    summary.append(el("strong","Faltam "+micro(trial.reserve-m.close)));
+    card.className=m.close<0n?"deficit":"low";
+    tr.lastElementChild.className=m.close<0n?"deficit":"low";
+    tr.lastElementChild.append(el("strong"," · Faltam "+micro(trial.reserve-m.close)));
+   }
+  }
+  rc("csv").onclick=()=>download("agrofinbr-caixa-conciliado.csv",budgetCsv(rows),"text/csv;charset=utf-8");
+ }
+ rc("form").addEventListener("input",e=>{
+  rcRevision++;rc("result").hidden=true;rcMsg("Confira e inclua a linha ou limpe o formulário.");
+  if(e.target===rc("source"))rcChoices();
+  if((e.target===rc("qty")||e.target===rc("booked"))&&rc("use").checked){
+   for(const k of ["market",...rcTerms,"settlement"])rc(k).value="";
+   for(const x of rc("prior").querySelectorAll("input"))x.value="";
+   rcMsg("Volume alterado. Confira de novo o preço livre e a proteção.");
+  }
+  if(e.target===rc("unit")||e.target===rc("source")){
+   for(const k of ["market","price",...rcTerms,...rcMonths])rc(k).value="";
+   rc("use").checked=false;
+   for(const x of rc("prior").querySelectorAll("input"))x.value="";
+   if(e.target===rc("source")){rc("lot").value="";rc("amount").value="";rc("qty").value="";rc("booked").value="0";}
+  }
+  rcFields();
+ });
+ rc("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  try{
+   requireClean();const next=rcLines.slice();next[rcEditing<0?next.length:rcEditing]=rcEntry();
+   rcShow(next);rcMsg("Cenário recalculado. A base permanece igual.");rc("title").focus();
+  }catch(error){rcMsg(error instanceof RangeError?error.message:"Confira os dados da venda.");rc("status").focus();}
+ });
+ rc("reset").onclick=()=>{rcReset();rc("source").focus();};
+ rc("save").onclick=()=>download("agrofinbr-conciliacao.json",rcSnapshot,"application/json");
+ rc("print").onclick=()=>{document.body.classList.add("rc-paper");window.print();};
+ window.addEventListener("afterprint",()=>document.body.classList.remove("rc-paper"));
+ rc("read").onclick=()=>{
+  const rev=rcRevision;
+  readSelected("rc-file",1024,s=>{
+   check(rev===rcRevision,"Formulário alterado. Confira o arquivo novamente.");
+   const [tag,contract,actual,price,count,entry,exit,fee]=arr(decodeLocal(s),8);
+   check(tag==="agrofinbr-short-v1"&&["BGI","CCM"].includes(contract),"Use o arquivo de futuro vendido.");
+   const unit=contract==="CCM"?"milho_sc60":"boi_arroba";
+   check(unit===value("unit")&&cents(actual)===cents(value("qty"),false)-cents(value("booked"),false),"Produto ou volume livre diferente do simulado em Proteção.");
+   check(matches(count,/^[1-9][0-9]{0,8}$/)&&BigInt(count)*contractSizes[unit]*100n<=cents(actual)&&cents(price)&&cents(entry)&&cents(exit),"Contrato ou preços incompatíveis.");
+   cents(fee);
+   if(!confirm("Trazer "+count+" "+contract+", preço livre "+cent(cents(price))+", entrada "+cent(cents(entry))+", saída "+cent(cents(exit))+" e taxa "+cent(cents(fee))+" por contrato? Os campos atuais serão substituídos."))return;
+   [price,count,entry,exit,fee].forEach((v,i)=>rc(["market",...rcTerms][i]).value=v);
+   rc("result").hidden=true;rcMsg("Valores declarados no arquivo. Confira os meses e inclua no cenário.");
+  },rcMsg);
+ };
  function clearDated(message=""){
   pendingActivity=null;
   get("dated-apply").disabled=true;
@@ -612,6 +974,8 @@ if(typeof document!=="undefined"){
   if(pendingActivity&&(dirty||pendingActivity.revision!==revision))clearDated("O plano mudou. Confira a atividade novamente.");
   get("dated-read").disabled=dirty||busy;
   for(const button of get("impact-rows").querySelectorAll("button"))button.disabled=dirty;
+  if(dirty){rc("result").hidden=true;rcMsg("Confirme a base antes de conciliar.");}
+  rc("add").disabled=dirty||busy;
   if(dirty)clearTrial("Confirme as alterações do projeto antes de simular.");
   if(pendingDebt&&(dirty||pendingDebt.rev!==revision))clearDebt();
   get("draft-warning").hidden=!dirty;
@@ -723,7 +1087,7 @@ if(typeof document!=="undefined"){
   const empty=period()[5].filter(c=>c[2].every(row=>row.every(v=>Number(v)===0))).map(c=>c[0]);get("empty-components").hidden=!empty.length;get("empty-components").textContent=empty.length?"Componentes sem valores informados: "+empty.join(", ")+". Confira se são estruturas vazias ou zeros reais antes de usar o relatório.":"";
   dirtyParams=false;dirtyComponent=false;
   const reports=analyze(project),r=reports.find(x=>x.start===active),p=period();
-  clearDated();showImpacts(r);
+  rcInit(r);clearDated();showImpacts(r);
   get("dated-period").textContent="Período selecionado de "+monthLabel(active,0)+" a "+monthLabel(active,11)+". O arquivo deve ter os mesmos 12 meses.";
   initTrial(r);
   const selector=get("period-select");selector.replaceChildren();for(const x of reports){const o=el("option",x.start);o.value=x.start;selector.append(o);}selector.value=active;
@@ -761,7 +1125,7 @@ if(typeof document!=="undefined"){
  async function readSelected(id,limit,handler,onError=status){
   if(busy)return;const file=get(id).files[0];if(!file){onError("Selecione o arquivo local.");return;}
   if(file.size>limit){onError("Arquivo acima do limite.");return;}
-  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read"];ids.forEach(k=>get(k).disabled=true);
+  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read","rc-read"];ids.forEach(k=>get(k).disabled=true);
   try{const s=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());check(rev===revision,"Projeto alterado durante a leitura. Leia novamente.");handler(s);}
   catch(e){onError(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
   finally{busy=false;ids.forEach(k=>get(k).disabled=false);get(id).value="";draftState();}
@@ -784,7 +1148,10 @@ if(typeof document!=="undefined"){
   const loaded=openPlan(s);
   active=loaded.start||loaded.data[1][0][0];
   commit(loaded.data,"Projeto reaberto e todos os resultados recalculados. Informações futuras ausentes permanecem desconhecidas.");
-  if(loaded.settings){
+  if(loaded.entries){
+   rcShow(loaded.entries);
+   get("conciliar").dispatchEvent(new Event("agro-show",{bubbles:true}));
+  }else if(loaded.settings){
    trialFields.forEach((id,i)=>get(id).value=loaded.settings[i]);
    showTrial();
    get("simular").dispatchEvent(new Event("agro-show",{bubbles:true}));
@@ -866,7 +1233,7 @@ if(typeof document!=="undefined"){
  }));
  render();status("Exemplo fictício aberto. Para retomar seu trabalho, use Abrir ou salvar.");
 }
-if(typeof module!=="undefined")module.exports={previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

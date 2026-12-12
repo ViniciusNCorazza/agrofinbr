@@ -1386,6 +1386,28 @@ async function main() {
     await editField("#trial-price","-0.51");
     assert.match(await evalJS("document.getElementById('trial-run').click();document.getElementById('trial-cards').innerText"),/40,00/);
     console.log("Dated dairy plus crop credit, mismatch, stale preview and binding reserve threshold passed.");
+    await chooseTask("Conciliar vendas");
+    const rcFields=async entries=>{for(const [k,v] of Object.entries(entries))await editField("#rc-"+k,v);};
+    await rcFields({source:"safra:2026-12",lot:"lote",unit:"milho_sc60",qty:"15000",booked:"6000",price:"68",date:"2027-01",market:"60",receipt:"2026-12"});
+    await evalJS("document.getElementById('rc-use').click();true");
+    await rcFields({count:"21",entry:"60",exit:"65",fee:"20",settlement:"2026-12","advance-4":"-60000"});
+    const rcSubmit=()=>evalJS("document.getElementById('rc-add').click();document.getElementById('rc-status').textContent");
+    assert.match(await rcSubmit(),/excede/);
+    await rcFields({count:"20"});
+    assert.match(await rcSubmit(),/recalculado/);
+    const rcCards=()=>evalJS("document.getElementById('rc-cards').innerText");
+    assert.match(await rcCards(),/58[.]000,00/);
+    assert.match(await rcCards(),/723[.]600,00/);
+    assert.match(await evalJS("document.getElementById('rc-months').textContent"),/14[.]600,00/);
+    const ledgerPath=await takeJson("rc-save","agrofinbr-conciliacao.json");
+    await rcFields({source:"safra:2026-12",kind:"internal",buyer:"leite",amount:"100"});
+    assert.match(await rcSubmit(),/já conciliado/);
+    assert.ok(await evalJS("document.getElementById('rc-result').hidden"));
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",ledgerPath,"open-project");
+    assert.match(await rcCards(),/723[.]600,00/);
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/721[.]000,00/);
+    console.log("Reconciled crop sale, overhedge, interim payment, final settlement, duplicate and reopening passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

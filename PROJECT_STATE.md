@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-12 · caixa de vendas e futuros
+
+Em `integration/farm-planning` sobre `1f13d6c`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+reúne Projeto, Proteção e o CSV de Liquidez. Concilia vendas, elimina pares
+internos e compara o efeito mensal dos futuros vendidos de milho e boi.
+JSON local reaberto pelo navegador e pela CLI. A reconciliação depende das
+declarações do usuário. Não há importação de extratos ou identificação
+automática de contratos equivalentes. [Escopo e exemplo](docs/project.md).
+Versão 0.17.0 sem publicação.
+
 ## 2026-12-12 · fazenda com atividades datadas
 
 Na branch do PR #24 sobre `d7b499e`, Safra e Pecuária geram calendários

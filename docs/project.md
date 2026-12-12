@@ -1,5 +1,119 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Conciliar vendas físicas, futuros e transferências
+
+Use [Conciliar vendas](projeto.html#conciliar) para responder **em qual mês o
+contrato pode apertar o caixa?** O simulador de variações percentuais continua
+disponível para exposições homogêneas. O relatório da base não incorpora
+cenários. A conciliação compara três situações para o período selecionado.
+
+1. O orçamento original com as dívidas e a reserva confirmadas.
+2. As vendas físicas revistas, com eliminação das transferências indicadas.
+3. As mesmas vendas com os ajustes dos futuros declarados.
+
+### Como usar
+
+- Abra o projeto. A lista mostra atividade, mês e receita original. Escolha
+  uma receita referente a um único lote. Use um código genérico sem dados
+  pessoais. **A linha substitui toda a receita da atividade naquele mês.**
+  Separe antes na base recebimentos de origens distintas. Os demais fluxos
+  permanecem nas datas originais.
+- Escolha milho ou soja em sacas de 60 kg, boi em arrobas de carcaça, leite
+  em litros ou outro produto em kg. Informe volume total, volume de preço
+  fixado, preços em reais por unidade e meses de recebimento das parcelas
+  não vazias. É possível antecipar ou postergar o recebimento no período.
+- Para milho e boi, marque a opção de futuro vendido. Informe contratos,
+  preços de entrada e saída, taxa total por contrato e mês de liquidação.
+  Também pode [trazer o cenário de Proteção](hedge.md). Reveja os valores.
+  A posição deve caber no volume **sem preço fixado**. Um futuro protege
+  preço e não consome uma segunda vez a produção física.
+- Para um repasse entre atividades, selecione o recebimento da vendedora,
+  a compradora e o valor comum no mesmo mês. A conciliação retira o
+  montante dos dois lados. A soma das retiradas não pode exceder a despesa
+  original da compradora. Ganhos, perdas ou receitas novas do cenário não
+  podem servir como contrapartida. A eliminação não altera o saldo mensal.
+- Inclua, edite ou retire linhas no cenário. Salve **base e conciliação**
+  e reabra o JSON em Abrir ou salvar. Salvar apenas o projeto guarda a base.
+  Uma mudança de base ou período separa o cenário anterior. A página oferece
+  o último JSON conciliado para download enquanto a sessão continua aberta.
+  O CSV serve como orçamento inteiro para [Liquidez](liquidez.html).
+  Não adicione esse CSV à base. Ele usa meses relativos de 1 a 12 e não
+  transporta abertura, reserva ou referências. A impressão da conciliação
+  usa o botão próprio.
+
+### Exemplo fictício de julho de 2026 a junho de 2027
+
+Parta da [safra com leite](#safra-leite-e-reserva-da-fazenda). Acrescente
+R$ 4 mil de silagem vendida internamente em julho e o mesmo valor ao custo
+do leite. Elimine ambos no cenário. A base continua fechando em R$ 721 mil.
+
+Substitua os R$ 900 mil da lavoura de dezembro por 15 mil sacas de milho.
+São 6 mil a R$ 68 recebidas em janeiro e 9 mil a R$ 60 em dezembro.
+A receita revisada soma R$ 948 mil. Sem futuros o saldo final é R$ 769 mil.
+Simule 20 contratos vendidos de milho, entrada R$ 60, saída R$ 65 e taxa
+de R$ 20 por contrato. A base local implícita é −R$ 5 por saca.
+
+| Fluxo dos futuros | Saldo em novembro | Falta máxima para a reserva de R$ 1 mil | Saldo final |
+|---|---:|---:|---:|
+| Sem futuros | R$ 3.000 | R$ 0 | R$ 769.000 |
+| Liquidação de −R$ 45.400 em dezembro | R$ 3.000 | R$ 0 | R$ 723.600 |
+| Liquidação de −R$ 45.400 em novembro | −R$ 42.400 | R$ 43.400 | R$ 723.600 |
+| −R$ 60 mil em novembro e +R$ 14.600 em dezembro | −R$ 57.000 | R$ 58.000 | R$ 723.600 |
+
+A saída antecipada de R$ 60 mil é uma hipótese. O modelo não estima
+a trajetória diária necessária para produzi-la. Use quantias coerentes
+com o prazo e a história do contrato que está simulando.
+
+### Cálculo e limites
+
+A receita de cada parcela é o volume vezes o preço, arredondado ao centavo
+com meio centavo para cima. O volume livre é o total menos o fixado.
+Para um futuro vendido, o ajuste total em reais é
+`contratos × [tamanho × (entrada − saída) − taxa]`.
+São 450 sc no CCM ou 330 @ no BGI. [Especificações e método](hedge.md).
+Todo ajuste anterior é um **valor assinado em reais** informado pelo usuário.
+O último mês recebe apenas o total menos a soma dos ajustes anteriores.
+Os pagamentos entram nas saídas operacionais do orçamento de caixa e os
+ganhos nas entradas. O relatório separa os ajustes para conferência.
+Essa classificação no CSV não estabelece tratamento contábil ou fiscal.
+
+A reserva é aferida na abertura e nos 12 fechamentos. Preços físicos,
+cotação futura e ajustes intermediários são premissas. Confira base
+local, vencimento e coerência. Não há conciliação automática de extratos,
+margem de garantia, opções, posição comprada, conversão cambial, liquidação
+diária, entrega física ou cálculo intramensal. Nunca inclua na base ajustes
+já simulados. O programa não identifica o mesmo negócio com códigos ou
+datas diferentes. Não consolide exercícios sobrepostos.
+
+### Formato da conciliação e automação
+
+JSON local de até 256 KiB, com listas e textos. Formato
+`["agrofinbr-reconciliation-v1", projetoV1ouV2, início, linhas]`.
+De 1 a 192 linhas. Meses AAAA-MM do período indicado. Quantidades e valores
+com duas casas e ponto, até 10¹² por campo e por coluna mensal em reais.
+Um lote por código, uma origem por par atividade/mês e uma liquidação por
+produto/mês no cenário. Cada linha é uma das listas abaixo.
+
+- `["sale", atividade, mêsOriginal, lote, unidade, total, fixado, preçoFixo, mêsFixo, preçoLivre, mêsLivre, futuro]`.
+  Use `milho_sc60`, `boi_arroba`, `soja_sc60`, `leite_l` ou `kg`.
+  Use textos vazios para preço e mês das parcelas sem volume.
+- O futuro pode ser `[]` ou `[contratos, entrada, saída, taxa, liquidação, ajustes]`.
+  Contratos inteiros de 1 a 999999999. Ajustes em pares `[mês, valor]`,
+  não nulos, em ordem estritamente crescente e anteriores à liquidação.
+  A lista vazia concentra o resultado na liquidação.
+- `["internal", vendedora, mês, compradora, valor]` para uma transferência
+  interna. Informe apenas o valor já registrado em ambos os lados.
+
+Com esta revisão instalada, a API fornece `reconcile(data)` e
+`parse_reconciliation(text)`. O relatório inclui a base, o cenário físico
+sem os futuros, o cenário conciliado e colunas mensais de conferência.
+As saídas são recalculadas a partir das instruções do arquivo.
+
+```bash
+agrofinbr reconcile conciliacao.json > indicadores.json
+agrofinbr reconcile conciliacao.json --csv > caixa.csv
+```
+
 ## Safra, leite e reserva da fazenda
 
 1. Em [Safra](safra.html#safra-caixa), confira o calendário, informe o mês
@@ -165,8 +279,8 @@ calculadora, a fonte da cotação ou uma data absoluta de início.
   datadas e separa recebíveis futuros.
 - [AgManager, Kansas State](https://www.agmanager.info/) e
   [CME](https://www.cmegroup.com/education/courses/introduction-to-grains-and-oilseeds)
-  tratam de risco de preço. Conciliar volume vendido e protegido por data,
-  incluindo fluxo de ajustes, é uma próxima etapa. Uma queda hipotética
+  tratam de risco de preço. A conciliação agora relaciona venda física,
+  volume protegido e ajustes por mês para futuros vendidos de milho ou boi. Uma queda hipotética
   de preço não simula por si só um contrato de hedge.
 
 A pesquisa usou materiais públicos, sem acesso às áreas privadas, pesquisa
@@ -195,7 +309,8 @@ dentro de um período. Escopos: activity (recebimentos e custos),
 credit (dívidas/aportes), other (impostos/retiradas/investimentos),
 general (orçamento inteiro). Valores fora do escopo precisam ser zero.
 Não duplique um orçamento inteiro em componentes separados. Transferências
-internas devem ser removidas antes da importação. O código único evita
+internas devem ser removidas antes da importação para um relatório da base
+sem repasses ou eliminadas uma vez no cenário de conciliação. O código único evita
 duplicação por substituição do mesmo identificador, não detecta contratos
 ou atividades economicamente duplicados com códigos diferentes.
 

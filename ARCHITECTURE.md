@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## Conciliação de vendas e liquidez · 2026-12-12
+
+A [conciliação](docs/project.md) encapsula o projeto original e instruções
+locais por período. Recalcula a base, o físico sem futuros e o cenário
+completo, sem modificar V1/V2. Uma origem por atividade/mês e contrapartidas
+limitadas pelos custos originais tornam o resultado independente da ordem.
+Receitas revistas nunca financiam outra eliminação. A soma dos ajustes
+mensais é o resultado líquido do futuro. O saldo terminal desconta os
+adiantamentos com sinal. Abertura, dívida e reserva são preservadas.
+`reconciliation.py` usa Decimal e o contrato de `hedge.py`. Projeto usa
+inteiros em centavos e o modelo de caixa em milionésimos. O [arquivo de
+Proteção](docs/hedge.md) é opcional. Não há persistência automática nem rede.
+
 ## Atividade datada e reserva · 2026-12-12
 
 `agrofinbr-activity-v1` separa dois fluxos operacionais do projeto completo.

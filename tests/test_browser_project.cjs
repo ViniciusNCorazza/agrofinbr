@@ -152,3 +152,32 @@ console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bi
  assert.equal(impacts.at(-1)[0][0].drop,3750n);
  console.log("Activity impacts:",JSON.stringify(impacts.slice(0,-1),(_,v)=>typeof v==="bigint"?String(v):v));
 }
+
+// Original monthly receipts are the only sources available to the ledger.
+const {reconcile}=ctx.module.exports;
+const reconciliationCases=[];
+for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],["leite_l",0],["kg",0]]){
+ for(const scenario of ["fixed","free","mixed","advances","loss"]){
+  const quantity=size||100,booked=scenario==="free"?0:quantity,total=scenario==="mixed"||scenario==="advances"||scenario==="loss"?quantity*2:quantity;
+  const prior=scenario==="advances"?[["2026-01","1500.00"],["2026-04","-2500.90"]]:[];
+  const future=size&&total>booked?["1","60.00",scenario==="loss"?"80.00":"55.00","10.45","2026-06",prior]:[];
+  const sale=["sale","safra_1","2026-06","lote",unit,total+".00",booked+".00",booked?"75.01":"",booked?"2026-07":"",
+   total>booked?"52.99":"",total>booked?"2026-06":"",future];
+  const transfer=["internal","leite_1","2026-01","safra_1","8500.00"];
+  const plan=["agrofinbr-reconciliation-v1",p,"2026-01",[sale,transfer]];
+  const result=reconcile(plan);
+  assert.equal(result.rows[0][1],9750000n);
+  assert.equal(result.removed[5],90000000n);
+  assert.ok(ctx.module.exports.openPlan(JSON.stringify(plan)).entries);
+  reconciliationCases.push({plan,result});
+  for(const invalid of [[...plan[3],sale],[transfer,transfer],[["internal","leite_1","2026-01","leite_1","1.00"]],
+      [["internal","leite_1","2026-01","safra_1","10000.01"]]]){
+   assert.throws(()=>reconcile([...plan.slice(0,3),invalid]));
+  }
+  if(future.length){
+   for(const bad of [["2",...future.slice(1)],[...future.slice(0,5),[["2026-06","1.00"]]]])
+    assert.throws(()=>reconcile([...plan.slice(0,3),[[...sale.slice(0,-1),bad]]]));
+  }
+ }
+}
+console.log("Reconciliations:",JSON.stringify(reconciliationCases,(_,v)=>typeof v==="bigint"?String(v):v));

@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Reconcile fixed and unpriced sales, split monthly short futures adjustments
+  from their remaining settlement and eliminate matching internal transfers.
+  Compare physical and hedged cash, reopen local worksheets, print results
+  and export cash budgets from the browser or the reconcile command.
+
 - Import dated activity calendars from crop and livestock budgets into a
   selected farm period. Preview the change, preserve debt and check every month.
 - Compare the peak reserve shortfall with each activity removed separately.

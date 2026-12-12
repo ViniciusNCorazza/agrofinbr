@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mTHeO6uq94eRFkmE+5EXq1M8SF6MyezzIEhrqsmLmug=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SLSn+liuEEw0fJwgFERdJJ4BXM/0D6QpBJXmWY/MZv4=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="description" content="Compare até quatro cenários e projetos agrofinanceiros locais lado a lado, com impressão e exportação privada."><title>AgroFinBR | Comparar cenários</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:#20382c;font:16px/1.5 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:20px 16px}nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}a{color:#236b45}h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.2}h2,h3{line-height:1.3}section,fieldset{background:white;border:1px solid #dbe4dc;border-radius:9px;padding:15px;margin:14px 0;min-width:0}fieldset fieldset{background:#f8faf8}legend{font-weight:700}label{display:block;margin:10px 0;font-weight:600}input,select{display:block;font:inherit;width:100%;max-width:100%;min-width:0;border:1px solid #91a99a;border-radius:6px;padding:8px;background:white;color:inherit}button{font:inherit;font-weight:600;background:#236b45;color:white;border:1px solid #236b45;border-radius:7px;padding:8px 12px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #236b45;outline-offset:3px}p{max-width:85ch;overflow-wrap:anywhere}.scroll{overflow-x:auto;max-width:100%;margin-bottom:15px}table{border-collapse:collapse;min-width:650px;width:100%;font-size:.9rem}th,td{border:1px solid #dbe4dc;padding:8px;text-align:left;overflow-wrap:anywhere}th{background:#edf3ed}.note{color:#52665a;font-size:.9rem}[hidden]{display:none!important}@media print{body{background:white}main{max-width:none;padding:0}nav,#editor,.actions,#status{display:none}section{border:none;padding:0}table{min-width:0;table-layout:fixed;font-size:8pt}th,td{padding:4px}tr{break-inside:avoid}thead{display:table-header-group}.scroll{overflow:visible}}@media(max-width:520px){main{padding:12px}section,fieldset{padding:10px}}
 
 /* Shared keyboard shortcut: visible only when focused, no layout shift. */
@@ -289,6 +289,77 @@ function analyze(data){
   return {start,components,rows,knownFuture:debts.reduce((a,x)=>a+(x.future??0n),0n),unknownFuture:debts.filter(x=>x.future===null).map(x=>x.code),base:cash(rows,opening,reserve),stress:cash(rows,opening,reserve,receiptShock,costShock)};
  }).sort((a,b)=>a.start.localeCompare(b.start));
 }
+const RECON="agrofinbr-reconciliation-v1";
+const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",kg:"Outro · kg"};
+const contractSizes={milho_sc60:450n,boi_arroba:330n};
+function reconcile(data){
+ const [tag,raw,start,entries]=arr(data,4);
+ check(tag===RECON&&arr(entries).length>=1&&entries.length<=192,"Use de 1 a 192 lançamentos.");
+ const offset=calendarIndex(start),report=analyze(raw).find(r=>r.start===start);
+ check(report,"Período ausente no projeto.");
+ const index=date=>{
+  const i=calendarIndex(date)-offset;
+  check(i>=0&&i<12,"Mês fora do período confirmado.");return i;
+ };
+ const activity=code=>{
+  const a=report.components.find(c=>c.code===code&&c.scope==="activity");
+  check(a,"Escolha uma atividade confirmada.");return a;
+ };
+ const positive=s=>{const v=cents(s);check(v>0n,"Informe volume e preço positivos para cada parcela em uso.");return v;};
+ const payment=(volume,price,date,column)=>{
+  if(volume)column[index(date)]+=(volume*positive(price)+50n)/100n;
+  else check(price===""&&date==="","Retire o preço e a data da parcela sem volume.");
+ };
+ const [fixed,spot,adjustments,internal,removed,gains,losses]=Array.from({length:7},()=>Array(12).fill(0n));
+ const post=(i,v)=>{adjustments[i]+=v;gains[i]+=max(v,0n);losses[i]+=max(-v,0n);};
+ const sources=new Set(),lots=new Set(),settlements=new Set(),buyers=new Map();
+ for(const line of entries){
+  check(["internal","sale"].includes(arr(line)[0]),"Tipo de lançamento inválido.");
+  const [kind,code,month,...terms]=arr(line,line[0]==="internal"?5:12);
+  const i=index(month),source=activity(code).rows[i][0],key=code+":"+month;
+  check(source&&!sources.has(key),"Recebimento ausente ou já conciliado. Edite a linha existente.");
+  sources.add(key);
+  if(kind==="internal"){
+   const [buyer,value]=terms,amount=positive(value),cost=activity(buyer).rows[i][1],k=buyer+":"+month;
+   const used=(buyers.get(k)||0n)+amount;
+   check(buyer!==code&&amount<=source&&used<=cost,"Use atividades distintas e confira a receita e o saldo de despesas da compradora no mesmo mês.");
+   buyers.set(k,used);internal[i]+=amount;continue;
+  }
+  const [lot,unit,qty,committed,price,date,market,receipt,future]=terms;
+  check(validCode(lot)&&!lots.has(lot),"Use um lote único de até 24 caracteres, começando por letra minúscula, com letras sem acento, números ou _.");
+  check(typeof unit==="string"&&Object.hasOwn(saleUnits,unit),"Unidade física inválida.");
+  lots.add(lot);
+  const total=positive(qty),booked=cents(committed),free=total-booked;
+  check(free>=0n,"Volume fixado maior que o volume físico.");
+  removed[i]+=source;
+  payment(booked,price,date,fixed);payment(free,market,receipt,spot);
+  if(arr(future).length){
+   const [count,entry,exit,fee,settlement,prior]=arr(future,6),j=index(settlement),k=unit+":"+settlement;
+   check(Object.hasOwn(contractSizes,unit)&&!settlements.has(k),"Futuro incompatível ou ajuste do mesmo produto já lançado neste mês.");
+   settlements.add(k);
+   check(matches(count,/^[1-9][0-9]{0,8}$/),"Use uma quantidade inteira positiva de contratos.");
+   const n=BigInt(count),covered=n*contractSizes[unit];
+   check(covered*100n<=free,"O futuro excede o volume sem preço fixado.");
+   let net=covered*(positive(entry)-positive(exit))-n*cents(fee);
+   let previous=-1;
+   for(const item of arr(prior)){
+    const [when,value]=arr(item,2),t=index(when),advance=cents(value,true,true);
+    check(previous<t&&t<j&&advance!==0n,"Use ajustes mensais não nulos, em ordem e anteriores à liquidação.");
+    previous=t;post(t,advance);net-=advance;
+   }
+   post(j,net);
+  }
+ }
+ const rows=report.rows.map((source,i)=>{
+  const r=source.slice();
+  r[0]+=fixed[i]+spot[i]+gains[i]-removed[i]-internal[i];r[1]+=losses[i]-internal[i];
+  check(r.every(x=>x>=0n&&x<=LIMIT),"Total mensal fora dos limites do orçamento.");return r;
+ });
+ const base=report.base,trial=cash(rows,base.opening/10000n,base.reserve/10000n);
+ const physical=rows.map(([r,c,...other],i)=>[r-gains[i],c-losses[i],...other]);
+ const without=cash(physical,base.opening/10000n,base.reserve/10000n);
+ return {base,trial,without,rows,fixed,spot,adjustments,internal,removed};
+}
 const TRIAL="agrofinbr-comparison-v1";
 function simulate(report,settings){
  const [code,price,volume,cost,delay]=arr(settings,5);
@@ -329,6 +400,12 @@ function decodeLocal(s){
 }
 function openPlan(s){
  const data=decodeLocal(s);
+ if(Array.isArray(data)&&data[0]===RECON){
+  reconcile(data);
+  const raw=upgrade(data[1]);
+  check(JSON.stringify([RECON,raw,data[2],data[3]]).length<MAX_BYTES,"Arquivo convertido acima de 256 KiB.");
+  return {data:raw,start:data[2],entries:data[3]};
+ }
  if(!Array.isArray(data)||data[0]!==TRIAL)return {data:upgrade(data)};
  const [,raw,start,settings]=arr(data,4),next=upgrade(raw);
  const report=analyze(next).find(r=>r.start===start);

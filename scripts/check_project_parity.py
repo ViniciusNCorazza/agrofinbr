@@ -4,7 +4,7 @@ from pathlib import Path
 import json
 import math
 import subprocess
-from agrofinbr import analyze_project, activity_impacts
+from agrofinbr import analyze_project, activity_impacts, reconcile
 
 root=Path(__file__).resolve().parents[1]
 p=subprocess.run(["node",str(root/"tests/test_browser_project.cjs")],cwd=root,
@@ -94,3 +94,19 @@ for case, periods in zip(cases, browser_impacts):
             assert threshold == impact.maximum_receipts_drop_pct
             compared += 1
 print(f"Reserve impact: {compared} activities agreed, including undefined drop thresholds.")
+
+ledgers = json.loads(next(line.removeprefix("Reconciliations: ")
+                          for line in p.stdout.splitlines() if line.startswith("Reconciliations: ")))
+for case in ledgers:
+    browser = case["result"]
+    ledger = reconcile(case["plan"])
+    for key, column in (("removed", ledger.removed_sales), ("internal", ledger.internal),
+                        ("adjustments", ledger.adjustments), ("fixed", ledger.fixed), ("spot", ledger.spot)):
+        assert tuple(D(v)/100 for v in browser[key]) == column
+    for i, row in enumerate(ledger.reconciled.rows):
+        assert tuple(D(v)/100 for v in browser["rows"][i]) == tuple(getattr(row, k) for k in fields)
+        equal(browser["trial"]["months"][i]["close"], row.closing_cash)
+    equal(browser["trial"]["reserveGap"], ledger.reconciled.maximum_reserve_shortfall)
+    equal(browser["without"]["reserveGap"], ledger.without_futures.maximum_reserve_shortfall)
+    equal(browser["without"]["closing"], ledger.without_futures.closing_cash)
+print(f"Reconciliation: {len(ledgers)} scenarios agreed across all 12 months and all cash columns.")

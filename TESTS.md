@@ -1,5 +1,38 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · conciliação de vendas e futuros
+
+Linux, Python 3.12.14, Chromium 156, Node 24.22.3. Árvore de integração
+sobre 1f13d6c. Consulte o commit por git log -1 e a execução por arquivo
+local nos [checks do PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- PYTHONPATH=src python -m unittest discover -s tests passou com 438 testes.
+  O [oráculo](tests/test_reconciliation.py) confronta os 12 fechamentos,
+  a liquidação após adiantamentos, o BGI com o motor de Proteção e a
+  eliminação contábil dos repasses do exemplo fictício. Uma expectativa
+  inicial do CSV omitia R$ 100 mil da lavoura no quinto mês. A soma
+  independente da lavoura, leite e ajuste confirmou R$ 210 mil.
+- Passaram 19 suítes Node, os 15 scripts de paridade e as verificações de
+  sincronização e estrutura. O [comparador](scripts/check_project_parity.py)
+  confronta 25 cenários de cinco unidades, seis colunas mensais, saldos,
+  ajustes, vendas, repasses e cenário sem os futuros. Conferidos rejeição
+  de excesso de proteção, duplicidade de lote, origem e liquidação, limite
+  de despesas e valor de meio centavo por parcela.
+- No Chromium com arquivos do projeto servidos em HTTP local, reproduzido
+  [o exemplo](docs/project.md) em 320, 390, 768 e 1366 px. O arquivo de
+  Proteção transfere cinco campos após confirmação. Antes não existia
+  essa transferência. Conferidos reabertura, edição, remoção, todos os
+  fechamentos e igualdade byte a byte do CSV da CLI com o navegador.
+  O relatório A4 passou de duas páginas para uma no exemplo. Até 760 px
+  os meses são expansíveis para consultar o saldo sem rolagem lateral.
+- A regressão por HTTP local do roteiro de integração passou em 18 páginas,
+  cinco larguras, Tab, Shift+Tab, contraste básico, 417 séries e Mercado
+  gerado. O comando python scripts/check_browser_smoke.py com arquivo
+  local não completou aqui. A primeira execução terminou com código −6
+  e a repetição com permissão de navegador atingiu o tempo limite já
+  na página Atividades. Não houve teste com usuários, leitor de tela,
+  celular físico ou extrato de corretora.
+
 ## 2026-12-12 · integração de atividades e PAM 1613
 
 Árvore local sobre `d7b499e` em `integration/farm-planning`. Recupere o SHA

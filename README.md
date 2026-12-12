@@ -36,6 +36,11 @@ Simule proteção de produtividade e preço, custo alimentar de uma dieta inform
 
 ## Projetos integrados de caixa e relatório
 
+Em [Conciliar vendas](docs/projeto.html#conciliar), substitua uma previsão por
+parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
+futuros vendidos de milho ou boi. Registre ajustes anteriores à liquidação e
+elimine repasses entre atividades. [Exemplo e limites](docs/project.md).
+
 [Combine safra e leite](docs/project.md) usando calendários em reais com os
 12 meses identificados. Confira o impacto na reserva antes de confirmar.
 O relatório mostra quanto cada atividade alivia ou aumenta a falta de caixa
