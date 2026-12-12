@@ -1,5 +1,14 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — janela julho a junho do crédito rural
+
+Branch `feature/rural-credit-crop-year`, base main `1795b80`, Linux e Python 3.12.14. Evidência local pré-commit. Ver SHA e CI no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 413 testes, ante 409 na base. Foram reproduzidos com respostas sintéticas um dia 17 convertido no dia 1, uma data duplicada suprimida e um expoente extremo que causava Overflow. Os três casos passam a produzir DataSourceError. Também verificados a virada de junho, o primeiro período completo, lacunas, ordenação, unidade, JSON e CSV.
+- `PYTHONPATH=src python tests/live_sources.py` passou com o BCB e o IBGE. Conferiu o semestre comum aos recortes 2024 e 2024/25, a PAM, os relatórios de soja, milho, bovinos e leite de MG e leite municipal. `PYTHONPATH=src python -m agrofinbr credit-year 2011 --crop-year --csv` e a consulta JSON de 2025 retornaram os períodos completos.
+- Em conferência adicional, as respostas integrais das duas séries foram confrontadas com o leitor SGS em janelas menores. Os mesmos registros, reapresentados localmente em ordem inversa ao leitor, reproduziram as 15 janelas de julho a junho, todos os CSVs mensais e 14 anos civis completos. [Proveniência](docs/credit.md#período-de-julho-a-junho). Uma revisão do BCB pode mudar os resultados.
+- `python scripts/check_site_structure.py` passou nas 18 páginas. Nenhum HTML foi alterado nesta branch. A versão com crédito sazonal pertence à sequência #19, #21 e #22.
+
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
 ## 2026-12-11 — seguro, apresentação monetária e auditoria Conab

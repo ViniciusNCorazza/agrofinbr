@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add July–June reporting for directed rural credit to individuals using BCB SGS 20701 and 20609. Preserve the calendar-year interface and reject duplicate monthly rows, unexpected observation dates and unsafe numeric formats for both series.
+
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 
 - Cycle 33 (`feature/decision-cli-and-protection-html`, `R07`): add `price_protection_report_html` in `src/agrofinbr/reporting.py` (exported in `src/agrofinbr/__init__.py`) and add CLI subcommands `agrofinbr insurance`, `agrofinbr price-protection`, and `agrofinbr feed-budget` with JSON output and `--html`/`--title` flags in `src/agrofinbr/cli.py`, covered by unit and `PYTHONUTF8=0` CLI subprocess tests in `tests/test_decision.py` plus `docs/integration.md`, leaving all 18 static HTML pages unchanged byte-for-byte.

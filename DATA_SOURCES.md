@@ -1,5 +1,7 @@
 # Fontes de dados — registro permanente
 
+Em 2026-12-11, as fichas do BCB confirmaram frequência mensal, milhões de reais e licença ODbL nas duas séries de crédito rural direcionado a pessoas físicas. O [registro de validação](docs/credit.md#período-de-julho-a-junho) identifica duas consultas de 180 meses e seus hashes. O cálculo usa os dados sob demanda, sem incorporar a base ao pacote. O saldo representa estoque no encerramento da janela escolhida.
+
 Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
 
 Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).

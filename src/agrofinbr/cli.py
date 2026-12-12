@@ -46,7 +46,7 @@ from .market_intelligence import trade_ratio, market_return_correlation
 from .price_profile import historical_price_profiles
 from .project import _local_text
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
-from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json, scheduled_crop_cash_budget, integrated_crop_credit_plan
+from . import sgs, sidra, farm_budget, loan_payment, DataSourceError, rural_credit_year, rural_credit_crop_year, credit_csv, stress_test, scenario_html, feedlot_budget, dairy_budget, evaluate_investment, financing_schedule, investment_csv, financing_csv, Triangular, RiskAssumptions, simulate_risk, read_budget_csv, budget_template_csv, liquidity_stress, liquidity_csv, regional_benchmark, REGIONAL_PRODUCTS, regional_csv, regional_html, economic_budget, partial_budget, straight_line_depreciation, capital_opportunity_cost, read_whole_farm, read_financial_diagnosis, field_capacity, compare_machinery, LandPayment, compare_land_payments, read_farm_plan, crop_season, seasonal_credit, budget_csv, crop_cash_budget, credit_cash_budget, replace_budget_columns, analyze_project, read_project, project_budget, read_agrobr_conab_csv, fetch_agrobr_conab, conab_reference_csv, seasonal_schedule_csv, apply_debt_schedule, read_debt_schedule, project_json, scheduled_crop_cash_budget, integrated_crop_credit_plan
 
 
 def _parse_month_shares(entries, label: str) -> dict[int, str]:
@@ -111,7 +111,9 @@ def main(argv=None):
     loan.add_argument("monthly_rate_pct")
     loan.add_argument("months", type=int)
     credit = sub.add_parser("credit-year", help="Annual directed rural credit to individuals (BCB)")
-    credit.add_argument("year", type=int)
+    credit.add_argument("year", type=int, help="Calendar year or starting July year with --crop-year")
+    credit.add_argument("--crop-year", action="store_true",
+                        help="Report July through June with the June balance")
     credit.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
     stress = sub.add_parser("stress", help="Illustrative farm budget stress scenarios")
     for x in ("quantity", "price", "variable_cost_per_unit", "fixed_cost"):
@@ -451,7 +453,7 @@ def main(argv=None):
         elif args.command == "budget":
             result = asdict(farm_budget(args.quantity, args.price, args.variable_cost_per_unit, args.fixed_cost))
         elif args.command == "credit-year":
-            report = rural_credit_year(args.year)
+            report = rural_credit_crop_year(args.year) if args.crop_year else rural_credit_year(args.year)
             if args.csv:
                 _write_utf8(credit_csv(report))
                 return 0
