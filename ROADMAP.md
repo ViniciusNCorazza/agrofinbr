@@ -1,5 +1,7 @@
 # Roadmap operacional — AgroFinBR
 
+**R06 · 2026-12-11** — IPCA até novembro em revisão na branch `fix/ipca-november-2026`. Na próxima coleta, verificar revisões da série completa, unidade e nível territorial, recalcular preços reais e confrontar o resultado no painel online e local. O abate segue até 2026-Q2.
+
 Revisão: 2026-12-11. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md); este arquivo é a fila operacional única de prioridades. Estados: pendente, em revisão, implementado (branch), concluído (integrado e verificado), bloqueado (dependência externa). Prioridade P0 = integridade/continuidade; P1 = núcleo e dados; P2 = evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |

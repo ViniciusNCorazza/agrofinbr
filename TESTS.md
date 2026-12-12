@@ -1,5 +1,13 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-11 — IPCA, base main `1795b80`
+
+Branch `fix/ipca-november-2026`, Linux, Python 3.12.14, Node 24.22.3. Evidência local pré-commit. Conferir SHA e navegador no PR.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou em 411 testes. Os novos casos cobrem metadados incompatíveis ou ausentes, precisão externa baixa e integridade da sequência inteira.
+- `PYTHONPATH=src python scripts/check_market_parity.py` passou em 6.672 campos de 417 séries, 39.615 campos de perfis e 13.005 de correlações. A tabela real usa R$ 330,52 e a cotação nominal continua R$ 329,33 no teste de outubro. [Cálculo e hashes](docs/market.md#ipca-de-novembro-de-2026).
+- `PYTHONPATH=src python scripts/build_market_offline.py --confirm-local-use --output mercado-local.html` gerou localmente 38 séries DERAL, 12.345 observações e 389 meses de IPCA com as fontes oficiais. Não distribuir esse arquivo. Passaram também `python scripts/check_site_structure.py` nas 18 páginas e `python scripts/check_privacy.py`.
+
 Atualização documental: 2026-12-11. Resultados são por commit, ambiente e execução. Não transferir aprovação entre commits. O protocolo técnico detalhado continua em [docs/stabilization.md](docs/stabilization.md), [docs/review-protocol.md](docs/review-protocol.md) e [auditoria de 09/12](docs/auditoria-tecnica-2026-12-09.md).
 
 ## 2026-12-11 — seguro, apresentação monetária e auditoria Conab

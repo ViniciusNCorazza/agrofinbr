@@ -842,9 +842,10 @@ async function main() {
     assert.match(await evalJS("document.getElementById('quote-source-link').href"),/desempenho_de_mercado40-2\.pdf$/);
     assert.equal(await evalJS("document.getElementById('offline-banner').hidden"),true);
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),30);
-    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/388 meses/);
+    assert.match(await evalJS("document.getElementById('ipca-status').textContent"),/389 meses/);
     await evalJS("document.getElementById('real-mode').value='real';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
-    assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-10/);
+    assert.match(await evalJS("document.getElementById('real-note').textContent"),/2026-11/);
+    assert.match(await evalJS("document.getElementById('price-table').textContent"),/330,52/);
     assert.match(await evalJS("document.getElementById('quote').textContent"),/329,33/);
     await evalJS("document.getElementById('real-mode').value='nominal';document.getElementById('real-mode').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('product').value='bezerro';document.getElementById('product').dispatchEvent(new Event('change'));true");
