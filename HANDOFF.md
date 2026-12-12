@@ -1,5 +1,13 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-11 — crédito rural por período de julho a junho
+
+Branch `feature/rural-credit-crop-year`, base main `1795b80` após #15. Conferir `git log -1` e os checks do PR. Rodar `PYTHONPATH=src python -m agrofinbr credit-year 2025 --crop-year` e `PYTHONPATH=src python tests/live_sources.py`. [Fontes, hashes e método](docs/credit.md#período-de-julho-a-junho). Para a próxima janela, conferir a publicação de junho de 2027 nas duas séries antes de comparar o período completo. Não antecipar dados.
+
+Revisão independente dos demais rascunhos. #16 (`03c4233`, base main) incorpora filtro e CSV de #5 (`f22305d`, base main). #17 (`0b91ab4`) depende de #16. #18 (`8b6782c`, trigo) e #20 (`d0cac23`, IPCA) partem de main. Na outra sequência, revisar #19 (`442c14d`, base main), #21 (`81c15ab`, base #19), depois #22 (`589dcb9`, base #21, sete execuções aprovadas). Reconciliar a documentação de continuidade na integração. O arquivo de arquitetura surge no #19. Aqui o contrato da API está em [crédito](docs/credit.md). Versão 0.17.0.
+
+### Registro histórico anterior ao merge de #15
+
 ## Retomada de 2026-12-11
 
 [PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.

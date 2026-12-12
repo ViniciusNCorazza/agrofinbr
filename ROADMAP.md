@@ -1,5 +1,7 @@
 # Roadmap operacional — AgroFinBR
 
+**R06 e R10 · 2026-12-11** — Crédito rural PF de julho a junho em revisão na branch `feature/rural-credit-crop-year`. O teste com as fontes oficiais confronta o semestre comum ao ano civil e ao recorte de safra. Próxima oportunidade, comparar janelas parciais com o mesmo número de meses publicados nas duas séries, sempre com saldo do último mês comum e sem alterar a exigência de 12 meses nos relatórios anuais.
+
 Revisão: 2026-12-11. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md); este arquivo é a fila operacional única de prioridades. Estados: pendente, em revisão, implementado (branch), concluído (integrado e verificado), bloqueado (dependência externa). Prioridade P0 = integridade/continuidade; P1 = núcleo e dados; P2 = evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
