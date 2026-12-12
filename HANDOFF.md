@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-12 · plano guiado no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Branch `integration/farm-planning` sobre `49a09b3`, main `1795b80`. Obtenha
+a entrega por `git log -1` e [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Dez PRs conferidos na retomada. #5 continua a única ponta remota fora da
+integração, com funcionalidade já coberta. #16–23 permanecem ancestrais.
+Versão 0.17.0 preservada. Sem merge ou publicação. Princípios atualizados
+em AGENTS.md a pedido do mantenedor.
+
+- Abra [Projeto](docs/projeto.html#guiado) e escolha Testar exemplo.
+  [Roteiro e medições](docs/usability.md) · [método](docs/project.md) ·
+  [testes](TESTS.md). Verifique os R$ 56 mil de necessidade de caixa e
+  os R$ 28 mil a receber. A previsão V2 não contém a garantia bloqueada.
+- R19 deve separar lotes e faturas sem alongar a primeira estimativa.
+  R16 depende de pessoas e aparelhos. A [ficha de Londrina](docs/conab-costs-audit.md#londrina-2004)
+  continua pendente de documento externo.
+
 ## 2026-12-12 · conciliação de vendas no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
 
 Branch `integration/farm-planning` sobre `1f13d6c`, main `1795b80`. Veja

@@ -1,5 +1,22 @@
 # Arquitetura do AgroFinBR
 
+## Plano guiado · 2026-12-12
+
+O [fluxo guiado](docs/project.md) está em Projeto. O modelo puro
+`guidePlan` valida listas e textos do arquivo local `agrofinbr-guide-v1`.
+Usa inteiros para quantidades e centavos. A previsão gera os componentes
+V2 consumidos por `analyze`. A mesma função calcula a alternativa com
+preço e produção reduzidos. Caixa disponível desconta apenas a parcela
+ainda bloqueada da garantia. Entregas, cobranças e pagamentos registrados
+não são lançados de novo na previsão.
+
+A navegação preserva a cópia em memória. Só a confirmação substitui o
+projeto detalhado. A transferência indica os campos que não cabem em V2.
+Nenhum dado da fazenda é colocado em URL ou armazenamento de navegador.
+A edição invalida os resultados. Arquivos inválidos não substituem a base.
+O backup guiado é específico do navegador. V2 continua sendo o formato
+de intercâmbio com a biblioteca Python.
+
 ## Conciliação de vendas e liquidez · 2026-12-12
 
 A [conciliação](docs/project.md) encapsula o projeto original e instruções

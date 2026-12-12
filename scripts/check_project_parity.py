@@ -1,5 +1,5 @@
 """Compare exact browser micro-BRL cashflows to Python Decimal reports."""
-from decimal import Decimal as D, ROUND_HALF_UP
+from decimal import Decimal as D, ROUND_HALF_UP, ROUND_CEILING
 from pathlib import Path
 import json
 import math
@@ -110,3 +110,71 @@ for case in ledgers:
     equal(browser["without"]["reserveGap"], ledger.without_futures.maximum_reserve_shortfall)
     equal(browser["without"]["closing"], ledger.without_futures.closing_cash)
 print(f"Reconciliation: {len(ledgers)} scenarios agreed across all 12 months and all cash columns.")
+
+# Independent money ledger for the first-use workflow. Do not derive the
+# expected balances from the exported project or from browser-calculated totals.
+
+
+def rounded(value):
+    return value.quantize(D(".01"), rounding=ROUND_HALF_UP)
+
+
+def distribute(amount, n):
+    base, extra = divmod(int(amount * 100), n)
+    return [D(base + (index < extra)) / 100 for index in range(n)]
+
+
+def guided_oracle(plan, result):
+    _, _, activities, drops, calendar, records = plan
+    start, opening, reserve, dates, loan, investment, bond = calendar
+    year, month = map(int, start.split("-"))
+    months = [f"{year + (month+i)//12:04}-{(month+i)%12+1:02}" for i in range(-1, 11)]
+
+    def per_month(amount, when):
+        return distribute(amount, 12) if when == "all" else [amount if d == when else D(0) for d in months]
+
+    for variant, (price_drop, volume_drop) in (("base", (0, 0)), ("stress", map(D, drops))):
+        flows = [D(0)] * 12
+        for i, (code, size, productivity, price, cost, unit) in enumerate(activities):
+            qty = rounded(D(size)*D(productivity or 1))
+            expense = rounded(D(cost) * (D(size) if unit == "unit" else 1))
+            floor = (expense/qty).quantize(D(".01"), rounding=ROUND_CEILING)
+            assert D(result["items"][i]["floor"])/100 == floor
+            sales = rounded(rounded(qty*(100-volume_drop)/100)*rounded(D(price)*(100-price_drop)/100))
+            _, income, payment = dates[i]
+            assert code == dates[i][0]
+            flows = [v+a-b for v, a, b in zip(flows, per_month(sales, income), per_month(expense, payment))]
+        if loan:
+            amount, release, total, first, count_text = loan
+            flows[months.index(release)] += D(amount)
+            for j, payment in enumerate(distribute(D(total), int(count_text))):
+                flows[months.index(first)+j] -= payment
+        if investment:
+            flows[months.index(investment[1])] -= D(investment[0])
+        if bond:
+            value, lock, refund, back = bond
+            flows[months.index(lock)] -= D(value)
+            if back:
+                flows[months.index(back)] += D(refund)
+        balance = low = D(opening)
+        for j, change in enumerate(flows):
+            balance += change
+            low = min(low, balance)
+            assert D(result[variant]["balances"][j])/100 == balance
+        assert D(result[variant]["gap"])/100 == max(0, D(reserve)-low)
+    project = analyze_project(result["project"]).periods[0]
+    for i, row in enumerate(project.base.rows):
+        assert row.closing_cash == (D(result["base"]["balances"][i])+D(result["base"]["held"][i]))/100
+    for record, summary in zip(records, result["tracking"]):
+        _, stock, sold, events = record
+        delivered = sum(D(e[1]) for e in events)
+        due = sum(rounded(D(q)*D(price or 0))-D(paid) for _, q, price, paid, _ in events)
+        assert [D(summary[k])/100 for k in ("stored", "free", "remaining", "due")] == [
+            D(stock)-delivered, D(stock)-D(sold), D(sold)-delivered, due]
+
+
+guided = json.loads(next(line.removeprefix("Guided cases: ")
+                         for line in p.stdout.splitlines() if line.startswith("Guided cases: ")))
+for case in guided:
+    guided_oracle(case["data"], case["result"])
+print(f"Guided plan: {len(guided)} cases agreed with independent Decimal cash, collateral, inventory and receipts.")

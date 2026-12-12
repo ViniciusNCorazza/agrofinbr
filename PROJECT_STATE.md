@@ -1,5 +1,16 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-12 · plano guiado para avaliação prática
+
+Em `integration/farm-planning` sobre `49a09b3`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+oferece entrada progressiva para quatro atividades. Margem, preço mínimo,
+queda de produção e preço, parcelas, investimento, garantia, estoque e
+entregas usam o mesmo plano. A [demonstração](docs/usability.md) contém
+dados fictícios. Uma linha mensal por atividade para o realizado. Sem
+conciliação automática de faturas, margens diárias ou previsão de preço.
+O plano e a proposta de financiamento usam um calendário
+de 12 meses. Versão 0.17.0 sem publicação.
+
 ## 2026-12-12 · caixa de vendas e futuros
 
 Em `integration/farm-planning` sobre `1f13d6c`, o [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

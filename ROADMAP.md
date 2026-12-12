@@ -19,9 +19,10 @@ Revisão: 2026-12-12. A estratégia, critérios de qualidade e evolução histó
 | R13 | P1 | Entregue no candidato #24 | [Atividade datada](docs/project.md) com origem declarada, BRL e bloqueio por mês. CSV preservado. Confirmar em campo com R16. |
 | R14 | P1 | PAM com 22 categorias na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
-| R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os seis perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
+| R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os sete perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
 | R17 | P1 | Cenário mensal em revisão no #24 | [Vendas e repasses](docs/project.md) por atividade/mês e futuros vendidos CCM/BGI com ajustes anteriores. Conferir liquidação residual, caixa sem hedge e duplicidade ao reabrir. |
-| R18 | P1 | Próxima integração comercial | Separar entregas parciais, recebíveis e estoque de um mesmo lote. Conciliar múltiplos pagamentos com saldo a receber e volume restante, sem segunda baixa. Diferenciar previsto de realizado e identificar garantias devolvidas. |
+| R18 | P1 | [Plano guiado em revisão no #24](docs/project.md) | Estoque livre e comprometido, entregas e recebimentos parciais por atividade, realizado acumulado, garantia e devolução. Validar o roteiro da demonstração. |
+| R19 | P1 | Próximo avanço | Vincular parcelas e vencimentos por lote a vários contratos da mesma atividade. Mostrar atrasos e saldo inicial sem dobrar o recebível ao transferir para conciliação. Preservar V1/V2 e o caminho rápido. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

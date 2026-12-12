@@ -8,6 +8,15 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado](PROJECT_STATE.md) · [arquitetura](ARCHITECTURE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
 
+## Comece pela sua fazenda
+
+Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
+fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
+aceita soja, milho, boi e leite. Comece por vendas e gastos, depois confira
+os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
+dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
+[Premissas e limites](docs/project.md).
+
 ## Instalação
 
 Requer Python 3.10 ou superior. A versão 0.16.0 foi publicada; consulte a [página do pacote no PyPI](https://pypi.org/project/agrofinbr/) para a versão mais recente:

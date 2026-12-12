@@ -1,5 +1,29 @@
 # AGENTS.md — regras permanentes do AgroFinBR
 
+## Princípios permanentes de produto
+
+- **Simplicidade para o usuário.** Garanta um caminho curto para uma primeira
+  resposta, com linguagem do campo, exemplo identificado e dados próprios
+  inicialmente separados. Um iniciante deve poder começar sem ler o manual.
+- **Profundidade para o especialista.** Preserve acesso direto, unidades,
+  premissas, fórmulas, cenários e exportação. Revele opções avançadas sob demanda.
+- **Integração.** Reutilize o que já foi informado. Prefira transferência
+  local confirmada em memória. Arquivos devem servir à guarda e à portabilidade
+  sempre que for possível evitar o transporte intermediário pelo usuário.
+- **Confiabilidade dos dados.** Distinga observação, exemplo, projeção e
+  realizado. Explique ausências, origem, abrangência, período e comparabilidade.
+- **Precisão dos cálculos.** Concilie totais, datas e unidades. Diferencie
+  venda, entrega, recebimento, margem e caixa livre. Verifique arredondamento,
+  duplicidade e paridade usando casos independentes.
+- **Privacidade e segurança.** Minimize dados. Não leve informações privadas
+  em URLs. Valide cópias antes da substituição. Preserve o trabalho em caso de erro.
+- **Acessibilidade.** Projete primeiro a tarefa no celular, com texto legível,
+  alvos confortáveis, foco, rótulos, erros acionáveis e uso por teclado.
+  Verifique impressão, conexão limitada e alternativas textuais aos gráficos.
+- **Utilidade prática.** Antes de implementar, declare a decisão que melhora
+  e como reproduzir o ganho. Compare esforço, informação visível e resultado
+  com a versão anterior. Diferencie teste técnico de validação por pessoas.
+
 ## Simplicidade de uso como requisito permanente
 
 - Comece pela pergunta e pela decisão do usuário. Preserve o acesso direto,

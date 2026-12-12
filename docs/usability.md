@@ -1,5 +1,65 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-12 · roteiro para avaliação prática
+
+Use a [entrada do plano guiado](projeto.html#guiado). Os números abaixo
+são fictícios. A demonstração pode ser usada sem conexão depois de extrair
+o pacote. Para testar os exemplos, não informe nomes ou dados financeiros reais.
+
+1. Escolha **Testar exemplo**. Confira R$ 636 mil em vendas, R$ 474 mil
+   em custos e R$ 162 mil de margem. O plano termina com R$ 167 mil, mas
+   fica negativo em dezembro, janeiro e fevereiro. Faltam até R$ 56 mil
+   para manter a reserva. Abra dezembro para conferir o motivo.
+2. Veja **Soja · vendas registradas**. Das 1.800 sacas, 1.400 já foram
+   vendidas e 1.100 entregues. Restam 400 livres, 300 a entregar e R$ 28 mil
+   a receber. O volume em estoque inclui as 300 já comprometidas.
+3. Salve o plano. Em **Ajustar valores**, altere de 120 para 140 o preço
+   da soja e recalcule. A margem passa a R$ 198 mil. O déficit inicial
+   permanece porque o pagamento entra em março. Confira que os registros
+   das entregas não mudaram.
+4. Reabra a cópia. Retire a garantia em dinheiro e recalcule. A falta
+   para a reserva diminui para R$ 44 mil. Reative o bloqueio e confira
+   os meses. Use **Imprimir ou salvar em PDF**.
+5. Comece de novo e teste leite ou corte com seus próprios valores
+   fictícios. Experimente editar sem salvar, desfazer pela cópia e
+   localizar as ferramentas detalhadas.
+
+### Medição e perfis
+
+Em Chromium, entrada de Projeto em 390 e 1366 px. Contagem de campos
+visíveis de formulário dentro do conteúdo principal antes de qualquer
+interação, comparando a revisão `49a09b3` com a árvore de trabalho do #24.
+Abertura por página, com a mesma altura de 880 px. Não houve pesquisa
+de satisfação, observação de produtores ou ensaio em celular físico.
+
+| Observação | Antes | Agora |
+|---|---:|---:|
+| Campos visíveis ao entrar | 27 | 0 |
+| Botões visíveis, incluindo escolha de tarefa | 13 | 7 |
+| Arquivos intermediários de uma safra e um orçamento de leite até o caixa | 2 no fluxo de exportação e importação | 0 pelo plano guiado |
+| Valores de produção e custo digitados para estimar margem | dependia da ferramenta | 4 em grãos ou corte e 3 em leite, além da escolha da base de custo |
+
+O fluxo simplificado aceita uma atividade de cada tipo e um mês ou rateio
+anual por fluxo. Não substitui calendários detalhados. As ferramentas
+anteriores, com importação, continuam disponíveis. O teste de papéis é
+um roteiro técnico de uso com valores conhecidos. Reproduzir em 320,
+390, 768 e 1366 px, inclusive após salvar e reabrir.
+
+| Perfil | Tarefa e resultado observado |
+|---|---|
+| Soja e milho | Duas atividades, custo por ha e total. A margem de R$ 102 mil cai a R$ 53.280 com preço −10% e quantidade −5%. |
+| Corte | 100 animais de 18 @ a R$ 300 com R$ 475 mil de custo. R$ 65 mil de margem e R$ 263,89 por @ para cobrir custos. Animais fracionários recusados. |
+| Leite | 120 mil litros a R$ 2,50, custo de R$ 2 por litro. Três recebimentos para duas entregas deixam R$ 8 mil a receber. Pagamento acima do faturado recusado. |
+| Diversificada | Exemplo de três atividades. Transferência confirmada ao relatório, atraso e venda, sem arquivo intermediário. |
+| Com financiamento | Sem a garantia, retirar também o crédito eleva a falta máxima de R$ 44 mil para R$ 194 mil. |
+| Cooperativa ou instituição | Reabrir a cópia, conferir vencimentos, reserva e relatório de impressão. Sem inferência de aprovação. |
+| Consultor | Alterar preço, salvar variante, recusar arquivo inválido preservando dados e reabrir a primeira cópia. |
+
+O próximo ensaio com pessoas deve verificar se identificam sem ajuda a
+diferença entre estoque livre e comprometido, projeção e realizado,
+margem e dinheiro disponível, e se conseguem retomar o plano. Registrar
+dúvidas e ações com consentimento, sem armazenar valores privados.
+
 ## 2026-12-11 · primeira visita e uso recorrente
 
 Comparação do PR #24 com a revisão imediatamente anterior `64a212d`.

@@ -42,3 +42,6 @@ main.content .find-tool input#find{width:100%;border:0;background:none;padding:1
 .welcome label.find-tool svg{width:21px;flex:none}
 @media(max-width:620px){.welcome .land{bottom:0;right:-10%;width:65%;height:140px}.welcome .guide{margin-bottom:10px}.welcome .find-tool{background:#fff}}
 @media(max-width:360px){.welcome .land{right:-14%}.welcome h1#conteudo-principal{font-size:1.47rem}}
+.welcome .start-plan{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;background:#12573e;color:white;font-weight:700;text-decoration:none;padding:12px 18px;border-radius:10px;margin-bottom:16px;min-height:48px}
+.welcome .start-plan:hover{background:#0e422f}
+@media(max-width:620px){.welcome .start-plan{width:100%;margin-bottom:10px}.welcome .land{bottom:105px;height:105px;right:-21%;width:58%}}

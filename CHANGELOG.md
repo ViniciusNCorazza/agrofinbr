@@ -2,6 +2,12 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Start a guided farm plan with production, price and costs. Add optional
+  cash timing, financing, investment, blocked collateral, price and output
+  stress, partial deliveries, outstanding receipts and plan versus actuals.
+  Reuse the forecast directly in the existing detailed project, save a
+  local copy and print a short report.
+
 - Reconcile fixed and unpriced sales, split monthly short futures adjustments
   from their remaining settlement and eliminate matching internal transfers.
   Compare physical and hedged cash, reopen local worksheets, print results

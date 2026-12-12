@@ -181,3 +181,50 @@ for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],
  }
 }
 console.log("Reconciliations:",JSON.stringify(reconciliationCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// Four production units, different calendars, loan cent allocation,
+// collateral, two deliveries and three receipts. All examples are synthetic.
+const {guidePlan}=ctx.module.exports;
+const guide=["agrofinbr-guide-v1","own",[
+ ["soja","30.00","60.00","120.00","5000.00","unit"],
+ ["milho","20.00","100.00","60.00","84000.00","total"],
+ ["corte","100.00","18.00","300.00","4750.00","unit"],
+ ["leite","120000.00","","2.50","2.00","unit"]
+],["10.00","5.00"],["2026-07","30000.00","10000.00",[
+ ["soja","2027-03","2026-10"],["milho","2027-05","2026-12"],
+ ["corte","2027-02","2026-08"],["leite","all","all"]
+],["150000.00","2026-09","165000.01","2027-04","3"],["10000.00","2026-08"],["12000.00","2026-11","10000.00","2027-05"]],
+[["soja","1800.00","1400.00",[["2027-03","900.00","120.00","60000.00","150000.00"],["2027-04","200.00","125.00","45000.00","0.00"],["2027-05","0.00","","12000.00","0.00"]]]]];
+const guideResult=guidePlan(guide);
+assert.equal(guideResult.items[0].floor,8334n);
+assert.equal(guideResult.tracking[0].due,1600000n);
+assert.equal(guideResult.tracking[0].free,40000n);
+assert.equal(guideResult.tracking[0].remaining,30000n);
+assert.equal(guideResult.tracking[0].stored,70000n);
+assert.equal(guideResult.base.debt[9],5500001n);
+assert.equal(guideResult.base.held[11],200000n);
+for(const change of [
+ x=>x[2].push(x[2][0]),x=>x[2][0][0]="invalid",x=>x[2][2][1]="1.10",
+ x=>x[2][1][2]="0.00",x=>x[2][3][2]="1.00",x=>x[3][1]="100.01",
+ x=>x[4][1]="1e3",x=>x[4][3][0][1]="2027-07",x=>x[4][4][4]="4",
+ x=>x[4][6][2]="12000.01",x=>x[4][6][3]="2026-10",x=>x[4][4][1]="2027-05",
+ x=>x[5][0][1]="1000.00",x=>x[5][0][2]="900.00",x=>x[5][0][3][1][0]="2027-03",
+ x=>x[5][0][3][0][3]="108000.01",x=>x[5][0][3][2][2]="1.00",x=>x[5].push(x[5][0]),
+ x=>x[4]=[],x=>x[2][0][1]="1000000000000.00",x=>x[2][0][1]=[1],x=>x[0]=""
+]){
+ const invalid=structuredClone(guide);change(invalid);assert.throws(()=>guidePlan(invalid));
+}
+const guides=[];
+for(let i=0;i<24;i++){
+ const data=structuredClone(guide);
+ data[2][0][1]=(10.11+i).toFixed(2);data[2][0][2]="51.05";
+ data[2][3][1]=(240.23+i).toFixed(2);
+ data[3]=[(i*1.11).toFixed(2),(i*2.41).toFixed(2)];
+ data[4][3][2][1]=i%2?"all":"2027-02";
+ if(i%3===1)data[4][6]=[];
+ if(i%3===2)data[4][6]=["5000.00","2026-07","0.00",""];
+ if(i%2)data[4][4]=[];
+ if(i%4)data[4][5]=[];
+ guides.push({data,result:guidePlan(data)});
+}
+console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));

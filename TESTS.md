@@ -1,5 +1,32 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · primeira resposta e acompanhamento de vendas
+
+Árvore local sobre `49a09b3`, Python 3.12.14, Node 24.22.3 e Chromium
+156 em Linux. Obtenha o commit entregue com `git log -1`. Abertura por
+arquivo local no [CI da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+No ambiente local, as páginas foram servidas em HTTP de loopback.
+
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` com 438
+  testes, 19 suítes Node fora da integração, os 15 scripts de paridade,
+  a sincronização da interface e dos modelos e a estrutura do site.
+- `PYTHONPATH=src python scripts/check_project_parity.py` confere 24 planos
+  com um cálculo Decimal independente dos saldos, tanto na base como no
+  choque, incluindo centavos das parcelas, garantias, estoque, recebíveis e
+  projeto V2. O teste de navegador rejeita datas, quantidades, adiantamentos
+  e arquivos inválidos. [Casos sintéticos](tests/test_browser_project.cjs).
+- Regressão da jornada local em Chromium, 417 séries, Mercado gerado,
+  18 páginas em 320, 360, 390, 768 e 1280 px, contraste básico, Tab,
+  Shift+Tab e atalhos. [Integração](tests/test_browser_csv_integration.cjs).
+  A versão local do ensaio usa HTTP para os mesmos arquivos de teste.
+- [Sete roteiros](docs/usability.md) em 320, 390, 768 e 1366 px com dados
+  fictícios. Conferidos os campos, resultados, transferência, cópia válida,
+  rejeição sem substituir o cenário, reabertura e impressão A4. A primeira
+  impressão quebrava valores monetários. A versão revista tem duas páginas
+  no exemplo. O teste de arquivo inválido passou a aguardar o erro específico
+  e o término da leitura em vez de aceitar a mensagem da operação anterior.
+  Sem aparelhos físicos, leitores de tela ou pesquisa com pessoas.
+
 ## 2026-12-12 · conciliação de vendas e futuros
 
 Linux, Python 3.12.14, Chromium 156, Node 24.22.3. Árvore de integração

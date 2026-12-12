@@ -1,5 +1,23 @@
 # Fontes de dados — registro permanente
 
+## Plano guiado · 2026-12-12
+
+Sem coleta de dados da propriedade. Produção disponível, volume vendido,
+preços, custos, pagamentos, garantia e devolução são declarações locais.
+O link de preços abre a atividade em Mercado e não transporta valores.
+A opção Testar exemplo usa números fictícios, sem cotação ou média implícita.
+
+Na revisão das páginas públicas em 2026-12-12, [Aegro](https://aegro.com.br/suporte/financeiro/controle-e-acompanhamento-de-contratos-de-venda/)
+descreve entregas e estoque em contratos e [JetBov](https://jetbov.com/lp-custos/)
+apresenta custos e vendas por arroba. [Agworld](https://www.agworld.com/)
+expõe a comparação planejado e realizado e uso offline. [Farmbrite](https://www.farmbrite.com/)
+relaciona atividades, estoque e finanças. [FINPACK](https://finpack.umn.edu/)
+descreve fluxo projetado e estresse na análise de crédito. Daí a decisão
+de exibir separadamente posição física, valores recebidos e caixa previsto.
+São referências de produto, sem copiar bases, validar sistemas privados
+ou inferir satisfação. A nova consulta a Oklahoma State recebeu HTTP 403.
+Não se atribuiu nova evidência a essa página.
+
 ## Conciliação local · 2026-12-12
 
 Sem novas bases ou coleta. Os lotes de referência de CCM e BGI seguem

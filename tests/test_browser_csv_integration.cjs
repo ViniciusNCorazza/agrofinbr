@@ -122,6 +122,8 @@ async function main() {
     const chooseTask = async label => {
       const active = await evalJS(`(()=>{
         const task=${JSON.stringify(label)};
+        const more=document.getElementById('g-more');
+        if(more?.getClientRects().length&&more.getAttribute('aria-expanded')==='false')more.click();
         const button=[...document.querySelectorAll('.task-choices button')].find(b=>b.value===task);
         if(!button?.getClientRects().length)return false;
         button.click();
@@ -1408,6 +1410,28 @@ async function main() {
     assert.match(await rcCards(),/723[.]600,00/);
     assert.match(await evalJS("document.getElementById('report-cards').textContent"),/721[.]000,00/);
     console.log("Reconciled crop sale, overhedge, interim payment, final settlement, duplicate and reopening passed.");
+    await openPage("index.html");
+    assert.equal(await evalJS("document.querySelector('.start-plan').getAttribute('href')"),"projeto.html#guiado");
+    await openPage("projeto.html");
+    assert.ok(await evalJS("!!document.getElementById('guiado').getClientRects().length&&!document.querySelector('.task-choices').getClientRects().length"));
+    await evalJS("document.getElementById('g-demo').click();true");
+    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
+    assert.match(await evalJS("document.getElementById('g-inventory').innerText"),/28[.]000,00/);
+    assert.match(await evalJS("document.getElementById('g-sensitivity').innerText"),/77[.]750,00/);
+    const guidedPath=await takeJson("g-save","agrofinbr-plano.json");
+    await editField("#g-soja-price","140");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    assert.match(await evalJS("document.getElementById('g-run').click();document.getElementById('g-income').innerText"),/198[.]000,00/);
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",guidedPath,"open-project");
+    assert.match(await evalJS("document.getElementById('g-income').innerText"),/162[.]000,00/);
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-advanced summary').click();document.getElementById('g-sale').click();true");
+    assert.equal(await evalJS("document.getElementById('rc-qty').value"),"1800.00");
+    assert.equal(await evalJS("document.getElementById('rc-market').value"),"120.00");
+    assert.equal(await evalJS("document.getElementById('rc-receipt').value"),"2027-03");
+    assert.ok(await evalJS("!!document.getElementById('conciliar').getClientRects().length"));
+    console.log("Guided farm: stock, cash, collateral, price stress, saved copy and direct sales transfer passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

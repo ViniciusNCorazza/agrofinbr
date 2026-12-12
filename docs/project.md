@@ -1,5 +1,90 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Plano guiado da fazenda
+
+Na [página inicial](index.html) escolha **Planejar minha fazenda** ou
+[comece diretamente](projeto.html#guiado). O botão **Testar exemplo**
+abre um cenário fictício editável. Para usar dados próprios, escolha
+**Começar de novo**. A identificação do exemplo permanece após edições.
+
+1. Escolha uma ou várias atividades. Use sacas de 60 kg por hectare em
+   soja e milho, arrobas de carcaça por animal vendido em corte e litros
+   totais no leite. Informe preço de venda e custo total ou por unidade
+   de escala. Confira o período, os itens de custo e a unidade.
+2. **Ver resultado** mostra a margem sobre os gastos informados e o
+   preço por unidade que cobre esses gastos. A simulação opcional de queda
+   reduz preço e volume de todas as atividades, mantendo os custos.
+3. Para avaliar caixa, escolha o mês inicial, dinheiro disponível, reserva
+   e datas de pagamento e recebimento. Cada fluxo pode ocorrer em um mês
+   ou ser dividido nos 12 meses. É possível incluir uma proposta de
+   financiamento, um investimento e uma garantia em dinheiro.
+4. Em **Acompanhar entregas e recebimentos**, use os registros de uma
+   mesma atividade durante o exercício. Informe o total produzido já
+   disponível e o total vendido, ambos incluindo entregas. Agrupe os
+   movimentos por mês. Registre o volume entregue, o preço efetivo,
+   recebimentos e gastos pagos. Para receber uma parcela posterior sem
+   entregar de novo, use quantidade zero e deixe o preço vazio. Não
+   registre em duplicidade a receita da entrega e o seu pagamento.
+5. **Salvar meu plano** guarda uma cópia local com as opções ativas.
+   **Abrir plano** permite retomá-la no navegador. Guarde o arquivo em
+   ambiente privado. Nada fica salvo automaticamente. Para comparar
+   cenários, altere os valores, gere o relatório e reabra a primeira cópia.
+
+### O que os cálculos medem
+
+A produção estimada é a escala vezes a produtividade ou o volume total
+informado no leite. A receita é o volume vezes o preço. O custo por
+hectare, animal ou litro usa a escala, não a quantidade de arrobas ou
+sacas. A margem subtrai os custos informados da venda prevista. Fatores
+de produção omitidos não estão remunerados automaticamente. Empréstimos
+e garantias não são vendas nem despesas produtivas.
+
+O modelo usa duas casas decimais, inclusive nos volumes. Animais são
+inteiros. Os produtos e as reduções de preço e de volume são arredondados
+separadamente, com meio centavo ou centésimo para cima. O preço de
+equilíbrio arredonda custo dividido pela quantidade para cima ao centavo.
+O rateio distribui primeiro os centavos restantes nos meses iniciais.
+
+O calendário de crédito utiliza o valor líquido liberado e o total a
+pagar informado, com parcelas mensais iguais salvo centavos. Não calcula
+taxa efetiva ou CET e exige todos os vencimentos nos 12 meses. Para
+contratos irregulares ou longos use o cronograma detalhado. A garantia
+indica dinheiro indisponível, separado do custo. Uma devolução pode ser
+parcial ou nula. O saldo bloqueado permanece indisponível no fechamento.
+A falta máxima é a diferença positiva entre a reserva e o menor saldo
+disponível na abertura ou em qualquer fechamento. A análise não cobre o
+dia do vencimento nem comprova capacidade de pagamento.
+
+O estoque físico é a produção disponível menos as entregas. A parcela
+livre exclui tudo o que já foi vendido. A diferença entre vendido e
+entregue é o compromisso pendente. Não são admitidas vendas antecipadas
+acima da produção disponível neste controle. O valor a receber considera
+somente entregas precificadas menos pagamentos recebidos. Não há saldo
+anterior, adiantamento, classificação de inadimplência ou identificação
+de fatura. O realizado compara entradas e gastos informados acumulados
+até o último mês lançado com a previsão da mesma atividade até aquele
+mês. Confira se o histórico está completo. Meses sem lançamento podem
+significar falta de informação. O realizado não se soma à previsão.
+
+### Reutilização sem arquivo intermediário
+
+Com o calendário completo, **Levar o plano para outras análises** oferece
+relatório detalhado, simulação de atraso e conciliação de vendas. Confirme
+a substituição do projeto detalhado. O plano guiado continua na página.
+A cópia de caixa usa V2 e leva as receitas e despesas previstas, o
+investimento e o financiamento. As quedas, registros realizados e garantias
+ficam no plano guiado. A tela explicita a diferença na reserva antes de
+transferir uma previsão com garantia. V2 não tem conta de dinheiro bloqueado.
+Para a conciliação, a primeira atividade com recebimento único sugere lote,
+quantidade, preço e mês. Confira a sugestão antes de incluir o negócio.
+
+O arquivo guiado usa o identificador `agrofinbr-guide-v1`, origem declarada,
+atividades, quedas, calendário e registros. O formato local aceita apenas
+listas e textos com tipos e limites definidos em `guidePlan`. A reabertura
+valida e recalcula antes de trocar os dados. É um arquivo do navegador.
+A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o
+editor detalhado. Nenhum formato autentica as informações declaradas.
+
 ## Conciliar vendas físicas, futuros e transferências
 
 Use [Conciliar vendas](projeto.html#conciliar) para responder **em qual mês o
