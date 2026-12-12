@@ -1,5 +1,25 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-12 · verificação dos painéis ativos
+
+O [CI em b30f8df](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48968318333)
+abriu as 18 páginas por arquivo, mas a integração tentou medir os eixos
+de um gráfico enquanto o painel Custos da Conab estava fora da tela.
+O roteiro agora aciona os botões de tarefa em Custos, Investimentos,
+Continuidade e Máquinas e exige painel ativo e visível. A importação só
+começa após confirmar a presença do seletor em tela. As asserções de eixos,
+unidades e valores permanecem.
+
+Reexecutado em Chromium com uma cópia temporária do teste que encaminha
+as navegações de HTML a um servidor HTTP local. Passaram a integração, os
+gráficos de 417 séries, a busca, a projeção, a invalidação e os controles
+de foco em cinco larguras de layout e duas do salto de navegação. As
+checagens de Tab, Shift+Tab e contraste do corpo cobriram as 18 páginas.
+O CI permanece responsável pela execução original com arquivos locais.
+Na medição por HTTP com JSON disponível, o Mercado aguarda a confirmação
+do histórico CEPEA carregado. A abertura direta em arquivo tem cobertura
+inicial distinta. Veja a [metodologia](docs/usability.md).
+
 ## 2026-12-12 · usabilidade no PR #24
 
 Árvore de trabalho sobre `64a212d` em `integration/farm-planning`. Use

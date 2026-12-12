@@ -119,6 +119,17 @@ async function main() {
       }
       return r.result.value;
     };
+    const chooseTask = async label => {
+      const active = await evalJS(`(()=>{
+        const task=${JSON.stringify(label)};
+        const button=[...document.querySelectorAll('.task-choices button')].find(b=>b.value===task);
+        if(!button?.getClientRects().length)return false;
+        button.click();
+        return button.getAttribute('aria-pressed')==='true'&&
+          [...document.querySelectorAll('main > [data-task]')].some(p=>p.dataset.task===task&&p.getClientRects().length);
+      })()`);
+      assert.ok(active,"Task panel not visible: "+label);
+    };
     // Page.navigate can resolve before the new document has been committed.
     // Check the loader (when changed) and URL/readiness before inspecting DOM.
     // Retry only transient execution-context loss during navigation, never
@@ -238,12 +249,16 @@ async function main() {
     assert.match(await evalJS("document.getElementById('economic-status').textContent"),/Margem percentual indisponível/);
     await evalJS("document.getElementById('economic-form').reset();true");
     await waitFor(()=>evalJS("document.querySelectorAll('#economic-result .metric').length===10"),"economic optional metrics restored");
+    await chooseTask("Depreciação e capital");
     await evalJS("document.getElementById('dep-period').value='0.5';document.getElementById('dep-period').dispatchEvent(new Event('input',{bubbles:true}));true");
     assert.match(await evalJS("document.getElementById('dep-result').textContent"),/9\.000,00/);
     assert.equal(await evalJS("document.getElementById('depreciation').value"),"18000");
+    await chooseTask("Mudança de manejo");
     assert.match(await evalJS("document.getElementById('partial-result').textContent"),/7\.000,00/);
     console.log("Chromium economics interaction: updated results, invalid inputs, reset, depreciation and separate budget values passed.");
     {
+    await chooseTask("Custos da Conab");
+    assert.ok(await evalJS("document.getElementById('ref-files').getClientRects().length>0"));
     // Synthetic references: never included in the source-data archive.
     const refSha="a".repeat(64),refUrl="https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/example.xls/@@download/file";
     const refRow=(year,ha)=>({sheet:"test-"+year,status:"accepted_local",source_group:"milho1",source_url:refUrl,source_sha256:refSha,municipality:"Carira",uf:"SE",harvest:"3ª SAFRA - "+year+"/"+year.slice(2),reference_month:year+"-03",productivity_kg_ha:"6000",technical_description:["Plantio direto"],crop_description:["MILHO"],calculation_basis:["Ex-Ant"],report_type:["Estimado"],cultivation_stage:null,productivity_basis:"explicit_per_hectare",costs:Object.fromEntries(["variavel","operacional","total"].map((l,i)=>[l,{brl_ha:String(ha-1000*(2-i)),brl_sc60kg:String((ha-1000*(2-i))/100),cells:{brl_ha:"B10",brl_sc60kg:"C10"}}]))});
@@ -676,6 +691,7 @@ async function main() {
     await editField("#flowsA","-30000"+"\n1500".repeat(24));
     await editField("#discount","1");
     await editField("#equity-rate","2");
+    await chooseTask("Capital próprio");
     const submitFunded=()=>evalJS("document.getElementById('funded').requestSubmit();true");
     await submitFunded();
     assert.match(await evalJS("document.getElementById('funded-error').textContent"),/Mensal/);
@@ -775,6 +791,7 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('shares').children.length"),3);
     await evalJS("document.getElementById('remove-share').click();document.getElementById('succ-form').requestSubmit();true");
     assert.equal(await evalJS("document.querySelectorAll('#succ-table tbody tr').length"),2);
+    await chooseTask("Risco conjunto");
     await evalJS("document.getElementById('add-activity').click();true");
     assert.equal(await evalJS("document.getElementById('activities').children.length"),3);
     assert.equal(await evalJS("document.getElementById('port-print').disabled"),true);
@@ -789,6 +806,7 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#port-table tbody tr').length"),2);
     // The browser exports only confirmed module inputs and rejects stale results.
     assert.equal(await evalJS("document.getElementById('save-modules').disabled"),false);
+    await chooseTask("Sucessão");
     await editField("#liquid","200001");
     assert.equal(await evalJS("document.getElementById('save-modules').disabled"),true);
     await evalJS("document.getElementById('succ-form').requestSubmit();true");
@@ -1292,6 +1310,7 @@ async function main() {
     await evalJS("document.getElementById('budget').requestSubmit();true");
     assertBarGeometry(await barSnapshot("#chart","cash-chart-scale"),true,24,"cash-chart-scale");
     await openPage("maquinas.html");
+    await chooseTask("Comprar ou contratar");
     await waitFor(()=>evalJS("!document.getElementById('machine-chart-panel').hidden"),"machine bars");
     assertBarGeometry(await barSnapshot("#cost-chart","machine-chart-scale"),false,2,"machine-chart-scale");
     await editField("#residual_value","400000");

@@ -1,5 +1,13 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-12 · retomada dos testes no PR #24
+
+A interface está em `b30f8df`. O ajuste seguinte corrige o percurso do
+teste que media um gráfico ainda fechado. Recupere o SHA com `git log -1`
+e confira [o navegador no PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [a reprodução em HTTP](TESTS.md). A arquitetura, as fontes, o plano de
+entrega e o código da plataforma permanecem os mesmos nesta correção.
+
 ## 2026-12-12 · experiência de uso no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
 
 Retomada na mesma branch `integration/farm-planning` sobre `64a212d`.

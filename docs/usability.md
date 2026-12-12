@@ -67,7 +67,11 @@ A 390 px, contar no `main` os controles `input`, `select` e `textarea` que têm
 retângulos de layout, exceto descendentes de `details` fechados. Inclui os
 itens abaixo da dobra. Entre eles, contar os que têm `required` e não têm
 `disabled` no elemento. Indicadores contam só elementos `.metric` expostos
-pelo mesmo critério. O teste de integração registra a medição por página.
+pelo mesmo critério. A tabela abaixo usa
+HTTP local com os arquivos JSON disponíveis e aguarda em Mercado o aviso
+de carregamento integral do histórico CEPEA. O teste de integração também
+registra a abertura por arquivo. Nesse caso o histórico adicional depende
+de importação manual e a contagem de Mercado pode mudar.
 O número de marcas HTML não mede requisitos do modelo. Safra, por exemplo,
 valida em JavaScript os quatro números principais e tem duas seleções.
 Ocultar campos de outro painel não elimina as premissas desse painel.
