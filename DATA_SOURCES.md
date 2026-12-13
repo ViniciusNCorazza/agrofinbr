@@ -1,5 +1,36 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · escopo da avaliação integrada
+
+- [IBGE](docs/regional.md) acrescenta seis respostas PPM 3940, com
+  consulta, hash e unidade por recorte. A atribuição dos agregados
+  estatísticos segue a revisão anterior. [BCB](docs/credit.md) acrescenta
+  188 pares mensais sob ODbL, com exportação integral da base combinada.
+- [Mercado](docs/market.md) mantém 309.212 preços e 417 séries.
+  Os 400 preços no plano são subconjunto dos boletins da Conab, sem
+  inflar a contagem. O ZIP é para avaliação não comercial e preserva
+  atribuições e índice CEPEA. Não inclui matrizes Conab, DERAL ou ANP.
+- A diferença entre catálogo e séries dá 29 categorias, inclusive
+  “Outro”. Das demais, 23 aparecem no arquivo local DERAL. Diesel
+  tem cobertura local ANP. Faltam séries incorporáveis para laranja
+  de mesa e indústria, farelo de soja e açúcar refinado. Não há prova
+  de inexistência. Os 13 relatórios de custos totalizam 1.095 aceitas,
+  639 em revisão e 13 índices. Não liberar uma aba por semelhança.
+- [IEA/APTA/SP](https://www.iea.agricultura.sp.gov.br/out/Bancodedados.php)
+  permite consultas e exportação com indicação de fonte. Verificar a
+  redistribuição em lote e distinguir recebido, atacado e varejo.
+  [Incaper/ES](https://incaper.es.gov.br/mercado-agricola) separa preços
+  diários de frigoríficos de semanais junto ao produtor. Não juntar
+  amostras. [Emater/RS](https://www.emater.tche.br/site/info-agro/precos.php)
+  acessível, sem série licenciada validada. Catálogos de RS, SC, MG e
+  ES consultados sem nova série rural compatível confirmada. A página
+  de Goiás comunicou bloqueio mesmo com HTTP 200.
+- [Embrapa](https://www.embrapa.br/gado-de-corte), [MAPA](https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola),
+  Conab, ANP e B3 acessíveis para consulta de método ou catálogo.
+  Nenhum novo ajuste de bolsa ou custo autorizado foi deduzido desses
+  portais. CEPEA laranja, Epagri, Painel Commodities e Banco Mundial
+  devolveram 403, DERAL e ESALQ 503. Não houve contorno de acesso.
+
 ## 2026-12-13 · cancelamento de volume
 
 Mês e volume em centésimos da unidade contratada são declarações

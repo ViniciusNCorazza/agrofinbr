@@ -1,5 +1,24 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · referências e planejamento
+
+- SIDRA → vetores compactos da produção → Painel e subconjunto de
+  rendimento do guia. Cada medida ocupa uma sequência com separador
+  vírgula. Campo vazio representa `...`, zero e traço são distintos.
+  A reconstrução ocorre uma vez. O verificador Python compara valores
+  decodificados, locais, unidades e hash canônico.
+- Boletins Conab do Mercado → seleção por produto e unidade → [plano](docs/project.md).
+  Somente o usuário aplica uma semana. A cópia guarda a referência
+  pública e revalida o valor ao abrir. Nenhuma entrada da fazenda vai
+  para a URL. A base mensal do BCB é independente das hipóteses de crédito.
+- Contratos V10 → compromissos no mês da assinatura → entrega e fatura
+  simultâneas → parcelas e baixas. A validação inclui os contratos
+  posteriores para detectar duplicidades. Os totais do corte os excluem.
+- [Gerador da avaliação](scripts/build_evaluation.py) → lista fechada de
+  páginas e exemplos. O Mercado do ZIP passa os mesmos bytes normalizados
+  ao leitor com hash, sem requisições. CSP recalculada e conexão bloqueada.
+  O site usual continua carregando somente os arquivos necessários.
+
 ## 2026-12-13 · redução do compromisso físico
 
 O guia V9 amplia os contratos atuais e transportados com pares mensais

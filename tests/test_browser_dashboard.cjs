@@ -62,13 +62,13 @@ for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora
 
 const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;
 let combinations=0;
-assert.equal(Object.keys(HISTORY).length,95);
+assert.equal(Object.keys(HISTORY).length,118);
 for(const [code,places] of Object.entries(PRODUCTION)){
  assert.equal(Object.keys(places).length,28);
  for(const [place,series] of Object.entries(places)){
   for(const metric of series.length===2?[0,1,2]:[0])for(const range of [0,5,10,20]){
    const r=annual(code,place,metric,range),csv=historyCsv(code,place,metric,range).trimEnd().split("\r\n");
-   assert.equal(r.rows.length,range||series[0].length);
+   assert.equal(r.rows.length,Math.min(range||series[0].length,series[0].length));
    assert.equal(csv.length,r.rows.length+1);
    for(const [i,row] of r.rows.entries()){
     const j=row.year+series[0].length-2026;
@@ -87,3 +87,10 @@ assert.equal(annual("2714","24",2,0).rows.find(r=>r.year===1998).value,null);
 assert.throws(()=>annual("2670","31",2,0));
 assert.throws(()=>annual("__proto__","31",0,0));
 console.log("IBGE series, windows, units, absent markers and CSV:",combinations);
+const {creditWindows}=ctx.module.exports;
+const july=creditWindows("07"),jan=creditWindows("01");
+assert.equal(july.length,15);assert.equal(jan.length,14);
+assert.equal(july[0].total,222518);assert.equal(july[0].balance,562807);
+assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
+assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);
+assert.equal(annual("32886","1",0,0).unit,"milheiros");

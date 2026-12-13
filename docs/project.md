@@ -7,8 +7,9 @@ Na [página inicial](index.html) escolha **Planejar minha fazenda** ou
 abre um cenário fictício editável. Para usar dados próprios, escolha
 **Começar de novo**. A identificação do exemplo permanece após edições.
 
-1. Escolha uma ou várias atividades. Use sacas de 60 kg por hectare em
-   soja, milho, café arábica e café canephora, arrobas de carcaça por animal vendido em corte e litros
+1. Escolha até dez atividades. No arroz em casca use sc de 50 kg/ha.
+   Use t/ha na mandioca e cana. Nas demais lavouras use sc de 60 kg/ha.
+   Para a pecuária informe arrobas de carcaça por animal vendido em corte e litros
    totais no leite. Informe preço de venda e custo total ou por unidade
    de escala. Confira o período, os itens de custo e a unidade.
 2. **Ver resultado** mostra a margem sobre os gastos informados e o
@@ -39,6 +40,23 @@ de textos `[código IBGE, ano]`. O leitor confere a conversão e recusa divergê
 Editar o rendimento remove a origem. Para café em produção inclua os custos de
 colheita, beneficiamento e formação apropriados ao período. A conciliação aceita
 `arabica_sc60` e `canephora_sc60` para venda física em reais, sem futuros.
+
+### Preço da semana
+
+Consulte a Conab dentro da atividade. O recorte traz 400 observações
+semanais ao produtor já conferidas em Mercado, entre fevereiro e outubro
+de 2026. Soja, milho, trigo, arroz, mandioca, dois cafés, boi e leite
+usam a unidade do boletim. A praça e semana são escolhidas pelo usuário.
+Confirme que a qualidade e a região são adequadas. Um valor médio anual
+da PAM pode incluir duas safras. Não presuma esse rendimento em cada uma.
+
+Editar o preço apaga sua origem. Se a cotação for usada, a atividade
+inclui no sétimo campo a referência PAM ou nulo, e no oitavo o par
+[UF, data da semana]. A leitura exige igualdade de preço, produto e data
+com os boletins desta edição. Preserve as referências antigas em futuras
+atualizações. Leitores anteriores podem rejeitar atividades novas.
+As oito lavouras em **Outras culturas** usam calendário, custos, vendas,
+contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
 
 ### O que os cálculos medem
 
@@ -394,7 +412,7 @@ Para corrigir um erro, abra o cadastro e edite ou remova o lançamento.
   vigentes. Nenhum cancelamento pode atingir o que já foi entregue. O
   conjunto de entregas e acordos salvos não pode exceder o volume original.
 - **Produção deste plano** · vendido líquido = total vendido informado
-  − cancelamentos vigentes. Livre = produção disponível − vendido líquido.
+  − contratos posteriores ao corte − cancelamentos vigentes. Livre = produção disponível − vendido líquido.
   Exemplo fictício com 500 sc disponíveis, 200 vendidas e 25,50 canceladas.
   Ficam 325,50 livres e 174,50 a entregar antes da primeira entrega.
   Se revender as 25,50, some a nova venda ao bruto. Mantenha os dois
@@ -412,8 +430,8 @@ Para corrigir um erro, abra o cadastro e edite ou remova o lançamento.
   de revisão. Guarde cópias distintas para cenários diferentes.
 - **Conferência** · datas após o corte ficam no plano salvo, fora dos
   cálculos e exportações do período. A capacidade de voltar no tempo
-  vale para esses lançamentos. Vendas e produção são totais informados
-  para o corte, sem data individual de assinatura. Entregas e baixas
+  vale para cancelamentos e contratos com data. A produção continua
+  informada para o corte. Entregas e baixas
   posteriores continuam impedindo antecipar o corte. Guarde o fechamento
   original de cada mês para reproduzir seu contexto íntegro.
 
@@ -424,7 +442,18 @@ acrescentam `volume_cancelado` ao fim. O histórico mostra o volume do mês.
 Os dois resumos mostram o acumulado até a conferência. Os arquivos de
 parcelas e caixa mantêm seus formatos.
 
-Com pelo menos um acordo salvo, inclusive posterior ao corte, o plano
+Novos contratos e revendas exigem mês de contratação. O V10
+(`agrofinbr-guide-v10`) mantém os campos do plano e inclui no contrato
+atual o sexto campo de cancelamentos (nulo se nenhum) e o sétimo de
+contratação. Com datas, todos os contratos da atividade devem ser datados.
+O bruto deve corresponder aos volumes originais mais entregas avulsas.
+Uma revenda só reserva produção a partir do mês da contratação. O limite
+é conferido mês a mês até o corte. Dentro do mês, usa-se o saldo líquido.
+O modelo só admite faturamento simultâneo à entrega, com vencimentos e
+recebimentos separados. Os contratos antigos sem data continuam contando
+em todos os cortes. Informe o mês real antes de reconstruir o passado.
+
+Sem datas de contratação, com ao menos um cancelamento salvo, o plano
 usa `agrofinbr-guide-v9`. Conserva os campos do V4 a V8 aplicável e
 acrescenta apenas nos contratos afetados uma lista ordenada de 1 a 12
 pares [mês, quantidade em texto com duas casas decimais]. É o sexto campo

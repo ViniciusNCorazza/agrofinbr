@@ -3,7 +3,7 @@
 ## Histórico local no Painel · coleta de 2026-12-13
 
 Fonte dos agregados de produção física · IBGE, SIDRA, PAM e PPM. Brasil e
-27 UFs em 95 categorias. Os intervalos indicam o período consultado. A
+27 UFs em 118 categorias. Os intervalos indicam o período consultado. A
 disponibilidade varia por produto, local e ano.
 
 - PAM 1612, 41 lavouras temporárias de 1974 a 2025. PAM 1613, 38
@@ -18,6 +18,12 @@ disponibilidade varia por produto, local e ano.
 - PPM 74, variável 106, de 1974 a 2025. Leite em mil litros, ovos de
   galinha e de codorna em mil dúzias, mel de abelha, casulos do bicho-da-seda
   e lã em kg.
+- [PPM 3940](https://sidra.ibge.gov.br/tabela/3940), variável 4146,
+  classificação 654, 2013–2025. Foram incorporadas 23 categorias de
+  aquicultura, 20 em kg e três em milheiros (alevinos, larvas e pós-larvas
+  de camarão, sementes de moluscos). Excluídos 79366, agregado de peixes
+  com unidade ausente em parte do intervalo, e 32891 sem medida física.
+  São 4.994 números positivos e 3.378 traços em 8.372 células.
 
 Segundo a [PAM](https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9117-producao-agricola-municipal-culturas-temporarias-e-permanentes.html),
 14 categorias começaram em 2025 (83374 a 83387). Centeio, ervilha, juta,
@@ -32,18 +38,18 @@ com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
 o rendimento de referência. A relativa divide a diferença pela referência
 e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
 também limpa as entradas. Em **Rendimento**, o atalho de simulação para
-as quatro culturas compatíveis leva apenas cultura, local e ano públicos.
+as 12 culturas compatíveis leva apenas cultura, local e ano públicos.
 
-Das 193.760 células, 82.529 são positivas e 151 contêm zero numérico.
-Preservamos os 63.516 sinais `-` e os 47.564 sinais `...` nos dados de
+Das 202.132 células, 87.523 são positivas e 151 contêm zero numérico.
+Preservamos os 66.894 sinais `-` e os 47.564 sinais `...` nos dados de
 origem do CSV. O traço pode indicar zero absoluto na convenção da fonte.
 Por cautela, o painel só calcula sobre números explícitos. Não interpola
 nem transforma símbolos em números. O CSV distingue os campos de origem
 do valor do indicador, que fica vazio quando não calculável.
 
 Com toneladas numéricas e área colhida positiva, kg/ha = t × 1.000 ÷ ha.
-O plano para soja, milho, arábica e canephora divide também por 60 para
-obter sc/ha, sem arredondamento intermediário. Arredonda para o centésimo
+O plano divide também pelo peso da saca (50 kg no arroz, 60 nas demais
+lavouras em sacas) ou por 1.000 para obter t/ha na cana e na mandioca, sem arredondamento intermediário. Arredonda para o centésimo
 mais próximo, elevando empates, e pede confirmação. A média regional não
 prevê a produtividade da fazenda. O histórico local não contém preços,
 valores de produção nem municípios.
@@ -53,7 +59,7 @@ identificam o recorte de cada tabela. Apenas os agregados normalizados
 integram o Painel. Para repetir a comparação de todas as células e da cópia
 parcial do plano, rode `PYTHONPATH=src python scripts/check_production_history.py --online`.
 O SHA-256 do conjunto normalizado na serialização do verificador é
-`1bc5d10e024ea277c6299c3e3e9a4b6cdaeeeb55b3c4811ae78efb81de7d82b9`.
+`c45a44ed07c38d3721a600d7dde9b844c6f62f10fe086e709e09c6876092ddfb`.
 Uma revisão pelo IBGE exige examinar as diferenças antes de atualizar a base.
 
 | Consulta SIDRA | Células | SHA-256 da resposta na coleta |
@@ -80,6 +86,12 @@ Uma revisão pelo IBGE exige examinar as diferenças antes de atualizar a base.
 | [20 · 3939 · UF](https://apisidra.ibge.gov.br/values/t/3939/n3/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | 14040 | `be950647ffbb29df33091b13652c5b598eb42b2ade9eb87de477cc656b46630b` |
 | [21 · 74 · Brasil](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 312 | `59b1e5ca58782c83cf9b26738130a718ad4c27cab34ebaa872054b515dc9e991` |
 | [22 · 74 · UF](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 8424 | `bed5f8aa9440e4888dfed2a12f82f3dd59580546b1c0f677b1409af72781fa37` |
+| [23 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 130 | `ceded8e7b03882007fee1f0f32d6c744d3cee5311ee4267a11a8cb4abdb476df` |
+| [24 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 130 | `40afbaff63d4f2157e5ac8445aff9cac157e4e8ad2b57c5e7ff2b905193ad468` |
+| [25 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32888,32889,32890) | 39 | `dd3e37c63dc6299e811f793d36f13c8ab2cfb7700b3f721b5f737546092a678a` |
+| [26 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 3510 | `6e560acdfd7e7a37832ca6a75f9f4b86d5662de89cc6a27e12eb8ff7b9ce9022` |
+| [27 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 3510 | `66e696fc8d832791b9c086869ccaabd6a1901711cad4e281bb5f68b6d9c1b5aa` |
+| [28 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32888,32889,32890) | 1053 | `525b283b94d384a42ae2ac74903109169345801447c274338d92e5927c0da149` |
 
 ## API de dois anos e consulta municipal
 

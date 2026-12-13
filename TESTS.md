@@ -1,5 +1,45 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · avaliação integrada sobre cb2453b
+
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Vincule o commit
+desta seção aos [checks do PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+A matriz abaixo corresponde à árvore local da revisão, sem pressupor CI.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou 446
+  testes após corrigir o escopo dos cabeçalhos de crédito detectado
+  na primeira rodada. Sincronização de interface e estudo, estrutura
+  das 18 páginas, privacidade, 19 suítes Node de modelos e referências
+  e os 15 scripts `scripts/check_*_parity.py` passaram.
+- `PYTHONPATH=src python scripts/check_production_history.py` passou.
+  O modo `--online` parou em HTTP 503 ao repetir o SGS. A reprodução
+  com as respostas já coletadas (28 SIDRA e duas SGS) passou, inclusive
+  a comparação com as 193.760 células anteriores. Conferimos os 29
+  períodos completos com as rotinas Python de crédito sobre as respostas
+  originais e os resultados recentes no Node. O gerador DERAL também
+  aceitou a amostra real local de 12.345 registros, sem redistribuição.
+- A suíte `tests/test_browser_csv_integration.cjs` foi reproduzida com
+  os arquivos em loopback porque a política deste Chromium bloqueia
+  navegação direta `file://`. Passaram 18 páginas em 320, 360, 390,
+  768 e 1.280 px, teclado básico, 417 séries, 63 produtos e 3.304 pares
+  IBGE. A suíte no repositório usa os arquivos locais diretamente e
+  inclui o Mercado incorporado à demonstração com conexão bloqueada.
+- Playwright, jornadas sintéticas em 320, 390, 768 e 1.366 px. Nove
+  fluxos anteriores de produção, caixa, consultoria, crédito e proteção.
+  Também conferidos o arroz do Painel ao guia, a reabertura com as duas
+  origens, o CSV de 188 meses, a sensibilidade alimentar nos três modos
+  e a limpeza do custo ao mudar de série. No ZIP extraído, Chromium
+  em modo offline com rotas locais para HTML abriu os quatro planos e
+  os arquivos de todos os 24 produtos do índice CEPEA.
+- HTML das 18 páginas, bytes sem compressão de transporte, antes e
+  depois com `wc -c docs/*.html` em cada revisão. 3.289.256 → 3.102.133.
+  Painel 1.104.415 → 793.075. Projeto 299.604 → 419.672. A variante
+  de demonstração incorpora uma cópia adicional dos arquivos de preço.
+  Não inferir tempo de abertura ou consumo de memória a partir dos bytes.
+
+[Reprodução manual e critérios](docs/usability.md). Sem homologação
+humana, ensaio em aparelho físico ou certificação de acessibilidade.
+
 ## 2026-12-13 · cancelamento de volume sobre b2a750b
 
 Linux, Python 3.12.14, Node 24.22.3, Chromium 156. [Procedimento](docs/usability.md).

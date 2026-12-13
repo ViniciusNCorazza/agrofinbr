@@ -7,7 +7,23 @@ O AgroFinBR disponibiliza as seguintes séries mensais do SGS/BCB, ambas em milh
 | rural_credit_pf_originations | 20701 | Novas concessões de crédito rural com recursos direcionados a pessoas físicas (fluxo) |
 | rural_credit_pf_balance | 20609 | Saldo da carteira de crédito rural com recursos direcionados a pessoas físicas (estoque) |
 
-Fontes: [Concessões, SGS 20701](https://dadosabertos.bcb.gov.br/dataset/20701-concessoes-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-total) e [Saldo, SGS 20609](https://dadosabertos.bcb.gov.br/dataset/20609-saldo-da-carteira-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-tota). Metadados consultados em 2026-12-08. Consulte as fichas oficiais para metodologia, revisões e licença (ODbL). Os dados não estão incluídos no repositório.
+Fontes: [Concessões, SGS 20701](https://dadosabertos.bcb.gov.br/dataset/20701-concessoes-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-total) e [Saldo, SGS 20609](https://dadosabertos.bcb.gov.br/dataset/20609-saldo-da-carteira-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-tota). Metadados consultados em 2026-12-08. Consulte as fichas oficiais para metodologia, revisões e licença (ODbL). Em 2026-12-13 reconferimos as duas licenças. O [Painel](painel.html#credito-br)
+incorpora uma base independente do Banco Central do Brasil, reformatada
+e alinhada por mês sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+O botão de download oferece toda a base combinada em formato legível por máquina.
+Preserve atribuição e licença ao compartilhar a base ou derivados.
+
+São 188 meses em comum de março de 2011 a outubro de 2026. Há 14 anos
+civis completos e 15 janelas julho–junho. O período parcial fica no
+download. O percentual compara o fluxo com o dos 12 meses imediatamente
+anteriores quando completos, sem corrigir inflação. De julho de 2025
+a junho de 2026, a soma é R$ 222.518 milhões e a posição de junho é
+R$ 562.807 milhões. O simulador usa as condições da proposta individual.
+
+Respostas oficiais de 2026-12-13, antes de unir as competências, em SHA-256
+
+- [20701](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) · `2712b9d8548d319429381b564c145d651ba6588e1ee8d987ffacee049ee9955a`
+- [20609](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) · `8cb96f0317ccf70b74f3f906b5717748130427d12b6211815fc8b69a707ba86a`
 
 ## Exemplo reproduzível
 

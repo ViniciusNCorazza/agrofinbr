@@ -12,12 +12,18 @@ Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o p
 
 Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
 fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
-aceita soja, milho, café arábica, café canephora, boi e leite. Comece por vendas e gastos, depois confira
+oferece 12 lavouras, boi e leite. Selecione até dez atividades. Em **Outras culturas** há arroz, trigo, feijão, sorgo, mandioca, cana, aveia e cevada. Comece por vendas e gastos, depois confira
 os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
-Na [versão em revisão](docs/auditoria-2026-12-13.md), compare seus kg/ha
+Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
+Quatro planos fictícios acompanham o [roteiro de avaliação](docs/usability.md).
+Para gerar o pacote a partir do repositório, use
+`PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` em um caminho novo.
+Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md).
+
+Na [versão em revisão](PROJECT_STATE.md), compare seus kg/ha
 no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
 escolhido. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
 antes da primeira entrega e levar a obrigação ao exercício seguinte.

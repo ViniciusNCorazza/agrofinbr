@@ -1,5 +1,25 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · avaliação integrada do PR #24
+
+Base da revisão `cb2453b`, main `1795b80`, branch
+`integration/farm-planning`. [Demonstração](README.md#comece-pela-sua-fazenda)
+com 18 páginas e quatro planos. Candidato para revisão técnica e uso
+assistido. Versão do pacote 0.17.0 inalterada.
+
+| Decisão | Antes | Agora |
+|---|---|---|
+| Produção por local e ano | 95 categorias | 118, incluindo 23 de aquicultura |
+| Planejar com a PAM | 4 de 6 atividades | 12 de 14, com 3 unidades agrícolas |
+| Consultar concessões e saldo PF | Python | Também no Painel, 188 meses |
+| Simular preço e alimentação | Digitação no guia e orçamento base | 400 preços aplicáveis, frequência de cobertura do custo no Mercado e equilíbrio alimentar em corte e leite |
+| Rever venda no mês anterior | Sem mês de assinatura | Reserva a partir do contrato datado, inclusive revenda |
+| Abrir históricos de arquivos no computador | Importação manual ou servidor | ZIP com 31 arquivos históricos incorporados ao Mercado |
+
+Permanecem abertas validação humana e metodológica independente, condições
+de uso comercial, compatibilidade de séries futuras e origem dos custos
+retidos. Não se propõe lançamento estável nesta rodada. [Evidências](TESTS.md).
+
 ## 2026-12-13 · cancelamento de volume
 
 Candidato #24 em `integration/farm-planning` sobre `b2a750b`, main

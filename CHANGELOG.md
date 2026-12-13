@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add 23 aquaculture histories, Brazilian rural credit flows and balances,
+  eight guided crops and 400 selectable producer quotations. Compare
+  prices to unit costs and livestock budgets to feed expense changes.
+- Date contracts and resales, preserve prior guide formats and package
+  the full site with examples and verified local market archives.
 - Record agreed cancellations of undelivered contract quantities by month.
   Reconcile current and carried commitments with inventory, export dated
   changes and preserve invoices, cash and earlier cutoffs.

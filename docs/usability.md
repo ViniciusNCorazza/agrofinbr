@@ -1,5 +1,30 @@
 # Revisão orientada à decisão do usuário
 
+## Avaliação integrada · roteiro de 2026-12-13
+
+Extraia a pasta inteira, abra **ABRIR.html** e entregue apenas a tarefa
+ao participante. Guarde a coluna de conferência para o observador. Use
+os arquivos da pasta **exemplos**, identificados como fictícios. Não use
+dados privados. Obtenha consentimento antes de registrar observações.
+
+| Perfil e tarefa | Critério verificável |
+|---|---|
+| Agricultor · consulte o preço do arroz em casca no RS, boletim Conab de 02/10/2026. Um custo de R$ 80 cabe? | Identifica saca de 50 kg e R$ 81,53. A diferença da semana é R$ 1,53. Distingue referência de oferta firme. |
+| Agricultor · planeje dez hectares com a média do Brasil em 2025 e R$ 8 mil/ha. Compare com **arroz** e depois mude só o preço para R$ 85. | 144,04 sc/ha e margem inicial de R$ 37.435,81. Depois, R$ 42.434,00. A origem IBGE permanece e a do preço desaparece. |
+| Pecuarista · na terminação, informe 9.950 animais-dia no exemplo padrão e compare alimentação atual e +10%. No leite rápido, simule +20%. | Distingue animal-dia de litro vendido e explica por que o orçamento base não mudou. Com os valores de referência de `tests/test_browser_livestock.cjs`, o corte cai de R$ 63.880,36 para R$ 51.940,36 e o leite de R$ 17.500 para R$ 11.500. Confira os campos antes de comparar. |
+| Consultoria · abra **fazenda**, encontre a primeira falta de caixa, altere uma premissa e salve uma segunda cópia. Volte à original. | Identifica dezembro de 2026 e R$ 56 mil de necessidade máxima sobre a reserva. Consegue explicar por que margem positiva não assegura liquidez. |
+| Banco ou cooperativa · compare concessões e saldo em julho de 2025 a junho de 2026. Simule uma proposta com custo próprio e veja os meses das parcelas em **fazenda**. | Distingue R$ 222.518 milhões contratados de R$ 562.807 milhões de saldo. No plano identifica R$ 150 mil liberados e três parcelas de R$ 55 mil, sem tratar crédito como venda. |
+| Assessoria · na proteção do boi, reduza o volume realizado para 1.000 arrobas no exemplo. Abra **revenda** e compare outubro com novembro. | Identifica exposição excedente de 650 arrobas na proteção e 130 → 30 sc livres no plano, sem faturar a revenda. |
+| Produtor ou técnico · abra **estoque**, confira a contagem de agosto e as contas a receber. | Distingue 65 sc físicas, obrigação restante de 65 sc e R$ 5.200 vencidos. Não usa o cancelamento como entrada financeira. |
+
+Para cada tarefa, anote aparelho, navegador, conclusão sem ajuda, com
+ajuda ou abandono, tempo até o primeiro resultado correto, erros de
+unidade, retornos, pedidos de explicação, divergências na leitura e
+reabertura. Peça que a pessoa explique a decisão em suas palavras.
+Interrompa se houver risco de usar informação pessoal. Refaça a tarefa
+após qualquer correção. Não há participantes nem resultados humanos
+registrados nesta etapa.
+
 ## 2026-12-13 · quando muda o volume a entregar
 
 Caso fictício a partir do [exemplo de saídas](#2026-12-13--duas-sacas-de-diferença).

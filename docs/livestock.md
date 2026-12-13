@@ -1,5 +1,20 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
+## Quanto posso gastar com alimentação?
+
+No orçamento de corte, some a alimentação do ciclo ao resultado líquido
+das deduções e demais custos para encontrar o teto de gasto. Divida o
+teto pelos animais-dia efetivos, incluindo a exposição dos não vendidos.
+No leite, use litros vendidos e mantenha as demais receitas. No modo
+detalhado o limite usa lucro econômico após CT. O caixa usa COE.
+
+Com produção, preços e outros gastos fixos, o resultado simulado é
+o original menos o gasto alimentar vezes a variação percentual dividida
+por 100. Com gasto positivo, a variação de equilíbrio é 100 × resultado
+original ÷ alimentação. Um teto negativo significa déficit mesmo com
+alimentação gratuita. Sem denominador positivo o indicador unitário
+fica ausente. A simulação não muda o desempenho zootécnico nem o caixa.
+
 ## Transferência para o Projeto
 
 Com o mês inicial explícito, “Baixar atividade datada” gera um JSON do

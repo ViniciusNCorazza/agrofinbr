@@ -1,5 +1,20 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## O preço cobriu meu custo?
+
+Para produtor, indicador físico ou série local à vista em reais, informe
+o custo da unidade vendável na mesma base do gráfico. A diferença é a
+última cotação válida da janela menos o custo. A frequência conta preços
+maiores ou iguais ao custo entre as observações disponíveis. Não há
+interpolação, ponderação por volume ou reconstrução do custo histórico.
+No modo real, expresse o custo em poder de compra do mês indicado. Mudar
+de série ou base limpa a hipótese. O CSV continua nominal e integral.
+
+A demonstração empacota os 31 arquivos normalizados do CEPEA/ESALQ na
+página local e verifica os bytes com SHA-256 por produto. O navegador
+precisa oferecer Web Crypto. A página comum mantém a carga sob demanda
+na própria origem. Os históricos locais do DERAL e diesel ficam de fora.
+
 ## Conferência de 2026-12-12
 
 [Resultados por fonte e limites da atualização](auditoria-2026-12-12.md).

@@ -856,3 +856,27 @@ for(const [code,unit] of Object.entries({soja:"soja_sc60",milho:"milho_sc60",caf
  assert.equal(guidePlan(changed).stock[0].remaining,9999n);
  assert.ok(cancellationsCsv(guidePlan(changed)).includes(";"+code+";"+unit+";17;2027-07;0,01"));
 }
+
+// Separate crop sale units from the IBGE denominator. Both references are optional.
+assert.equal(regionalYield("arroz","1","2025"),"144.04");
+assert.equal(regionalYield("mandioca","1","2025"),"15.71");
+const referencedRice=["agrofinbr-guide-v1","demo",[["arroz","10.00","144.04","81.53","8000.00","unit",["1","2025"],["RS","2026-10-02"]]],[],[],[]];
+assert.equal(guidePlan(referencedRice).sales,11743581n);
+for(const change of [a=>a[3]="81.54",a=>a[7][0]="PR",a=>a[7][1]="2000-10-02",a=>a[0]="soja"]){
+ const dirty=structuredClone(referencedRice);change(dirty[2][0]);assert.throws(()=>guidePlan(dirty));
+}
+const resale=["agrofinbr-guide-v10","demo",[["soja","10.00","50.00","120.00","40000.00","total"]],[],
+ ["2026-07","5000.00","0.00",[["soja","2027-04","2026-08"]],[],[],[]],
+ [["soja","500.00","550.00",[],[],[
+  ["18","soja_sc60","100.00","125.00","pending",null,"2026-11"],
+  ["17","soja_sc60","450.00","120.00","pending",[["2026-10","80.00"]],"2026-08"]]]],"2026-07"];
+for(const [date,free,count] of [["2026-07",50000n,0],["2026-08",5000n,1],["2026-10",13000n,1],["2026-11",3000n,2]]){
+ resale[6]=date;
+ const t=guidePlan(resale).tracking[0];
+ assert.equal(t.free,free);assert.equal(t.contracts.length,count);
+ assert.equal(t.remaining,50000n-free);assert.equal(t.stored,50000n);assert.equal(t.received,0n);
+}
+for(const change of [a=>a[5][0][6]="2026-09",a=>a[5][1][6]="2026-11",a=>a[2]="560.00",a=>a[5][1].pop(),
+ a=>a[5][0][6]="2027-07",a=>a[5][0][5]=[],a=>{a[5][0][4]=[["1","1"]];a[4]=[["1","2026-10","1.00","125.00","",[["2026-10","125.00",[]]]]];}]){
+ const dirty=structuredClone(resale);change(dirty[5][0]);assert.throws(()=>guidePlan(dirty));
+}

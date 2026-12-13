@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N8UKeYUHQQ63JfSXrzsSXDeMQJV+ul2CQjZKLZrSAbU=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HkUX0gtSdMFwY4RBeErX+2EcXfR0nUPtLiZWlrZK99A=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -306,6 +306,14 @@ function refPanel(get,choose,apply){
 
 function bounded(v,min=0,max=1e12){if(typeof v!=="number"||!Number.isFinite(v)||v<min||v>max)throw new RangeError("Confira valores e limites dos campos.");return v;}
 function whole(v,min=0){bounded(v,min,1e7);if(!Number.isSafeInteger(v))throw new RangeError("Quantidade de animais e dias deve ser inteira.");return v;}
+// Hold production, prices, remaining costs and other income constant.
+function feedStress(id,x,r,pct){
+ const beef=id==="beef",detail=id==="milkdetail";
+ const feed=beef?r.feed:x.feed,units=beef?r.exposure:x.sold;
+ const base=detail?r.economicProfit:r.result,limit=base+feed;
+ return {limit,perUnit:units&&limit>=0?limit/units:null,change:feed?base*100/feed:null,
+  result:base-feed*bounded(pct,-100,100)/100};
+}
 function beefCalc(x){
  const n=whole(x.placed,1),s=whole(x.sold),d=whole(x.days,1);if(s>n)throw new RangeError("Cabeças vendidas não podem superar as alojadas.");
  let exposure=n*d;
@@ -459,7 +467,22 @@ if(typeof document!=="undefined"){
   const priority={beef:["result","margin","costArroba","breakEven"],milk:["result","margin","costLiter","breakEven"],milkdetail:["economicProfit","grossMargin","costSold","ctBreakEven"]}[id];
   const output=get(id+"-results"),more=el("button","Ver todos os indicadores","secondary");
   more.type="button";more.setAttribute("aria-controls",output.id);more.setAttribute("aria-expanded","false");
-  output.after(more);
+  const stress=el("details"),selection=el("select"),label=el("label","Variação no gasto com alimentação"),answer=el("p");
+  label.htmlFor=selection.id=id+"-feed-change";answer.setAttribute("role","status");
+  for(const pct of [10,20,30,50,-10,-20])selection.add(new Option((pct>0?"+":"")+pct+"%",String(pct)));
+  stress.append(el("summary","Quanto posso gastar com alimentação?"),label,selection,answer,
+   el("p","Cenário com desempenho, preços e demais gastos constantes. "+(id==="milkdetail"?"Inclui custo de oportunidade. O caixa considera apenas desembolsos. ":"")+"A simulação não altera o orçamento nem o caixa.","muted"));
+  output.after(more,stress);
+  function simulate(x,r){
+   selection.onchange=()=>{
+    const v=feedStress(id,x,r,Number(selection.value));
+    const ceiling=v.limit<0?"Mesmo zerando a alimentação, faltariam "+money.format(-v.limit)+".":
+     "Limite para cobrir os custos de "+money.format(v.limit)+(v.perUnit===null?"":" ("+money.format(v.perUnit)+(id==="beef"?" por animal-dia":" por litro vendido")+")")+"."+
+     (v.change===null?"":v.change<0?" Seria preciso reduzir o gasto em "+number.format(-v.change)+"%.":" A alta máxima seria de "+number.format(v.change)+"%.");
+    answer.textContent=ceiling+" Com a variação escolhida, o resultado "+(id==="milkdetail"?"econômico ":"")+"seria "+money.format(v.result)+".";
+   };
+   selection.onchange();stress.hidden=false;
+  }
   function expand(all){
    output.querySelectorAll("[data-extra]").forEach(node=>node.hidden=!all);
    more.textContent=all?"Ver resumo":"Ver todos os indicadores";
@@ -481,11 +504,11 @@ if(typeof document!=="undefined"){
    for(const k of ["placed","sold","days"])inputs[k].addEventListener("input",()=>{if(!exposureTouched&&inputs.exposure.value!=="")inputs.exposure.value="";});
   }
   function render(){
-   const target=get(id+"-results");target.replaceChildren();more.hidden=true;
+   const target=get(id+"-results");target.replaceChildren();more.hidden=true;stress.hidden=true;answer.textContent="";selection.onchange=null;
    try{
     if(!form.checkValidity())throw new RangeError("Confira os campos destacados.");
     const x=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,["exposure","initialYield"].includes(k)&&e.value===""?null:e.valueAsNumber]));
-    const r=calc(x);
+    const r=calc(x);simulate(x,r);
     for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));if(!priority.includes(key))cell.setAttribute("data-extra","");
      target.append(cell);}
     expand(more.getAttribute("aria-expanded")==="true");more.hidden=false;
@@ -506,7 +529,7 @@ if(typeof document!=="undefined"){
    get("pec-caixa").dispatchEvent(new Event("agro-show",{bubbles:true}));
    source.focus({preventScroll:true});
   });
-  form.addEventListener("input",render);
+  form.addEventListener("input",e=>{if(e.target!==selection)render();});
   form.addEventListener("reset",()=>{exposureTouched=false;estimates.delete(id);if(source.value===id)invalidate();setTimeout(render,0);});
   render();
  }
@@ -515,7 +538,7 @@ if(typeof document!=="undefined"){
  setup("milkdetail",dairyDetailGroups,dairyDetail,dairyDetailMetrics);
  refPanel(get,r=>refTarget(r,r.product==="leite"?"milkdetail":r.product==="boi"?"beef":"buy"),t=>{get(t.id).value=t.value;get(t.id).dispatchEvent(new Event("input",{bubbles:true}));});
 }
-if(typeof module!=="undefined")module.exports={activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
+if(typeof module!=="undefined")module.exports={feedStress,activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

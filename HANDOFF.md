@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · avaliação integrada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, revisão sobre `cb2453b`, main `1795b80`.
+#16–23 incorporados à branch, #5 separado. Use `git log -1` e
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para verificar a ponta. Sem merge ou publicação. [Limites](PROJECT_STATE.md).
+
+1. Gerar a [demonstração](README.md#comece-pela-sua-fazenda) em nome novo
+   e executar o [roteiro](docs/usability.md) com pessoas, aparelhos e
+   leitor de tela. Validar impressão e reabertura após edição.
+2. R22/R06 · conferir licenças estaduais e compatibilidade de custo
+   por sistema. Repetir `PYTHONPATH=src python scripts/check_production_history.py --online`
+   quando o SGS estiver disponível. [Evidências](TESTS.md).
+3. Manter R03/R04 retidas até obter a memória de cálculo. Revisar
+   equivalência do #5 e a estratégia de integração antes de qualquer
+   merge autorizado. Evitar nova extensão comercial sem evidência.
+
 ## 2026-12-13 · cancelamento de volume
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

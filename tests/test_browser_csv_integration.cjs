@@ -1716,7 +1716,7 @@ async function main() {
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const productCount=await evalJS("document.querySelector('#h-product').options.length");
-    assert.equal(productCount,95);
+    assert.equal(productCount,118);
     // Bound each debugger command even on slower CI runners.
     let historyCount=0;
     for(let pos=0;pos<productCount;pos+=10)historyCount+=await evalJS(`(()=>{
@@ -1737,7 +1737,7 @@ async function main() {
       }
       return checked;
     })()`);
-    assert.equal(historyCount,2660);
+    assert.equal(historyCount,3304);
     console.log(historyCount+" IBGE product and geography combinations rendered with dates, markers and segment counts.");
     await filterHistory("place","1");await filterHistory("product","83384");
     assert.match(await evalJS("document.querySelector('#h-note').textContent"),/incluiu.*2025/);
@@ -1769,6 +1769,19 @@ async function main() {
     await editField("#g-cafe-yield","22");
     assert.ok(await evalJS("document.getElementById('g-result').hidden&&!document.getElementById('g-cafe-origin').textContent"));
     console.log("Regional history, coffee productivity and removal of stale attribution passed.");
+    await openPage("projeto.html");
+    await projectFile("#project-file",path.join(__dirname,"../scripts/evaluation/revenda.json"),"open-project");
+    assert.match(await invoiceText(),/130 sc de 60 kg/);
+    assert.doesNotMatch(await invoiceText(),/Contrato 18/);
+    await editField("#g-cutoff","2026-11");await calculateGuide();
+    assert.match(await invoiceText(),/Contrato 18/);
+    assert.match(await invoiceText(),/30 sc de 60 kg/);
+    await openPage("projeto.html");
+    await evalJS("document.querySelector('#g-pick-arroz').click();document.querySelector('#g-arroz-week').closest('details').querySelector('button').click();true");
+    assert.equal(await evalJS("document.querySelector('#g-arroz-price').value"),"81,53");
+    await editField("#g-arroz-price","85");
+    assert.equal(await evalJS("document.querySelector('#g-arroz-source').textContent"),"");
+    console.log("Dated resale and removal of historical rice price attribution passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -1931,6 +1944,22 @@ async function main() {
     assert.equal(offlineCSV,"\uFEFFproduct;market;unit;kind;frequency;source;date;price\r\n"+
       "boi;PR;BRL/@;producer;monthly;deral;2020-01-31;100\r\n"+
       "boi;PR;BRL/@;producer;monthly;deral;2020-02-29;110\r\n");
+    await editField("#unit-cost","105");
+    assert.match(await evalJS("document.querySelector('#cost-answer').textContent"),/5,00 .*1 de 2 .*50,00%/);
+    await editField("#unit-cost","105000,009");
+    assert.match(await evalJS("document.querySelector('#cost-answer').textContent"),/Informe um custo/);
+    const packageFile=path.join(dir,"evaluation-market.html");
+    const pack=spawnSync("python",["-c",[
+      "from pathlib import Path",
+      "import sys",
+      "from build_evaluation import market_bundle",
+      "Path(sys.argv[1]).write_text(market_bundle()[0],encoding='utf-8')"
+    ].join("\n"),packageFile],{cwd:rootDir,env:{...process.env,PYTHONPATH:[path.join(rootDir,"src"),path.join(rootDir,"scripts")].join(path.delimiter)},timeout:30000});
+    assert.equal(pack.status,0,String(pack.stderr));
+    await navigate(pathToFileURL(packageFile).href+"#frango_resfriado");
+    await waitFor(()=>evalJS("document.getElementById('archive-status').textContent.includes('integral carregado')"),"offline CEPEA archive");
+    assert.ok(await evalJS("document.querySelector('meta[http-equiv=Content-Security-Policy]').content.includes(\"connect-src 'none'\")"));
+    console.log("Offline CEPEA archive verified from the evaluation package with network policy blocked.");
     console.log("Synthetic generated offline market viewer: data, nominal download, CSP and keyboard shortcut passed.");
 
   } finally {

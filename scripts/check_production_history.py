@@ -1,4 +1,4 @@
-"""Verify every embedded public IBGE observation. No network unless --online."""
+"""Verify production, credit and price references. No network unless --online."""
 import argparse
 from collections import Counter
 from hashlib import sha256
@@ -12,17 +12,23 @@ from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 HERDS = "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()
 GOODS = "2682 2685 2686 2687 2683 2684".split()
+AQUA = "32861 32865 32866 32867 32868 32869 32870 32871 32872 32873 32874 32875 32876 32877 32878 32879 32880 32881 32886 32887 32888 32889 32890".split()
 TABLES = {
+    3940: ("654", AQUA, ["4146"], 2013),
     1612: ("81", list(_CROPS.values()), ["216", "214"], 1974),
     1613: ("82", list(_PERENNIALS.values()), ["216", "214"], 2002),
     3939: ("79", HERDS, ["105"], 1974),
     74: ("80", GOODS, ["106"], 1974),
 }
-GUIDED = {"soja": "2713", "milho": "2711", "cafe": "31619", "canephora": "31620"}
+GUIDED = {"soja": "2713", "milho": "2711", "cafe": "31619", "canephora": "31620",
+          "trigo": "2716", "arroz": "2692", "feijao": "2702", "sorgo": "2714",
+          "mandioca": "2708", "cana": "2696", "aveia": "2693", "cevada": "2699"}
 END = 2025
 
 
 def unit(var, code):
+    if var == "4146":
+        return "Milheiros" if code in {"32886", "32888", "32890"} else "Quilogramas"
     if var == "106":
         return {"2682": "Mil litros", "2685": "Mil dúzias", "2686": "Mil dúzias"}.get(code, "Quilogramas")
     return {"216": "Hectares", "214": "Toneladas", "105": "Cabeças"}[var]
@@ -73,10 +79,55 @@ def collect(fetch):
 
 def embedded(page, name):
     text = (DOCS / (page + ".html")).read_text()
-    return json.loads(re.search(r"^const " + name + "=(.*);$", text, re.M)[1])
+    start = re.search(r"^ *const " + name + "=", text, re.M).end()
+    data, _ = json.JSONDecoder().raw_decode(text, start)
+
+    if name in ("PRODUCTION", "YIELDS"):
+        for places in data.values():
+            for geo, row in places.items():
+                places[geo] = [[int(v) if v.isdigit() else v or "..." for v in vector.split(",")]
+                               for vector in row]
+    return data
+
+
+def check_credit(online):
+    credit = embedded("painel", "CREDIT")
+    packed = json.dumps(credit, separators=(",", ":")).encode()
+    assert sha256(packed).hexdigest() == "ddc775e17cba18b01e7eac9412588823f0dd8ed6f6b8e9c5efc7b720b9416136"
+    for i, (date, flow, stock) in enumerate(credit, start=2):
+        assert date == f"{2011 + i // 12}-{1 + i % 12:02d}"
+        assert all(type(n) is int and n >= 0 for n in (flow, stock))
+    if online:
+        for column, series in enumerate((20701, 20609), 1):
+            url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{series}/dados?formato=json"
+            rows = get_json(url, 45)
+            values = {r["data"]: r["valor"] for r in rows}
+            assert len(values) == len(rows)
+            for row in credit:
+                year, month = row[0].split("-")
+                assert values[f"01/{month}/{year}"] == str(row[column])
+
+
+def check_prices():
+    catalog = embedded("mercado", "SNAPSHOT")[1]
+    eligible = {"boi": ("corte", "15kg"), "leite": ("leite", "L"),
+                "arroz": ("arroz", "sc50kg"), "mandioca": ("mandioca", "t"),
+                "cafe_robusta": ("canephora", "sc60kg"),
+                **{k: (k, "sc60kg") for k in ("soja", "milho", "trigo", "cafe")}}
+    selected = {}
+    for product, state, unit_name, kind, frequency, source, points in catalog:
+        if product not in eligible:
+            continue
+        key, expected = eligible[product]
+        assert (unit_name, kind, frequency, source) == ("BRL/" + expected, "producer", "weekly", "conab_siagro")
+        assert state not in selected.setdefault(key, {}) and len(dict(points)) == len(points)
+        selected[key][state] = dict(points)
+    assert selected == embedded("projeto", "WEEKLY")
 
 
 def check(online):
+    check_credit(online)
+    check_prices()
     data = embedded("painel", "PRODUCTION")
     if online and collect(lambda url: get_json(url, 90)) != data:
         raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
@@ -100,7 +151,7 @@ def check(online):
                         else:
                             raise ValueError("Unreviewed observation")
     digest = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    assert digest == "1bc5d10e024ea277c6299c3e3e9a4b6cdaeeeb55b3c4811ae78efb81de7d82b9"
+    assert digest == "c45a44ed07c38d3721a600d7dde9b844c6f62f10fe086e709e09c6876092ddfb"
     places = embedded("painel", "PLACES")
     assert places == embedded("projeto", "PLACES") and set(places) == UF_CODES | {"1"}
     print(totals, digest)
