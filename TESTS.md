@@ -1,5 +1,34 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · outras saídas sobre ab0409d
+
+`integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Evidências locais.
+
+- Antes, o V7 recusava cinco campos por mês. Para igualar o saldo de 67 sc
+  à contagem de 65 apenas por perdas, agosto passaria de 3 a 5 sc perdidas.
+  [Agora](docs/usability.md), 1,25 sc de consumo e 0,75 destinadas a outro
+  fim explicam a diferença sem alterar as 3 sc perdidas ou as 90 pendentes.
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Decimal conferiu 78 novos fechamentos com saídas e 78 de
+  referência. Testados versão incompatível, campos incompletos, negativos,
+  excesso de precisão e de volume, ausência, zero, meses posteriores e virada.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (445 testes),
+  18 suítes de modelos Node, `tests/test_market_reference.cjs`, 15 scripts
+  de paridade, `python scripts/check_privacy.py`, sincronização de interface
+  e estudo e `python scripts/check_site_structure.py` (614 links, 298 rótulos).
+  Projeto passou de 287.489 para 290.436 bytes.
+- `tests/test_browser_csv_integration.cjs` em loopback HTTP pelo bloqueio de
+  `file://` local. Fluxo por arquivo no CI. Passaram V8, Mercado offline
+  sintético, 417 séries, 1.064 combinações regionais, navegação, foco inicial,
+  contraste básico e 18 páginas em cinco larguras de 320 a 1280 px.
+- Playwright em 320, 390, 768 e 1366 px. Nove perfis sintéticos por largura
+  e revisão da diferença, foco de erro em campos recolhidos, ida e volta
+  de mês e remoção das saídas. Caixa JSON, parcelas e contratos em CSV
+  idênticos antes e depois. A retirada das saídas restaurou a cópia V7.
+  Revisão visual do exemplo A4, de três para duas páginas após ajuste.
+  Sem pesquisa com pessoas ou aparelhos físicos.
+
 ## 2026-12-13 · estoque mensal sobre 337a351
 
 `integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

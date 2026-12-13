@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · destino das saídas
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`ab0409d`, main `1795b80`. [Consumo e transferência](docs/project.md#consumo-próprio-e-transferências)
+opcionais por produto e mês, com revisão da última diferença, impressão,
+CSV e plano V8. V1–V7 legíveis. Sem lançamento no destino nem ajuste
+automático da diferença. Contratos físicos ainda exigem entrega faturada.
+
 ## 2026-12-13 · perdas e contagens mensais
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Separate own use and transfers out of reserved stock from losses and
+  deliveries. Compare counts without changing invoices or cash, and keep
+  the existing CSV layout until an additional quantity is recorded.
 - Reconcile monthly losses and optional physical counts for carried contracts.
   Retain later stock records when reviewing earlier months and export a
   dated history without posting discrepancies to cash or inventory.

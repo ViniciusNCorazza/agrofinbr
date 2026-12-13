@@ -671,3 +671,57 @@ for(const [n,base] of stockCases.entries()){
  monthlyCases.push({data,history:result.stock[0].history});
 }
 console.log("Monthly stock:",JSON.stringify(monthlyCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// The August discrepancy is explained only when the user records the uses.
+// Contracts, invoice receipts and the new crop do not change.
+const diverted=structuredClone(trackedStock);
+diverted[0]="agrofinbr-guide-v8";
+diverted[8][0][3][1].push("1.25","0.75");
+const explained=guidePlan(diverted),pool=explained.stock[0];
+assert.equal(pool.history[1].variance,0n);
+assert.equal(pool.available,6500n);
+assert.equal(pool.loss,1300n);
+assert.equal(pool.shortage,2500n);
+assert.match(monthlyStockCsv(explained),/2027-08;soja;soja_sc60;70,00;0,00;3,00;65,00;65,00;0,00;90,00;25,00;1,25;0,75/);
+assert.match(stockCsv(explained),/13,00;65,00;90,00;25,00;0,00;Insuficiente;1,25;0,75/);
+assert.equal(ctx.module.exports.invoiceCsv(explained),ctx.module.exports.invoiceCsv(augustStock));
+assert.equal(ctx.module.exports.deliveriesCsv(explained),ctx.module.exports.deliveriesCsv(augustStock));
+const earlier=structuredClone(diverted);
+earlier[6]="2027-07";
+assert.equal(stockCsv(guidePlan(earlier)),stockCsv(julyAgain));
+assert.equal(monthlyStockCsv(guidePlan(earlier)),monthlyStockCsv(julyAgain));
+for(const values of [["",""],["0.10"],["","1.01","2.00"],["-0.01",""],["","0.001"],
+ ["=2+2",""],[0,""],[null,""],["1.00","66.01"]]){
+ const data=structuredClone(earlier);
+ data[8][0][3][1].splice(3,2,...values);
+ assert.throws(()=>guidePlan(data));
+}
+for(const [data,v] of [[diverted,7],[trackedStock,8]]){
+ const wrong=structuredClone(data);
+ wrong[0]="agrofinbr-guide-v"+v;
+ assert.throws(()=>guidePlan(wrong));
+}
+const exactOut=structuredClone(diverted);
+exactOut[8][0][3][1].splice(3,2,"","67.00");
+assert.equal(guidePlan(exactOut).stock[0].available,0n);
+const useCases=monthlyCases.map(({data:source},n)=>{
+ const data=structuredClone(source);
+ data[0]="agrofinbr-guide-v8";
+ for(const [i,entry] of data[8][0][3].entries()){
+  if(i%4!==3)entry.push(i%4===2?"":(i*.03).toFixed(2),i%4===0?"":"0.07");
+ }
+ const result=guidePlan(data),base=guidePlan(source);
+ const [stock,corn]=result.stock;
+ assert.deepEqual(corn,base.stock[1]);
+ assert.deepEqual(result.invoiceProject,base.invoiceProject);
+ assert.deepEqual(result.invoiceCash,base.invoiceCash);
+ assert.equal(result.sales,base.sales);assert.equal(result.cost,base.cost);
+ assert.equal(stock.loss,base.stock[0].loss);
+ assert.equal(stock.remaining,base.stock[0].remaining);
+ assert.equal(stock.history[0].consumed,0n);
+ assert.equal(stock.history[0].moved,null);
+ assert.match(monthlyStockCsv(result),/;0,00;\r\n/);
+ if(n===11)assert.deepEqual(closingBalances(data),closingBalances(source));
+ return {data,history:stock.history,stock:[stock.consumed,stock.moved,stock.available,stock.shortage,stock.excess]};
+});
+console.log("Other uses:",JSON.stringify(useCases,(_,v)=>typeof v==="bigint"?String(v):v));

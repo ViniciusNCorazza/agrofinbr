@@ -1,5 +1,21 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · duas sacas de diferença
+
+Comece pelo [exemplo de julho e agosto](#2026-12-13--o-que-mudou-desde-a-última-contagem)
+até o passo 2. A contagem de 65 sacas de soja está duas abaixo do saldo
+calculado de 67. Só registre uma saída se conhecer a causa.
+
+1. Use **Revisar saídas de soja em ago/2027**. Confira que os campos
+   estão vazios. Neste cenário fictício, informe 1,25 de consumo próprio
+   e 0,75 transferida para outro fim. Mantenha a perda de agosto em 3.
+2. Recalcule. Agora restam 65 sacas para entregar 90. Faltam 25 e a
+   diferença é zero. O total de perdas continua em 13 e o saldo final
+   previsto com faturas em R$ 7.000. Baixe os dois CSVs de estoque.
+3. Volte a julho. Faltam 20 e agosto fica fora do CSV. Salve o plano,
+   reabra e confira agosto novamente. Apague os dois campos novos e
+   recalcule para recuperar a diferença original. [Método](project.md#consumo-próprio-e-transferências).
+
 ## 2026-12-13 · o que mudou desde a última contagem?
 
 Na [página inicial](index.html), escolha **Planejar minha fazenda**,

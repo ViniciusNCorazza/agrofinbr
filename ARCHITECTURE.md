@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## Destinação do estoque reservado · 2026-12-13
+
+`stockVersion` escolhe a menor versão compatível de V5 a V8 e confere
+a versão recebida. No V8, `stockHistory` aceita meses com duas quantidades
+adicionais em centésimos. `null` preserva ausência de declaração. O resumo
+usa o último saldo mensal até a conferência. Só entregas das faturas
+reduzem o compromisso. `stockColumns` acrescenta as mesmas colunas aos dois
+CSVs de estoque quando há registro no período. O histórico posterior
+permanece no JSON. Os módulos financeiros não recebem esses movimentos.
+
 ## Histórico do estoque anterior · 2026-12-13
 
 `guidePlan` distingue o V7 pela presença de ao menos um histórico mensal.

@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · outras saídas do estoque reservado
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `ab0409d`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a diferença de duas sacas e revisar
+   [saídas no V8](docs/project.md#consumo-próprio-e-transferências).
+2. R19 · avaliar contratos sem primeira entrega em `reconcileContracts`,
+   `openDeliveries` e `previousDeliveries`. R16 requer pessoas e aparelhos.
+   Londrina segue sem memória de cálculo. AGENTS revisado, regras mantidas.
+
 ## 2026-12-13 · contagem mensal
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

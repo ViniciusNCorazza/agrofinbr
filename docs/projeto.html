@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8kq9MqveS3c6GsZnNZfWVpBDq/nvy5/AIc44etp/te4=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6SN/sa9yr3ObQFOBlriWOE9k60rAPU1UdBKiZFomH0Q=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -215,6 +215,9 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
  #guiado #g-each:not(:empty)~#g-inventory:not(:empty){break-before:page}
  #guiado #g-inventory:has(#g-bill-report) .g-line{break-inside:auto}
  #guiado #g-inventory details{break-inside:avoid}
+ #guiado #g-inventory>.g-line:has(#g-bill-report){break-inside:avoid}
+ #guiado #g-inventory h4{margin:6px 0 3px;break-after:avoid}
+ #guiado #g-inventory .g-metrics{padding:0;margin:5px 0;break-after:avoid}
  #guiado #g-inventory .g-stock-history{break-inside:auto}
  #guiado #g-inventory:has(#g-bill-report) .g-stock-history>.g-line{break-inside:avoid}
  #guiado #g-cash:has(.g-forecast){break-inside:avoid}
@@ -1182,11 +1185,14 @@ if(typeof document!=="undefined"){
    if(!g("result").hidden)msg("Os valores mudaram. Use Ver resultado para atualizar.");
    g("result").hidden=true;
   }
+  function revealFolds(x){
+   for(let fold=x.closest("details");fold;fold=fold.parentElement.closest("details"))fold.open=true;
+  }
   function bad(x,s){
    x.setAttribute("aria-invalid","true");
    const warning=el("span",s,"g-error");
    x.parentElement.append(warning);
-   const fold=x.closest("details");if(fold)fold.open=true;
+   revealFolds(x);
    x.focus();fail(s);
   }
   function moneyInput(k){
@@ -1316,7 +1322,7 @@ if(typeof document!=="undefined"){
        total.value.trim()===textCents(stockReview.losses.get(code),","))first.value=total.value;
       invalidate();first.focus();
      }else{
-      if(!confirm("Remover o histórico mensal deste produto e voltar ao total de perdas? Salve uma cópia antes se quiser guardá-lo."))return;
+      if(!confirm("Remover o histórico mensal, incluindo contagens, consumo e transferências, e voltar ao total de perdas? Salve uma cópia antes se quiser guardá-lo."))return;
       history=null;monthly.replaceChildren();total.value="";setMode(false);invalidate();total.focus();
      }
     });
@@ -1342,8 +1348,13 @@ if(typeof document!=="undefined"){
       const row=el("div",undefined,"g-line"),fields=el("div",undefined,"g-grid"),date=ym(i);
       row.dataset.stockMonth=date;
       row.append(el("strong",pretty(date)),fields);
-      for(const [k,label,j] of [["lost","Perda",1],["count","Contagem",2]]){
-       const x=billInput(fields,prefix+"-"+k+"-"+i,label+" ("+unit+")","",history?.[i]?.[j]);
+      const other=el("details"),gridOut=el("div",undefined,"g-grid");
+      other.append(el("summary","Consumo próprio e transferências · "+pretty(date)),
+       noteLine("Inclua apenas o que saiu da reserva dos contratos. Não repita perdas nem entregas faturadas. Mudar de armazém mantendo a reserva não reduz o saldo."),gridOut);
+      other.open=history?.[i]?.length===5;
+      row.append(other);
+      for(const [k,label,j] of [["lost","Perda",1],["count","Contagem",2],["used","Consumo próprio",3],["moved","Transferido para outro fim",4]]){
+       const x=billInput(j<3?fields:gridOut,prefix+"-"+k+"-"+i,label+" ("+unit+")","",history?.[i]?.[j]);
        x.setAttribute("aria-label",x.parentElement.textContent+" · "+name+" · "+pretty(date));
       }
       monthly.append(row);
@@ -1357,6 +1368,7 @@ if(typeof document!=="undefined"){
    }
   }
   function stockInputs(contracts){
+   const optional=k=>value(k).trim()?moneyInput(k):"";
    const counts=[];
    for(const code of new Set(contracts.map(row=>row[1]))){
     const opening="prior-"+code+"-opening",loss="prior-"+code+"-loss";
@@ -1372,7 +1384,10 @@ if(typeof document!=="undefined"){
       if(!value(lost).trim()){
        rows[i].hidden=false;bad(g(lost),"Informe a perda de "+pretty(ym(i))+". Use zero se não houve perda.");
       }
-      history.push([ym(i),moneyInput(lost),value(count).trim()?moneyInput(count):""]);
+      const used=optional(prefix+"-used-"+i),moved=optional(prefix+"-moved-"+i);
+      const entry=[ym(i),moneyInput(lost),optional(count)];
+      if(used||moved)entry.push(used,moved);
+      history.push(entry);
      }
      counts.push([code,guideUnits[code],moneyInput(opening),history]);continue;
     }
@@ -1818,7 +1833,7 @@ if(typeof document!=="undefined"){
    }
    if(brought?.[2]){
     const counts=stockInputs(brought[2]);
-    const plan=[counts.some(row=>Array.isArray(row[3]))?"agrofinbr-guide-v7":counts.length?"agrofinbr-guide-v6":"agrofinbr-guide-v5",origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
+    const plan=[stockVersion(counts),origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
     if(counts.length)plan.push(counts);
     return plan;
    }
@@ -1929,6 +1944,10 @@ if(typeof document!=="undefined"){
    }
    stockReview={cutoff:r.cutoff,losses:new Map(counted.map(item=>[item.code,item.loss]))};
   }
+  function otherUses(row,qty,separator){
+   return (row.consumed===null?"":separator+"consumo próprio de "+qty(row.consumed))+
+    (row.moved===null?"":separator+"transferências de "+qty(row.moved));
+  }
   function showStockHistory(section,item,qty){
    const latest=item.history.at(-1);
    if(item.savedLater)section.append(noteLine("Há registros posteriores salvos. Eles ficam fora deste resultado."));
@@ -1939,14 +1958,23 @@ if(typeof document!=="undefined"){
    }else section.append(noteLine("Sem contagem física neste mês."));
    const fold=el("details",undefined,"g-stock-history"),mismatches=item.history.filter(m=>m.variance).length;
    fold.append(el("summary",mismatches?"Revisar "+(mismatches===1?"1 mês com diferença":mismatches+" meses com diferença"):"Conferir histórico mensal",mismatches?"g-alert":""));
-   fold.append(noteLine("A contagem não altera o saldo calculado. Confira as saídas antes de registrar outra perda."));
+   fold.append(noteLine("A contagem não altera o saldo. Confira as saídas antes de lançar uma perda."));
    for(const m of item.history){
     const row=el("div",undefined,"g-line");
-    row.append(el("strong",pretty(m.date)),el("p","Entregas de "+qty(m.shipped)+" · perda de "+qty(m.lost)+" · saldo de "+qty(m.balance)+" · a entregar "+qty(m.remaining)+"."));
+    row.append(el("strong",pretty(m.date)),el("p","Entregas de "+qty(m.shipped)+" · perda de "+qty(m.lost)+otherUses(m,qty," · ")+" · saldo de "+qty(m.balance)+" · a entregar "+qty(m.remaining)+"."));
     row.append(el("p",m.measured===null?"Sem contagem.":"Contagem de "+qty(m.measured)+" · diferença de "+qty(m.variance)+" · falta pela contagem de "+qty(m.uncovered)+".",m.variance?"g-alert":""));
     fold.append(row);
    }
    section.append(fold);
+   if(mismatches){
+    const i=item.history.findLastIndex(m=>m.variance),month=pretty(item.history[i].date);
+    const review=button("Revisar saídas de "+types[item.code][0].toLowerCase()+" em "+month,()=>{
+     const input=g("prior-"+item.code+"-used-"+i);
+     revealFolds(input);input.focus();input.scrollIntoView({block:"center"});
+    });
+    review.classList.add("no-paper");review.id="g-review-out-"+item.code;
+    section.append(review);
+   }
   }
   function showStock(r){
    const when=r.cutoff===brought[0]?"abertura":pretty(r.cutoff);
@@ -1961,7 +1989,7 @@ if(typeof document!=="undefined"){
      const status=item.shortage?[item.history?"Falta pelo cálculo":"Falta cobrir",qty(item.shortage),true]:
       item.excess?[item.history?"Excedente pelo cálculo":"Excedente",qty(item.excess)]:[item.history?"Cobertura pelo cálculo":"Cobertura","Exata"];
      metrics(section,[[item.history?"Saldo calculado":"Disponível",qty(item.available)],["A entregar",qty(item.remaining)],status]);
-     section.append(el("p","Abertura de "+qty(item.opening)+" − entregas de "+qty(item.delivered)+" − perdas de "+qty(item.loss)+" = "+qty(item.available)+"."));
+     section.append(el("p","Abertura de "+qty(item.opening)+" − entregas de "+qty(item.delivered)+" − perdas de "+qty(item.loss)+otherUses(item,qty," − ")+" = "+qty(item.available)+"."));
      if(item.history)showStockHistory(section,item,qty);
      if(item.shortage)section.append(noteLine("Confira as quantidades antes da próxima entrega. A falta não altera o valor das faturas."));
     }else section.append(el("p",item.remaining?"Estoque não conferido. Ainda há "+qty(item.remaining)+" a entregar.":"Entregas concluídas. Estoque não conferido."));
@@ -2107,7 +2135,7 @@ if(typeof document!=="undefined"){
      const [name,,,unit]=types[row.code];
      const area=panel(g("inventory"),name+" · contrato "+row.id+" de "+pretty(row.source));
      metrics(area,[["Pendente na abertura",quantity(row.amount)+" "+unit],["Entregue neste plano",quantity(row.delivered)+" "+unit],["Ainda a entregar",quantity(row.remaining)+" "+unit]]);
-     area.append(noteLine("Preço fixo de "+cent(row.rate)+" por "+unit+". O compromisso não acrescenta estoque nem receita. A cobrança depende de uma nova entrega."));
+     area.append(noteLine("Preço fixo de "+cent(row.rate)+" por "+unit+". O contrato só gera cobrança após a entrega."));
      if(row.ledger)showInvoices(area,row,r.cutoff);
      if(row.remaining){
       const add=button("Registrar entrega deste contrato",()=>g("prior"+row.index+"-new").click());
@@ -2788,6 +2816,12 @@ function openDeliveries(report,start){
 // A missing count is distinct from a confirmed zero. Quantities use hundredths.
 // Each invoice is a single shipment, even when it has several instalments.
 // Counts are observations, never adjustments to the running balance.
+function stockVersion(counts){
+ const monthly=counts.filter(row=>Array.isArray(row[3]));
+ if(monthly.some(row=>row[3].some(entry=>entry.length===5)))return "agrofinbr-guide-v8";
+ if(monthly.length)return "agrofinbr-guide-v7";
+ return counts.length?"agrofinbr-guide-v6":"agrofinbr-guide-v5";
+}
 function stockHistory(item,entries,rows,offset,review){
  check(entries.length>=Math.max(1,review+1)&&entries.length<=12,"Informe as perdas de cada mês conferido, incluindo os meses sem perdas.");
  const shipped=Array(12).fill(0n);
@@ -2797,15 +2831,21 @@ function stockHistory(item,entries,rows,offset,review){
  item.history=[];
  let balance=item.opening,remaining=item.committed,loss=0n;
  for(const [i,entry] of entries.entries()){
-  const [date,amount,count]=arr(entry,3);
+  const [date,amount,count,use,transfer]=arr(entry);
+  const extra=entry.length===5;
+  check(entry.length===3||(extra&&(use!==""||transfer!=="")),"Confira os campos de consumo e transferência do mês.");
+  const consumed=extra&&use!==""?cents(use):null,moved=extra&&transfer!==""?cents(transfer):null;
   check(calendarIndex(date)===offset+i,"Informe cada mês de estoque uma vez, em ordem, desde a abertura.");
   const lost=cents(amount),measured=count===""?null:cents(count);
-  balance-=shipped[i]+lost;
+  // Other uses leave the reserved pool without fulfilling any contract.
+  balance-=shipped[i]+lost+(consumed??0n)+(moved??0n);
   remaining-=shipped[i];
-  check(balance>=0n,"Em "+date+", as perdas e entregas superam o estoque de "+item.code+". Confira a abertura e as saídas.");
+  check(balance>=0n,"Em "+date+", as saídas superam o estoque de "+item.code+". Confira a abertura e as saídas.");
   if(i>review)continue;
   loss+=lost;
-  item.history.push({date,shipped:shipped[i],lost,balance,remaining,measured,
+  if(consumed!==null)item.consumed=(item.consumed??0n)+consumed;
+  if(moved!==null)item.moved=(item.moved??0n)+moved;
+  item.history.push({date,shipped:shipped[i],lost,consumed,moved,balance,remaining,measured,
    variance:measured===null?null:measured-balance,uncovered:measured===null?null:max(0n,remaining-measured)});
  }
  item.savedLater=entries.length-item.history.length;
@@ -2815,7 +2855,7 @@ function priorStock(rows,counts,review,offset,monthly){
  const products=new Map();
  for(const {code,unit,amount,delivered,remaining} of rows){
   if(!products.has(code))products.set(code,{code,unit,contracts:0,committed:0n,delivered:0n,remaining:0n,
-   opening:null,loss:null,available:null,shortage:null,excess:null});
+   opening:null,loss:null,consumed:null,moved:null,available:null,shortage:null,excess:null});
   const item=products.get(code);
   item.contracts++;item.committed+=amount;item.delivered+=delivered;item.remaining+=remaining;
  }
@@ -2827,24 +2867,30 @@ function priorStock(rows,counts,review,offset,monthly){
    item.opening=cents(opening);
    item.loss=monthly&&Array.isArray(loss)?stockHistory(item,loss,rows,offset,review):cents(loss);
    check(review>=0||item.loss===0n,"Na abertura, informe zero em perdas ou avance o mês de conferência.");
-   const available=item.opening-item.loss-item.delivered;
+   const available=item.history?.at(-1)?.balance??(item.opening-item.loss-item.delivered);
    check(available>=0n,"As perdas e entregas superam o estoque anterior de "+code+" em "+textCents(-available,",")+" unidades. Confira se descontou saídas duas vezes.");
    item.available=available;
    item.shortage=max(0n,item.remaining-available);
    item.excess=max(0n,available-item.remaining);
   }
  }
- const result=[...products.values()];
- check(!monthly||result.some(item=>item.history),"Inclua ao menos um histórico mensal de estoque.");
- return result;
+ return [...products.values()];
+}
+// Keep the original CSV layout until a value (including zero) is declared
+// within the cutoff. Do not reveal entries saved for later periods.
+function stockColumns(result,header){
+ const extra=result.stock.some(item=>item.consumed!==null||item.moved!==null);
+ if(extra)header.push("consumo_proprio","transferencia_de_saida");
+ return row=>extra?[row.consumed,row.moved].map(n=>n===null?"":textCents(n,",")):[];
 }
 function monthlyStockCsv(result){
  const rows=[["mes","atividade","unidade","saldo_inicial","entregue","perda_do_mes","saldo_calculado","contagem","diferenca","a_entregar","falta_pela_contagem"]];
+ const extra=stockColumns(result,rows[0]);
  for(const item of result.stock){
   let start=item.opening;
   for(const m of item.history||[]){
    rows.push([m.date,item.code,item.unit,...[start,m.shipped,m.lost,m.balance,m.measured,m.variance,m.remaining,m.uncovered]
-    .map(n=>n===null?"":textCents(n,","))]);
+    .map(n=>n===null?"":textCents(n,",")),...extra(m)]);
    start=m.balance;
   }
  }
@@ -2852,10 +2898,11 @@ function monthlyStockCsv(result){
 }
 function stockCsv(result){
  const rows=[["conferencia","atividade","unidade","contratos","compromisso_inicial","estoque_inicial","entregue","perdas","disponivel","a_entregar","falta","excedente","situacao"]];
+ const extra=stockColumns(result,rows[0]);
  for(const item of result.stock){
   const state=item.available===null?"Não conferido":item.shortage?"Insuficiente":item.excess?"Com excedente":"Exato";
   rows.push([result.cutoff,item.code,item.unit,item.contracts,...[item.committed,item.opening,item.delivered,item.loss,
-   item.available,item.remaining,item.shortage,item.excess].map(n=>n===null?"":textCents(n,",")),state]);
+   item.available,item.remaining,item.shortage,item.excess].map(n=>n===null?"":textCents(n,",")),state,...extra(item)]);
  }
  return "\uFEFF"+rows.map(r=>r.join(";")).join("\r\n")+"\r\n";
 }
@@ -2941,10 +2988,10 @@ function carriedLedger(transfer,offset,last){
  return {opening,...ledger.summary()};
 }
 function isGuide(data){
- return Array.isArray(data)&&matches(data[0],/^agrofinbr-guide-v[1-7]$/);
+ return Array.isArray(data)&&matches(data[0],/^agrofinbr-guide-v[1-8]$/);
 }
 function guidePlan(data){
- const monthly=data?.[0]==="agrofinbr-guide-v7";
+ const monthly=data?.[0]==="agrofinbr-guide-v7"||data?.[0]==="agrofinbr-guide-v8";
  const counted=monthly||data?.[0]==="agrofinbr-guide-v6";
  const physical=counted||data?.[0]==="agrofinbr-guide-v5";
  const linked=physical||data?.[0]==="agrofinbr-guide-v4";
@@ -3091,6 +3138,7 @@ function guidePlan(data){
   const rows=previousDeliveries(transfer[2],offset,review,result.tracking);
   if(counted)arr(counts);
   result.stock=priorStock(rows,counts,review,offset,monthly);
+  if(counted)check(version===stockVersion(counts),"A versão do plano não corresponde aos registros do estoque.");
   const months=zeroRows(),income=Array(12).fill(0n);
   for(const row of rows)if(row.ledger){
    instalments+=row.ledger.lines.length;

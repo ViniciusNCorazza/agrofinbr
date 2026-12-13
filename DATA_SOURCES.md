@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · consumo e transferência para outros fins
+
+[Outras saídas](docs/project.md#consumo-próprio-e-transferências) são
+quantidades declaradas localmente por mês e produto na unidade do contrato.
+Uma diferença de contagem não permite deduzir seu destino. Sem preço,
+custo imputado ou fonte externa adicional. A divisão de duas sacas entre
+consumo e transferência só ilustra o cenário fictício.
+
 ## 2026-12-13 · contagem mensal do estoque anterior
 
 [Perdas e contagens](docs/project.md#contagem-física-mensal) são declarações

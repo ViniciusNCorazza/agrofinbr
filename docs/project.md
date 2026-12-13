@@ -265,14 +265,15 @@ autenticação documental. [Roteiro e exemplo](usability.md).
 Para cada produto com contratos trazidos de exercícios anteriores, use
 **Conferir estoque** no resultado. Declare uma única quantidade de abertura
 disponível para esses contratos, incluindo o que já entregou neste plano.
-Exclua volumes destinados a outros fins e a produção nova. Informe também
+Exclua volumes já destinados a outros fins na abertura e a produção nova. Informe também
 as perdas físicas acumuladas desde a abertura até o mês de conferência,
 na mesma unidade do produto, com até duas casas decimais. Não use percentual.
 
 - Se ainda não conferiu, deixe os dois campos vazios. Para ausência de
   perdas confirmada, informe zero. Antes do primeiro mês, só cabe perda zero.
   Ao mudar de mês, confirme ou corrija as perdas mantidas do cálculo anterior.
-- **Disponível** = abertura − entregas destes contratos no plano − perdas.
+- **Disponível** = abertura − entregas destes contratos no plano − perdas
+  − [consumo próprio e transferências declaradas](#consumo-próprio-e-transferências).
   As saídas não podem superar a abertura. **A entregar** soma os compromissos
   trazidos do produto e desconta essas mesmas entregas. Uma entrega reduz
   os dois lados da comparação.
@@ -308,10 +309,11 @@ meses, distribua as perdas conforme seus registros. O plano considera uma
    antes de preenchê-los com zero. Não altera perdas já informadas nem
    preenche as contagens.
 2. Se fez uma contagem física, informe o volume reservado para os mesmos
-   contratos ao final daquele mês, depois das entregas e perdas. Um campo
+   contratos ao final daquele mês, depois de todas as saídas. Um campo
    vazio indica ausência de contagem. Zero indica que nada restou.
 3. Em cada mês, o saldo calculado parte da abertura ou do saldo calculado
-   anterior e desconta entregas e perdas daquele mês. Cada fatura conta
+   anterior e desconta entregas, perdas, consumo próprio e transferências
+   para outros fins daquele mês. Cada fatura conta
    uma entrega, mesmo parcelada. O volume pendente desconta apenas entregas.
    A diferença é a contagem menos o saldo calculado. A falta pela contagem
    é o volume pendente menos o contado, com mínimo zero.
@@ -328,12 +330,43 @@ Se houver entregas ou pagamentos posteriores, mantenha a conferência
 financeira atual e consulte os meses anteriores no histórico. O fechamento
 financeiro exige que esses lançamentos já tenham ocorrido.
 
-Com ao menos um histórico mensal, o arquivo usa `agrofinbr-guide-v7`.
+Com histórico mensal e sem registro de consumo ou transferência, o arquivo
+usa `agrofinbr-guide-v7`.
 Na linha do produto, o campo de perdas passa a guardar de 1 a 12 trios
 `[AAAA-MM, perda, contagem]`, todos em texto. A sequência começa no primeiro
 mês do plano e cobre a conferência sem lacunas. Use texto vazio para
 contagem ausente. Outros produtos podem continuar no modo acumulado.
 Arquivos V1–V6 continuam legíveis. [Exemplo de dois meses](usability.md).
+
+### Consumo próprio e transferências
+
+Em **Detalhar perdas por mês**, abra **Consumo próprio e transferências**
+no mês da saída. Em caso de divergência, **Revisar saídas** leva ao último
+mês com diferença do produto. O atalho não atribui uma causa à diferença.
+
+- Informe **consumo próprio** para o que a fazenda usou da reserva, por
+  exemplo milho destinado à alimentação do rebanho.
+- Em **Transferido para outro fim**, registre apenas o que deixou de estar
+  reservado aos contratos. Trocar de armazém mantendo a mesma destinação
+  não reduz a reserva. A transferência não cria uma entrada no destino.
+- Use o total por categoria no mês, na unidade do produto, até duas casas
+  decimais. Se já lançou o mesmo volume em perdas, corrija esse campo.
+  Não repita entregas vinculadas a faturas. A soma das saídas não pode
+  superar o saldo. Nenhuma das duas categorias quita contrato, gera venda,
+  apropria custo ou movimenta caixa.
+
+Os campos são opcionais. Em branco, nenhuma baixa é lançada naquela
+categoria. Zero registra explicitamente que não houve saída. Quando
+houver declaração até a conferência, os CSVs de histórico e estoque
+acrescentam `consumo_proprio` e `transferencia_de_saida` ao final. O CSV
+mensal separa meses sem registro de zeros declarados. O resumo soma os
+valores informados e deixa em branco a categoria sem nenhum registro.
+
+O plano guiado usa `agrofinbr-guide-v8` quando algum mês, inclusive
+posterior à conferência, guarda uma dessas declarações. Só nesses meses
+o trio do V7 recebe mais dois textos decimais, consumo e transferência,
+nessa ordem. Um dos dois pode ser vazio. Retirar todas essas declarações
+restaura o V7 com o restante do histórico. [Exemplo](usability.md).
 
 ### Reutilização sem arquivo intermediário
 
