@@ -17,6 +17,10 @@ os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
+Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
+e depois **Testar exemplo com faturas**. Confira pagamentos parciais,
+[parcelas vencidas e efeito no caixa](docs/project.md#vendas-por-fatura).
+
 [Produção regional do IBGE](docs/painel.html#historico) ·
 [Risco de preço](docs/risco.html) · [Resultados da auditoria](docs/auditoria-2026-12-12.md).
 

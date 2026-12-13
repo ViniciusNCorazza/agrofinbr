@@ -238,3 +238,63 @@ const coffee=["agrofinbr-guide-v1","own",[["cafe","10.00","23.73","1800.00","300
 assert.equal(guidePlan(coffee).sales,42714000n);
 coffee[2][0][2]="23.74";assert.throws(()=>guidePlan(coffee));
 const partial=structuredClone(guide);partial[4][4][2]="50000.00";assert.throws(()=>guidePlan(partial));
+
+// Synthetic receivables. Two invoices in March, one opening balance, one
+// prepayment and one sale whose second instalment falls outside the plan.
+const bills=[
+ ["1","2027-03","900.00","120.00","",[
+  ["2027-03","60000.00",[["2027-03","40000.00"],["2027-04","10000.00"]]],
+  ["2027-05","48000.00",[["2027-04","8000.00"]]]]],
+ ["2","2027-03","200.00","125.00","",[["2027-04","25000.00",[["2027-04","10000.00"]]]]],
+ ["3","","","","5000.00",[["2026-06","5000.00",[["2026-07","3000.00"],["2027-04","2000.00"]]]]]
+];
+const invoiced=structuredClone(guide);
+invoiced[0]="agrofinbr-guide-v2";
+invoiced.push("2027-04");
+invoiced[5]=[["soja","1800.00","1400.00",[],bills]];
+const firstReview=guidePlan(invoiced),ledger=firstReview.tracking[0].ledger;
+assert.equal(ledger.due,6500000n);
+assert.equal(ledger.overdue,2500000n);
+assert.equal(ledger.future,4000000n);
+assert.equal(ledger.beyond,0n);
+assert.equal(ledger.delivered,110000n);
+assert.equal(ledger.received,7300000n);
+assert.equal(firstReview.invoiceCash.closing-firstReview.base.closing,-10300000n);
+assert.equal(firstReview.project[1][0][5][0][2][8][0],"216000.00");
+assert.equal(firstReview.invoiceProject[1][0][5][0][2][8][0],"40000.00");
+const file=ctx.module.exports.invoiceCsv(firstReview);
+assert.equal(file.split("\r\n").length,6);
+assert.match(file,/soja;1;2027-03;2;2027-05;48000,00;8000,00;40000,00;A vencer/);
+assert.match(file,/soja;3;Saldo inicial;1;2026-06;5000,00;5000,00;0,00;Quitada/);
+for(const mutate of [
+ (b,x)=>x.pop(),(b,x)=>x[6]="2026-06",(b,x)=>x[6]="2027-07",
+ (b,x)=>x[5][0][3].push(["2027-03","1.00","1.00","1.00","0.00"]),
+ (b,x)=>x[5][0][2]="1099.99",b=>b.splice(0),b=>b.push(b[0]),b=>b[0][0]="=1+1",
+ b=>b[0][1]="2027-05",b=>b[1][5][0][0]="2027-02",b=>b[0][5][1][0]="2027-03",
+ b=>b[0][5][1][1]="47999.99",b=>b[0][5][1][1]="48000.01",b=>b[0][5][0][2][1][1]="20000.01",
+ b=>b[0][5][0][2][1][0]="2027-03",b=>b[0][5][0][2][1][0]="2027-05",
+ b=>b[0][5][0][2][0][0]="2027-02",b=>b[0][5][0][2][0][1]="0.00",
+ b=>b[2][2]="1.00",b=>b[2][5][0][2][0][0]="2026-06",b=>b[2][4]=[5000],
+ b=>b[1][5][0][2][0][1]="25000.01",b=>b[1][5][0][2][0][1]="-1.00",
+ b=>b[1][5][0][2][0][1]="1e2",b=>b[0][5]=[],b=>b.push(...Array(24).fill(b[0]))
+]){
+ const x=structuredClone(invoiced);mutate(x[5][0][4],x);assert.throws(()=>guidePlan(x));
+}
+const invoiceCases=[];
+for(let n=0;n<12;n++){
+ const data=structuredClone(invoiced),lines=data[5][0][4];
+ lines[0][5][1][0]=n%2?"2027-07":"2027-05";
+ lines[1][5][0][2][0][1]=(10000+0.01*n).toFixed(2);
+ if(n%3===1)data[6]="2027-06";
+ if(n%3===2)data[4][6]=[];
+ if(n%2)data[5].push(["milho","1.00","1.00",[],[
+  ["1","2026-07","0.50","100.01","",[["2026-08","50.01",[]]]]
+ ]]);
+ data[5].push(["leite","100.00","80.00",[["2026-07","10.00","2.50","20.00","0.00"]]]);
+ const result=guidePlan(data);
+ assert.equal(result.invoiceCash.closing,result.invoiceCash.balances[11]);
+ assert.equal(result.tracking[0].ledger.beyond,n%2?4000000n:0n);
+ assert.equal(result.tracking.at(-1).due,500n);
+ invoiceCases.push({data,result});
+}
+console.log("Invoice cases:",JSON.stringify(invoiceCases,(_,v)=>typeof v==="bigint"?String(v):v));

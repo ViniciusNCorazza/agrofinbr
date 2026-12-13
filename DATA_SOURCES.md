@@ -1,5 +1,14 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 UTC · faturas declaradas
+
+Entradas locais do usuário ou [exemplo fictício](docs/project.md#vendas-por-fatura).
+O número interno identifica a fatura dentro da atividade. Não usar nomes,
+documentos ou dados bancários. Os saldos e situações são calculados a
+partir dos registros declarados. Sem consulta a banco, nota fiscal ou
+cadastro de crédito. O plano e os arquivos de saída devem permanecer
+privados. Nenhuma mudança no acervo público ou nas licenças nesta etapa.
+
 ## 2026-12-12 · produção física do IBGE e revisão de fontes
 
 [Consultas, atribuição, unidades e hashes](docs/regional.md) ·

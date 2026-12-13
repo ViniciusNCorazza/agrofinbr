@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 UTC · parcelas e caixa comparável
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `461d274`, main `1795b80`. Retomada com
+dez PRs nas mesmas pontas e bases registradas. #16–23 integrados na branch.
+#5 mantém histórico separado. Consulte `git log -1`, [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md) para a entrega. AGENTS revisado sem mudança de regra.
+Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) o saldo inicial, duas vendas no mesmo
+   mês e uma parcela antecipada. Confira em [Projeto](docs/project.md#vendas-por-fatura)
+   o tratamento de vencidos, garantias e a separação dos dois arquivos V2.
+2. Prosseguir com R19 pelo transporte de saldos entre anos. Não restaurar
+   vendas já liquidadas ou lançar a entrega física novamente. R16 requer
+   pessoas e aparelhos. Londrina ainda depende da memória original.
+
 ## 2026-12-12 · auditoria do plano, produção regional e risco
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) · `integration/farm-planning`

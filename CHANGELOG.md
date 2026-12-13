@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Track invoices and opening receivables, allocate partial payments to
+  instalments, flag overdue balances and compare replacement cash flows.
+  Preserve monthly guide files and export a separate V2 cash project.
+
 - Fix spurious losses and gains at break-even in fixed risk budgets and
   portfolios. Add a five-field price scenario and responsive chart labels.
 - Explore 38 IBGE production categories offline. Carry regional yields

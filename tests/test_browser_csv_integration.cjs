@@ -1444,6 +1444,37 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('rc-receipt').value"),"2027-03");
     assert.ok(await evalJS("!!document.getElementById('conciliar').getClientRects().length"));
     console.log("Guided farm: stock, cash, collateral, price stress, saved copy and direct sales transfer passed.");
+    // Synthetic opening receivable + two invoices in the same activity/month.
+    await openPage("projeto.html");
+    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-bills').click();true");
+    const invoiceText=()=>evalJS("document.getElementById('g-inventory').innerText");
+    for(const expected of ["65.000,00","25.000,00","40.000,00","64.000,00","Quitada","Vencida"])
+      assert.ok((await invoiceText()).includes(expected),expected);
+    const billsProject=await takeJson("g-bill-copy","agrofinbr-caixa-faturas.json");
+    const billedParts=JSON.parse(await fs.readFile(billsProject,"utf8"))[1][0][5];
+    assert.equal(billedParts[0][0],"faturas_soja");
+    assert.equal(billedParts[0][2][8][0],"40000.00");
+    const paidSelector="#g-soja-bills>.g-event:nth-child(2) .g-payments input";
+    await editField(paidSelector,"25000,01");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    assert.match(await evalJS("document.getElementById('g-run').click();document.getElementById('g-msg').innerText"),/supera a parcela/);
+    await editField(paidSelector,"10000");
+    await evalJS("document.getElementById('g-run').click();true");
+    // Avoid reusing the previous guide file when the browser appends (1).
+    await fs.rename(guidedPath,path.join(downloads,"first-guide.json"));
+    const billedPath=await takeJson("g-save","agrofinbr-plano.json");
+    assert.equal(JSON.parse(await fs.readFile(billedPath,"utf8"))[0],"agrofinbr-guide-v2");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",billedPath,"open-project");
+    assert.match(await invoiceText(),/65[.]000,00/);
+    await evalJS("window.confirm=()=>true;document.getElementById('g-bill-report').click();true");
+    assert.match(await evalJS("document.getElementById('report-cards').textContent"),/64[.]000,00/);
+    await chooseTask("Plano guiado");
+    await evalJS("document.querySelectorAll('#g-inventory details')[2].querySelector('button').click();true");
+    assert.equal(await evalJS("document.querySelectorAll('#g-soja-bills>.g-event:nth-child(2) .g-payments input').length"),2);
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    console.log("Invoice ageing, partial payment, payment allocation, replacement cash and V2 reloading passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const historyCount=await evalJS(`(()=>{

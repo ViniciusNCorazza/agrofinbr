@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## Faturas e caixa comparável · 2026-12-13 UTC
+
+O [contrato do plano guiado](docs/project.md#vendas-por-fatura) continua em V1
+para totais mensais. V2 acrescenta o corte e as faturas. `invoiceLedger`
+recalcula cada parcela em centavos com BigInt. Um pagamento pertence a
+uma única parcela. Para a mesma atividade, os dois modos são exclusivos.
+A validação acontece antes de substituir o plano em memória.
+
+`guidePlan` clona o projeto original e troca a coluna de entradas das
+atividades com faturas. O prefixo `faturas_` distingue o recorte. Os demais
+fluxos passam pelo mesmo motor `analyze`. O cenário preserva a garantia
+apenas na prévia guiada. A aba de relatório usa totais do projeto V2 e
+continua sem cadastro de faturas. O CSV não alimenta o cálculo. Não há
+novo serviço, banco de dados, envio ou armazenamento automático.
+
 ## Séries regionais e risco · 2026-12-12
 
 [Histórico de produção](docs/regional.md) usa vetores por categoria, território

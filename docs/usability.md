@@ -1,5 +1,18 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 UTC · duas vendas e um saldo anterior
+
+No [plano guiado](projeto.html#guiado), toque em **Testar exemplo**,
+depois em **Testar exemplo com faturas** e confirme a substituição.
+Os números são fictícios. Confira [as contas](project.md#vendas-por-fatura)
+e expanda a parcela de maio da fatura 1. Há R$ 8 mil antecipados e
+R$ 40 mil em aberto. Registre mais R$ 10 mil em maio e avance a conferência
+para maio. Confira R$ 55 mil em aberto, todos vencidos. O dinheiro adicional
+do mês substitui a expectativa anterior de R$ 40 mil. O saldo final do
+cenário passa a R$ 34 mil. A previsão original permanece em R$ 167 mil.
+Salve, reabra e compare com o CSV e o relatório. Para uso próprio, escolha
+**Começar de novo**. O exemplo conserva a identificação após edição.
+
 ## 2026-12-12 · nove jornadas e comparação visual
 
 [Resultados e roteiro da auditoria](auditoria-2026-12-12.md). No

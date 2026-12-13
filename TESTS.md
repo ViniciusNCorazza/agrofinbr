@@ -1,5 +1,40 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 UTC · faturas sobre 461d274
+
+Revisão local na branch `integration/farm-planning` do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Consulte os
+[checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para o commit de entrega.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou com 445 testes.
+  `python scripts/check_privacy.py`, `python scripts/check_site_structure.py`,
+  `python scripts/sync_interface.py`, `node scripts/sync_study_browser.cjs`,
+  18 suítes Node de modelo, `test_market_reference.cjs` e os 15 scripts
+  `scripts/check_*_parity.py` passaram.
+- `node tests/test_browser_project.cjs` e
+  `PYTHONPATH=src python scripts/check_project_parity.py` confrontaram 12
+  novos cenários com Decimal, incluindo 144 fechamentos, saldos iniciais,
+  juros já embutidos no financiamento, antecipação parcial, dois produtos,
+  arredondamento de meio centavo, vencimentos após o ano e garantias.
+  Mantidas as verificações anteriores de 24 planos e 35 conciliações.
+- `tests/test_browser_csv_integration.cjs` executado em Chromium local,
+  adaptando a navegação para HTTP de loopback devido ao bloqueio de
+  `file://` neste ambiente. Passaram as 18 páginas em cinco larguras,
+  1.064 combinações regionais, 417 séries de preços, navegação, contraste
+  básico, impressão, arquivos, rejeição de excesso por parcela, reabertura
+  V2 e transferência do cenário. O fluxo original por arquivo roda no CI.
+- Playwright em 320, 390, 768 e 1366 px. Passaram os nove perfis anteriores
+  e a inclusão das três faturas do [exemplo](docs/project.md#vendas-por-fatura)
+  pelo formulário. A reabertura reproduziu a cópia, o relatório transferido
+  duas vezes manteve R$ 64 mil, uma baixa de R$ 25.000,01 na fatura 2 foi
+  recusada e a importação inválida preservou o plano. Revisão visual do PDF
+  A4 gerado pelo Chromium, três páginas após ajuste de paginação. A suíte
+  detectou um salto de título de H2 para H4 na conferência. Corrigido
+  para H3 e retestado.
+  Ensaios sintéticos, sem teste em celular físico ou pesquisa com pessoas.
+  Projeto passou de 220.234 a 239.355 bytes sem compressão.
+
 ## 2026-12-12 · auditoria sobre 3176e02
 
 Linux, Python 3.12.14, Node 24.22.3, Chromium 156. [Escopo e resultados](docs/auditoria-2026-12-12.md).

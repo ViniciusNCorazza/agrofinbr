@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 UTC · recebimentos por fatura
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`461d274`, base `1795b80`. [Vendas por fatura](docs/project.md#vendas-por-fatura)
+adiciona parcelas, saldo de abertura, pagamentos parciais, atraso por mês
+fechado, CSV e cenário com substituição de entradas. Os demais fluxos
+permanecem previstos. Não há vínculo bancário, transporte automático de
+saldos ou vencimento por dia. A versão continua em 0.17.0.
+
 ## 2026-12-12 · auditoria integrada
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), sobre

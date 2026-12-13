@@ -68,13 +68,75 @@ dia do vencimento nem comprova capacidade de pagamento.
 O estoque físico é a produção disponível menos as entregas. A parcela
 livre exclui tudo o que já foi vendido. A diferença entre vendido e
 entregue é o compromisso pendente. Não são admitidas vendas antecipadas
-acima da produção disponível neste controle. O valor a receber considera
+acima da produção disponível neste controle. No modo mensal, o valor a receber considera
 somente entregas precificadas menos pagamentos recebidos. Não há saldo
 anterior, adiantamento, classificação de inadimplência ou identificação
 de fatura. O realizado compara entradas e gastos informados acumulados
 até o último mês lançado com a previsão da mesma atividade até aquele
 mês. Confira se o histórico está completo. Meses sem lançamento podem
 significar falta de informação. O realizado não se soma à previsão.
+
+### Vendas por fatura
+
+No plano guiado, ative o calendário de caixa e o acompanhamento da
+atividade. Use **Registrar venda por fatura** para cada entrega e **Trazer
+saldo anterior** para o que faltava receber na abertura. O número é um
+identificador interno de 1 a 999999, único dentro da atividade. Evite
+nomes, documentos fiscais e dados bancários. Não há emissão de nota fiscal.
+
+Use o registro mensal simples ou faturas em cada atividade. O primeiro
+aceita gastos pagos e compara totais por mês. O segundo separa entregas,
+vencimentos e recebimentos. Não é possível inferir de um total mensal
+qual fatura foi paga. Para mudar de modo, salve uma cópia antes de retirar
+os lançamentos anteriores. Uma atividade pode usar faturas e outra, totais.
+
+1. Informe o volume entregue e o preço. A venda vale quantidade × preço,
+   com meio centavo arredondado para cima. A parcela única recebe o valor
+   automaticamente. Ao dividir, distribua o total, em ordem de vencimento.
+   Agrupe parcelas da mesma fatura com vencimento no mesmo mês.
+2. Em **Registrar recebimento**, lance o que entrou na parcela certa.
+   No resultado, expanda uma parcela em aberto para ir direto a ela.
+   Some os pagamentos da mesma parcela no mês em uma única linha.
+   É possível receber antes do vencimento, a partir da entrega. Um excesso
+   não compensa o saldo de outra parcela. A data de pagamento determina
+   o mês de entrada do dinheiro.
+3. Escolha o último mês fechado. O mesmo corte vale para todas as faturas.
+   Revise as baixas. Todo saldo com vencimento até o fim desse mês entra
+   como vencido, inclusive no próprio mês. A classificação depende do
+   preenchimento e não estabelece inadimplência legal. O cálculo não
+   acrescenta juros, mora ou descontos.
+4. O saldo a receber é o saldo inicial em aberto mais as entregas do período
+   menos os pagamentos. O saldo inicial não aumenta o volume entregue nem
+   o dinheiro em caixa. Valores posteriores ao plano continuam visíveis,
+   fora dos doze meses de caixa. Não há transporte automático entre anos.
+
+#### Como interpretar a diferença de caixa
+
+A previsão original permanece intacta. O cenário com faturas substitui
+**todas** as entradas previstas de cada atividade que tem fatura, inclusive
+se a única fatura for de saldo anterior. Até a conferência entram somente
+pagamentos registrados. Depois dela entram somente os saldos das parcelas
+a vencer no horizonte, descontadas as antecipações. Uma pendência vencida
+não tem nova data presumida. Inclua todas as vendas pertinentes antes de
+interpretar a diferença. O modelo não prevê novas vendas para o estoque livre.
+
+As outras atividades, custos, investimentos, crédito e reserva continuam
+planejados. A garantia afeta o caixa disponível na tela, mas o projeto
+detalhado V2 não tem campo de bloqueio. Confira a diferença exibida antes
+de transferir. **Abrir relatório com faturas** e **Baixar caixa com faturas**
+usam o cenário substituído, com componentes identificados pelo prefixo
+`faturas_`. Não importe esses totais como nova receita junto com os originais.
+O CSV apresenta uma linha por parcela. Para preservar datas dos pagamentos
+e poder editar tudo, use **Salvar meu plano**.
+
+No exemplo fictício, duas entregas de soja em março de 2027 geram R$ 108 mil
+e R$ 25 mil. Ao fechar abril, R$ 5 mil iniciais + R$ 133 mil em entregas
+− R$ 73 mil recebidos = R$ 65 mil a receber. Há R$ 25 mil vencidos e R$ 40 mil
+a vencer em maio. Entram R$ 113 mil no ano no lugar dos R$ 216 mil previstos
+para soja. O saldo final livre cai de R$ 167 mil para R$ 64 mil. A falta
+máxima para a reserva passa de R$ 56 mil para R$ 53 mil porque R$ 3 mil da
+dívida anterior entraram em julho, antes do pior mês. Sem a garantia de
+R$ 12 mil bloqueada em dezembro, faltariam R$ 41 mil no cenário com faturas.
 
 ### Reutilização sem arquivo intermediário
 
@@ -88,12 +150,23 @@ transferir uma previsão com garantia. V2 não tem conta de dinheiro bloqueado.
 Para a conciliação, escolha entre as atividades com recebimento único. A escolha sugere lote,
 quantidade, preço e mês. Confira a sugestão antes de incluir o negócio.
 
-O arquivo guiado usa o identificador `agrofinbr-guide-v1`, origem declarada,
+O arquivo guiado simples usa o identificador `agrofinbr-guide-v1`, origem declarada,
 atividades, quedas, calendário e registros. O formato local aceita apenas
 listas e textos com tipos e limites definidos em `guidePlan`. A reabertura
 valida e recalcula antes de trocar os dados. É um arquivo do navegador.
 A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o
 editor detalhado. Nenhum formato autentica as informações declaradas.
+
+Com faturas, o plano usa `agrofinbr-guide-v2` e acrescenta o mês de corte.
+Cada atividade detalhada mantém a lista de movimentos mensais vazia e
+acrescenta uma lista de faturas. Cada fatura contém número, mês de entrega,
+volume, preço, saldo de abertura e parcelas. A abertura deixa entrega,
+volume e preço vazios. As vendas do período deixam o saldo inicial vazio.
+Cada parcela contém vencimento, valor e pares de mês e valor recebido.
+Limites de 24 faturas por atividade, 12 parcelas por fatura, 240 parcelas
+no conjunto e 12 meses de pagamentos por parcela. Os formatos de plano
+guiado e projeto de caixa são independentes. O projeto exportado continua
+sendo `agrofinbr-project-v2`.
 
 ## Conciliar vendas físicas, futuros e transferências
 

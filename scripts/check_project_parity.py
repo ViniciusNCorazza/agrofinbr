@@ -178,3 +178,69 @@ guided = json.loads(next(line.removeprefix("Guided cases: ")
 for case in guided:
     guided_oracle(case["data"], case["result"])
 print(f"Guided plan: {len(guided)} cases agreed with independent Decimal cash, collateral, inventory and receipts.")
+
+
+def check_invoices(data, result):
+    """Reconstruct receipts and balances from the source documents in reais."""
+    start = data[4][0]
+    year, month = map(int, start.split("-"))
+    dates = [f"{year+(month-1+i)//12:04d}-{(month-1+i)%12+1:02d}" for i in range(12)]
+    cutoff = data[6]
+    base = analyze_project(result["project"]).periods[0]
+    revised = analyze_project(result["invoiceProject"]).periods[0]
+    receipts = [row.receipts for row in base.base.rows]
+    for record, report in zip(data[5], result["tracking"], strict=True):
+        if len(record) == 4:
+            continue
+        code, stock, sold, _, invoices = record
+        old = next(c for c in base.components if c.code == code)
+        new = next(c for c in revised.components if c.code == "faturas_" + code)
+        actual = dict.fromkeys(dates, D(0))
+        total = collected = late = expected = outside = volume = D(0)
+        for _, delivered, qty, price, prior, parts in invoices:
+            volume += D(qty or 0)
+            face = D(prior) if prior else (D(qty)*D(price)).quantize(D(".01"), rounding=ROUND_HALF_UP)
+            assert face == sum(D(p[1]) for p in parts)
+            total += face
+            for due, amount, payments in parts:
+                balance = D(amount)
+                for when, value in payments:
+                    actual[when] += D(value)
+                    collected += D(value)
+                    balance -= D(value)
+                assert balance >= 0
+                if due <= cutoff:
+                    late += balance
+                elif due in dates:
+                    expected += balance
+                    actual[due] += balance
+                else:
+                    outside += balance
+        assert total - collected == late + expected + outside
+        assert [D(report["ledger"][k])/100 for k in ("due", "overdue", "future", "beyond")] == [
+            total-collected, late, expected, outside]
+        assert D(report["stored"])/100 == D(stock)-volume
+        assert D(report["remaining"])/100 == D(sold)-volume
+        for i, when in enumerate(dates):
+            assert new.months[i].receipts == actual[when]
+            receipts[i] += actual[when] - old.months[i].receipts
+    minimum = balance = D(data[4][1])
+    bond = data[4][6]
+    for i, row in enumerate(base.base.rows):
+        balance += row.net_cash_flow - row.receipts + receipts[i]
+        assert revised.base.rows[i].closing_cash == balance
+        free = balance
+        if bond and dates[i] >= bond[1]:
+            free -= D(bond[0])
+            if bond[3] and dates[i] >= bond[3]:
+                free += D(bond[2])
+        minimum = min(minimum, free)
+        assert free == D(result["invoiceCash"]["balances"][i])/100
+    assert D(result["invoiceCash"]["gap"])/100 == max(0, D(data[4][2])-minimum)
+
+
+invoice_cases = json.loads(next(line.removeprefix("Invoice cases: ")
+                               for line in p.stdout.splitlines() if line.startswith("Invoice cases: ")))
+for case in invoice_cases:
+    check_invoices(case["data"], case["result"])
+print(f"Receivables: {len(invoice_cases)} cases agreed with Decimal instalments and monthly cash.")
