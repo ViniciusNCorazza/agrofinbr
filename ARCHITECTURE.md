@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## Conferência física por contrato · 2026-12-13
+
+`invoiceLedger` segue como única origem dos valores faturados, pagos e
+previstos por parcela. `reconcileContracts` indexa suas linhas por fatura,
+consome cada referência uma vez e soma o volume uma vez por entrega.
+A comparação com o vendido usa o entregue total mais o saldo físico dos
+contratos. As referências ficam nas linhas para impressão e CSV.
+[Plano V4](docs/project.md#entregas-por-contrato) apenas quando há vínculo.
+A versão do projeto financeiro permanece V2.
+
 ## Transporte de parcelas · 2026-12-13
 
 `closingBalances` recalcula o plano de origem e extrai só saldos positivos

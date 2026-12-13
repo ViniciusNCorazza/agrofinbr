@@ -24,6 +24,10 @@ Depois de conferir o último mês, você pode [levar as parcelas em aberto
 ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e acompanhar
 o que entrou sem repetir as vendas.
 
+Para saber quanto falta entregar, use **Testar exemplo** e **Testar duas
+entregas por contrato**. Confira o [volume, as faturas e os pagamentos
+do contrato](docs/project.md#entregas-por-contrato) separadamente da venda avulsa.
+
 [Produção regional do IBGE](docs/painel.html#historico) ·
 [Risco de preço](docs/risco.html) · [Resultados da auditoria](docs/auditoria-2026-12-12.md).
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+yNj2kuFvFwMB8XfY8GheUu3aVG+R7mFyUmsfcpPRyI=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7ZGmHkjwpLfzA2DJZE1+ziAk0LY//JcgyK0eyC+Kwjg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -1136,7 +1136,7 @@ if(typeof document!=="undefined"){
    ["soja","2027-03","2026-10"],["milho","2027-05","2026-12"],["leite","all","all"]
   ],["150000.00","2026-09","165000.00","2027-04","3"],["10000.00","2026-08"],["12000.00","2026-11","12000.00","2027-05"]],
   [["soja","1800.00","1400.00",[["2027-03","900.00","120.00","60000.00","150000.00"],["2027-04","200.00","125.00","45000.00","0.00"]]]]];
-  function demoInvoices(){
+  function demoInvoices(contract=false){
    const x=clone(demo);
    x[0]="agrofinbr-guide-v2";
    x[5]=[["soja","1800.00","1400.00",[],[
@@ -1147,6 +1147,11 @@ if(typeof document!=="undefined"){
     ["3","","","","5000.00",[["2026-06","5000.00",[["2026-07","3000.00"],["2027-04","2000.00"]]]]]
    ]]];
    x.push("2027-04");
+   if(contract){
+    x[0]="agrofinbr-guide-v4";
+    x[5][0][4].push(["4","2027-04","200.00","120.00","",[["2027-06","24000.00",[]]]]);
+    x[5][0].push([["17","soja_sc60","1200.00","120.00",[["1","1"],["4","2"]]]]);
+   }
    load(x);
   }
   let brought=null,previousYear=null;
@@ -1179,14 +1184,14 @@ if(typeof document!=="undefined"){
    const x=el("button",label,"secondary");x.type="button";x.onclick=fn;return x;
   }
   function field(box,key,name,kind="",initial=""){
-   const id="g-"+key,l=el("label",name),x=el(["month","when","basis"].includes(kind)?"select":"input");
+   const id="g-"+key,l=el("label",name),x=el(["month","when","basis","contract"].includes(kind)?"select":"input");
    x.id=id;l.htmlFor=id;
    if(kind==="check"){x.type="checkbox";l.className="g-switch";l.textContent="";l.append(x,el("span",name));}
    else{
     if(kind==="basis"){
      for(const [k,title] of [["total","Total da atividade"],["unit",initial]])x.add(new Option(title,k));
     }else if(kind==="month"||kind==="when"){x.dataset.month=kind;updateMonths(x);}
-    else{x.maxLength=16;x.inputMode=kind==="count"?"numeric":"decimal";x.value=initial;}
+    else if(kind!=="contract"){x.maxLength=16;x.inputMode=kind==="count"?"numeric":"decimal";x.value=initial;}
     l.append(x);
    }
    box.append(l);return x;
@@ -1217,10 +1222,11 @@ if(typeof document!=="undefined"){
    area.append(grid);box.append(area);g("extras").append(box);
   }
   // Keep monthly totals and individual invoices mutually exclusive per activity.
+  const hasBills=code=>g(code+"-bills").childElementCount||g(code+"-contracts").childElementCount;
   function refreshBilling(){
    let visible=!!brought;
    for(const code of selected()){
-    const invoices=g(code+"-bills").childElementCount,monthly=g(code+"-lines").childElementCount;
+    const invoices=hasBills(code),monthly=g(code+"-lines").childElementCount;
     g(code+"-monthly").hidden=!!invoices;g(code+"-invoicing").hidden=!!monthly;
     if(yes(code+"-record")&&invoices)visible=true;
    }
@@ -1290,6 +1296,7 @@ if(typeof document!=="undefined"){
    const skipped=close.monthly.map(k=>types[k][0]).join(", ");
    return "Transportar "+close.transfer[1].length+" parcela(s) em aberto de "+pretty(close.transfer[0])+
     ", no total de "+cent(close.total)+"? Confira se todos os recebimentos foram registrados."+
+    (close.pending?" Há contratos com entregas pendentes. Confira os volumes separadamente, pois só as parcelas passam para o novo plano.":"")+
     (skipped?" Os totais mensais de "+skipped+" não identificam parcelas e ficam de fora.":"");
   }
   function nextYear(area,data,r){
@@ -1342,7 +1349,7 @@ if(typeof document!=="undefined"){
       "O fechamento é diferente. Mantivemos as parcelas e os pagamentos atuais.");
      msg("Estes saldos já estão no plano. Mantivemos os pagamentos registrados.");return;
     }
-    check(!selected().some(k=>!yes(k+"-record")&&(g(k+"-bills").childElementCount||g(k+"-lines").childElementCount)),
+    check(!selected().some(k=>!yes(k+"-record")&&(hasBills(k)||g(k+"-lines").childElementCount)),
      "Há registros desmarcados. Confira o acompanhamento antes de trazer os saldos.");
     const current=collect(),updated=attachBalances(current,closing);
     if(!confirm(closeWarning(closing)))return;
@@ -1350,7 +1357,57 @@ if(typeof document!=="undefined"){
     invalidate();run();
    },msg);
   };
-  function addBill(code,bill,opening=false){
+  function contractChoices(code){
+   const contracts=g(code+"-contracts").children;
+   for(const box of g(code+"-bills").children){
+    if(box.dataset.prior==="yes")continue;
+    const key=box.dataset.key,choice=g(key+"contract"),saved=choice.value;
+    choice.parentElement.hidden=!contracts.length;
+    choice.replaceChildren(new Option("Escolha o vínculo",""),new Option("Venda avulsa","spot"));
+    for(const row of contracts){
+     const k=row.dataset.key;
+     choice.add(new Option("Contrato "+(value(k+"number").trim()||"sem número"),k));
+    }
+    choice.value=saved;
+    g(key+"delivery").parentElement.hidden=!saved||saved==="spot";
+   }
+  }
+  function addContract(code,data){
+   const list=g(code+"-contracts"),unit=types[code][3];
+   if(list.childElementCount>=24){msg("Use até 24 contratos por atividade.");return;}
+   const key="deal"+(++seq),box=el("div",undefined,"g-event"),grid=el("div",undefined,"g-grid");
+   box.dataset.key=key;
+   const id=billInput(grid,key+"number","Nº do contrato","count",data?.[0]);id.maxLength=6;
+   id.oninput=()=>contractChoices(code);
+   billInput(grid,key+"volume","Contratado ("+unit+")","",data?.[2]);
+   billInput(grid,key+"rate","Preço fixo por "+unit+" (R$)","",data?.[3]);
+   box.append(el("h4","Contrato de preço fixo"),grid,
+    noteLine("Inclua este volume no total vendido. Escolha o contrato em cada fatura e dê um número diferente a cada entrega. Divida os pagamentos em parcelas da mesma fatura. Para vendas fora de contrato, escolha Venda avulsa."),
+    button("Retirar contrato",()=>{
+     if([...g(code+"-bills").children].some(b=>g(b.dataset.key+"contract")?.value===key)){
+      msg("Desvincule as faturas deste contrato antes de retirá-lo.");g("msg").focus();return;
+     }
+     if(confirm("Retirar o contrato? As faturas permanecem.")){
+      box.remove();contractChoices(code);refreshBilling();invalidate();g(code+"-deal").focus();
+     }
+    }));
+   list.append(box);contractChoices(code);refreshBilling();
+   if(!data){invalidate();id.focus();}
+  }
+  function contractRecords(code){
+   const rows=[...g(code+"-contracts").children];
+   if(!rows.length)return [];
+   const deals=new Map(rows.map(row=>{
+    const k=row.dataset.key;
+    return [k,[required(k+"number").trim(),guideUnits[code],moneyInput(k+"volume"),moneyInput(k+"rate"),[]]];
+   }));
+   for(const box of g(code+"-bills").children)if(box.dataset.prior!=="yes"){
+    const k=box.dataset.key,choice=required(k+"contract");
+    if(choice!=="spot")deals.get(choice)[4].push([required(k+"id").trim(),required(k+"delivery").trim()]);
+   }
+   return [...deals.values()];
+  }
+  function addBill(code,bill,opening=false,link){
    const list=g(code+"-bills");
    if(list.childElementCount>=24){msg("Use até 24 faturas por atividade.");return;}
    const key="bill"+(++seq),box=el("div",undefined,"g-event"),head=el("div",undefined,"g-grid");
@@ -1369,7 +1426,16 @@ if(typeof document!=="undefined"){
    else{
     input(head,key+"date","Mês da entrega","month",bill?.[1]);
     input(head,key+"qty","Entregue ("+types[code][3]+")","",bill?.[2]);
-    input(head,key+"price","Preço por "+types[code][3]+" (R$)","",bill?.[3]);
+    const price=input(head,key+"price","Preço por "+types[code][3]+" (R$)","",bill?.[3]);
+    const choice=field(head,key+"contract","Vínculo da entrega","contract");
+    const delivery=input(head,key+"delivery","Nº da entrega no contrato","count",link?.[1]);
+    delivery.maxLength=6;
+    choice.onchange=()=>{
+     const deal=choice.value,linked=deal&&deal!=="spot";
+     delivery.parentElement.hidden=!linked;
+     if(!linked)delivery.value="";
+     if(linked&&!price.value){price.value=value(deal+"rate");update();}
+    };
    }
    function face(){
     try{
@@ -1430,6 +1496,13 @@ if(typeof document!=="undefined"){
     }
    }));
    list.append(box);
+   if(!prior){
+    contractChoices(code);
+    if(bill&&g(code+"-contracts").childElementCount){
+     g(key+"contract").value=link?link[0]:"spot";
+     g(key+"delivery").parentElement.hidden=!link;
+    }
+   }
    if(bill)bill[5].forEach(addPart);else addPart();
    update();refreshBilling();
    if(!bill)g(key+(prior?"open":"date")).focus();
@@ -1532,7 +1605,7 @@ if(typeof document!=="undefined"){
    tracking.id="g-"+code+"-history";form.id="g-"+code+"-track";form.hidden=true;
    const record=field(tracking,code+"-record","Acompanhar entregas e recebimentos · "+name,"check");
    record.onchange=()=>{
-    if(!record.checked&&g(code+"-bills").childElementCount&&!confirm("Desmarcar exclui as faturas desta atividade do cálculo e da cópia salva. Continuar?"))record.checked=true;
+    if(!record.checked&&hasBills(code)&&!confirm("Desmarcar exclui as faturas desta atividade do cálculo e da cópia salva. Continuar?"))record.checked=true;
     form.hidden=!record.checked;refreshBilling();
    };
    field(line,code+"-stock","Produção disponível, incluindo entregas ("+unit+")");
@@ -1540,11 +1613,13 @@ if(typeof document!=="undefined"){
    const movements=el("div");movements.id="g-"+code+"-lines";
    const monthly=el("div"),billing=el("div"),bills=el("div"),actions=el("div",undefined,"g-actions");
    monthly.id="g-"+code+"-monthly";billing.id="g-"+code+"-invoicing";bills.id="g-"+code+"-bills";
+   const contracts=el("div"),deal=button("Conferir contrato de preço fixo",()=>addContract(code));
+   contracts.id="g-"+code+"-contracts";deal.id="g-"+code+"-deal";
    const create=button("Registrar venda por fatura",()=>addBill(code));
    create.id="g-"+code+"-new";
    const carry=button("Trazer saldo anterior",()=>addBill(code,null,true));carry.id="g-"+code+"-carry";
-   actions.append(create,carry);
-   billing.append(noteLine("Para separar vendas em vez de lançar totais mensais, registre uma fatura por entrega. Use números internos, sem dados pessoais. Para vendas anteriores ao plano, traga só o valor que ainda faltava receber."),bills,actions);
+   actions.append(create,carry,deal);
+   billing.append(noteLine("Para separar vendas em vez de lançar totais mensais, registre uma fatura por entrega. Use números internos, sem dados pessoais. Para vendas anteriores ao plano, traga só o valor que ainda faltava receber."),contracts,bills,actions);
    monthly.append(noteLine("Para acompanhar só os totais, use uma linha por mês. Informe zero quando não houver movimento. Se não entregou, deixe o preço vazio. Registre os gastos pagos desde o início do plano para comparar."),movements,button("Adicionar mês",()=>addEventLine(code)));
    form.append(line,billing,monthly);
    tracking.append(form);g("follow").append(tracking);
@@ -1585,10 +1660,12 @@ if(typeof document!=="undefined"){
       return [required(id+"when"),moneyInput(id+"sent"),value(id+"price")?moneyInput(id+"price"):"",moneyInput(id+"paid"),moneyInput(id+"cost")];
      });
      events.sort((a,b)=>a[0].localeCompare(b[0]));
-     const bills=collectBills(k);
-     records.push([k,moneyInput(k+"-stock"),moneyInput(k+"-sold"),events,...(bills.length?[bills]:[])]);
+     const bills=collectBills(k),contracts=contractRecords(k);
+     check(!contracts.length||bills.length,"Registre uma fatura para vincular a entrega ao contrato.");
+     records.push([k,moneyInput(k+"-stock"),moneyInput(k+"-sold"),events,...(bills.length?[bills]:[]),...(contracts.length?[contracts]:[])]);
     }
    }
+   if(records.some(row=>row.length===6))return ["agrofinbr-guide-v4",origin,acts,drops,calendar,records,required("cutoff"),...(brought?[collectBrought()]:[])];
    if(brought)return ["agrofinbr-guide-v3",origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
    if(records.some(row=>row.length===5))return ["agrofinbr-guide-v2",origin,acts,drops,calendar,records,required("cutoff")];
    return ["agrofinbr-guide-v1",origin,acts,drops,calendar,records];
@@ -1621,11 +1698,17 @@ if(typeof document!=="undefined"){
     });
     if(data[7]){previousYear=previous;setBrought(data[7]);}
     if(data[6])fill("cutoff",data[6]);
-    for(const [k,stock,sold,events,bills] of data[5]){
+    for(const [k,stock,sold,events,bills,contracts] of data[5]){
      g(k+"-record").checked=true;g(k+"-track").hidden=false;
      fill(k+"-stock",stock);fill(k+"-sold",sold);
      events.forEach(e=>addEventLine(k,e));
-     if(bills)bills.forEach(b=>addBill(k,b));
+     const links=new Map();
+     for(const c of contracts||[]){
+      addContract(k,c);
+      const key=g(k+"-contracts").lastElementChild.dataset.key;
+      for(const [invoice,delivery] of c[4])links.set(invoice,[key,delivery]);
+     }
+     if(bills)bills.forEach(b=>addBill(k,b,false,links.get(b[0])));
     }
    }
    changed=true;g("advanced").open=false;
@@ -1650,10 +1733,14 @@ if(typeof document!=="undefined"){
    metrics(area,[["Vencido",cent(l.overdue),l.overdue>0n],["A vencer no plano",cent(l.future)],["Após o plano",cent(l.beyond)]]);
    if(!row.carried)area.append(noteLine("Recebimentos previstos até a conferência · "+cent(row.plannedIncome)+". Confira se todas as baixas foram registradas."));
    for(const [position,line] of l.lines.entries()){
-    const title=line.source?types[line.code][0]+" · plano "+pretty(line.source)+" · ":"";
+    const title=line.source?types[line.code][0]+" · plano "+pretty(line.source)+" · ":
+     line.contract?"Contrato "+line.contract+" · entrega "+line.delivery+" · ":"";
     const detail=el("details"),summary=el("summary",title+"Fatura "+line.id+" · parcela "+line.part+" · "+pretty(line.due)+" · "+line.status+" · saldo "+cent(line.balance));
     if(line.status==="Vencida")summary.className="g-alert";
-    detail.append(summary,el("p",(line.date?"Entrega de "+pretty(line.date)+" · "+quantity(cents(line.qty))+" "+types[row.code][3]+" a "+cent(cents(line.price)):"Saldo anterior ao plano")+
+    const description=!line.date?"Saldo anterior ao plano":line.part===1?
+     "Entrega de "+pretty(line.date)+" · "+quantity(cents(line.qty))+" "+types[row.code][3]+" a "+cent(cents(line.price)):
+     "Mesma entrega da parcela 1";
+    detail.append(summary,el("p",description+
      ". Parcela de "+cent(line.face)+" · recebido "+cent(line.received)+"."));
     for(const [date,value] of line.receipts)detail.append(el("p",pretty(date)+" · "+cent(cents(value))));
     if(line.balance){
@@ -1709,11 +1796,11 @@ if(typeof document!=="undefined"){
     const noLock=analyze(r.project)[0].base;
     g("copy-note").dataset.lock=" Sem a garantia, a falta para a reserva no projeto detalhado é de "+micro(noLock.reserveGap)+".";
    }else g("copy-note").dataset.lock="";
-   const focusCash=data[7]?r.invoiceCash:r.base;
+   const focusCash=r.invoiceCash||r.base;
    const first=timed?focusCash.balances.findIndex(x=>x<0n):-1;
    g("summary").className=timed?focusCash.gap?"g-alert":"":margin<0n?"g-alert":"";
    g("summary").textContent=timed?(
-    (data[7]?"Caixa com faturas · ":"")+
+    (r.invoiceCash?"Caixa com faturas · saldo final de "+cent(focusCash.closing)+". ":"")+
     (first<0?"Nenhum fechamento negativo.":"Primeiro mês negativo em "+pretty(ym(first))+". ")+
     (focusCash.gap?" Para manter a reserva, faltam até "+cent(focusCash.gap)+".":" A reserva é mantida nos 12 meses.")):
     (margin<0n?"Faltam "+cent(-margin)+" para cobrir os gastos.":margin?"Sobram "+cent(margin)+" após os gastos informados.":"A venda cobre exatamente os gastos.");
@@ -1724,7 +1811,7 @@ if(typeof document!=="undefined"){
    if(acts.length)g("income").append(noteLine("Margem sobre os custos informados. Confira despesas, impostos e remuneração do trabalho antes de interpretar como lucro."));
    if(timed){
     const {closing,minimum,balances,held,debt}=r.base;
-    const area=panel(g("income"),(data[7]?"Previsão sem faturas · ":"Caixa disponível · ")+pretty(ym(0))+" a "+pretty(ym(11)));
+    const area=panel(g("income"),(r.invoiceCash?"Previsão sem faturas · ":"Caixa disponível · ")+pretty(ym(0))+" a "+pretty(ym(11)));
     const tight=balances.indexOf(minimum),needs=balances.map((v,i)=>v<0n?pretty(ym(i)):"").filter(Boolean);
     area.append(el("p","Menor saldo de "+cent(minimum)+(minimum===cents(calendar[1])?" na abertura":" em "+pretty(ym(tight)))+". Saldo final de "+cent(closing)+"."));
     if(needs.length)area.append(el("p","Meses no vermelho · "+needs.join(", ")+"."));
@@ -1776,6 +1863,14 @@ if(typeof document!=="undefined"){
     const [name,,,unit]=types[row.code],area=panel(g("inventory"),name+" · vendas registradas");
     metrics(area,[["Livre para vender",quantity(row.free)+" "+unit],["Ainda a entregar",quantity(row.remaining)+" "+unit],["A receber",cent(row.due),row.due>0n]]);
     area.append(el("p","Em estoque "+quantity(row.stored)+" "+unit+". Entregue "+quantity(row.delivered)+" "+unit+" por "+cent(row.billed)+"."));
+    if(row.contracts){
+     for(const c of row.contracts){
+      area.append(el("h4","Contrato "+c.id+" · "+quantity(c.amount)+" "+unit+" a "+cent(c.rate)+" por "+unit),
+       el("p",c.count+(c.count===1?" entrega · ":" entregas · ")+quantity(c.delivered)+" "+unit+" entregues · saldo a entregar de "+quantity(c.remaining)+" "+unit+"."),
+       el("p","Faturado "+cent(c.billed)+" · recebido "+cent(c.received)+" · a receber "+cent(c.due)+"."));
+     }
+     area.append(noteLine("A conferência usa as faturas vinculadas. O volume que falta entregar ainda não gera cobrança nem entrada no caixa com faturas."));
+    }
     if(row.ledger){showInvoices(area,row,r.cutoff);continue;}
     if(row.last>=0)area.append(el("p","Até "+pretty(ym(row.last))+" · recebimentos de "+cent(row.received)+" frente a "+cent(row.plannedIncome)+
      " previstos. Gastos pagos de "+cent(row.spent)+" frente a "+cent(row.plannedExpense)+" previstos."),
@@ -1792,8 +1887,10 @@ if(typeof document!=="undefined"){
    }
    if(r.invoiceCash){showInvoiceCash(r);nextYear(g("inventory"),data,r);}
    else if(origin==="demo"){
-    const tryBills=button("Testar exemplo com faturas",demoInvoices);
-    tryBills.id="g-demo-bills";tryBills.classList.add("no-paper");g("inventory").append(tryBills);
+    const tryBills=button("Testar exemplo com faturas",()=>demoInvoices());
+    const deal=button("Testar duas entregas por contrato",()=>demoInvoices(true));
+    deal.id="g-demo-contract";deal.classList.add("no-paper");
+    tryBills.id="g-demo-bills";tryBills.classList.add("no-paper");g("inventory").append(tryBills,deal);
    }
    g("advanced").hidden=!timed||!acts.length;
    const sales=timed?r.items.filter(item=>item.income.filter(Boolean).length===1&&calendar[3].find(row=>row[0]===item.code)[1]!=="all"):[];
@@ -1851,7 +1948,7 @@ if(typeof document!=="undefined"){
   g("form").onsubmit=e=>{e.preventDefault();run();};
   g("save").onclick=()=>{
    if(!snapshot&&!run())return;
-   if(yes("timed")&&selected().some(k=>!yes(k+"-record")&&(g(k+"-bills").childElementCount||g(k+"-lines").childElementCount))&&
+   if(yes("timed")&&selected().some(k=>!yes(k+"-record")&&(hasBills(k)||g(k+"-lines").childElementCount))&&
     !confirm("Há registros em atividades com acompanhamento desmarcado. Salvar sem esses lançamentos?"))return;
    if(!yes("timed")&&value("start")&&!confirm("O calendário está desmarcado. Salvar somente a produção e os cenários, sem os meses, crédito, garantia ou registros de vendas?"))return;
    download("agrofinbr-plano.json",JSON.stringify(snapshot)+"\n","application/json");
@@ -1881,7 +1978,7 @@ if(typeof document!=="undefined"){
    readSelected("g-file",MAX_BYTES,text=>{
     check(prior===stamp,"O plano mudou. Abra a cópia novamente.");
     const data=decodeLocal(text);
-    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3"].includes(data[0]))load(data);
+    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4"].includes(data[0]))load(data);
     else{
      const plan=openPlan(text);
      if(!confirm("Esta cópia é do projeto detalhado. Substituir os valores daquele projeto? O plano guiado ficará nesta página.")){msg("Plano atual mantido.");return;}
@@ -2154,7 +2251,7 @@ if(typeof document!=="undefined"){
  get("save-project").addEventListener("click",()=>safe(()=>{analyze(project);download("agrofinbr-projeto.json",JSON.stringify(project)+"\n","application/json;charset=utf-8");status("Arquivo local preparado com componentes e premissas confirmados.");}));
  get("open-project").addEventListener("click",()=>safe(()=>{requireClean();readSelected("project-file",MAX_BYTES,s=>{
   const data=decodeLocal(s);
-  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3"].includes(data[0])){loadGuide(data);return;}
+  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4"].includes(data[0])){loadGuide(data);return;}
   openDetailed(openPlan(s));
  });}));
  function openDetailed(loaded){
@@ -2323,10 +2420,54 @@ function invoiceLedger(invoices,offset,last){
  }
  return {delivered,billed,opening,...ledger.summary()};
 }
+// Reconcile fixed-price physical deliveries against the invoice ledger.
+// Never post a contract as a second source of revenue.
+function reconcileContracts(contracts,code,sold,ledger){
+ const ids=new Set(),bills=new Map();
+ for(const line of ledger.lines)if(line.date){
+  if(!bills.has(line.id))bills.set(line.id,[]);
+  bills.get(line.id).push(line);
+ }
+ check(arr(contracts).length>=1&&contracts.length<=24,"Use de 1 a 24 contratos por atividade.");
+ // Count every delivery once. Reserve only the as yet undelivered balance.
+ let committed=ledger.delivered;
+ const summary=[];
+ for(const contract of contracts){
+  const [id,unit,volume,price,links]=arr(contract,5);
+  check(matches(id,/^[1-9][0-9]{0,5}$/)&&!ids.has(id),"Use um número de contrato único de 1 a 999999 na atividade.");
+  ids.add(id);
+  const label="Contrato "+id+" · ",amount=cents(volume),rate=cents(price);
+  check(unit===guideUnits[code],label+"confira o produto e a unidade.");
+  check(amount>0n&&rate>0n,label+"informe volume e preço positivos.");
+  check(arr(links).length>=1&&links.length<=24,label+"vincule pelo menos uma fatura de entrega deste plano.");
+  const deliveries=new Set();
+  let delivered=0n,billed=0n,received=0n;
+  for(const link of links){
+   const [bill,delivery]=arr(link,2),lines=bills.get(bill);
+   check(lines,label+"use cada fatura de entrega uma vez, sem saldos anteriores.");
+   check(matches(delivery,/^[1-9][0-9]{0,5}$/)&&!deliveries.has(delivery),label+"use um número de entrega único de 1 a 999999. Para dividir a cobrança, use parcelas da mesma fatura.");
+   deliveries.add(delivery);bills.delete(bill);
+   check(cents(lines[0].price)===rate,label+"o preço da fatura "+bill+" difere do preço fixo combinado.");
+   delivered+=cents(lines[0].qty);
+   for(const line of lines){
+    line.contract=id;line.delivery=delivery;
+    billed+=line.face;received+=line.received;
+   }
+  }
+  check(delivered<=amount,label+"o volume entregue supera o contratado.");
+  const remaining=amount-delivered;
+  committed+=remaining;
+  summary.push({id,amount,rate,delivered,remaining,billed,received,due:billed-received,count:links.length});
+ }
+ check(committed<=sold,"Os contratos e as entregas avulsas superam o total vendido. Confira os vínculos das faturas.");
+ return summary;
+}
 function invoiceCsv(result){
  const rows=[["conferencia","atividade","fatura","origem","parcela","vencimento","valor_brl","recebido_brl","saldo_brl","situacao"]];
+ const linked=result.tracking.some(row=>row.contracts);
+ if(linked)rows[0].push("contrato","entrega");
  for(const row of result.tracking)if(row.ledger)for(const l of row.ledger.lines)
-  rows.push([result.cutoff,l.code||row.code,l.id,l.source?"Plano "+l.source:l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status]);
+  rows.push([result.cutoff,l.code||row.code,l.id,l.source?"Plano "+l.source:l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status,...(linked?[l.contract||"",l.delivery||""]:[])]);
  return "\uFEFF"+rows.map(r=>r.join(";")).join("\r\n")+"\r\n";
 }
 // Keep the immutable reference (origin period, activity, invoice and original
@@ -2344,6 +2485,7 @@ function closingBalances(data){
  check(rows.length,"Todas as parcelas estão quitadas. Não há saldo para transportar.");
  const next=String(Number(start.slice(0,4))+1)+start.slice(4);
  return {next,origin:data[1],transfer:[report.cutoff,rows],total:rows.reduce((s,v)=>s+cents(v[5]),0n),
+  pending:report.tracking.some(row=>row.contracts?.some(c=>c.remaining)),
   monthly:report.tracking.filter(r=>!r.ledger).map(r=>r.code)};
 }
 function sameBalances(a,b){
@@ -2359,7 +2501,7 @@ function attachBalances(current,closing){
   check(sameBalances(current[7],transfer),"Já existem saldos de outra conferência. Mantivemos os valores e pagamentos atuais.");
   return current; // Re-importing must never erase payments or duplicate balances.
  }
- const updated=["agrofinbr-guide-v3",...current.slice(1,6),current[6]||transfer[0],transfer];
+ const updated=[current[0]==="agrofinbr-guide-v4"?current[0]:"agrofinbr-guide-v3",...current.slice(1,6),current[6]||transfer[0],transfer];
  guidePlan(updated);
  return updated;
 }
@@ -2387,10 +2529,13 @@ function carriedLedger(transfer,offset,last){
  return {opening,...ledger.summary()};
 }
 function guidePlan(data){
- const carry=data?.[0]==="agrofinbr-guide-v3",detailed=carry||data?.[0]==="agrofinbr-guide-v2";
+ const linked=data?.[0]==="agrofinbr-guide-v4";
+ const carry=data?.[0]==="agrofinbr-guide-v3"||(linked&&data.length===8);
+ const detailed=linked||carry||data?.[0]==="agrofinbr-guide-v2";
  const [version,origin,activities,shock,calendar,actuals,cutoff,transfer]=arr(data,carry?8:detailed?7:6);
  if(carry)check(arr(calendar).length===7,"Defina o calendário para conferir os saldos anteriores.");
- if(detailed&&!carry)check(arr(actuals).some(a=>arr(a).length===5),"Inclua ao menos uma fatura.");
+ if(linked)check(arr(actuals).some(a=>arr(a).length===6),"Inclua ao menos um contrato.");
+ else if(detailed&&!carry)check(arr(actuals).some(a=>arr(a).length===5),"Inclua ao menos uma fatura.");
  check((detailed||version==="agrofinbr-guide-v1")&&["demo","own"].includes(origin),"Escolha um plano guiado do AgroFinBR.");
  check((arr(activities).length>0||carry)&&activities.length<=Object.keys(guideUnits).length,"Escolha ao menos uma atividade.");
  const fixed=(s,positive=false)=>{
@@ -2479,26 +2624,29 @@ function guidePlan(data){
  result.base=liquidity(result.project);result.stress=liquidity(build(lowerParts));
  const seen=new Set(),openingOnly=carry&&cutoff===arr(transfer,2)[0];
  const review=detailed&&!openingOnly?index(cutoff):-1;
- if(openingOnly)check(!actuals.some(a=>arr(a).length===5),"Selecione o mês já conferido antes de incluir faturas da nova produção.");
+ if(openingOnly)check(!actuals.some(a=>arr(a).length>=5),"Selecione o mês já conferido antes de incluir faturas da nova produção.");
  let instalments=0;
  if(detailed){result.cutoff=cutoff;result.invoiceProject=clone(result.project);}
  for(const entry of actuals){
-  const [code,produced,committed,events,bills]=arr(entry,detailed&&entry?.length===5?5:4),item=items.get(code);
+  const size=arr(entry).length;
+  check(size===4||(detailed&&size===5)||(linked&&size===6),"Estrutura de acompanhamento inválida.");
+  const [code,produced,committed,events,bills,contracts]=entry,item=items.get(code);
   check(item&&!seen.has(code),"Escolha uma atividade apenas uma vez no acompanhamento.");seen.add(code);
   const stock=fixed(produced),sold=fixed(committed);
   check(sold<=stock,"Informe vendas apenas do volume disponível, incluindo o que já entregou.");
-  if(entry.length===5){
+  if(size>=5){
    arr(events,0);
    const ledger=invoiceLedger(bills,offset,review);
    instalments+=ledger.lines.length;
    check(instalments<=240,"Use até 240 parcelas no plano.");
    check(ledger.delivered<=sold,"As entregas das faturas superam a quantidade vendida.");
+   const links=size===6?reconcileContracts(contracts,code,sold,ledger):null;
    const part=result.invoiceProject[1][0][5].find(c=>c[0]===code);
    // Replace the entire activity forecast, including months with no payments.
    part[0]="faturas_"+code;
    part[2].forEach((month,i)=>{month[0]=textCents(ledger.income[i]);});
    const {delivered,billed,received,due}=ledger;
-   result.tracking.push({code,ledger,delivered,billed,received,due,free:stock-sold,
+   result.tracking.push({code,ledger,...(links?{contracts:links}:{}),delivered,billed,received,due,free:stock-sold,
     remaining:sold-delivered,stored:stock-delivered,plannedIncome:item.income.slice(0,review+1).reduce(add,0n)});
    continue;
   }

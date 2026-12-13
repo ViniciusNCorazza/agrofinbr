@@ -180,6 +180,34 @@ for case in guided:
 print(f"Guided plan: {len(guided)} cases agreed with independent Decimal cash, collateral, inventory and receipts.")
 
 
+def check_contracts(record, report):
+    """Rebuild volumes and money by shipment, without using ledger rows."""
+    code, _, sold, _, invoices, contracts = record
+    remaining = {bill[0]: bill for bill in invoices if bill[1]}
+    reserved = D(0)
+    for contract, result in zip(contracts, report["contracts"], strict=True):
+        number, unit, volume, price, links = contract
+        assert unit == {"soja": "soja_sc60", "milho": "milho_sc60"}[code]
+        assert result["id"] == number
+        assert result["count"] == len(links) == len({delivery for _, delivery in links})
+        reserved += D(volume)
+        shipped = billed = paid = D(0)
+        for key, delivery in links:
+            _, _, quantity, rate, _, instalments = remaining.pop(key)
+            assert D(rate) == D(price)
+            shipped += D(quantity)
+            billed += (D(quantity)*D(price)).quantize(D(".01"), rounding=ROUND_HALF_UP)
+            paid += sum(D(value) for _, _, payments in instalments for _, value in payments)
+            lines = [line for line in report["ledger"]["lines"] if line["id"] == key]
+            assert len(lines) == len(instalments)
+            assert all((line["contract"], line["delivery"]) == (number, delivery) for line in lines)
+        assert 0 < shipped <= D(volume)
+        keys = ("amount", "rate", "delivered", "remaining", "billed", "received", "due")
+        assert [D(result[k])/100 for k in keys] == [
+            D(volume), D(price), shipped, D(volume)-shipped, billed, paid, billed-paid]
+    assert reserved + sum(D(bill[2]) for bill in remaining.values()) <= D(sold)
+
+
 def check_invoices(data, result):
     """Reconstruct receipts and balances from the source documents in reais."""
     start = data[4][0]
@@ -192,7 +220,9 @@ def check_invoices(data, result):
     for record, report in zip(data[5], result["tracking"], strict=True):
         if len(record) == 4:
             continue
-        code, stock, sold, _, invoices = record
+        code, stock, sold, _, invoices = record[:5]
+        if len(record) == 6:
+            check_contracts(record, report)
         old = next(c for c in base.components if c.code == code)
         new = next(c for c in revised.components if c.code == "faturas_" + code)
         actual = dict.fromkeys(dates, D(0))
@@ -304,3 +334,11 @@ yearly_cases = json.loads(next(line.removeprefix("Yearly cases: ")
 for case in yearly_cases:
     yearly_oracle(case)
 print(f"Annual rollover: {len(yearly_cases)} closures and {12*len(yearly_cases)} monthly balances agreed.")
+
+
+contract_cases = json.loads(next(line.removeprefix("Contract cases: ")
+                                 for line in p.stdout.splitlines() if line.startswith("Contract cases: ")))
+assert len(contract_cases) == 12
+for case in contract_cases:
+    check_invoices(case["data"], case["result"])
+print(f"Physical contracts: {len(contract_cases)} cases and {12*len(contract_cases)} monthly balances agreed.")

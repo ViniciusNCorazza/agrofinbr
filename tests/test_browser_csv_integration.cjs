@@ -1507,6 +1507,33 @@ async function main() {
     assert.match(await invoiceText(),/55[.]000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#g-old-parts .g-payments input').length"),1);
     console.log("Annual rollover: cutoff, outstanding principal, prepayment, new cash and guide V3 passed.");
+    // Cross-check the fixed-price contract without adding its nominal
+    // amount to the invoice cash flows a second time.
+    await openPage("projeto.html");
+    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-contract').click();true");
+    for(const expected of ["Contrato 17","100 sc de 60 kg","132.000,00","58.000,00","74.000,00","89.000,00","88.000,00"])
+      assert.ok((await invoiceText()).includes(expected),expected);
+    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/Caixa com faturas.*88[.]000,00/);
+    const lastDelivery="#g-soja-bills>.g-event:nth-child(4) input[id$=delivery]";
+    const calculateGuide=()=>evalJS("document.getElementById('g-run').click();document.getElementById('g-msg').innerText");
+    await editField(lastDelivery,"1");
+    assert.match(await calculateGuide(),/entrega único/);
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    await editField(lastDelivery,"2");
+    await editField("#g-soja-contracts input[id$=volume]","1000");
+    assert.match(await calculateGuide(),/supera o contratado/);
+    await editField("#g-soja-contracts input[id$=volume]","1200");
+    await calculateGuide();
+    await fs.rename(yearFile,path.join(downloads,"third-guide.json"));
+    const contractFile=await takeJson("g-save","agrofinbr-plano.json");
+    assert.equal(JSON.parse(await fs.readFile(contractFile,"utf8"))[0],"agrofinbr-guide-v4");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",contractFile,"open-project");
+    assert.match(await invoiceText(),/74[.]000,00/);
+    assert.equal(await evalJS("document.querySelector("+JSON.stringify(lastDelivery)+").value"),"2");
+    assert.equal(await evalJS("document.querySelector('#g-soja-bills>.g-event:nth-child(2) select[id$=contract]').value"),"spot");
+    console.log("Physical contracts: linked deliveries, duplicates, excess, spot sale, cash and V4 reloading passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const historyCount=await evalJS(`(()=>{

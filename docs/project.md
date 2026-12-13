@@ -139,6 +139,48 @@ máxima para a reserva passa de R$ 56 mil para R$ 53 mil porque R$ 3 mil da
 dívida anterior entraram em julho, antes do pior mês. Sem a garantia de
 R$ 12 mil bloqueada em dezembro, faltariam R$ 41 mil no cenário com faturas.
 
+### Entregas por contrato
+
+No acompanhamento por faturas, use **Conferir contrato de preço fixo**.
+Informe número interno, quantidade total e preço por unidade. Inclua a
+quantidade contratada no total vendido da atividade. O cadastro é opcional
+e exige ao menos uma entrega faturada. Use a mesma unidade da atividade
+(sc de 60 kg, litro ou arroba de carcaça). Não há conversão entre produtos.
+
+- Em cada fatura do período, escolha o contrato ou **Venda avulsa**.
+  A escolha do contrato preenche o preço quando o campo está vazio.
+  O sistema recusa preço divergente. Valores já digitados são preservados.
+- Dê um número interno de 1 a 999999 a cada entrega dentro do contrato.
+  Use uma fatura por entrega, mesmo quando há vários pagamentos. Os números
+  de contrato são únicos por atividade. Uma fatura só pode aparecer uma
+  vez entre os contratos dessa atividade. Não vincule saldos anteriores.
+- Volume entregue no contrato = soma das quantidades das faturas vinculadas.
+  Deve ser menor ou igual ao volume contratado. A soma dos volumes
+  contratados integrais mais as entregas avulsas não pode superar o total
+  vendido. O restante do vendido pode incluir compromissos sem fatura.
+- Faturamento = soma de quantidade × preço arredondada em cada fatura
+  ao centavo mais próximo, com meio centavo para cima. O valor a receber
+  deduz as baixas das parcelas. Não se arredonda sobre o volume agregado.
+  O saldo físico pendente não gera recebimento previsto. O vínculo por
+  si só não altera o estoque, a margem ou o caixa das faturas.
+- O resumo destaca o caixa com faturas quando houver. A previsão original
+  permanece identificada. No CSV, `contrato` e `entrega` identificam as
+  parcelas vinculadas. As demais linhas ficam com essas colunas vazias.
+  O CSV de planos sem contrato mantém o cabeçalho anterior.
+
+O formato local `agrofinbr-guide-v4` mantém a estrutura do V2 ou do V3
+quando há saldos transportados. O registro da atividade com contratos
+acrescenta uma lista de até 24 contratos após as faturas. Cada contrato
+guarda número, código de produto com unidade, volume, preço e pares de
+número da fatura e número da entrega. O projeto de caixa continua V2.
+Ao virar o ano, guarde o plano de origem para consultar os vínculos. Só as
+parcelas pendentes passam ao novo exercício, sem compromissos físicos.
+
+O controle confere identificadores declarados. Uma entrega lançada com
+outros identificadores ou declarada avulsa pode escapar da conferência.
+Não há validação fiscal, conversão de qualidade nem conciliação de preço
+variável ou de derivativos aqui. [Exemplo reproduzível](usability.md).
+
 ### Parcelas entre exercícios
 
 1. Confira as faturas até o último dos 12 meses e use **Salvar meu plano**.
@@ -165,7 +207,7 @@ R$ 12 mil bloqueada em dezembro, faltariam R$ 41 mil no cenário com faturas.
    Totais mensais sem fatura, estoque, caixa, gastos, crédito e garantias
    não passam ao ano seguinte. Confira esses itens separadamente.
 
-O plano com transporte usa `agrofinbr-guide-v3`. Acrescenta ao V2 o mês
+O plano com transporte e sem contratos usa `agrofinbr-guide-v3`. Acrescenta ao V2 o mês
 do fechamento de origem e as parcelas. Cada linha preserva início do plano
 original, atividade, número da fatura, número da parcela e vencimento.
 O valor é o saldo no início deste exercício. A lista de recebimentos contém
@@ -192,7 +234,7 @@ valida e recalcula antes de trocar os dados. É um arquivo do navegador.
 A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o
 editor detalhado. Nenhum formato autentica as informações declaradas.
 
-Com faturas e sem transporte, o plano usa `agrofinbr-guide-v2` e acrescenta o mês de corte.
+Com faturas, sem contratos nem transporte, o plano usa `agrofinbr-guide-v2` e acrescenta o mês de corte.
 Cada atividade detalhada mantém a lista de movimentos mensais vazia e
 acrescenta uma lista de faturas. Cada fatura contém número, mês de entrega,
 volume, preço, saldo de abertura e parcelas. A abertura deixa entrega,

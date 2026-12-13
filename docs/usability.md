@@ -1,5 +1,25 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · quanto falta entregar e receber do contrato?
+
+1. Em [Minha fazenda](projeto.html#guiado), use **Testar exemplo** e
+   **Testar duas entregas por contrato**. Confirme a troca do exemplo.
+   Os valores são fictícios. O contrato 17 é de 1.200 sc de soja de 60 kg
+   a R$ 120/sc. Confira as 900 sc da fatura 1, dividida em duas parcelas,
+   e as 200 sc da fatura 4. Faltam 100 sc. Dos R$ 132 mil faturados,
+   R$ 58 mil foram recebidos. Restam R$ 74 mil.
+2. Confira a venda avulsa de 200 sc a R$ 125/sc. Faltam receber R$ 15 mil.
+   Assim, a atividade tem R$ 89 mil a receber. O saldo inicial de R$ 5 mil
+   já foi quitado. O caixa final da fazenda é R$ 88 mil com faturas e
+   R$ 167 mil na previsão original. Não some os dois cenários.
+3. Na fatura 4, troque o número da entrega de 2 para 1. Recalcule e
+   confira a rejeição da duplicidade. Restaure 2 e diminua o contrato
+   para 1.000 sc. As entregas superam o contrato, embora ainda caibam
+   nas 1.400 sc vendidas. Antes só o limite da atividade era conferido.
+4. Restaure 1.200 sc, salve e reabra. O CSV identifica o contrato nas
+   três parcelas vinculadas. Compare o resumo, a impressão e o relatório.
+   Para cadastrar do zero, siga [as regras de vínculo](project.md#entregas-por-contrato).
+
 ## 2026-12-13 · o que ainda tenho a receber da safra anterior?
 
 No [plano guiado](projeto.html#guiado), use **Testar exemplo** e **Testar

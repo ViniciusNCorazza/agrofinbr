@@ -1,5 +1,12 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · entregas contratadas
+
+[Contrato, entrega, quantidade e preço fixo](docs/project.md#entregas-por-contrato)
+são declarações locais ou exemplos fictícios identificados. As chaves são
+números internos. Não informar nomes, CPF, CNPJ ou chaves de notas.
+A conferência não autentica vendas ou documentos. Sem nova fonte externa.
+
 ## 2026-12-13 · saldos de exercícios anteriores
 
 Fonte local declarada no [plano guiado](docs/project.md#parcelas-entre-exercícios).

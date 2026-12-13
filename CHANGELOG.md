@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Reconcile fixed-price contracts against partial deliveries, spot sales
+  and invoice payments. Keep cash unchanged when linking an invoice,
+  flag duplicate delivery references and show contract IDs in the CSV.
 - Carry unpaid instalments into the next twelve-month plan, preserving
   their origin and new payments without duplicating sales or cash.
 - Track invoices and opening receivables, allocate partial payments to

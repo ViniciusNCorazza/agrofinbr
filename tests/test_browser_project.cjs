@@ -397,3 +397,76 @@ const mixed=guidePlan(attachBalances(monthlyWithPrior,closeYear));
 assert.equal(mixed.tracking[0].due,240000n);
 assert.equal(mixed.tracking[1].due,6500000n);
 assert.equal(mixed.invoiceCash.closing,8500000n);
+
+// Fixed-price deliveries. Two instalments for a single delivery, one later
+// shipment, a spot sale and a paid opening balance all share an activity.
+const contracted=structuredClone(invoiced);
+contracted[0]="agrofinbr-guide-v4";
+contracted[5][0][4].push(["4","2027-04","200.00","120.00","",[["2027-06","24000.00",[]]]]);
+contracted[5][0].push([["17","soja_sc60","1200.00","120.00",[["1","1"],["4","2"]]]]);
+const fixedReview=guidePlan(contracted),deal=fixedReview.tracking[0].contracts[0];
+assert.equal(deal.delivered,110000n);
+assert.equal(deal.remaining,10000n);
+assert.equal(deal.billed,13200000n);
+assert.equal(deal.received,5800000n);
+assert.equal(deal.due,7400000n);
+assert.equal(fixedReview.tracking[0].due,8900000n);
+assert.equal(fixedReview.invoiceCash.closing-firstReview.invoiceCash.closing,2400000n);
+const linkedFile=ctx.module.exports.invoiceCsv(fixedReview);
+assert.match(linkedFile,/situacao;contrato;entrega\r\n/);
+assert.equal(linkedFile.split(";17;1\r\n").length,3);
+assert.match(linkedFile,/24000,00;A vencer;17;2\r\n/);
+assert.match(linkedFile,/15000,00;Vencida;;\r\n/);
+for(const change of [
+ (c,r,x)=>x[0]="agrofinbr-guide-v2", (c,r,x)=>x.push([]),
+ (c,r)=>r[5]=[], (c,r)=>r[5]=null, (c,r)=>r[5].push(c),
+ c=>c[0]="=2+2", c=>c[1]="milho_sc60", c=>c[2]="1099.99", c=>c[2]="1200.01",
+ c=>c[3]="119.99", c=>c[4]=[], c=>c[4][0][0]="3", c=>c[4][0][0]="77",
+ c=>c[4][1][1]="1", c=>c[4][0][1]="-5", c=>c[4][0][1]=1, c=>c[4][0][1]="1\n",
+ c=>c[4][1][0]="1", (c,r)=>r[5].push(["18","soja_sc60","900.00","120.00",[["1","3"]]])
+]){
+ const x=structuredClone(contracted),row=x[5][0];
+ change(row[5][0],row,x);assert.throws(()=>guidePlan(x));
+}
+// A duplicate shipment billed under another invoice still fits the total
+// quantity sold and the contract. Only the delivery reference exposes it.
+const twice=structuredClone(contracted);
+twice[5][0][4].push(["5","2027-04","100.00","120.00","",[["2027-06","12000.00",[]]]]);
+twice[5][0][5][0][4].push(["5","2"]);
+assert.throws(()=>guidePlan(twice),/entrega único/);
+twice[5][0][5][0][4][2][1]="3";
+assert.equal(guidePlan(twice).tracking[0].contracts[0].remaining,0n);
+const handover=structuredClone(contracted);
+handover[6]="2027-06";
+assert.equal(closingBalances(handover).total,8900000n);
+assert.equal(closingBalances(handover).pending,true);
+const withPrior=structuredClone(rolloverCases[1].current);
+withPrior[0]="agrofinbr-guide-v4";
+withPrior[5][0].push([["17","soja_sc60","400.00","130.00",[["1","1"]]]]);
+const noPrior=withPrior.slice(0,7);
+const merged=attachBalances(noPrior,closeYear);
+assert.equal(merged[0],"agrofinbr-guide-v4");
+assert.equal(guidePlan(merged).tracking[0].contracts[0].billed,5200000n);
+assert.equal(guidePlan(withPrior).invoiceCash.closing,rolloverCases[1].result.invoiceCash.closing);
+const contractCases=[];
+for(let n=0;n<12;n++){
+ const data=structuredClone(contracted),row=data[5][0];
+ // Some contracts span two deliveries in one month, others span months.
+ if(n%2)row[4][3][1]="2027-03";
+ row[4][3][5][0][2].push(["2027-04",(700.25*n+0.01).toFixed(2)]);
+ if(n%3===1)data[6]="2027-06";
+ if(n%3===2)row[4][3][5][0][0]="2027-07";
+ if(n%2)row[5].push(["18","soja_sc60","200.00","125.00",[["2","1"]]]);
+ // An independent activity with the same IDs and half-cent rounding.
+ data[5].push(["milho","5.00","2.00",[],[
+  ["1","2026-07","0.50","100.01","",[["2026-08","50.01",[]]]]
+ ],[["17","milho_sc60","2.00","100.01",[["1","1"]]]]]);
+ const result=guidePlan(data);
+ const plain=structuredClone(data);plain[0]="agrofinbr-guide-v2";
+ for(const record of plain[5])record.pop();
+ const unlinked=guidePlan(plain);
+ assert.deepEqual(result.invoiceProject,unlinked.invoiceProject);
+ assert.deepEqual(result.invoiceCash,unlinked.invoiceCash);
+ contractCases.push({data,result});
+}
+console.log("Contract cases:",JSON.stringify(contractCases,(_,v)=>typeof v==="bigint"?String(v):v));

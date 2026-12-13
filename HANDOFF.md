@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · entregas de um contrato físico
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `a0414e2`, main `1795b80`. Dez PRs com
+as mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge nem publicação.
+
+1. [Reproduzir](docs/usability.md) duas entregas, pagamento parcial e venda
+   avulsa. [Contrato V4](docs/project.md#entregas-por-contrato) preserva
+   as cópias anteriores. Identificadores são declarados.
+2. R19 · conferir obrigações físicas pendentes na troca de exercício sem
+   copiar estoque nem gerar cobrança. R16 depende de participantes e
+   aparelhos. Londrina continua sem memória de cálculo original.
+
 ## 2026-12-13 · virada do exercício
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

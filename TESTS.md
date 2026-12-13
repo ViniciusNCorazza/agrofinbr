@@ -1,5 +1,36 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · entregas por contrato sobre a0414e2
+
+`integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Resultados locais.
+
+- Antes, 1.200 sc em duas entregas mais 200 sc avulsas cabiam no total
+  vendido de 1.400 sc, sem conferir o limite individual de 1.100 sc.
+  Agora o excesso é recusado quando vinculado. [Roteiro](docs/usability.md).
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Em 12 cenários com duas atividades, o projeto e o caixa mensal
+  são idênticos antes e depois de vincular as mesmas faturas. Decimal
+  confirmou volumes, valores por contrato e 144 fechamentos. Inclui
+  meio centavo, parcelas, entregas no mesmo mês, venda avulsa e atrasos.
+  Node cobre também colisões, unidade, preço, excesso e saldos anteriores.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (445 testes),
+  18 suítes Node de modelos, `tests/test_market_reference.cjs`, os 15
+  scripts de paridade, `python scripts/check_privacy.py`, sincronização de
+  interface e estudo e `python scripts/check_site_structure.py`. Projeto
+  passou de 252.461 a 260.935 bytes.
+- `tests/test_browser_csv_integration.cjs` em loopback HTTP local devido
+  ao bloqueio de `file://` no ambiente. Fluxo por arquivo no CI. Passaram
+  V4, reabertura V3, Mercado offline sintético, 417 séries e 1.064
+  combinações regionais. Navegação, foco inicial, contraste básico e
+  18 páginas em 320, 360, 390, 768 e 1280 px sem estouro horizontal.
+- Playwright em 320, 390, 768 e 1366 px. Nove perfis sintéticos e cadastro
+  manual do contrato em cada largura. O arquivo salvo coincidiu byte a byte
+  com a demonstração e a reabertura. Unidade incorreta preservou o plano.
+  Python confirmou R$ 88 mil de caixa final. Revisão visual das três
+  páginas A4 após destacar o caixa com faturas e evitar repetir o volume
+  da entrega por parcela. Sem pessoas ou celulares físicos.
+
 ## 2026-12-13 · transporte de parcelas sobre 040514d
 
 Branch `integration/farm-planning`, [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

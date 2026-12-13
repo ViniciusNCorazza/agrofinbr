@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · contratos físicos e faturas
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`a0414e2`, main `1795b80`. [Conferência opcional por contrato](docs/project.md#entregas-por-contrato)
+para entregas já faturadas a preço fixo. O resumo destaca o caixa com
+faturas, o CSV identifica as entregas e a cópia V4 preserva os vínculos.
+A troca de exercício continua limitada às parcelas financeiras.
+[Testes](TESTS.md) · [Fila operacional](ROADMAP.md).
+
 ## 2026-12-13 · recebimentos entre safras
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
