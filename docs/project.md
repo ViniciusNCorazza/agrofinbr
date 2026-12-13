@@ -289,11 +289,51 @@ e prazos à parte. Não há alocação por lote ou ordem de entrega. Na virada,
 confira de novo o estoque. Apenas o compromisso restante passa adiante
 como obrigação física.
 
-O plano guiado com alguma conferência usa `agrofinbr-guide-v6`. O nono
+O plano guiado só com conferências acumuladas usa `agrofinbr-guide-v6`. O nono
 campo contém uma lista não vazia de linhas com código de atividade, unidade,
 abertura e perdas, as duas quantidades em texto decimal. No máximo uma
 linha por produto com contrato anterior. Sem conferência, esses contratos
 continuam no V5. Os arquivos V1 a V5 seguem legíveis. [Exemplo](usability.md).
+
+### Contagem física mensal
+
+Use **Detalhar perdas por mês** para acompanhar o estoque anterior de um
+produto. Confirme a troca se já informou o acumulado. Só o valor conferido
+para o primeiro mês pode ser reaproveitado diretamente. Para os demais
+meses, distribua as perdas conforme seus registros. O plano considera uma
+única modalidade de perdas por produto.
+
+1. Informe a perda de cada mês até a conferência, inclusive quando for zero.
+   **Marcar meses sem perda** lista os meses em branco e pede confirmação
+   antes de preenchê-los com zero. Não altera perdas já informadas nem
+   preenche as contagens.
+2. Se fez uma contagem física, informe o volume reservado para os mesmos
+   contratos ao final daquele mês, depois das entregas e perdas. Um campo
+   vazio indica ausência de contagem. Zero indica que nada restou.
+3. Em cada mês, o saldo calculado parte da abertura ou do saldo calculado
+   anterior e desconta entregas e perdas daquele mês. Cada fatura conta
+   uma entrega, mesmo parcelada. O volume pendente desconta apenas entregas.
+   A diferença é a contagem menos o saldo calculado. A falta pela contagem
+   é o volume pendente menos o contado, com mínimo zero.
+4. Revise divergências antes de registrar mais perdas. Contar menos pode
+   indicar erro na abertura, entrega ausente ou outra saída. O plano não
+   lança ajuste, não substitui o saldo seguinte pela contagem e não altera
+   faturas, caixa ou margem. Voltar ao modo acumulado remove o histórico do
+   produto após confirmação. Salve uma cópia antes.
+
+O histórico no resultado e o CSV mensal mostram até o último mês conferido.
+O CSV de estoque por produto continua mostrando o saldo calculado. Ao
+recuar a data, o plano mantém os meses de estoque posteriores no JSON.
+Se houver entregas ou pagamentos posteriores, mantenha a conferência
+financeira atual e consulte os meses anteriores no histórico. O fechamento
+financeiro exige que esses lançamentos já tenham ocorrido.
+
+Com ao menos um histórico mensal, o arquivo usa `agrofinbr-guide-v7`.
+Na linha do produto, o campo de perdas passa a guardar de 1 a 12 trios
+`[AAAA-MM, perda, contagem]`, todos em texto. A sequência começa no primeiro
+mês do plano e cobre a conferência sem lacunas. Use texto vazio para
+contagem ausente. Outros produtos podem continuar no modo acumulado.
+Arquivos V1–V6 continuam legíveis. [Exemplo de dois meses](usability.md).
 
 ### Reutilização sem arquivo intermediário
 

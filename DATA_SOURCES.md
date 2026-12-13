@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · contagem mensal do estoque anterior
+
+[Perdas e contagens](docs/project.md#contagem-física-mensal) são declarações
+locais em unidades físicas por produto e mês, sem certificação de armazém.
+Uma perda zero exige confirmação. Contagem ausente mantém a diferença e a
+falta pela contagem indefinidas. A divergência não comprova perda. Cenário
+de julho e agosto fictício, sem nova fonte externa.
+
 ## 2026-12-13 · disponibilidade para contratos anteriores
 
 [Abertura e perdas](docs/project.md#estoque-e-perdas) são declarações

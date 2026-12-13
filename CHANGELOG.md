@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Reconcile monthly losses and optional physical counts for carried contracts.
+  Retain later stock records when reviewing earlier months and export a
+  dated history without posting discrepancies to cash or inventory.
 - Compare shared opening inventory less shipments and losses against
   outstanding commitments by product. Export shortages separately and
   distinguish missing counts from zero without changing cash forecasts.

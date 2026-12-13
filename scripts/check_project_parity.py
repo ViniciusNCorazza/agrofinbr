@@ -444,3 +444,35 @@ stock_cases = json.loads(next(line.removeprefix("Stock cases: ")
 for case, reference in zip(stock_cases, physical_cases, strict=True):
     check_prior_stock(**case, reference=reference)
 print(f"Prior stock: {len(stock_cases)} cases, {sum(len(c['stock']) for c in stock_cases)} product checks agreed.")
+
+
+def check_months(data, history):
+    """Rebuild cumulative shipments from invoice quantities, ignoring instalments."""
+    code, _, opening, losses = data[8][0]
+    contracts = [c for c in data[7][2] if c[1] == code]
+    committed = sum(D(c[4]) for c in contracts)
+    bills = [bill for c in contracts for _, bill in c[7]]
+    elapsed = [row for row in losses if row[0] <= data[6]]
+    for (date, lost, measured), row in zip(elapsed, history, strict=True):
+        shipped = sum(D(b[2]) for b in bills if b[1] == date)
+        delivered = sum(D(b[2]) for b in bills if b[1] <= date)
+        available = D(opening) - delivered - sum(D(x[1]) for x in elapsed if x[0] <= date)
+        expected = committed - delivered
+        assert row["date"] == date
+        assert [D(row[k])/100 for k in ("shipped", "lost", "balance", "remaining")] == [
+            shipped, D(lost), available, expected]
+        fields = ("measured", "variance", "uncovered")
+        if measured == "":
+            assert all(row[k] is None for k in fields)
+        else:
+            actual = D(measured)
+            assert [D(row[k])/100 for k in fields] == [
+                actual, actual-available, max(0, expected-actual)]
+
+
+monthly_cases = json.loads(next(line.removeprefix("Monthly stock: ")
+                               for line in p.stdout.splitlines() if line.startswith("Monthly stock: ")))
+assert len(monthly_cases) == 12
+for case in monthly_cases:
+    check_months(**case)
+print(f"Monthly stock: {sum(len(c['history']) for c in monthly_cases)} month-end checks agreed.")

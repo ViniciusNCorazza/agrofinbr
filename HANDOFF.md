@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · contagem mensal
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `337a351`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) julho e agosto, restaurar o plano
+   [V7](docs/project.md#contagem-física-mensal) e conferir a diferença de
+   duas sacas. O histórico permite consultar meses com faturas posteriores.
+2. R19 · avaliar saídas para outros fins sem dupla baixa. R16 depende de
+   pessoas e aparelhos. Falta a memória de cálculo original de Londrina.
+   AGENTS revisado, regras mantidas.
+
 ## 2026-12-13 · estoque de origem
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

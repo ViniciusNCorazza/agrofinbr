@@ -1,5 +1,25 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · o que mudou desde a última contagem?
+
+Na [página inicial](index.html), escolha **Planejar minha fazenda**,
+**Testar exemplo** e **Testar estoque e perdas**. Exemplo fictício de soja
+em sacas de 60 kg. [Método e limites](project.md#contagem-física-mensal).
+
+1. Use **Revisar estoque de soja** e **Detalhar perdas por mês**. Confirme.
+   Em julho de 2027 confira a perda de 10 e informe uma contagem de 70.
+2. Selecione agosto em **Último mês já conferido**. Informe 3 de perda no
+   mês e 65 na contagem. Use **Ver resultado**. O plano calcula 67 e mostra
+   2 a menos na contagem. Para entregar 90, faltam 23 pelo cálculo e 25
+   pela contagem. Compare as duas linhas do CSV mensal.
+3. Volte a julho e recalcule. Faltam 20 e o CSV mensal tem só julho.
+   Salve o plano, reabra e avance até agosto. As 3 perdidas e a contagem
+   de 65 devem reaparecer. O caixa previsto cai de R$ 12.200 para R$ 7.000
+   porque a parcela de R$ 5.200 venceu sem pagamento.
+4. Apague apenas a contagem de agosto e recalcule. A falta calculada
+   permanece em 23, sem diferença medida. Se informar zero, faltam 90
+   pela contagem. Nenhuma dessas edições altera o caixa.
+
 ## 2026-12-13 · há produto suficiente para os dois contratos?
 
 Na [página inicial](index.html), escolha **Planejar minha fazenda**,

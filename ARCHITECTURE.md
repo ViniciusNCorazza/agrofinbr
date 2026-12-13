@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## Histórico do estoque anterior · 2026-12-13
+
+`guidePlan` distingue o V7 pela presença de ao menos um histórico mensal.
+`priorStock` delega a `stockHistory` a validação da sequência e o cálculo
+em centésimos. A primeira parcela de cada fatura identifica a entrega
+física e sua data. As demais parcelas não duplicam volume. O acumulado
+até a conferência segue no resumo V6. Meses posteriores são validados e
+preservados na entrada, fora dos resultados e de `monthlyStockCsv`.
+`showStockHistory` compara cada contagem com o saldo calculado. Divergências
+não alimentam o mês seguinte. `reviewLosses` continua atendendo apenas aos
+produtos no modo acumulado.
+
 ## Estoque anterior e perdas · 2026-12-13
 
 `priorStock` agrupa as linhas validadas de `previousDeliveries` por atividade

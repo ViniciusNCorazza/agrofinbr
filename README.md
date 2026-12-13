@@ -27,7 +27,9 @@ inclusive quando as faturas anteriores já foram pagas.
 
 Para conferir se o estoque cobre dois contratos, escolha **Testar exemplo**
 e **Testar estoque e perdas**. [Confira o saldo por produto](docs/project.md#estoque-e-perdas)
-e baixe o CSV, mesmo quando a contagem ainda está pendente.
+e baixe o CSV, mesmo quando a contagem ainda está pendente. Para comparar
+o [saldo calculado com a contagem física](docs/project.md#contagem-física-mensal),
+use **Revisar estoque de soja** e **Detalhar perdas por mês**.
 
 Para saber quanto falta entregar, use **Testar exemplo** e **Testar duas
 entregas por contrato**. Confira o [volume, as faturas e os pagamentos

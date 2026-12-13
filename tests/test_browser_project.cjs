@@ -624,3 +624,50 @@ for(const [n,base] of crossYearCases.entries()){
  stockCases.push({data,stock:result.stock,balances:result.invoiceCash.balances});
 }
 console.log("Stock cases:",JSON.stringify(stockCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// The stock history uses physical shipments, not instalment counts. Revisiting
+// July must retain August in the saved plan but exclude it from both exports.
+const trackedStock=structuredClone(countedPlan);
+trackedStock[0]="agrofinbr-guide-v7";
+trackedStock[8][0][3]=[["2027-07","10.00","70.00"],["2027-08","3.00","65.00"]];
+const {monthlyStockCsv,stockCsv}=ctx.module.exports;
+const julyAgain=guidePlan(trackedStock);
+assert.equal(stockCsv(julyAgain),stockCsv(covered));
+assert.equal(julyAgain.stock[0].savedLater,1);
+assert.doesNotMatch(monthlyStockCsv(julyAgain),/2027-08/);
+assert.equal(julyAgain.stock[0].history[0].variance,0n);
+trackedStock[6]="2027-08";
+const augustStock=guidePlan(trackedStock);
+assert.equal(augustStock.stock[0].shortage,2300n);
+assert.equal(augustStock.stock[0].history[1].variance,-200n);
+assert.match(monthlyStockCsv(augustStock),/2027-08;soja;soja_sc60;70,00;0,00;3,00;67,00;65,00;-2,00;90,00;25,00/);
+assert.equal(augustStock.invoiceCash.closing,700000n);
+for(const change of [
+ x=>x[0]="agrofinbr-guide-v6",x=>x[8][0][3]="10.00",x=>x[8][0][3].pop(),
+ x=>x[8][0][3][0][0]="2027-08",x=>x[8][0][3][1][0]="2027-10",
+ x=>x[8][0][3][1][1]="",x=>x[8][0][3][0][1]="-0.01",x=>x[8][0][3][0][2]=0,
+ x=>x[8][0][3][0][2]="0.001",x=>x[8][0][3][1][2]="-1.00",
+ x=>x[8][0][3].push(...Array(11).fill([])),
+ x=>{x[6]="2027-07";x[8][0][3][1][1]="70.01";}
+]){
+ const x=structuredClone(trackedStock);change(x);assert.throws(()=>guidePlan(x));
+}
+const monthlyCases=[];
+for(const [n,base] of stockCases.entries()){
+ const data=structuredClone(base.data);
+ data[0]="agrofinbr-guide-v7";
+ const month=i=>new Date(Date.UTC(2027,6+i,1)).toISOString().slice(0,7);
+ // A second contract delivers later, while the first invoice has two instalments.
+ if(n)data[7][2][1][7].push(["2",["2",month(n),"1.10","125.00","",[[month(n),"137.50",[]]]]]);
+ const reference=structuredClone(data);
+ reference[0]="agrofinbr-guide-v6";
+ data[8][0][3]=Array.from({length:12},(_,i)=>[month(i),i?"0.11":"0.00",["","0.00","150.75","35.00"][i%4]]);
+ const result=guidePlan(data),simple=guidePlan(reference);
+ assert.equal(stockCsv(result),stockCsv(simple));
+ assert.deepEqual(result.invoiceProject,simple.invoiceProject);
+ assert.equal(result.stock[0].savedLater,11-n);
+ assert.equal(result.stock[0].history.length,n+1);
+ assert.equal(monthlyStockCsv(result).trim().split("\r\n").length,n+2);
+ monthlyCases.push({data,history:result.stock[0].history});
+}
+console.log("Monthly stock:",JSON.stringify(monthlyCases,(_,v)=>typeof v==="bigint"?String(v):v));

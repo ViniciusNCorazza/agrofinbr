@@ -1,5 +1,36 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · estoque mensal sobre 337a351
+
+`integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Evidências locais.
+
+- No V6, ao confirmar em julho o acumulado de agosto (13 sc), o exemplo
+  indicava falta de 23 sc em julho. O V7 recupera as 10 sc de julho e
+  mostra falta de 20. Em agosto, 67 sc calculadas e 65 contadas para 90
+  pendentes dão faltas de 23 e 25. [Reprodução](docs/usability.md).
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Em 12 cenários, Decimal reconstruiu 78 fechamentos a partir das
+  quantidades das faturas, inclusive parceladas. O CSV agregado e o projeto
+  financeiro coincidiram com o V6 de mesmo acumulado. Lacunas, quantidade
+  inválida, repetição de mês, excesso de meses e saídas sem saldo recusados.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (445 testes),
+  18 suítes Node de modelos, `tests/test_market_reference.cjs`, 15 scripts
+  de paridade, `python scripts/check_privacy.py`, sincronização de interface
+  e estudo e `python scripts/check_site_structure.py` (614 links, 298 rótulos).
+  Projeto passou de 278.170 para 287.489 bytes.
+- `tests/test_browser_csv_integration.cjs` em loopback HTTP pelo bloqueio de
+  `file://` local. Fluxo por arquivo no CI. Conferidos a volta de agosto a
+  julho, os zeros em lote com confirmação e o V7 reaberto. Passaram Mercado
+  offline sintético, 417 séries, 1.064 combinações regionais, navegação,
+  foco inicial, contraste básico e 18 páginas em cinco larguras de 320 a
+  1280 px sem estouro horizontal.
+- Playwright em 320, 390, 768 e 1366 px, nove perfis sintéticos por largura
+  e fluxo de contagem. Restaurar agosto após salvar julho reproduziu o JSON
+  byte a byte. Python confirmou R$ 7 mil no relatório financeiro de agosto.
+  Impressão revisada em dois e doze meses. Corrigida a quebra que separava
+  maio dos valores em A4. Sem pesquisa com pessoas ou aparelhos físicos.
+
 ## 2026-12-13 · estoque compartilhado sobre 0136d09
 
 `integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

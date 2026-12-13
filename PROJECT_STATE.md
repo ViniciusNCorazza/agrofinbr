@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · perdas e contagens mensais
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`337a351`, main `1795b80`. [Histórico por produto](docs/project.md#contagem-física-mensal)
+no plano guiado, impressão e CSV. O V7 preserva os meses posteriores à
+conferência. V1–V6 continuam legíveis. A contagem é declarada e opcional.
+Ainda não há alocação por lote, ajuste contábil ou classificação de outras
+saídas. O calendário financeiro continua limitado aos fatos já conferidos.
+
 ## 2026-12-13 · disponibilidade física por produto
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
