@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · comparação de atividades
+
+O guia preserva o formato salvo. `guidePlan` calcula os dois conjuntos
+de volumes, preços, gastos e fluxos. `marginComparison` deriva indicadores
+em inteiros para tela e CSV, inclusive a contribuição de cada atividade
+na mesma data. O exportador revalida o plano e só inclui dimensões e
+valores controlados. CSV em UTF-8 com BOM, CRLF, separador ponto e vírgula
+e vírgula decimal. Células vazias preservam ausência ou inaplicabilidade.
+O seletor de consulta é transitório. Apenas aplicar ou editar muda a
+premissa. [Método](docs/project.md#margem-por-atividade).
+
 ## 2026-12-13 · alimentação e preços mínimos
 
 O quarto campo do guia aceita a lista de variações anterior ou três

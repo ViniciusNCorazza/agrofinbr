@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · margens e referências regionais
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, base verificada `482c26b` com sete execuções
+verdes, main `1795b80`. Pontas de #16–23 inalteradas na retomada. #5
+segue separado. Recuperar a revisão com `git log -1` e conferir os
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mantida 0.17.0, sem merge, publicação ou nova regra permanente.
+
+1. R23 e R16 · usar **fazenda** e o [roteiro](docs/usability.md) para
+   testar com pessoas a interpretação do gráfico e do CSV, o teclado
+   e o leitor de tela. A comparação não inclui lançamentos realizados.
+2. R03, R04 e R06 · continuam os bloqueios documentais de Londrina,
+   dos custos de leite e das permissões estaduais descritos abaixo.
+   Antes de ampliar a cobertura, conferir praça, unidade e autorização.
+   A soma da matriz registrada segue em 639 abas em revisão, sem nova
+   normalização dos originais nesta etapa.
+
 ## 2026-12-13 · alimentação e caixa
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

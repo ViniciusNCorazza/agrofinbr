@@ -1,5 +1,30 @@
 # Revisão orientada à decisão do usuário
 
+## Qual atividade pesa no mês crítico? · 2026-12-13
+
+Em **fazenda**, simule alimentação 20% mais cara, com quedas de preço de
+10% e volume de 5%. Peça ao participante para identificar a maior perda,
+explicar a diferença de caixa em fevereiro e localizar os números no CSV.
+
+| Exemplo fictício | Margem prevista | Simulada | Redução até fev/2027 no caixa |
+| --- | ---: | ---: | ---: |
+| Soja | R$ 66.000 | R$ 34.680 | R$ 0 |
+| Milho | R$ 36.000 | R$ 18.600 | R$ 0 |
+| Leite | R$ 60.000 | −R$ 7.500 | R$ 45.000 |
+
+A soja recebe em março e o milho em maio. No leite, oito meses de
+R$ 5.625 explicam o impacto em fevereiro. A margem total cai R$ 116.220.
+Antes, em `482c26b`, a sensibilidade discriminava apenas o leite. Agora
+o mesmo preenchimento mostra as três atividades, sem redigitar dados.
+
+Peça também para consultar soja em MT e o rendimento do RS em 2024
+sem mudar o plano. Antes havia 90 opções de preço juntas e trocar
+a semana ocultava o resultado. Agora a escolha de UF deixa 30 semanas
+de MT e o resultado permanece. Com 60 sc/ha, o guia indica 13,23 sc/ha
+acima da referência do RS. Registre se a pessoa distingue consulta e
+aplicação e entende o alerta de UFs diferentes. Até aqui houve apenas
+ensaios automatizados.
+
 ## Decisão de caixa na pecuária · 2026-12-13
 
 Peça ao participante que abra **fazenda** e estime quanto dinheiro extra

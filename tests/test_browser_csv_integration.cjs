@@ -1466,6 +1466,33 @@ async function main() {
     for(const expected of ["45.780,00","24.000,00","2,32 por L","91.000,00","fev/2027","50.780,00"])assert.ok(feedScenario.includes(expected),expected);
     assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#g-sensitivity details p').length"),12);
+    assert.equal(await evalJS("document.querySelectorAll('#g-compare .g-series').length"),3);
+    assert.equal(await evalJS("document.querySelectorAll('#g-compare .g-track').length"),6);
+    assert.match(await evalJS("document.getElementById('g-compare').innerText"),/Leite tem a maior redução de margem .*67[.]500,00/);
+    await evalJS("document.getElementById('g-margin-csv').click();true");
+    const marginFile=path.join(downloads,"agrofinbr-margens.csv");
+    await waitFor(async()=>{
+      try{return (await fs.readFile(marginFile,"utf8")).includes("2027-02;45000,00");}catch{return false;}
+    },"activity margins download");
+    // Browsing regional data must not invalidate the current plan.
+    await evalJS(`(()=>{
+      const state=document.getElementById("g-soja-uf");
+      state.value="MT";
+      for(const event of ["input","change"])state.dispatchEvent(new Event(event,{bubbles:true}));
+      return true;
+    })()`);
+    assert.equal(await evalJS("document.getElementById('g-soja-week').options.length"),30);
+    assert.ok(await evalJS("!document.getElementById('g-result').hidden&&document.getElementById('g-soja-price').value==='120,00'"));
+    const yieldPreview=await evalJS(`(()=>{
+      const place=document.getElementById("g-soja-place"),year=document.getElementById("g-soja-year");
+      for(const [control,value] of [[place,"43"],[year,"2024"]]){
+        control.value=value;
+        for(const name of ["input","change"])control.dispatchEvent(new Event(name,{bubbles:true}));
+      }
+      return place.closest("details").querySelector('[role="status"]').textContent;
+    })()`);
+    assert.match(yieldPreview,/13,23 sc de 60 kg\/ha acima/);
+    assert.ok(await evalJS("!document.getElementById('g-result').hidden&&document.getElementById('g-soja-yield').value==='60,00'"));
     const guidedPath=await takeJson("g-save","agrofinbr-plano.json");
     await editField("#g-soja-price","140");
     assert.ok(await evalJS("document.getElementById('g-result').hidden"));

@@ -242,13 +242,57 @@ for(let i=0;i<24;i++){
  const base=structuredClone(data);base[3].pop();
  const unchanged=guidePlan(base);
  for(const key of ["base","project","tracking","sales","cost"])assert.deepEqual(result[key],unchanged[key]);
- if(i===1)assert.equal(result.items[3].feed.floor,null);
+ if(i===1)assert.equal(result.items[3].scenario.floor,null);
  guides.push({data,result});
 }
 for(const mutate of [p=>p[3][2]="0.00",p=>p[3][2]="-1.00",p=>p[3][2]="100.01",p=>p[3].push("1.00"),
  p=>p[2][3].length=6,p=>{p[2][2][8][0]=["4750.00","","","",""];}]){
  const data=structuredClone(guides[24].data);mutate(data);assert.throws(()=>guidePlan(data));
 }
+const {marginsCsv,marginComparison,quoteCoverage}=ctx.module.exports;
+for(const entry of guides){
+ entry.comparison=marginComparison(entry.result);
+ entry.csv=marginsCsv(entry.data);
+}
+const farmExample=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/fazenda.json"),"utf8"));
+farmExample[3].push("20.00");
+const mixedExample=marginComparison(guidePlan(farmExample));
+assert.equal(mixedExample.trough,7);
+assert.equal(mixedExample.leaders.join(),"leite");
+assert.deepEqual(Array.from(mixedExample.rows,m=>[m.base.margin,m.scenario.margin,m.loss,m.throughTrough]),[
+ [6600000n,3468000n,3132000n,0n],[3600000n,1860000n,1740000n,0n],[6000000n,-750000n,6750000n,4500000n]
+]);
+assert.ok(marginsCsv(farmExample).includes("leite;leite_l;litro;120000,00;simulado;10,00;5,00;20,00;114000,00;2,25;256500,00;264000,00;-7500,00;-2,92;-0,06;2,32;67500,00;2027-02;45000,00;;;;\r\n"));
+const tiedPlan=["agrofinbr-guide-v1","own",["soja","milho"].map(code=>[code,"2.00","2.00","1.00","1.01","total"]),["0.00","100.00"],[],[]];
+const tie=marginComparison(guidePlan(tiedPlan));
+assert.equal(tie.leaders.join(),"soja,milho");
+assert.equal(tie.rows[0].scenario.perScale,-51n);
+assert.equal(tie.rows[0].scenario.rate,null);
+assert.equal(tie.rows[0].throughTrough,null);
+tiedPlan[3]=[];
+assert.equal(marginComparison(guidePlan(tiedPlan)).leaders.length,0);
+assert.ok(!marginsCsv(tiedPlan).includes(";simulado;"));
+
+// Use the Market snapshot as an independent source of state and price pairs.
+const marketCtx={module:{exports:{}},TextEncoder};
+const marketHtml=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8");
+vm.runInNewContext(marketHtml.match(/<script>([\s\S]*?)<\/script>/)[1],marketCtx);
+let pointsChecked=0,seriesChecked=0;
+for(const [product,uf,,,,,points] of marketCtx.module.exports.SNAPSHOT[1]){
+ const code=({boi:"corte",cafe_robusta:"canephora"})[product]||product;
+ if(!["corte","leite","canephora","arroz","mandioca","soja","milho","trigo","cafe"].includes(code))continue;
+ const prices=points.map(([,price])=>Math.round(Number(price)*100));
+ for(const price of prices){
+  for(const floor of [price,price+1]){
+   const coverage=quoteCoverage(code,BigInt(floor)).find(x=>x.uf===uf);
+   assert.equal(coverage.count,prices.length);
+   assert.equal(coverage.covered,prices.filter(x=>x>=floor).length);
+  }
+ }
+ pointsChecked+=prices.length;seriesChecked++;
+}
+assert.deepEqual([pointsChecked,seriesChecked],[400,14]);
+assert.equal(quoteCoverage("sorgo",0n).length,0);
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
 
 const {regionalYield}=ctx.module.exports;

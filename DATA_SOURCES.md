@@ -1,5 +1,14 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · comparação do plano com referências regionais
+
+Reuso dos agregados PAM e de 400 cotações Conab Siagro ao produtor,
+em 14 séries de nove produtos do Mercado. Conferência por unidade,
+UF, data e preço com `scripts/check_production_history.py`. Nenhuma
+coleta, permissão ou observação adicional. A [contagem por UF](docs/project.md#preço-da-semana)
+é um cálculo sobre o recorte existente. O catálogo continua com 34 de
+63 categorias com histórico incorporado, incluindo todas as fontes.
+
 ## 2026-12-13 · conferência das planilhas de leite da Conab
 
 Reconsulta das duas páginas do [catálogo oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/pecuarios/bovinocultura-de-leite/bovinocultura-de-leite).

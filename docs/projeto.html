@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5/HFNJf81BAdMxG2PgLPtNNW4so6GTb+0ZTmfCFcTeM=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wlgEhTLIGz9vEysfy6PJU0z5Iljwf8P1TpOYUBjN1nU=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -232,6 +232,28 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
  #guiado #g-answer::before{content:"AgroFinBR · "}
 }
 #guiado .g-error{color:#8f321c;font-weight:600}
+#g-compare{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#g-compare .g-series{padding:12px 0;border-block-start:1px solid #d5e2da;break-inside:avoid}
+#g-compare .g-series h4{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between}
+#g-compare .g-series h4 span{font-weight:500;color:#704312}
+#g-compare .g-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,30%);gap:8px 16px;align-items:center}
+#g-compare .g-value{font-weight:650;text-align:right}
+#g-compare .g-loss{color:#95361f}
+#g-compare .g-track{height:10px;position:relative;background:#edf1ee}
+#g-compare .g-track::after{content:"";position:absolute;inset-block:-2px;left:var(--zero);border-left:1px solid #263f39}
+#g-compare .g-bar{position:absolute;height:100%;background:#17634d}
+#g-compare .g-key{display:inline-block;width:20px;height:10px;background:#17634d;margin-right:6px}
+#g-compare .g-alt{background:repeating-linear-gradient(120deg,#255485 0 5px,#d2e3f1 5px 7px)}
+#g-compare .g-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 0}
+#g-compare .g-series .g-hint{margin:4px 0}
+@media screen and (max-width:560px){
+ #g-compare .g-pair{grid-template-columns:1fr;gap:4px}
+ #g-compare .g-value{text-align:left;margin-bottom:6px}
+}
+@media print{
+ #g-compare .g-series{padding:4px 0}
+ #g-compare .g-track,#g-compare .g-key{print-color-adjust:exact}
+}
 #g-items details>summary{font-weight:650;color:#14533e;padding:13px 0;cursor:pointer}
 #g-items .g-hint:empty{display:none}
 #g-items details{margin:8px 0}
@@ -457,6 +479,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <h2 id="g-answer" tabindex="-1">Resultado da fazenda</h2>
 <div id="g-summary"></div>
 <div id="g-income"></div>
+<div id="g-compare"></div>
 <div id="g-each"></div>
 <div id="g-sensitivity"></div>
 <div id="g-inventory"></div>
@@ -1237,8 +1260,7 @@ if(typeof document!=="undefined"){
   }
   const labels=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   function ym(i){
-   const n=calendarIndex(value("start"))+i;
-   return Math.floor(n/12)+"-"+String(n%12+1).padStart(2,"0");
+   return monthAt(value("start"),i);
   }
   const pretty=d=>d==="all"?"por igual nos 12 meses":labels[Number(d.slice(5))-1]+"/"+d.slice(0,4);
   function updateMonths(x){
@@ -1793,34 +1815,62 @@ if(typeof document!=="undefined"){
    box.append(line);refreshBilling();
    if(!values){invalidate();g(key+"when").focus();}
   }
+  const ibgeStates={11:"RO",12:"AC",13:"AM",14:"RR",15:"PA",16:"AP",17:"TO",21:"MA",22:"PI",23:"CE",24:"RN",25:"PB",26:"PE",27:"AL",28:"SE",29:"BA",31:"MG",32:"ES",33:"RJ",35:"SP",41:"PR",42:"SC",43:"RS",50:"MS",51:"MT",52:"GO",53:"DF"};
   const references=new Map(),quotes=new Map();
   const quoteText=(code,[uf,date])=>"Conab · Siagro · produtor em "+uf+" · semana de "+date.split("-").reverse().join("/")+
    " · R$ "+weeklyPrice(code,[uf,date]).replace(".",",")+" por "+types[code][3]+". Referência histórica nominal. Confira praça, qualidade e descontos.";
   function attachQuote(code,quote){
    quotes.set(code,quote);
+   const uf=g(code+"-uf"),date=g(code+"-week");
+   uf.value=quote[0];uf.onchange();date.value=quote[1];date.onchange();
    g(code+"-source").textContent=quoteText(code,quote);
   }
   function quotePicker(box,code){
-   const fold=el("details"),options=el("select"),label=el("label","Estado e semana"),info=noteLine(""),origin=noteLine("");
+   const fold=el("details"),line=el("div",undefined,"g-grid"),info=noteLine(""),origin=noteLine("");
    const price=box.querySelector("#g-"+code+"-price");
-   label.htmlFor=options.id="g-"+code+"-week";origin.id="g-"+code+"-source";
-   const records=Object.entries(WEEKLY[code]).flatMap(([uf,series])=>Object.keys(series).map(date=>[uf,date]));
-   records.sort((a,b)=>b[1].localeCompare(a[1])||a[0].localeCompare(b[0]));
-   for(const [uf,date] of records)options.add(new Option(uf+" · "+date.split("-").reverse().join("/")+" · R$ "+weeklyPrice(code,[uf,date]).replace(".",",")));
-   label.append(options);
-   const current=()=>records[options.selectedIndex];
-   info.setAttribute("role","status");options.onchange=()=>info.textContent=quoteText(code,current());options.onchange();
-   fold.append(el("summary","Consultar preço da Conab"),label,info,button("Usar este preço",()=>{
-    if(price.value&&!confirm("Substituir o preço informado pela referência da Conab?"))return;
+   origin.id="g-"+code+"-source";
+   function picker(key,caption){
+    const label=el("label",caption),select=el("select");
+    label.htmlFor=select.id="g-"+code+"-"+key;
+    select.oninput=e=>e.stopPropagation();
+    label.append(select);line.append(label);return select;
+   }
+   const uf=picker("uf","Estado do preço"),week=picker("week","Semana e preço");
+   const states=Object.keys(WEEKLY[code]).sort();
+   if(states.length>1)uf.add(new Option("Escolha o estado",""));
+   for(const k of states)uf.add(new Option(k,k));
+   const current=()=>[uf.value,week.value];
+   const use=button("Usar este preço",()=>{
+    if(!week.value||price.value&&!confirm("Substituir o preço informado pela referência da Conab?"))return;
     price.value=weeklyPrice(code,current()).replace(".",",");price.dispatchEvent(new Event("input",{bubbles:true}));
     attachQuote(code,current());fold.open=false;price.focus();
-   }));
+   });
+   info.setAttribute("role","status");
+   week.onchange=()=>{
+    week.disabled=use.disabled=!week.value;
+    info.textContent=week.value?quoteText(code,current()):"Selecione um estado para ver as semanas disponíveis.";
+   };
+   uf.onchange=()=>{
+    week.replaceChildren();
+    const series=WEEKLY[code][uf.value]||{};
+    for(const date of Object.keys(series).sort().reverse())
+     week.add(new Option(date.split("-").reverse().join("/")+" · R$ "+series[date].replace(".",","),date));
+    week.onchange();
+   };
+   uf.onchange();
+   fold.append(el("summary","Consultar preço da Conab"),line,info,use);
    price.oninput=()=>{quotes.delete(code);origin.textContent="";};
    box.append(fold,origin);
   }
   const referenceText=(code,[place,year])=>"IBGE · PAM · "+PLACES[place]+" · "+year+" · média regional em "+types[code][3]+" por hectare. Confira a produtividade esperada na fazenda.";
   function attachReference(code,ref){
    references.set(code,ref);
+   const place=g(code+"-place"),year=g(code+"-year");
+   place.value=ref[0];place.onchange();year.value=ref[1];year.onchange();
+   const uf=g(code+"-uf"),state=ibgeStates[ref[0]];
+   if(uf&&!quotes.has(code)&&!uf.value&&Object.hasOwn(WEEKLY[code],state)){
+    uf.value=state;uf.onchange();
+   }
    g(code+"-origin").textContent=referenceText(code,ref);
   }
   function referencePicker(box,code){
@@ -1831,12 +1881,14 @@ if(typeof document!=="undefined"){
     s.id=id;l.htmlFor=id;l.append(s);line.append(l);return s;
    };
    const place=select("place","Local da referência"),year=select("year","Ano");
+   for(const select of [place,year])select.oninput=e=>e.stopPropagation();
    place.add(new Option("Escolha o local",""));
    for(const k of Object.keys(PLACES).sort((a,b)=>PLACES[a].localeCompare(PLACES[b],"pt-BR")))
     place.add(new Option(PLACES[k],k));
    const info=noteLine("");info.setAttribute("role","status");
+   const input=box.querySelector("#g-"+code+"-yield");
    const apply=button("Usar no planejamento",()=>{
-    const amount=regionalYield(code,place.value,year.value),input=g(code+"-yield");
+    const amount=regionalYield(code,place.value,year.value);
     if(!amount||input.value&&!confirm("Substituir a produtividade informada pela média regional selecionada?"))return;
     input.value=amount.replace(".",",");input.dispatchEvent(new Event("input",{bubbles:true}));
     attachReference(code,[place.value,year.value]);fold.open=false;input.focus();
@@ -1845,6 +1897,14 @@ if(typeof document!=="undefined"){
     const n=regionalYield(code,place.value,year.value);
     apply.disabled=!n;year.disabled=!year.options.length;
     info.textContent=n?n.replace(".",",")+" "+types[code][3]+"/ha · IBGE PAM. Produção em toneladas × 1.000 ÷ área colhida ÷ "+kgPerUnit(code)+" kg por unidade. Confira o ano.":place.value?"Sem rendimento positivo calculável nesse local. Informe sua estimativa.":"Escolha um local para ver os anos com rendimento positivo.";
+    if(!n||!input.value.trim())return;
+    let planned;
+    try{planned=cents(input.value.trim(),false);}catch{return;}
+    if(!planned)return;
+    const delta=planned-cents(n);
+    info.textContent+=delta===0n?" O rendimento informado coincide com a referência.":
+     " O rendimento informado está "+textCents(delta<0n?-delta:delta,",")+" "+types[code][3]+"/ha "+
+     (delta>0n?"acima":"abaixo")+" da média regional desse ano.";
    }
    place.onchange=()=>{
     year.replaceChildren();
@@ -1852,7 +1912,7 @@ if(typeof document!=="undefined"){
     show();
    };
    year.onchange=show;show();
-   box.querySelector("#g-"+code+"-yield").oninput=()=>{references.delete(code);origin.textContent="";};
+   input.oninput=()=>{references.delete(code);origin.textContent="";show();};
    fold.append(el("summary","Consultar rendimento do IBGE"),line,info,apply);
    box.append(fold,origin);
   }
@@ -2327,9 +2387,82 @@ if(typeof document!=="undefined"){
    area.append(noteLine("O relatório detalhado e a cópia de caixa levam os totais mensais sem os números das faturas e sem garantias bloqueadas. Salve o plano para guardar os lançamentos."+
     (cash.held.some(Boolean)?" Sem a garantia, a falta para a reserva é de "+micro(analyze(r.invoiceProject)[0].base.reserveGap)+".":"")),tools);
   }
+  function showMargins(r,comparison,stressed){
+   const target=g("compare"),{rows,leaders,trough}=comparison;
+   const csv=button("Baixar margens em CSV",()=>{
+    if(snapshot)download("agrofinbr-margens.csv",marginsCsv(snapshot),"text/csv");
+   });
+   csv.id="g-margin-csv";
+   if(rows.length===1){
+    g("each").append(csv);
+    return;
+   }
+   target.append(el("h3","Margem por atividade"));
+   if(leaders.length){
+    const loss=rows.find(m=>m.code===leaders[0]).loss;
+    const names=leaders.map(code=>types[code][0]).join(", ");
+    target.append(el("p",leaders.length===1?names+" tem a maior redução de margem ("+cent(loss)+").":
+     "Maior redução compartilhada por "+names+" ("+cent(loss)+" em cada atividade)."));
+   }
+   const values=rows.flatMap(m=>stressed?[m.base.margin,m.scenario.margin]:[m.base.margin]);
+   const positive=values.reduce(max,0n),negative=values.reduce((n,v)=>max(n,-v),0n),range=negative+positive;
+   const pct=n=>100*Number(n)/Number(range)+"%";
+   const states=stressed?["Prevista","Simulada"]:["Prevista"];
+   if(range){
+    const legend=el("div",undefined,"g-legend");
+    for(const [i,name] of states.entries()){
+     const entry=el("span",name);entry.prepend(el("i",undefined,"g-key"+(i?" g-alt":"")));legend.append(entry);
+    }
+    legend.append(el("span","Mesma escala em R$ · traço vertical no zero"));
+    target.append(legend);
+   }
+   const showCash=stressed&&r.stress&&trough>=0;
+   if(showCash){
+    const month=pretty(ym(trough));
+    target.append(noteLine("Até "+month+", mês de menor saldo simulado, o caixa diminui "+
+     cent(r.base.balances[trough]-r.stress.balances[trough])+" frente ao previsto para o mesmo mês. Só entram valores com recebimento ou pagamento até essa data."));
+   }
+   for(const m of rows){
+    const row=el("div",undefined,"g-series"),title=el("h4",types[m.code][0]);
+    row.dataset.activity=m.code;
+    if(stressed)title.append(el("span",m.loss?"Redução de "+cent(m.loss):"Sem redução"));
+    row.append(title);
+    for(const [i,name] of states.entries()){
+     const amount=(i?m.scenario:m.base).margin;
+     const pair=el("div",undefined,range?"g-pair":"");
+     if(range){
+      const track=el("div",undefined,"g-track"),bar=el("span",undefined,"g-bar"+(i?" g-alt":""));
+      track.setAttribute("aria-hidden","true");track.style.setProperty("--zero",pct(negative));
+      bar.style.left=pct(negative+(amount<0n?amount:0n));bar.style.width=pct(amount<0n?-amount:amount);
+      track.append(bar);pair.append(track);
+     }
+     pair.append(el("span",name+" "+cent(amount),"g-value"+(amount<0n?" g-loss":"")));
+     row.append(pair);
+    }
+    if(showCash)row.append(noteLine("Redução do caixa até "+pretty(ym(trough))+" · "+cent(m.throughTrough).replace("R$ ","R$\u00a0")));
+    target.append(row);
+   }
+   target.append(noteLine("A margem usa os gastos informados. Confira em cada atividade o percentual sobre vendas e o valor por ha, animal ou litro previsto. A previsão não inclui faturas nem vendas de estoques anteriores."),csv);
+  }
+  function showCoverage(area,item,a,report){
+   const states=[a[6]&&ibgeStates[a[6][0]],a[7]?.[0],report?.sheets[0].uf].filter(Boolean);
+   if(new Set(states).size>1)area.append(el("p","Referências de estados diferentes ("+
+    [...new Set(states)].join(", ")+"). Confira se produtividade, preço e custos são comparáveis.","g-alert"));
+   const series=quoteCoverage(item.code,item.floor);
+   if(!series.length)return;
+   const box=el("details"),date=s=>s.split("-").reverse().join("/");
+   box.append(el("summary","Em quantas semanas o preço cobriu meus gastos?"),
+    noteLine("Conab · Siagro · produtor. Comparação nominal com o preço de equilíbrio da atividade de "+
+     cent(item.floor)+" por "+types[item.code][3]+". Cada estado é avaliado separadamente."));
+   for(const x of series){
+    box.append(el("p",x.uf+" · "+x.covered+" de "+x.count+" semanas disponíveis, de "+date(x.first)+" a "+date(x.last)+"."));
+   }
+   box.append(noteLine("Recorte histórico, sem preencher lacunas. O custo atual é mantido fixo. A frequência não estima a chance de venda."));
+   area.append(box);
+  }
   function display(r,data){
    const [,,acts,drops,calendar]=data;
-   for(const id of ["income","each","inventory","sensitivity","cash"])g(id).replaceChildren();
+   for(const id of ["income","compare","each","inventory","sensitivity","cash"])g(id).replaceChildren();
    const timed=!!r.base,margin=r.sales-r.cost;
    if(timed&&calendar[6].length){
     const noLock=analyze(r.project)[0].base;
@@ -2392,6 +2525,8 @@ if(typeof document!=="undefined"){
     }
     timeline.append(noteLine("Caixa inicial "+cent(cents(calendar[1]))+" · reserva "+cent(cents(calendar[2]))+". Valores mensais iguais distribuem os centavos restantes nos primeiros meses."));
    }
+   const stressed=drops.some(x=>cents(x));
+   const comparison=marginComparison(r);
    for(const [i,item] of r.items.entries()){
     const [name,,,unit,basis]=types[item.code],a=acts[i];
     const area=panel(g("each"),name+" · "+quantity(item.qty)+" "+unit);
@@ -2425,9 +2560,20 @@ if(typeof document!=="undefined"){
      }
      area.append(noteLine("São três comparações alternativas, sem somar as camadas. A receita usa sua produtividade e preço. Referências de períodos diferentes não foram corrigidas pela inflação. O caixa usa apenas seus gastos."));
     }
+    const m=comparison.rows[i],v=item.scenario;
+    const describe=x=>cent(x.perScale)+" por "+(item.code==="leite"?"litro previsto":basis)+" · "+(x.rate===null?"sem percentual por falta de receita":textCents(x.rate,",")+"% das vendas");
+    premise.append(el("p","Margem prevista de "+describe(m.base)+"."));
+    if(stressed){
+     premise.append(el("p","Margem simulada de "+describe(m.scenario)+". Venda de "+quantity(v.volume)+" "+unit+
+      " a "+cent(v.price)+" por "+unit+". "+(v.floor===null?"Sem preço mínimo com volume zero.":"Mínimo de "+cent(v.floor)+" por "+unit+".")));
+    }
+    if(stressed&&!item.feed&&acts.length===1)area.append(el("p","Margem simulada de "+cent(m.scenario.margin)+". "+
+     (v.floor===null?"Sem preço mínimo com volume zero.":"Preço mínimo de "+cent(v.floor)+" por "+unit+".")));
     area.append(premise);
+    showCoverage(area,item,a,report);
    }
-   if(acts.length&&drops.some(x=>cents(x))){
+   if(acts.length)showMargins(r,comparison,stressed);
+   if(acts.length&&stressed){
     const changes=["Preço −","Produção −","Alimentação +"].flatMap((name,i)=>
      drops[i]&&cents(drops[i])?[name+quantity(cents(drops[i]))+"%"]:[]);
     const area=panel(g("sensitivity"),changes.join(" · "));
@@ -2436,8 +2582,8 @@ if(typeof document!=="undefined"){
      (r.feedExtra!==undefined?" Gasto adicional com alimentação de "+cent(extra)+".":"")));
     for(const item of r.items){
      if(!item.feed)continue;
-     const [name,,,unit]=types[item.code],v=item.feed;
-     area.append(el("h4",name),el("p","Alimentação de "+cent(v.feed)+" para "+cent(v.feed+v.extra)+
+     const [name,,,unit]=types[item.code],v=item.scenario;
+     area.append(el("h4",name),el("p","Alimentação de "+cent(item.feed.amount)+" para "+cent(item.feed.amount+item.feed.extra)+
       ". Margem de "+cent(item.lower-v.newCost)+". "+
       (v.floor===null?"Sem volume para calcular o preço mínimo.":
        "Preço simulado "+cent(v.price)+" e mínimo "+cent(v.floor)+" por "+unit+".")));
@@ -2573,7 +2719,13 @@ if(typeof document!=="undefined"){
    }
    get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));
   }
-  g("form").addEventListener("input",e=>{e.target.parentElement.querySelector(".g-error")?.remove();e.target.removeAttribute("aria-invalid");e.target.removeAttribute("aria-describedby");invalidate();});
+  g("form").addEventListener("input",e=>{
+    e.target.parentElement.querySelector(".g-error")?.remove();
+    e.target.removeAttribute("aria-invalid");
+    if(e.target===g("feedrise"))e.target.setAttribute("aria-describedby","g-feed-help");
+    else e.target.removeAttribute("aria-describedby");
+    invalidate();
+  });
   g("form").onsubmit=e=>{e.preventDefault();run();};
   g("save").onclick=()=>{
    if(!snapshot&&!run())return;
@@ -2986,6 +3138,15 @@ const PLACES={"11":"Rondônia","12":"Acre","13":"Amazonas","14":"Roraima","15":"
  const WEEKLY={"corte":{"MT":{"2026-02-06":"294.81","2026-02-13":"306.74","2026-02-20":"313.49","2026-02-27":"323.49","2026-03-06":"332.59","2026-03-13":"329.53","2026-03-20":"330.80","2026-03-27":"335.80","2026-04-03":"335.80","2026-04-10":"347.02","2026-04-17":"351.93","2026-04-24":"351.50","2026-05-01":"346.06","2026-06-05":"337.15","2026-06-12":"338.77","2026-06-19":"331.38","2026-06-26":"321.64","2026-07-03":"319.19","2026-07-10":"309.19","2026-07-24":"309.97","2026-07-31":"316.76","2026-08-07":"320.77","2026-08-14":"323.55","2026-08-21":"320.38","2026-08-28":"318.03","2026-09-04":"319.76","2026-09-11":"322.11","2026-09-18":"322.11","2026-09-25":"325.11","2026-10-02":"329.33"}},"milho":{"MT":{"2026-02-06":"46.71","2026-02-13":"46.54","2026-02-20":"46.99","2026-02-27":"46.97","2026-03-06":"46.96","2026-03-13":"47.72","2026-03-20":"47.83","2026-03-27":"47.59","2026-04-03":"47.80","2026-04-10":"47.11","2026-04-17":"46.27","2026-04-24":"44.82","2026-05-01":"44.44","2026-06-05":"42.88","2026-06-12":"42.35","2026-06-19":"41.50","2026-06-26":"40.49","2026-07-03":"40.30","2026-07-10":"39.94","2026-07-24":"41.82","2026-07-31":"42.27","2026-08-07":"42.71","2026-08-14":"43.62","2026-08-21":"44.71","2026-08-28":"47.38","2026-09-04":"48.92","2026-09-11":"49.44","2026-09-18":"49.93","2026-09-25":"49.78","2026-10-02":"49.87"},"PR":{"2026-02-06":"51.60","2026-02-13":"51.69","2026-02-20":"52.26","2026-02-27":"52.25","2026-03-06":"52.39","2026-03-13":"53.94","2026-03-20":"54.73","2026-03-27":"55.44","2026-04-03":"56.14","2026-04-10":"55.53","2026-04-17":"53.24","2026-04-24":"53.18","2026-05-01":"53.10","2026-06-05":"53.70","2026-06-12":"52.75","2026-06-19":"51.35","2026-06-26":"51.75","2026-07-03":"52.24","2026-07-10":"52.96","2026-07-24":"53.63","2026-07-31":"56.95","2026-08-07":"57.80","2026-08-14":"57.74","2026-08-21":"58.86","2026-08-28":"58.98","2026-09-04":"59.15","2026-09-11":"59.15","2026-09-18":"59.15","2026-09-25":"59.05","2026-10-02":"58.44"},"BA":{"2026-02-06":"61.24","2026-02-13":"60.76","2026-02-20":"61.01","2026-02-27":"60.52","2026-03-06":"61.01","2026-03-13":"61.58","2026-03-20":"60.67","2026-03-27":"62.50","2026-04-03":"62.24","2026-04-10":"61.74","2026-04-17":"61.14","2026-04-24":"57.36","2026-05-01":"56.68","2026-06-05":"55.34","2026-06-12":"55.67","2026-06-19":"56.00","2026-06-26":"56.00","2026-07-03":"56.50","2026-07-10":"56.19","2026-07-24":"56.49","2026-07-31":"57.27","2026-08-07":"58.75","2026-08-14":"63.11","2026-08-21":"64.61","2026-08-28":"65.48","2026-09-04":"66.96","2026-09-11":"67.56","2026-09-18":"67.32","2026-09-25":"67.07","2026-10-02":"65.95"}},"soja":{"MT":{"2026-02-06":"101.99","2026-02-13":"102.42","2026-02-20":"102.30","2026-02-27":"102.40","2026-03-06":"103.95","2026-03-13":"104.21","2026-03-20":"102.20","2026-03-27":"105.12","2026-04-03":"105.76","2026-04-10":"105.06","2026-04-17":"102.68","2026-04-24":"103.18","2026-05-01":"105.02","2026-06-05":"106.36","2026-06-12":"107.27","2026-06-19":"108.95","2026-06-26":"110.89","2026-07-03":"111.90","2026-07-10":"115.22","2026-07-24":"122.89","2026-07-31":"123.48","2026-08-07":"123.04","2026-08-14":"125.54","2026-08-21":"129.80","2026-08-28":"133.91","2026-09-04":"136.92","2026-09-11":"138.16","2026-09-18":"140.54","2026-09-25":"141.50","2026-10-02":"142.04"},"RS":{"2026-02-06":"117.48","2026-02-13":"117.09","2026-02-20":"117.58","2026-02-27":"116.86","2026-03-06":"117.00","2026-03-13":"119.17","2026-03-20":"117.71","2026-03-27":"117.79","2026-04-03":"119.88","2026-04-10":"120.38","2026-04-17":"118.35","2026-04-24":"115.89","2026-05-01":"114.85","2026-06-05":"115.47","2026-06-12":"114.63","2026-06-19":"114.80","2026-06-26":"116.80","2026-07-03":"118.26","2026-07-10":"122.45","2026-07-24":"125.14","2026-07-31":"126.44","2026-08-07":"124.55","2026-08-14":"124.42","2026-08-21":"128.75","2026-08-28":"132.42","2026-09-04":"137.23","2026-09-11":"138.74","2026-09-18":"140.75","2026-09-25":"141.69","2026-10-02":"141.16"},"BA":{"2026-02-06":"111.11","2026-02-13":"113.09","2026-02-20":"113.79","2026-02-27":"112.88","2026-03-06":"112.71","2026-03-13":"112.36","2026-03-20":"110.13","2026-03-27":"116.17","2026-04-03":"114.17","2026-04-10":"110.83","2026-04-17":"111.12","2026-04-24":"112.50","2026-05-01":"112.30","2026-06-05":"113.19","2026-06-12":"115.13","2026-06-19":"112.94","2026-06-26":"114.15","2026-07-03":"116.50","2026-07-10":"124.63","2026-07-24":"129.25","2026-07-31":"134.13","2026-08-07":"127.25","2026-08-14":"128.75","2026-08-21":"133.38","2026-08-28":"137.25","2026-09-04":"146.00","2026-09-11":"144.88","2026-09-18":"144.75","2026-09-25":"147.50","2026-10-02":"145.50"}},"leite":{"SP":{"2026-02-06":"2.02","2026-02-13":"2.02","2026-02-20":"2.02","2026-02-27":"2.02","2026-03-06":"2.10","2026-03-13":"2.10","2026-03-20":"2.10","2026-03-27":"2.10","2026-04-03":"2.10","2026-04-10":"2.32","2026-04-17":"2.32","2026-04-24":"2.32","2026-05-01":"2.32","2026-06-05":"2.45","2026-06-12":"2.48","2026-06-19":"2.48","2026-06-26":"2.48","2026-07-03":"2.48","2026-07-10":"2.48","2026-07-24":"2.48","2026-07-31":"2.48","2026-08-07":"2.52","2026-08-14":"2.52","2026-08-21":"2.52","2026-08-28":"2.52","2026-09-04":"2.52","2026-10-02":"2.68"}},"cafe":{"MG":{"2026-03-20":"1980.83","2026-03-27":"2005.00","2026-04-03":"1942.50","2026-04-17":"1860.00","2026-04-24":"1848.75","2026-05-01":"1821.67","2026-06-05":"1540.00","2026-06-12":"1472.92","2026-06-19":"1499.58","2026-06-26":"1507.92","2026-07-03":"1506.25","2026-07-10":"1753.75","2026-07-24":"1749.29","2026-07-31":"1765.42","2026-09-04":"1683.33","2026-09-11":"1615.00","2026-09-18":"1594.17","2026-09-25":"1507.92","2026-10-02":"1555.00"}},"canephora":{"ES":{"2026-03-20":"941.95","2026-03-27":"965.07","2026-04-03":"935.11","2026-04-10":"935.11","2026-04-17":"850.18","2026-04-24":"868.77","2026-05-01":"874.58","2026-06-05":"889.56","2026-06-12":"884.99","2026-06-19":"949.75","2026-06-26":"960.00","2026-07-03":"963.24","2026-07-10":"1037.29","2026-07-24":"1047.38","2026-07-31":"1042.82","2026-08-07":"1045.23","2026-08-14":"1031.49","2026-08-21":"1015.85","2026-08-28":"995.33","2026-09-04":"952.20","2026-09-11":"944.21","2026-09-18":"946.46","2026-09-25":"910.85","2026-10-02":"940.12"}},"arroz":{"RS":{"2026-02-06":"52.93","2026-02-13":"53.09","2026-02-20":"53.27","2026-02-27":"54.00","2026-03-06":"54.50","2026-03-13":"55.58","2026-03-20":"57.19","2026-03-27":"58.56","2026-04-03":"59.53","2026-04-10":"60.38","2026-04-17":"61.21","2026-04-24":"61.48","2026-05-01":"61.92","2026-06-05":"58.27","2026-06-12":"58.17","2026-06-19":"58.05","2026-06-26":"58.43","2026-07-03":"59.09","2026-07-10":"60.07","2026-07-24":"64.21","2026-07-31":"66.89","2026-08-07":"69.88","2026-08-14":"72.59","2026-08-21":"74.80","2026-08-28":"76.65","2026-09-04":"78.61","2026-09-11":"79.13","2026-09-18":"80.39","2026-09-25":"81.21","2026-10-02":"81.53"}},"trigo":{"PR":{"2026-02-06":"61.11","2026-02-13":"61.01","2026-02-20":"60.77","2026-02-27":"60.96","2026-03-06":"61.07","2026-03-13":"61.76","2026-03-20":"62.71","2026-03-27":"64.52","2026-04-03":"66.00","2026-04-10":"65.83","2026-04-17":"65.90","2026-04-24":"65.89","2026-05-01":"65.89","2026-06-05":"69.90","2026-06-12":"69.90","2026-06-19":"70.47","2026-06-26":"70.45","2026-07-03":"71.25","2026-07-10":"71.10","2026-07-24":"71.18","2026-07-31":"73.65","2026-08-07":"73.65","2026-08-14":"73.65","2026-08-21":"75.40","2026-08-28":"79.52","2026-09-04":"80.13","2026-09-11":"80.41","2026-09-18":"81.66","2026-09-25":"81.83","2026-10-02":"82.01"},"RS":{"2026-02-06":"54.85","2026-02-13":"55.04","2026-02-20":"55.27","2026-02-27":"55.19","2026-03-06":"55.16","2026-03-13":"57.06","2026-03-20":"57.24","2026-03-27":"57.58","2026-04-03":"58.87","2026-04-10":"59.46","2026-04-17":"60.34","2026-04-24":"60.78","2026-05-01":"61.48","2026-06-05":"67.19","2026-06-12":"68.26","2026-06-19":"68.94","2026-06-26":"69.35","2026-07-03":"69.74","2026-07-10":"69.75","2026-07-24":"69.70","2026-07-31":"69.69","2026-08-07":"69.63","2026-08-14":"69.85","2026-08-21":"69.73","2026-08-28":"70.06","2026-09-04":"70.09","2026-09-11":"71.13","2026-09-18":"71.71","2026-09-25":"72.96","2026-10-02":"74.10"}},"mandioca":{"BA":{"2026-02-06":"610.86","2026-02-13":"610.86","2026-02-20":"564.42","2026-02-27":"550.00","2026-03-06":"550.00","2026-03-13":"550.00","2026-03-20":"600.00","2026-03-27":"545.00","2026-04-03":"540.00","2026-04-10":"540.00","2026-04-17":"530.00","2026-04-24":"530.00","2026-05-01":"545.00","2026-06-05":"600.00","2026-06-12":"570.00","2026-06-19":"555.00","2026-06-26":"555.00","2026-07-03":"545.00","2026-07-10":"531.50","2026-07-24":"520.00","2026-07-31":"535.00","2026-08-07":"532.50","2026-08-14":"521.00","2026-08-21":"515.00","2026-08-28":"520.00","2026-09-04":"520.00","2026-09-11":"514.00","2026-09-18":"505.00","2026-09-25":"510.00","2026-10-02":"495.00"}}};
  return referenceData.cache={YIELDS,PLACES,WEEKLY};
 }
+function quoteCoverage(code,floor){
+ const states=referenceData().WEEKLY[code];
+ if(!states)return [];
+ return Object.keys(states).sort().map(uf=>{
+  const dates=Object.keys(states[uf]).sort();
+  const covered=dates.filter(date=>cents(states[uf][date])>=floor).length;
+  return {uf,covered,count:dates.length,first:dates[0],last:dates.at(-1)};
+ });
+}
 function weeklyPrice(code,quote){
  const {WEEKLY}=referenceData();
  const [uf,date]=arr(quote,2);
@@ -3384,6 +3545,56 @@ function stockColumns(result,header){
   return fields;
  };
 }
+// Monetary inputs and outputs use cents. Percentages are hundredths of a percent.
+function monthAt(start,i){
+ const n=calendarIndex(start)+i;
+ return Math.floor(n/12)+"-"+String(n%12+1).padStart(2,"0");
+}
+function marginComparison(result){
+ function ratio(n,d){
+  if(!d)return null;
+  const magnitude=((n<0n?-n:n)+d/2n)/d;
+  return n<0n?-magnitude:magnitude;
+ }
+ function measures(sales,cost,size){
+  const margin=sales-cost;
+  return {margin,perScale:ratio(margin*100n,size),rate:ratio(margin*10000n,sales)};
+ }
+ const cash=result.stress;
+ const trough=cash&&cash.minimum!==cents(result.project[1][0][1])?cash.balances.indexOf(cash.minimum):-1;
+ const rows=result.items.map(item=>{
+  const base=measures(item.sales,item.cost,item.size);
+  const scenario=measures(item.lower,item.scenario.newCost,item.size);
+  const throughTrough=cash?item.cashLoss.slice(0,trough+1).reduce(add,0n):null;
+  return {code:item.code,base,scenario,loss:base.margin-scenario.margin,throughTrough};
+ });
+ const largest=rows.reduce((n,x)=>max(n,x.loss),0n);
+ return {rows,trough,leaders:largest?rows.filter(x=>x.loss===largest).map(x=>x.code):[]};
+}
+function marginsCsv(data){
+ const r=guidePlan(data),{rows,trough}=marginComparison(r);
+ check(rows.length,"Escolha uma atividade para exportar.");
+ const stressed=data[3].some(x=>cents(x));
+ const month=r.stress?trough<0?"abertura":monthAt(data[4][0],trough):"";
+ const columns=["origem","atividade","unidade_venda","base_escala","escala","cenario","queda_preco_pct","queda_volume_pct","alta_alimentacao_pct",
+  "volume","preco_brl","vendas_brl","gastos_brl","margem_brl","margem_pct_vendas","margem_brl_por_escala","preco_minimo_brl",
+  "reducao_margem_brl","menor_saldo_simulado_em","reducao_caixa_acumulada_brl","pam_local","pam_ano","conab_uf","conab_semana"];
+ const lines=[columns];
+ const decimal=n=>n===null?"":textCents(n,",");
+ for(const [i,item] of r.items.entries()){
+  const a=data[2][i],m=rows[i],s=item.scenario;
+  for(const simulated of stressed?[false,true]:[false]){
+   const v=simulated?m.scenario:m.base;
+   const factors=[0,1,2].map(j=>simulated&&data[3][j]?cents(data[3][j]):0n);
+   if(feedIndex(item.code)===null)factors[2]=null;
+   const sale=simulated?[s.volume,s.price,item.lower,s.newCost]:[item.qty,item.price,item.sales,item.cost];
+   lines.push([data[1],item.code,guideUnits[item.code],item.code==="leite"?"litro":item.code==="corte"?"animal":"ha",decimal(item.size),
+    simulated?"simulado":"previsto",...[...factors,...sale,v.margin,v.rate,v.perScale,simulated?s.floor:item.floor].map(decimal),
+    simulated?decimal(m.loss):"",simulated?month:"",simulated?decimal(m.throughTrough):"",...(a[6]||["",""]),...(a[7]||["",""])]);
+  }
+ }
+ return "\uFEFF"+lines.map(row=>row.join(";")).join("\r\n")+"\r\n";
+}
 function monthlyStockCsv(result){
  const rows=[["mes","atividade","unidade","saldo_inicial","entregue","perda_do_mes","saldo_calculado","contagem","diferenca","a_entregar","falta_pela_contagem"]];
  const extra=stockColumns(result,rows[0]);
@@ -3552,19 +3763,20 @@ function guidePlan(data){
   const qty=code==="leite"?size:product(size,fixed(yieldText,true));
   check(qty>0n,"Produção inferior à precisão de 0,01 unidade.");
   const cost=basis==="unit"?product(size,expense):expense;
-  const sales=product(qty,price),lower=product(cut(qty,drops[1]),cut(price,drops[0]));
+  const volume=cut(qty,drops[1]),unitPrice=cut(price,drops[0]);
+  const sales=product(qty,price),lower=product(volume,unitPrice);
   const floor=(cost*100n+qty-1n)/qty;
-  const item={code,qty,cost,sales,lower,floor};
+  const item={code,qty,cost,sales,lower,floor,price,size};
   const index=feedIndex(code);
   if(rise&&index!==null){
    const value=budget?.[0]?.[index];
    check(!!value,"Falta o gasto alimentar de corte ou leite.");
    const feed=basis==="unit"?product(size,cents(value)):cents(value);
    const extra=bounded((feed*rise+5000n)/10000n);
-   const volume=cut(qty,drops[1]),newCost=bounded(cost+extra);
-   item.feed={feed,extra,volume,newCost,price:cut(price,drops[0]),
-    floor:volume?(newCost*100n+volume-1n)/volume:null};
+   item.feed={amount:feed,extra};
   }
+  const newCost=bounded(cost+(item.feed?.extra??0n));
+  item.scenario={volume,price:unitPrice,newCost,floor:volume?(newCost*100n+volume-1n)/volume:null};
   items.set(code,item);
  }
  const list=[...items.values()],sum=k=>list.reduce((s,x)=>s+x[k],0n);
@@ -3595,8 +3807,10 @@ function guidePlan(data){
    r[0]=textCents(amounts[j]);r[1]=textCents(costs[j]);return r;
   }),""];
   components.push(part(item.income,item.outgo));
-  const simulated=item.feed?allocate(item.feed.newCost,costDate):item.outgo;
-  lowerParts.push(part(allocate(item.lower,saleDate),simulated));
+  const simulated=item.feed?allocate(item.scenario.newCost,costDate):item.outgo;
+  const receipts=allocate(item.lower,saleDate);
+  lowerParts.push(part(receipts,simulated));
+  item.cashLoss=receipts.map((amount,j)=>item.income[j]-amount+simulated[j]-item.outgo[j]);
  }
  function append(part){components.push(part);lowerParts.push(part);}
  if(arr(loan).length){
@@ -3730,7 +3944,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={marginComparison,marginsCsv,quoteCoverage,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

@@ -88,6 +88,10 @@ Use **Consultar rendimento do IBGE** ou venha do [Painel](painel.html#historico)
 Confira espécie, local e ano antes de aplicar a média. Ela é calculada localmente
 sobre os agregados oficiais. A cópia salva pode incluir no sétimo campo da atividade o par
 de textos `[código IBGE, ano]`. O leitor confere a conversão e recusa divergências.
+A consulta compara o rendimento informado com a média do local e ano
+escolhidos, na mesma unidade por hectare. Usa a diferença entre os valores
+com duas casas. Consultar preserva a estimativa. Aplicar uma referência
+exige confirmação quando o campo já tem valor.
 Editar o rendimento remove a origem. Para café em produção inclua os custos de
 colheita, beneficiamento e formação apropriados ao período. A conciliação aceita
 `arabica_sc60` e `canephora_sc60` para venda física em reais, sem futuros.
@@ -108,6 +112,44 @@ com os boletins desta edição. Preserve as referências antigas em futuras
 atualizações. Leitores anteriores podem rejeitar atividades novas.
 As oito lavouras em **Outras culturas** usam calendário, custos, vendas,
 contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
+
+Quando há mais de uma UF, selecione o estado antes da semana. Ao
+aplicar a PAM, o guia sugere a UF correspondente se disponível e sem
+escolha anterior. Isso não preenche o preço. Conferir outra semana não
+muda o preço aplicado. Confira avisos de UFs diferentes entre rendimento,
+preço e referência de gastos. Mesmo na mesma UF, confira praça e período.
+
+Em **Em quantas semanas o preço cobriu meus gastos?**, cada UF tem seu
+próprio denominador de observações disponíveis. O numerador conta preços
+nominais iguais ou superiores ao custo previsto dividido pelo volume
+previsto, arredondado para cima ao centavo. Não é preço mínimo oficial.
+O custo fica fixo. A comparação não ajusta inflação, qualidade, frete ou
+descontos e não estima probabilidade de venda.
+
+### Margem por atividade
+
+Em planos com várias atividades, compare a previsão e o cenário na mesma
+escala em reais. A maior redução pode ser compartilhada. Na conferência
+individual, a margem sobre vendas usa a receita da própria linha. Sem
+venda, não há percentual. Sem volume, não há preço de equilíbrio. A margem
+por unidade de escala usa sempre a área, o número de animais ou os litros
+originais, inclusive quando a produção cai. O arredondamento de empates
+é para longe de zero. Use os totais para somar atividades.
+
+Com calendário, o guia acumula, por atividade, os recebimentos perdidos
+mais os gastos adicionais pagos até o primeiro mínimo do caixa simulado.
+A comparação usa o saldo previsto **no mesmo mês**. Se a abertura for o
+mínimo, o impacto acumulado é zero. Não confunda a redução de caixa com
+o valor que falta para manter a reserva. Dívidas, garantias e investimentos
+iguais nos dois cenários afetam a data do mínimo, mas se cancelam na
+diferença. Faturas e estoques anteriores ficam fora dessa simulação.
+
+**Baixar margens em CSV** inclui a previsão e, quando há variações, o
+cenário de cada atividade. A coluna de alimentação fica vazia em lavouras.
+As referências PAM e Conab identificam as premissas aplicadas à previsão,
+mesmo nas linhas de preços e volumes simulados. Confira o
+[exemplo com três atividades](usability.md). Guarde o plano em JSON para
+retomar o trabalho. O CSV contém valores financeiros e requer cuidado ao compartilhar.
 
 ### O que os cálculos medem
 

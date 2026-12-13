@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare activity margins and contributions to the lowest simulated
+  cash balance. Export planned and simulated values as CSV.
+- Preserve results while browsing IBGE and Conab data. Compare yields
+  and count weekly prices covering planned costs separately by state.
 - Combine livestock feed increases with price and output scenarios in
   farm cash flow. Show month-by-month balances and use directional
   rounding for minimum sale prices and feed budgets.

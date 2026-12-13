@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · margens e referências do PR #24
+
+Em `integration/farm-planning`, sobre `482c26b`, o [guia](docs/project.md#margem-por-atividade)
+mostra quais atividades perdem margem e quanto dessa redução já atinge
+o caixa no mês crítico. A consulta regional preserva a estimativa e a
+cópia restaura as origens aplicadas. Sem expansão de fontes ou mudança
+de versão. [Validação com pessoas](docs/usability.md) ainda pendente.
+
 ## 2026-12-13 · alimentação e caixa do PR #24
 
 Revisão sobre `2e6a513` em `integration/farm-planning`. A página

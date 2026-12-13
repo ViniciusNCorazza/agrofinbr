@@ -1,6 +1,8 @@
 """Compare exact browser micro-BRL cashflows to Python Decimal reports."""
 from decimal import Decimal as D, ROUND_HALF_UP, ROUND_CEILING
 from pathlib import Path
+import csv
+import io
 import json
 import math
 import subprocess
@@ -124,7 +126,7 @@ def distribute(amount, n):
     return [D(base + (index < extra)) / 100 for index in range(n)]
 
 
-def guided_oracle(plan, result):
+def guided_oracle(plan, result, comparison, exported):
     _, _, activities, drops, calendar, records = plan
     start, opening, reserve, dates, loan, investment, bond = calendar
     year, month = map(int, start.split("-"))
@@ -133,32 +135,63 @@ def guided_oracle(plan, result):
     def per_month(amount, when):
         return distribute(amount, 12) if when == "all" else [amount if d == when else D(0) for d in months]
 
+    assert exported.startswith("\ufeff") and exported.endswith("\r\n")
+    rows = list(csv.DictReader(io.StringIO(exported.lstrip("\ufeff")), delimiter=";"))
+    stressed = any(map(D, drops))
+    assert len(rows) == len(activities) * (1 + stressed)
+    assert len(comparison["rows"]) == len(activities)
+    by_variant = {}
+    losses = []
+
+    def decimal(row, key):
+        return D(row[key].replace(",", ".")) if row[key] else None
+
     for variant, (price_drop, volume_drop) in (("base", (0, 0)), ("stress", map(D, drops[:2]))):
         flows = [D(0)] * 12
         rise = D(drops[2]) if variant == "stress" and len(drops) == 3 else D(0)
         total_extra = D(0)
+        by_variant[variant] = []
         for i, (code, size, productivity, price, cost, unit, *references) in enumerate(activities):
             qty = rounded(D(size)*D(productivity or 1))
             expense = rounded(D(cost) * (D(size) if unit == "unit" else 1))
             floor = (expense/qty).quantize(D(".01"), rounding=ROUND_CEILING)
             assert D(result["items"][i]["floor"])/100 == floor
-            sales = rounded(rounded(qty*(100-volume_drop)/100)*rounded(D(price)*(100-price_drop)/100))
+            volume = rounded(qty * (100 - volume_drop) / 100)
+            unit_price = rounded(D(price) * (100 - price_drop) / 100)
+            sales = rounded(volume * unit_price)
             if rise and code in ("corte", "leite"):
                 amount = D(references[2][0][int(code == "corte")])
                 feed = rounded(amount * D(size)) if unit == "unit" else amount
                 extra = rounded(feed * rise / 100)
                 expense += extra
                 total_extra += extra
-                simulated = result["items"][i]["feed"]
+            floor = (expense / volume).quantize(D(".01"), rounding=ROUND_CEILING) if volume else None
+            if variant == "stress":
+                simulated = result["items"][i]["scenario"]
                 assert D(simulated["newCost"]) / 100 == expense
-                volume = rounded(qty * (100 - volume_drop) / 100)
-                if volume:
-                    assert D(simulated["floor"]) / 100 == (expense / volume).quantize(D(".01"), rounding=ROUND_CEILING)
-                else:
-                    assert simulated["floor"] is None
+                assert (D(simulated["floor"]) / 100 if simulated["floor"] is not None else None) == floor
+            margin = sales - expense
+            rate = rounded(margin * 100 / sales) if sales else None
+            per_scale = rounded(margin / D(size))
+            item = comparison["rows"][i]
+            assert code == item["code"] == dates[i][0]
+            measures = item["base" if variant == "base" else "scenario"]
+            assert D(measures["margin"]) / 100 == margin
+            assert D(measures["perScale"]) / 100 == per_scale
+            assert (D(measures["rate"]) / 100 if measures["rate"] is not None else None) == rate
+            if variant == "base" or stressed:
+                row = rows[i * (1 + stressed) + (variant == "stress")]
+                assert row["atividade"] == code
+                assert row["cenario"] == ("previsto" if variant == "base" else "simulado")
+                assert decimal(row, "alta_alimentacao_pct") == (rise if code in ("corte", "leite") else None)
+                keys = ("escala", "volume", "preco_brl", "vendas_brl", "gastos_brl", "margem_brl",
+                        "margem_pct_vendas", "margem_brl_por_escala", "preco_minimo_brl")
+                assert [decimal(row, k) for k in keys] == [
+                    D(size), volume, unit_price, sales, expense, margin, rate, per_scale, floor]
             _, income, payment = dates[i]
-            assert code == dates[i][0]
-            flows = [v+a-b for v, a, b in zip(flows, per_month(sales, income), per_month(expense, payment))]
+            net = [a-b for a, b in zip(per_month(sales, income), per_month(expense, payment))]
+            by_variant[variant].append(net)
+            flows = [v+n for v, n in zip(flows, net)]
         if rise:
             assert D(result["feedExtra"]) / 100 == total_extra
         if loan:
@@ -174,11 +207,26 @@ def guided_oracle(plan, result):
             if back:
                 flows[months.index(back)] += D(refund)
         balance = low = D(opening)
+        trough = -1
         for j, change in enumerate(flows):
             balance += change
-            low = min(low, balance)
+            if balance < low:
+                low, trough = balance, j
             assert D(result[variant]["balances"][j])/100 == balance
         assert D(result[variant]["gap"])/100 == max(0, D(reserve)-low)
+    assert comparison["trough"] == trough
+    for i, row in enumerate(comparison["rows"]):
+        delta = [a-b for a, b in zip(by_variant["base"][i], by_variant["stress"][i])]
+        loss, impact = sum(delta), sum(delta[:trough+1])
+        losses.append(loss)
+        assert D(row["loss"]) / 100 == loss
+        assert D(row["throughTrough"]) / 100 == impact
+        if stressed:
+            line = rows[2*i+1]
+            assert decimal(line, "reducao_margem_brl") == loss
+            assert decimal(line, "reducao_caixa_acumulada_brl") == impact
+            assert line["menor_saldo_simulado_em"] == ("abertura" if trough < 0 else months[trough])
+    assert comparison["leaders"] == [a[0] for a, loss in zip(activities, losses) if loss and loss == max(losses)]
     project = analyze_project(result["project"]).periods[0]
     for i, row in enumerate(project.base.rows):
         assert row.closing_cash == (D(result["base"]["balances"][i])+D(result["base"]["held"][i]))/100
@@ -193,8 +241,8 @@ def guided_oracle(plan, result):
 guided = json.loads(next(line.removeprefix("Guided cases: ")
                          for line in p.stdout.splitlines() if line.startswith("Guided cases: ")))
 for case in guided:
-    guided_oracle(case["data"], case["result"])
-print(f"Guided plan: {len(guided)} cases agreed with independent Decimal cash, collateral, inventory and receipts.")
+    guided_oracle(case["data"], case["result"], case["comparison"], case["csv"])
+print(f"Guided plan: {len(guided)} cases agreed with independent Decimal margins, CSV, cash, collateral, inventory and receipts.")
 
 
 def check_contracts(record, report):

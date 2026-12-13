@@ -26,6 +26,7 @@ Revisão: 2026-12-13 UTC. A estratégia, critérios de qualidade e evolução hi
 | R21 | P1 | [Históricos offline na branch](docs/regional.md) | Estender recortes após verificar mudanças de conceito de frutas e café. Validar séries anteriores e regras territoriais sem concatenar unidades distintas. |
 | R19 | P1 | [Cancelamentos por mês](docs/project.md#cancelamento-de-volume-por-acordo) em revisão no #24 | Contratação e revenda datadas implementadas no V10. Validar com R16. Reabrir multas, devoluções e renegociações apenas com casos de uso e documentos de referência. |
 | R22 | P1 | [Custos por atividade](docs/project.md#como-conferir-os-gastos) e [Incaper local](docs/market.md#boletins-do-espírito-santo) no #24 | R16 com usuários, incluindo [alimentação e reserva](docs/usability.md). Validar equivalência de sistema e período da Conab, documentar revisões dos boletins e obter termos de redistribuição antes de qualquer inclusão pública. Preservar referências e planos anteriores. |
+| R23 | P1 | [Comparação por atividade](docs/project.md#margem-por-atividade) no #24 | Validar com R16 se participantes distinguem queda da margem, efeito acumulado no mês crítico e falta para a reserva, inclusive ao consultar UFs e exportar o CSV. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

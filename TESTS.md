@@ -1,5 +1,33 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · margens e referências sobre 482c26b
+
+Árvore local da [revisão #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+em Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Recuperar o
+commit com `git log -1`. Ver [cenário reproduzível](docs/usability.md).
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou 453 testes.
+  Passaram 19 suítes Node, 15 scripts de paridade, estrutura, privacidade
+  e sincronização. A primeira verificação detectou código do guia
+  dentro do trecho compartilhado com Estudos. Após isolar as funções,
+  o modelo de Estudos permaneceu inalterado e a verificação passou.
+- `scripts/check_project_parity.py` recalculou em Decimal os 48 planos,
+  incluindo margem percentual, escala, caixa por atividade até o primeiro
+  mínimo e leitura do CSV. `tests/test_browser_project.cjs` confere
+  empate, volume nulo, margem negativa e as 400 cotações no limite e
+  um centavo acima. `scripts/check_production_history.py` passou offline.
+- Integração Chromium via loopback em razão da política local de arquivos.
+  Verificadas 18 páginas em cinco larguras, teclado e contraste básicos,
+  417 séries, 3.304 pares do IBGE, Mercado offline e download da comparação.
+  Playwright em 320, 390, 768 e 1.366 px confirmou a falha anterior de
+  consulta, preservação após correção, aviso de UFs distintas, reabertura,
+  diferença de produtividade e visibilidade da comparação em modo impressão.
+  As nove jornadas anteriores passaram nas quatro larguras.
+- `scripts/build_evaluation.py` e `python -m zipfile -t` passaram.
+  Chromium a 360 px sem rede externa abriu os quatro exemplos extraídos,
+  baixou o CSV de **fazenda** e carregou os produtos do arquivo CEPEA.
+  Sem teste em dispositivo físico ou com participantes.
+
 ## 2026-12-13 · alimentação e caixa sobre 2e6a513
 
 Árvore local do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
