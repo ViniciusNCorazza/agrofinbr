@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7ZGmHkjwpLfzA2DJZE1+ziAk0LY//JcgyK0eyC+Kwjg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/CiNdJ6EqOQzZ8GeSAV2s5BkojehT9BB0dUUuii74gc=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -212,14 +212,14 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 @media print{
  #guiado #g-result p,#guiado #g-result summary,#guiado #g-result details{padding:1px 0;margin:2px 0;font-size:9.5pt}
  #guiado #g-result #g-method p{font-size:9pt}
- #guiado #g-inventory:not(:empty){break-before:page}
+ #guiado #g-each:not(:empty)~#g-inventory:not(:empty){break-before:page}
  #guiado #g-inventory:has(#g-bill-report) .g-line{break-inside:auto}
  #guiado #g-inventory details{break-inside:avoid}
  #guiado #g-cash:has(.g-forecast){break-inside:avoid}
  #guiado #g-result #g-inventory summary.g-alert{padding:2px 4px}
  #guiado #g-inventory .g-metrics>div{padding:4px 7px}
  #guiado #g-inventory details p{margin:0}
- #guiado #g-example:not([hidden])~#g-result #g-inventory:has(#g-bill-report)::before,
+ #guiado #g-example:not([hidden])~#g-result #g-each:not(:empty)~#g-inventory:has(#g-bill-report)::before,
  #guiado #g-example:not([hidden])~#g-result #g-cash:has(.g-forecast)::before{content:"AgroFinBR · exemplo fictício";font-weight:700}
  #guiado #g-cash .g-month p{margin:0}
  #guiado #g-each summary{display:none}
@@ -428,8 +428,8 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div id="g-follow"></div>
 <div id="g-brought" class="g-line" hidden></div>
 <details class="g-line"><summary>Já tem o plano do ano anterior?</summary>
-<p>Preencha o calendário atual e escolha uma cópia do plano guiado com as faturas conferidas até o último mês. Confira as baixas antes de confirmar.</p>
-<button id="g-previous" type="button" class="secondary">Trazer parcelas em aberto</button>
+<p>Preencha o calendário atual e escolha uma cópia do plano guiado com as faturas conferidas até o último mês. Confira os pagamentos e os contratos com saldo a entregar antes de confirmar.</p>
+<button id="g-previous" type="button" class="secondary">Trazer parcelas e entregas pendentes</button>
 </details>
 <div class="g-line" id="g-review" hidden>
 <h3>Conferir as faturas</h3>
@@ -453,7 +453,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <details id="g-method"><summary>Como interpretar o resultado</summary>
 <p>A margem é a venda estimada menos os gastos informados. Inclua todos os custos relevantes. O preço de equilíbrio cobre esses gastos, arredondado para cima ao centavo. A margem não inclui os movimentos financeiros do calendário.</p>
 <p>O caixa usa vendas previstas, custos, empréstimo, parcelas e investimento nas datas escolhidas. A garantia reduz o saldo disponível enquanto estiver bloqueada. A reserva é verificada na abertura e no fim de cada mês. Não avaliamos os dias entre fechamentos. Não há previsão de aprovação de crédito.</p>
-<p>Entregas e pagamentos informados são conferidos à parte. Eles não são somados à previsão. Uma venda sem entrega ainda não gera valor a receber nesta análise.</p>
+<p>No caixa com faturas, as vendas faturadas do período substituem a previsão da atividade. As parcelas trazidas e as novas entregas do estoque anterior entram à parte pelos pagamentos e saldos a vencer. Um compromisso sem entrega não gera cobrança.</p>
 </details>
 <div class="g-actions no-paper">
 <button type="button" id="g-print">Imprimir ou salvar em PDF</button>
@@ -1285,23 +1285,44 @@ if(typeof document!=="undefined"){
      list.append(detail);
     }
     area.append(list);
+    for(const [i,contract] of (brought[2]||[]).entries()){
+     const [source,code,,id,volume,rate,used,entries]=contract,prefix="prior"+i;
+     const group=el("div",undefined,"g-line"),bills=el("div");
+     bills.id="g-"+prefix+"-bills";
+     const create=button("Registrar entrega do estoque anterior",()=>addBill(code,null,false,null,i));
+     create.id="g-"+prefix+"-new";
+     group.append(el("h4",types[code][0]+" · contrato "+id+" de "+pretty(source)),
+      el("p","Saldo inicial a entregar de "+quantity(cents(volume))+" "+types[code][3]+" a "+cent(cents(rate))+" por "+types[code][3]+"."),
+      noteLine("Confira o estoque anterior antes de registrar a entrega. Use um novo número de entrega. Não repita este volume nas vendas ou no estoque da nova safra."),
+      noteLine("Entregas anteriores · "+used.join(", ")),bills,create);
+     area.append(group);
+     for(const [delivery,bill] of entries)addBill(code,bill,false,delivery,i);
+    }
    }
    refresh();refreshBilling();
   }
   function collectBrought(){
    const [close,rows]=brought;
-   return [close,rows.map((row,i)=>[...row.slice(0,6),paymentsFrom(g("old-parts").children[i])])];
+   const balances=rows.map((row,i)=>[...row.slice(0,6),paymentsFrom(g("old-parts").children[i])]);
+   if(!brought[2])return [close,balances];
+   const contracts=brought[2].map((row,i)=>{
+    const key="prior"+i,boxes=g(key+"-bills").children;
+    const entries=collectBills(key).map((bill,j)=>[required(boxes[j].dataset.key+"delivery").trim(),bill]);
+    return [...row.slice(0,7),entries];
+   });
+   return [close,balances,contracts];
   }
   function closeWarning(close){
    const skipped=close.monthly.map(k=>types[k][0]).join(", ");
-   return "Transportar "+close.transfer[1].length+" parcela(s) em aberto de "+pretty(close.transfer[0])+
-    ", no total de "+cent(close.total)+"? Confira se todos os recebimentos foram registrados."+
-    (close.pending?" Há contratos com entregas pendentes. Confira os volumes separadamente, pois só as parcelas passam para o novo plano.":"")+
+   const count=close.transfer[1].length,obligations=close.transfer[2]?.length||0;
+   return "Abrir o exercício após "+pretty(close.transfer[0])+"?"+
+    (count?" Parcelas a receber · "+count+" no total de "+cent(close.total)+". Confira os pagamentos.":"")+
+    (obligations?" Contratos a entregar · "+obligations+". O transporte não gera estoque ou receita.":"")+
     (skipped?" Os totais mensais de "+skipped+" não identificam parcelas e ficam de fora.":"");
   }
   function nextYear(area,data,r){
    const due=r.tracking.reduce((v,row)=>v+(row.ledger?row.due:0n),0n);
-   if(!due)return;
+   if(!due&&!openDeliveries(r,data[4][0]).length)return;
    const group=el("div",undefined,"g-line no-paper");
    group.append(el("h4","Levar saldos ao próximo ano"));
    area.append(group);
@@ -1314,8 +1335,11 @@ if(typeof document!=="undefined"){
     group.append(noteLine("O próximo plano ultrapassaria dezembro de 2199."));return;
    }
    const close=closingBalances(data),fold=el("details");
-   fold.append(el("summary","Preparar "+pretty(close.next)+" · "+cent(close.total)+" a receber"),
-    noteLine("A nova abertura leva só parcelas pendentes. Salve o exercício atual antes de avançar. Informe o dinheiro disponível e a reserva separadamente. Não copiamos vendas, estoque, pagamentos, custos, crédito ou garantia."));
+   fold.append(el("summary","Preparar "+pretty(close.next)+" · "+cent(close.total)+" a receber"+(close.pending?" · entregas pendentes":"")),
+    noteLine("A abertura leva as parcelas em aberto e os volumes pendentes dos contratos. Salve o exercício atual antes de avançar. Informe o dinheiro disponível e a reserva separadamente. Não copiamos vendas, estoque, pagamentos, custos, crédito ou garantia."));
+   for(const [source,code,,id,volume,price] of close.transfer[2]||[]){
+    fold.append(el("p",types[code][0]+" · contrato "+id+" de "+pretty(source)+" · falta entregar "+quantity(cents(volume))+" "+types[code][3]+" a "+cent(cents(price))+" por "+types[code][3]+"."));
+   }
    for(const [source,code,id,part,date,amount] of close.transfer[1]){
     fold.append(el("p",types[code][0]+" · plano "+pretty(source)+" · fatura "+id+" · parcela "+part+" · "+pretty(date)+" · "+cent(cents(amount))));
    }
@@ -1325,7 +1349,7 @@ if(typeof document!=="undefined"){
     if(data!==snapshot||busy)return;
     try{
      const calendar=[close.next,moneyInput("next-opening"),moneyInput("next-reserve"),[],[],[],[]];
-     const next=["agrofinbr-guide-v3",close.origin,[],["0.00","0.00"],calendar,[],close.transfer[0],close.transfer];
+     const next=[close.pending?"agrofinbr-guide-v5":"agrofinbr-guide-v3",close.origin,[],["0.00","0.00"],calendar,[],close.transfer[0],close.transfer];
      guidePlan(next);
      if(!confirm(closeWarning(close)+" O novo plano será aberto nesta página."))return;
      load(next,true,data);
@@ -1344,7 +1368,7 @@ if(typeof document!=="undefined"){
    readSelected("g-previous-file",MAX_BYTES,text=>{
     check(prior===stamp,"O plano mudou. Selecione novamente a origem.");
     const closing=closingBalances(decodeLocal(text));
-    if(brought){
+    if(brought&&(brought[2]||!closing.pending)){
      check(origin===closing.origin&&value("start")===closing.next&&sameBalances(brought,closing.transfer),
       "O fechamento é diferente. Mantivemos as parcelas e os pagamentos atuais.");
      msg("Estes saldos já estão no plano. Mantivemos os pagamentos registrados.");return;
@@ -1407,16 +1431,18 @@ if(typeof document!=="undefined"){
    }
    return [...deals.values()];
   }
-  function addBill(code,bill,opening=false,link){
-   const list=g(code+"-bills");
+  function addBill(code,bill,opening=false,link,oldIndex=null){
+   const old=oldIndex===null?null:brought[2][oldIndex],prefix=old?"prior"+oldIndex:code;
+   const list=g(prefix+"-bills");
    if(list.childElementCount>=24){msg("Use até 24 faturas por atividade.");return;}
    const key="bill"+(++seq),box=el("div",undefined,"g-event"),head=el("div",undefined,"g-grid");
    const parts=el("div"),prior=bill?bill[1]==="":opening;
-   box.dataset.key=key;box.dataset.prior=prior?"yes":"no";
+   box.dataset.key=key;box.dataset.prior=prior?"yes":"no";box.dataset.activity=code;
    parts.className="g-parts";
    box.append(el("h4",prior?"Saldo de uma venda anterior":"Venda entregue"),head,parts);
    const input=billInput;
-   const used=new Set([...list.children].map(x=>value(x.dataset.key+"id")));
+   const used=new Set([...g("calendar").querySelectorAll("[data-activity]")].filter(x=>x.dataset.activity===code).map(x=>value(x.dataset.key+"id")));
+   if(used.size>=24&&!bill){msg("Use até 24 faturas por atividade, incluindo as entregas anteriores.");return;}
    let n=1;while(used.has(String(n)))n++;
    const id=input(head,key+"id","Nº da fatura","count",bill?bill[0]:String(n));id.maxLength=6;
    box.setAttribute("role","group");
@@ -1427,15 +1453,20 @@ if(typeof document!=="undefined"){
     input(head,key+"date","Mês da entrega","month",bill?.[1]);
     input(head,key+"qty","Entregue ("+types[code][3]+")","",bill?.[2]);
     const price=input(head,key+"price","Preço por "+types[code][3]+" (R$)","",bill?.[3]);
-    const choice=field(head,key+"contract","Vínculo da entrega","contract");
-    const delivery=input(head,key+"delivery","Nº da entrega no contrato","count",link?.[1]);
-    delivery.maxLength=6;
-    choice.onchange=()=>{
-     const deal=choice.value,linked=deal&&deal!=="spot";
-     delivery.parentElement.hidden=!linked;
-     if(!linked)delivery.value="";
-     if(linked&&!price.value){price.value=value(deal+"rate");update();}
-    };
+    if(old){
+     price.value=old[5].replace(".",",");price.readOnly=true;
+     input(head,key+"delivery","Nº da nova entrega","count",link).maxLength=6;
+    }else{
+     const choice=field(head,key+"contract","Vínculo da entrega","contract");
+     const delivery=input(head,key+"delivery","Nº da entrega no contrato","count",link?.[1]);
+     delivery.maxLength=6;
+     choice.onchange=()=>{
+      const deal=choice.value,linked=deal&&deal!=="spot";
+      delivery.parentElement.hidden=!linked;
+      if(!linked)delivery.value="";
+      if(linked&&!price.value){price.value=value(deal+"rate");update();}
+     };
+    }
    }
    function face(){
     try{
@@ -1492,11 +1523,11 @@ if(typeof document!=="undefined"){
    const split=button("Adicionar parcela",()=>addPart());
    box.append(split,button("Retirar fatura",()=>{
     if(confirm("Retirar a fatura e todos os seus pagamentos?")){
-     box.remove();refreshBilling();invalidate();g(code+"-new").focus();
+     box.remove();refreshBilling();invalidate();g(prefix+"-new").focus();
     }
    }));
    list.append(box);
-   if(!prior){
+   if(!prior&&!old){
     contractChoices(code);
     if(bill&&g(code+"-contracts").childElementCount){
      g(key+"contract").value=link?link[0]:"spot";
@@ -1665,6 +1696,7 @@ if(typeof document!=="undefined"){
      records.push([k,moneyInput(k+"-stock"),moneyInput(k+"-sold"),events,...(bills.length?[bills]:[]),...(contracts.length?[contracts]:[])]);
     }
    }
+   if(brought?.[2])return ["agrofinbr-guide-v5",origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
    if(records.some(row=>row.length===6))return ["agrofinbr-guide-v4",origin,acts,drops,calendar,records,required("cutoff"),...(brought?[collectBrought()]:[])];
    if(brought)return ["agrofinbr-guide-v3",origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
    if(records.some(row=>row.length===5))return ["agrofinbr-guide-v2",origin,acts,drops,calendar,records,required("cutoff")];
@@ -1731,7 +1763,7 @@ if(typeof document!=="undefined"){
    else area.append(el("p","Conferido até "+pretty(cutoff)+" · saldo inicial "+cent(l.opening)+
     " + entregas "+cent(l.billed)+" − recebimentos "+cent(l.received)+" = saldo a receber "+cent(l.due)+"."));
    metrics(area,[["Vencido",cent(l.overdue),l.overdue>0n],["A vencer no plano",cent(l.future)],["Após o plano",cent(l.beyond)]]);
-   if(!row.carried)area.append(noteLine("Recebimentos previstos até a conferência · "+cent(row.plannedIncome)+". Confira se todas as baixas foram registradas."));
+   if(!row.carried&&!row.deferred)area.append(noteLine("Recebimentos previstos até a conferência · "+cent(row.plannedIncome)+". Confira se todas as baixas foram registradas."));
    for(const [position,line] of l.lines.entries()){
     const title=line.source?types[line.code][0]+" · plano "+pretty(line.source)+" · ":
      line.contract?"Contrato "+line.contract+" · entrega "+line.delivery+" · ":"";
@@ -1749,7 +1781,8 @@ if(typeof document!=="undefined"){
        const box=g("old-parts").children[position];box.open=true;
        box.querySelector(".g-receive").click();box.scrollIntoView({block:"center"});return;
       }
-      const bill=[...g(row.code+"-bills").children].find(x=>value(x.dataset.key+"id").trim()===line.id);
+      const prefix=row.deferred?"prior"+row.index:row.code;
+      const bill=[...g(prefix+"-bills").children].find(x=>value(x.dataset.key+"id").trim()===line.id);
       const part=bill.querySelector(".g-parts").children[line.part-1];
       part.querySelector(".g-receive").click();
       part.scrollIntoView({block:"center"});
@@ -1761,10 +1794,11 @@ if(typeof document!=="undefined"){
   }
   function showInvoiceCash(r){
    const cash=r.invoiceCash,area=panel(g("inventory"),"Como as faturas mudam o caixa?");
-   const rows=r.tracking.filter(x=>x.ledger),current=rows.filter(x=>!x.carried),carry=rows.find(x=>x.carried);
+   const rows=r.tracking.filter(x=>x.ledger),current=rows.filter(x=>!x.carried&&!x.deferred),carry=rows.find(x=>x.carried);
    const names=current.map(x=>types[x.code][0]).join(", ");
    if(carry)area.append(el("p","Dos saldos anteriores, entram "+cent(carry.received)+" recebidos e "+cent(carry.ledger.future)+
     " a vencer no período. Pendências vencidas não entram sem pagamento. A abertura não altera o estoque nem a venda da nova safra."));
+   if(rows.some(x=>x.deferred))area.append(noteLine("As novas entregas do estoque anterior entram pelos pagamentos e saldos a vencer. A previsão da nova produção fica separada."));
    if(current.length){
     area.append(el("p","Cenário separado · "+names+". Substituímos toda a previsão de entradas dessas atividades pelos recebimentos registrados e saldos a vencer dentro do plano. Vendas sem fatura e valores vencidos ficam fora. Gastos e demais atividades seguem a previsão."));
     const original=current.reduce((s,row)=>s+r.items.find(i=>i.code===row.code).sales,0n);
@@ -1784,7 +1818,14 @@ if(typeof document!=="undefined"){
    const report=button("Abrir relatório com faturas",()=>send("relatorio",true));
    const copy=button("Baixar caixa com faturas",()=>{if(calculated)download("agrofinbr-caixa-faturas.json",JSON.stringify(calculated.invoiceProject)+"\n","application/json");});
    csv.id="g-bill-csv";report.id="g-bill-report";copy.id="g-bill-copy";
+   csv.hidden=!rows.length;
    tools.append(csv,report,copy);
+   if(r.tracking.some(x=>x.deferred)){
+    const volumes=button("Baixar compromissos anteriores em CSV",()=>{
+     if(calculated)download("agrofinbr-compromissos.csv",deliveriesCsv(calculated),"text/csv");
+    });
+    volumes.id="g-prior-csv";tools.append(volumes);
+   }
    area.append(noteLine("O relatório detalhado e a cópia de caixa levam os totais mensais sem os números das faturas e sem garantias bloqueadas. Salve o plano para guardar os lançamentos."+
     (cash.held.some(Boolean)?" Sem a garantia, a falta para a reserva é de "+micro(analyze(r.invoiceProject)[0].base.reserveGap)+".":"")),tools);
   }
@@ -1855,6 +1896,18 @@ if(typeof document!=="undefined"){
      (timed?" Faltariam "+cent(r.stress.gap)+" para a reserva. Saldo disponível ao final de "+cent(r.stress.closing)+".":"")));
    }
    for(const row of r.tracking){
+    if(row.deferred){
+     const [name,,,unit]=types[row.code];
+     const area=panel(g("inventory"),name+" · contrato "+row.id+" de "+pretty(row.source));
+     metrics(area,[["Pendente na abertura",quantity(row.amount)+" "+unit],["Entregue neste plano",quantity(row.delivered)+" "+unit],["Ainda a entregar",quantity(row.remaining)+" "+unit]]);
+     area.append(noteLine("Preço fixo de "+cent(row.rate)+" por "+unit+". O compromisso não acrescenta estoque nem receita. A cobrança depende de uma nova entrega."));
+     if(row.ledger)showInvoices(area,row,r.cutoff);
+     if(row.remaining){
+      const add=button("Registrar entrega deste contrato",()=>g("prior"+row.index+"-new").click());
+      add.classList.add("no-paper");area.append(add);
+     }
+     continue;
+    }
     if(row.carried){
      const area=panel(g("inventory"),"Parcelas trazidas de outros exercícios");
      area.append(noteLine(r.cutoff===data[7][0]?"Na abertura, sem mês encerrado.":"Conferência até "+pretty(r.cutoff)+"."));
@@ -1951,7 +2004,9 @@ if(typeof document!=="undefined"){
    if(yes("timed")&&selected().some(k=>!yes(k+"-record")&&(hasBills(k)||g(k+"-lines").childElementCount))&&
     !confirm("Há registros em atividades com acompanhamento desmarcado. Salvar sem esses lançamentos?"))return;
    if(!yes("timed")&&value("start")&&!confirm("O calendário está desmarcado. Salvar somente a produção e os cenários, sem os meses, crédito, garantia ou registros de vendas?"))return;
-   download("agrofinbr-plano.json",JSON.stringify(snapshot)+"\n","application/json");
+   const content=JSON.stringify(snapshot)+"\n";
+   if(content.length>MAX_BYTES){msg("O plano excede 256 KiB. Confira o histórico antes de salvar uma cópia.");return;}
+   download("agrofinbr-plano.json",content,"application/json");
    msg("Cópia preparada. Guarde-a em local privado e use Abrir plano para retomar.");
   };
   g("more").onclick=()=>{
@@ -1978,7 +2033,7 @@ if(typeof document!=="undefined"){
    readSelected("g-file",MAX_BYTES,text=>{
     check(prior===stamp,"O plano mudou. Abra a cópia novamente.");
     const data=decodeLocal(text);
-    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4"].includes(data[0]))load(data);
+    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4","agrofinbr-guide-v5"].includes(data[0]))load(data);
     else{
      const plan=openPlan(text);
      if(!confirm("Esta cópia é do projeto detalhado. Substituir os valores daquele projeto? O plano guiado ficará nesta página.")){msg("Plano atual mantido.");return;}
@@ -2251,7 +2306,7 @@ if(typeof document!=="undefined"){
  get("save-project").addEventListener("click",()=>safe(()=>{analyze(project);download("agrofinbr-projeto.json",JSON.stringify(project)+"\n","application/json;charset=utf-8");status("Arquivo local preparado com componentes e premissas confirmados.");}));
  get("open-project").addEventListener("click",()=>safe(()=>{requireClean();readSelected("project-file",MAX_BYTES,s=>{
   const data=decodeLocal(s);
-  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4"].includes(data[0])){loadGuide(data);return;}
+  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3","agrofinbr-guide-v4","agrofinbr-guide-v5"].includes(data[0])){loadGuide(data);return;}
   openDetailed(openPlan(s));
  });}));
  function openDetailed(loaded){
@@ -2462,12 +2517,77 @@ function reconcileContracts(contracts,code,sold,ledger){
  check(committed<=sold,"Os contratos e as entregas avulsas superam o total vendido. Confira os vínculos das faturas.");
  return summary;
 }
+// The balance is a delivery obligation, never an opening stock or a receivable.
+// Reuse the invoice ledger only when a new delivery has actually occurred.
+function previousDeliveries(rows,offset,last,tracking){
+ check(arr(rows).length>0&&rows.length<=144,"Use de 1 a 144 compromissos anteriores.");
+ const codes=new Map(),contracts=new Set(),counts=new Map(),shipments=[];
+ for(const row of tracking){
+  const ids=new Set((row.ledger?.lines||[]).map(line=>line.id));
+  codes.set(row.code,ids);counts.set(row.code,row.contracts?.length||0);
+  for(const c of row.contracts||[])contracts.add(row.code+"/"+c.id);
+ }
+ const number=x=>matches(x,/^[1-9][0-9]{0,5}$/);
+ for(const [index,row] of rows.entries()){
+  const [source,code,unit,id,volume,price,used,entries]=arr(row,8);
+  const age=offset-calendarIndex(source),amount=cents(volume),rate=cents(price);
+  check(age>=12&&age%12===0&&typeof code==="string"&&Object.hasOwn(guideUnits,code)&&unit===guideUnits[code],
+   "Confira o exercício de origem, o produto e a unidade do compromisso.");
+  check(number(id)&&amount>0n&&rate>0n,"Confira número, volume pendente e preço do contrato anterior.");
+  const key=code+"/"+id,label="Contrato anterior "+id+" · ";
+  check(!contracts.has(key),label+"não repita o número na mesma atividade.");
+  contracts.add(key);
+  counts.set(code,(counts.get(code)||0)+1);
+  check(counts.get(code)<=24,"Use até 24 contratos por atividade, incluindo os anteriores.");
+  check(arr(used).length>0&&used.length<=24*(age/12)&&used.every(number),"Confira as entregas dos exercícios anteriores.");
+  const history=new Set(used);
+  check(history.size===used.length,label+"entrega repetida no histórico.");
+  const invoices=codes.get(code)||new Set();
+  codes.set(code,invoices);
+  check(arr(entries).length+invoices.size<=24,"Use até 24 faturas por atividade no exercício, incluindo os contratos anteriores.");
+  const bills=[],links=[];
+  for(const entry of entries){
+   const [delivery,bill]=arr(entry,2),[invoice,date]=arr(bill,6);
+   check(number(delivery)&&!history.has(delivery),label+"a entrega deve ter número único, inclusive entre exercícios.");
+   check(date!==""&&number(invoice)&&!invoices.has(invoice),label+"use uma fatura de entrega com número diferente neste exercício.");
+   history.add(delivery);invoices.add(invoice);
+   bills.push(bill);links.push([invoice,delivery]);
+  }
+  const ledger=bills.length?invoiceLedger(bills,offset,last):null;
+  if(ledger)reconcileContracts([[id,unit,volume,price,links]],code,amount,ledger);
+  const delivered=ledger?.delivered||0n;
+  shipments.push({deferred:true,source,code,unit,id,index,amount,rate,delivered,remaining:amount-delivered,
+   history:[...history],ledger,received:ledger?.received||0n,due:ledger?.due||0n});
+ }
+ return shipments;
+}
+function openDeliveries(report,start){
+ const pending=[];
+ for(const row of report.tracking){
+  if(row.deferred&&row.remaining){
+   pending.push([row.source,row.code,row.unit,row.id,textCents(row.remaining),textCents(row.rate),row.history,[]]);
+  }
+  for(const c of row.contracts||[])if(c.remaining){
+   const used=row.ledger.lines.filter(l=>l.contract===c.id&&l.part===1).map(l=>l.delivery);
+   pending.push([start,row.code,guideUnits[row.code],c.id,textCents(c.remaining),textCents(c.rate),used,[]]);
+  }
+ }
+ return pending;
+}
+function deliveriesCsv(result){
+ const rows=[["conferencia","plano_origem_contrato","atividade","unidade","contrato","pendente_inicial","entregue_no_exercicio","a_entregar","preco_unitario_brl"]];
+ for(const row of result.tracking)if(row.deferred)
+  rows.push([result.cutoff,row.source,row.code,row.unit,row.id,...[row.amount,row.delivered,row.remaining,row.rate].map(v=>textCents(v,","))]);
+ return "\uFEFF"+rows.map(r=>r.join(";")).join("\r\n")+"\r\n";
+}
 function invoiceCsv(result){
  const rows=[["conferencia","atividade","fatura","origem","parcela","vencimento","valor_brl","recebido_brl","saldo_brl","situacao"]];
- const linked=result.tracking.some(row=>row.contracts);
+ const physical=result.tracking.some(row=>row.deferred);
+ const linked=physical||result.tracking.some(row=>row.contracts);
  if(linked)rows[0].push("contrato","entrega");
+ if(physical)rows[0].push("plano_origem_contrato");
  for(const row of result.tracking)if(row.ledger)for(const l of row.ledger.lines)
-  rows.push([result.cutoff,l.code||row.code,l.id,l.source?"Plano "+l.source:l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status,...(linked?[l.contract||"",l.delivery||""]:[])]);
+  rows.push([result.cutoff,l.code||row.code,l.id,l.source?"Plano "+l.source:l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status,...(linked?[l.contract||"",l.delivery||""]:[]),...(physical?[row.deferred?row.source:l.contract?result.project[1][0][0]:""]:[])]);
  return "\uFEFF"+rows.map(r=>r.join(";")).join("\r\n")+"\r\n";
 }
 // Keep the immutable reference (origin period, activity, invoice and original
@@ -2482,26 +2602,33 @@ function closingBalances(data){
   for(const line of row.ledger.lines)if(line.balance)
    rows.push([line.source||start,line.code||row.code,line.id,String(line.part),line.due,textCents(line.balance),[]]);
  }
- check(rows.length,"Todas as parcelas estão quitadas. Não há saldo para transportar.");
+ const physical=openDeliveries(report,start);
+ check(rows.length||physical.length,"Todas as parcelas estão quitadas. Não há saldo para transportar.");
  const next=String(Number(start.slice(0,4))+1)+start.slice(4);
- return {next,origin:data[1],transfer:[report.cutoff,rows],total:rows.reduce((s,v)=>s+cents(v[5]),0n),
-  pending:report.tracking.some(row=>row.contracts?.some(c=>c.remaining)),
-  monthly:report.tracking.filter(r=>!r.ledger).map(r=>r.code)};
+ return {next,origin:data[1],transfer:physical.length?[report.cutoff,rows,physical]:[report.cutoff,rows],total:rows.reduce((s,v)=>s+cents(v[5]),0n),
+  pending:!!physical.length,
+  monthly:report.tracking.filter(r=>!r.ledger&&!r.deferred).map(r=>r.code)};
 }
 function sameBalances(a,b){
  const keys=rows=>JSON.stringify(rows.map(r=>JSON.stringify(r.slice(0,6))).sort());
- return a[0]===b[0]&&keys(a[1])===keys(b[1]);
+ const contracts=t=>JSON.stringify((t[2]||[]).map(r=>JSON.stringify([...r.slice(0,6),[...r[6]].sort()])).sort());
+ return a[0]===b[0]&&keys(a[1])===keys(b[1])&&contracts(a)===contracts(b);
 }
 function attachBalances(current,closing){
  guidePlan(current);
  const {next,origin,transfer}=closing;
+ let opening=transfer;
  check(current[1]===origin,"Mantenha exemplos fictícios separados dos planos próprios.");
  check(current[4][0]===next,"O plano de destino precisa começar em "+next+".");
  if(current[7]){
-  check(sameBalances(current[7],transfer),"Já existem saldos de outra conferência. Mantivemos os valores e pagamentos atuais.");
-  return current; // Re-importing must never erase payments or duplicate balances.
+  if(sameBalances(current[7],transfer))return current;
+  // Older guides could only import the financial part of this same closing.
+  check(!current[7][2]&&transfer[2]&&sameBalances(current[7],transfer.slice(0,2)),
+   "Já existem saldos de outra conferência. Mantivemos os valores e pagamentos atuais.");
+  opening=[...current[7],transfer[2]];
  }
- const updated=[current[0]==="agrofinbr-guide-v4"?current[0]:"agrofinbr-guide-v3",...current.slice(1,6),current[6]||transfer[0],transfer];
+ const version=opening[2]?"agrofinbr-guide-v5":current[0]==="agrofinbr-guide-v4"?current[0]:"agrofinbr-guide-v3";
+ const updated=[version,...current.slice(1,6),current[6]||opening[0],opening];
  guidePlan(updated);
  return updated;
 }
@@ -2529,12 +2656,13 @@ function carriedLedger(transfer,offset,last){
  return {opening,...ledger.summary()};
 }
 function guidePlan(data){
- const linked=data?.[0]==="agrofinbr-guide-v4";
- const carry=data?.[0]==="agrofinbr-guide-v3"||(linked&&data.length===8);
+ const physical=data?.[0]==="agrofinbr-guide-v5";
+ const linked=physical||data?.[0]==="agrofinbr-guide-v4";
+ const carry=physical||data?.[0]==="agrofinbr-guide-v3"||(linked&&data.length===8);
  const detailed=linked||carry||data?.[0]==="agrofinbr-guide-v2";
  const [version,origin,activities,shock,calendar,actuals,cutoff,transfer]=arr(data,carry?8:detailed?7:6);
  if(carry)check(arr(calendar).length===7,"Defina o calendário para conferir os saldos anteriores.");
- if(linked)check(arr(actuals).some(a=>arr(a).length===6),"Inclua ao menos um contrato.");
+ if(linked&&!physical)check(arr(actuals).some(a=>arr(a).length===6),"Inclua ao menos um contrato.");
  else if(detailed&&!carry)check(arr(actuals).some(a=>arr(a).length===5),"Inclua ao menos uma fatura.");
  check((detailed||version==="agrofinbr-guide-v1")&&["demo","own"].includes(origin),"Escolha um plano guiado do AgroFinBR.");
  check((arr(activities).length>0||carry)&&activities.length<=Object.keys(guideUnits).length,"Escolha ao menos uma atividade.");
@@ -2622,7 +2750,11 @@ function guidePlan(data){
    debt:cash.months.map(m=>m.amounts[4]/10000n),held};
  }
  result.base=liquidity(result.project);result.stress=liquidity(build(lowerParts));
- const seen=new Set(),openingOnly=carry&&cutoff===arr(transfer,2)[0];
+ const seen=new Set(),openingOnly=carry&&cutoff===arr(transfer,physical?3:2)[0];
+ if(physical){
+  check(calendarIndex(transfer[0])===offset-1,"O fechamento anterior deve preceder imediatamente o início do plano.");
+  arr(transfer[1]);
+ }
  const review=detailed&&!openingOnly?index(cutoff):-1;
  if(openingOnly)check(!actuals.some(a=>arr(a).length>=5),"Selecione o mês já conferido antes de incluir faturas da nova produção.");
  let instalments=0;
@@ -2665,8 +2797,22 @@ function guidePlan(data){
   result.tracking.push({code,last,delivered,billed,received,spent,free:stock-sold,remaining:sold-delivered,
    stored:stock-delivered,due:billed-received,plannedIncome:toDate(item.income),plannedExpense:toDate(item.outgo)});
  }
- if(carry){
-  const ledger=carriedLedger(transfer,offset,review);
+ if(physical){
+  const rows=previousDeliveries(transfer[2],offset,review,result.tracking);
+  const months=zeroRows(),income=Array(12).fill(0n);
+  for(const row of rows)if(row.ledger){
+   instalments+=row.ledger.lines.length;
+   check(instalments<=240,"Use até 240 parcelas no plano.");
+   row.ledger.income.forEach((v,i)=>{income[i]+=v;});
+  }
+  result.tracking.push(...rows);
+  if(rows.some(row=>row.ledger)){
+   income.forEach((v,i)=>{months[i][0]=textCents(v);});
+   result.invoiceProject[1][0][5].push(["entregas_anteriores","activity",months,""]);
+  }
+ }
+ if(carry&&(!physical||transfer[1].length)){
+  const ledger=carriedLedger(transfer.slice(0,2),offset,review);
   check(instalments+ledger.lines.length<=240,"Use até 240 parcelas entre faturas atuais e saldos anteriores.");
   const sources=new Set(ledger.lines.map(l=>l.code));
   check(!result.tracking.some(row=>sources.has(row.code)&&row.ledger?.opening),
@@ -2679,7 +2825,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

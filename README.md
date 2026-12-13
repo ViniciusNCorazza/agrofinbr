@@ -21,8 +21,9 @@ Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
 e depois **Testar exemplo com faturas**. Confira pagamentos parciais,
 [parcelas vencidas e efeito no caixa](docs/project.md#vendas-por-fatura).
 Depois de conferir o último mês, você pode [levar as parcelas em aberto
-ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e acompanhar
-o que entrou sem repetir as vendas.
+ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e conferir
+[quanto falta entregar](docs/project.md#entregas-entre-exercícios),
+inclusive quando as faturas anteriores já foram pagas.
 
 Para saber quanto falta entregar, use **Testar exemplo** e **Testar duas
 entregas por contrato**. Confira o [volume, as faturas e os pagamentos

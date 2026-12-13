@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · compromissos entre exercícios
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`618cf8a`, main `1795b80`. [Transporte de entregas](docs/project.md#entregas-entre-exercícios)
+com ou sem saldo financeiro. O V5 preserva origem e entregas anteriores,
+separa cobranças novas e exporta volumes por contrato. V1–V4 continuam
+legíveis. A disponibilidade do estoque depende de conferência externa.
+[Validação](TESTS.md) · [Fila operacional](ROADMAP.md).
+
 ## 2026-12-13 · contratos físicos e faturas
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

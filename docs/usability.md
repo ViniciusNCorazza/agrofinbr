@@ -1,5 +1,28 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · a safra acabou e ainda falta entregar
+
+No [plano guiado](projeto.html#guiado), use **Testar exemplo** e **Testar
+duas entregas por contrato**. Cenário fictício com soja em sacas de 60 kg.
+
+1. Avance a conferência para junho de 2027. No resultado, confira R$ 89 mil
+   a receber e 100 sc pendentes no contrato 17. Para testar só o compromisso
+   físico, antes de avançar de ano registre em junho os saldos de R$ 10 mil
+   e R$ 40 mil da fatura 1, R$ 15 mil da fatura 2 e R$ 24 mil da fatura 4.
+   Recalcule e salve. Mesmo com R$ 0 a receber, ainda faltam 100 sc.
+2. Abra **Preparar jul/2027**, informe 5000 na abertura e 2000 na reserva.
+   Inicie o exercício. Não é preciso cadastrar uma nova safra. O caixa
+   final segue em R$ 5 mil. O compromisso não gera cobrança.
+3. Use **Registrar entrega deste contrato**. O número 2 já foi usado.
+   Registre a entrega 3 de 60 sc em julho, vencimento em agosto de 2027.
+   Confira o preço fixo de R$ 120/sc. Registre R$ 2 mil recebidos em julho
+   e confira até julho. Faltam entregar 40 sc e receber R$ 5.200.
+   O caixa previsto fecha em R$ 12.200. Compare os dois CSVs.
+4. Reabra o plano. Confira agosto sem outro pagamento. A parcela vence e
+   o caixa final cai para R$ 7 mil. Ao fechar junho de 2028, passam ao
+   exercício seguinte 40 sc com origem em julho de 2026 e R$ 5.200 da
+   fatura emitida em julho de 2027. [Método](project.md#entregas-entre-exercícios).
+
 ## 2026-12-13 · quanto falta entregar e receber do contrato?
 
 1. Em [Minha fazenda](projeto.html#guiado), use **Testar exemplo** e

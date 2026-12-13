@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · entregas na virada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `618cf8a`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir a virada](docs/usability.md) com faturas quitadas, entrega
+   parcial e vencimento. [V5](docs/project.md#entregas-entre-exercícios)
+   distingue compromisso de disponibilidade física.
+2. R19 · conferir disponibilidade real do estoque de origem e perdas antes
+   de prometer novas entregas. R16 requer pessoas e aparelhos. Londrina
+   segue sem memória de cálculo original. AGENTS revisado, regras mantidas.
+
 ## 2026-12-13 · entregas de um contrato físico
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

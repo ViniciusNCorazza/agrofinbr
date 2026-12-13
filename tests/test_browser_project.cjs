@@ -470,3 +470,93 @@ for(let n=0;n<12;n++){
  contractCases.push({data,result});
 }
 console.log("Contract cases:",JSON.stringify(contractCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// A contract can outlive the previous year's last payment. Carry its open
+// quantity and shipment references without adding a sale, stock or cash.
+const allPaid=structuredClone(handover);
+for(const invoice of allPaid[5][0][4])for(const part of invoice[5])part[2]=[["2027-06",part[1]]];
+const physicalOnly=closingBalances(allPaid),both=closingBalances(handover);
+assert.equal(physicalOnly.total,0n);
+assert.equal(physicalOnly.transfer[1].length,0);
+assert.equal(both.transfer[1].length,4);
+assert.deepEqual(physicalOnly.transfer[2],both.transfer[2]);
+const openPhysical=["agrofinbr-guide-v5","own",[],["0.00","0.00"],
+ ["2027-07","5000.00","2000.00",[],[],[],[]],[],"2027-06",physicalOnly.transfer];
+const initialPhysical=guidePlan(openPhysical);
+assert.equal(initialPhysical.sales,0n);
+assert.equal(initialPhysical.items.length,0);
+assert.equal(initialPhysical.tracking[0].remaining,10000n);
+assert.equal(initialPhysical.invoiceCash.closing,500000n);
+assert.deepEqual(initialPhysical.project,initialPhysical.invoiceProject);
+const july=structuredClone(openPhysical);
+july[6]="2027-07";
+july[7][2][0][7].push(["3",["1","2027-07","60.00","120.00","",[["2027-08","7200.00",[["2027-07","2000.00"]]]]]]);
+const julyReport=guidePlan(july);
+assert.equal(julyReport.invoiceCash.closing,1220000n);
+assert.equal(julyReport.tracking[0].due,520000n);
+assert.match(ctx.module.exports.deliveriesCsv(julyReport),/2026-07;soja;soja_sc60;17;100,00;60,00;40,00;120,00/);
+assert.match(ctx.module.exports.invoiceCsv(julyReport),/5200,00;A vencer;17;3;2026-07/);
+assert.equal(attachBalances(july,physicalOnly),july);
+const badSource=structuredClone(physicalOnly);
+badSource.transfer[2][0][4]="99.99";
+assert.throws(()=>attachBalances(july,badSource),/outra conferência/);
+const legacyBalance=structuredClone(carryOnly);
+legacyBalance[7]=structuredClone(both.transfer.slice(0,2));
+legacyBalance[6]="2027-07";
+legacyBalance[7][1][0][6]=[["2027-07","99.99"]];
+const upgraded=attachBalances(legacyBalance,both);
+assert.equal(upgraded[0],"agrofinbr-guide-v5");
+assert.equal(guidePlan(upgraded).invoiceCash.closing,509999n);
+assert.equal(guidePlan(upgraded).tracking.at(-1).due,8890001n);
+for(const change of [
+ (c,x)=>x[0]="agrofinbr-guide-v3",(c,x)=>x[7][2]=[],(c,x)=>x[7][2].push(c),
+ (c,x)=>x[6]="2027-06",(c,x)=>x[7][0]="2027-05",(c,x)=>x[7][1]=null,
+ c=>c[0]="2026-06",c=>c[1]="__proto__",c=>c[2]="milho_sc60",c=>c[3]="=1+2",
+ c=>c[4]="59.99",c=>c[5]="119.99",c=>c[6]=[],c=>c[6].push("2"),c=>c[6][0]="=3",
+ c=>c[7][0][0]="1",c=>c[7][0][0]="04",c=>c[7][0][1][1]="",
+ c=>c[7][0][1][5][0][2][0][1]="7200.01",c=>c[7].push(c[7][0])
+]){
+ const x=structuredClone(july);change(x[7][2][0],x);assert.throws(()=>guidePlan(x));
+}
+const august=structuredClone(july);august[6]="2027-08";
+assert.equal(guidePlan(august).invoiceCash.closing,700000n);
+const endYear=structuredClone(august);endYear[6]="2028-06";
+const nextBalance=closingBalances(endYear);
+assert.equal(nextBalance.total,520000n);
+assert.equal(JSON.stringify(nextBalance.transfer[2]),JSON.stringify([
+ ["2026-07","soja","soja_sc60","17","40.00","120.00",["1","2","3"],[]]
+]));
+const settled=structuredClone(endYear);
+settled[7][2][0][7].push(["4",["2","2027-08","40.00","120.00","",[["2027-08","4800.00",[["2027-08","4800.00"]]]]]]);
+assert.equal(closingBalances(settled).pending,false);
+settled[7][2][0][7][0][1][5][0][2].push(["2027-08","5200.00"]);
+assert.throws(()=>closingBalances(settled),/quitadas/);
+const conflicting=attachBalances(newCrop,physicalOnly);
+conflicting[6]="2027-07";
+conflicting[7]=structuredClone(july[7]);
+conflicting[5]=[["soja","500.00","400.00",[],[
+ ["1","2027-07","400.00","130.00","",[["2027-08","52000.00",[]]]]
+]]];
+assert.throws(()=>guidePlan(conflicting),/número diferente/);
+conflicting[5][0][4][0][0]="2";
+assert.equal(guidePlan(conflicting).invoiceCash.closing,5420000n);
+conflicting[5][0].push([["17","soja_sc60","400.00","130.00",[["2","1"]]]]);
+assert.throws(()=>guidePlan(conflicting),/não repita/);
+const crossYearCases=[];
+for(let n=0;n<12;n++){
+ const source=n%2?handover:allPaid;
+ const data=structuredClone(attachBalances(newCrop,closingBalances(source)));
+ const month=i=>new Date(Date.UTC(2027,6+i,1)).toISOString().slice(0,7);
+ data[6]=month(n);
+ if(n%2)data[7][1][0][6].push(["2027-07","50.01"]);
+ const amount=100+n;
+ data[7][2][0][7].push(["3",["1","2027-07",(amount/10).toFixed(2),"120.00","",[]]]);
+ const bill=data[7][2][0][7][0][1];
+ bill[5]=[["2027-07","300.00",[["2027-07","300.00"]]],
+          [month(n&&n%3===0?n:n+1),(amount*12-300).toFixed(2),[[month(n),(n+0.01).toFixed(2)]]]];
+ const result=guidePlan(data);
+ assert.equal(result.items.length,1);
+ assert.equal(result.sales,5000000n);
+ crossYearCases.push({source,data,result});
+}
+console.log("Carried deliveries:",JSON.stringify(crossYearCases,(_,v)=>typeof v==="bigint"?String(v):v));

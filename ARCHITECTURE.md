@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## Obrigações físicas e caixa · 2026-12-13
+
+`openDeliveries` extrai só compromissos com volume pendente. O fechamento
+V5 separa parcelas, compromissos e novas faturas. `previousDeliveries`
+confere unidade, origem e chaves históricas e reutiliza `invoiceLedger` e
+`reconcileContracts` para entregas efetivas. O caixa soma pagamentos e
+previsões válidas em `entregas_anteriores`. Nenhuma atividade é criada
+na abertura. A comparação para reimportação desconsidera baixas e entregas
+do destino. [Esquema e limites](docs/project.md#entregas-entre-exercícios).
+
 ## Conferência física por contrato · 2026-12-13
 
 `invoiceLedger` segue como única origem dos valores faturados, pagos e

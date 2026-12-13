@@ -1,5 +1,36 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · transporte físico sobre 618cf8a
+
+`integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Evidências locais.
+
+- Antes, `closingBalances` recusava o fechamento sem dívida mesmo com
+  100 sc pendentes. Agora o compromisso abre o plano sem criar produção
+  ou caixa. [Roteiro com entrega de 60 sc](docs/usability.md).
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Em 12 novos cenários, Decimal reconstruiu a abertura, as
+  entregas e 144 fechamentos com pagamentos, vencimentos e nova safra.
+  Casos negativos de unidade, preço, data, excesso, entrega repetida
+  entre anos, contrato ou fatura duplicada e alteração de origem.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (445 testes),
+  18 suítes Node de modelos, `tests/test_market_reference.cjs`, os 15
+  scripts de paridade, `python scripts/check_privacy.py`, sincronização da
+  interface e estudo e `python scripts/check_site_structure.py`. Projeto
+  passou de 260.935 a 270.313 bytes.
+- `tests/test_browser_csv_integration.cjs` em loopback HTTP local pelo
+  bloqueio de `file://` neste ambiente. Fluxo por arquivo no CI. Passaram
+  a abertura V5, o Mercado offline sintético, 417 séries, 1.064 combinações
+  regionais, navegação, foco inicial, contraste básico e 18 páginas em
+  320, 360, 390, 768 e 1280 px sem estouro horizontal.
+- Playwright em 320, 390, 768 e 1366 px. Nove perfis sintéticos e
+  conferência da virada com e sem saldo financeiro. Uma cópia V3 manteve
+  R$ 3 mil já pagos após a inclusão dos compromissos. Reimportar o mesmo
+  fechamento manteve a cópia V5 idêntica. O terceiro exercício preservou
+  40 sc e R$ 5.200 com origens distintas. Revisão visual da impressão
+  de julho, de três para duas páginas A4 após retirar a quebra sem safra.
+  Sem pesquisa com pessoas ou aparelhos físicos.
+
 ## 2026-12-13 · entregas por contrato sobre a0414e2
 
 `integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

@@ -342,3 +342,70 @@ assert len(contract_cases) == 12
 for case in contract_cases:
     check_invoices(case["data"], case["result"])
 print(f"Physical contracts: {len(contract_cases)} cases and {12*len(contract_cases)} monthly balances agreed.")
+
+
+def check_delivery_carry(source, data, result):
+    """Reconstruct the physical opening and all receipts from both years."""
+    start = source[4][0]
+    code, _, _, _, old_bills, contracts = source[5][0]
+    number, unit, volume, price, links = contracts[0]
+    invoices = {bill[0]: bill for bill in old_bills}
+    pending = D(volume) - sum(D(invoices[key][2]) for key, _ in links)
+    origin, product, measure, contract, qty, rate, used, shipments = data[7][2][0]
+    assert (origin, product, measure, contract, rate) == (start, code, unit, number, price)
+    assert D(qty) == pending and set(used) == {key for _, key in links}
+    expected = {}
+    for bill, _, _, _, _, parts in old_bills:
+        for i, (due, face, payments) in enumerate(parts, 1):
+            unpaid = D(face)-sum(D(v) for _, v in payments)
+            if unpaid:
+                expected[bill, str(i)] = due, unpaid
+
+    year, month = map(int, data[4][0].split("-"))
+    dates = [f"{year+(month-1+i)//12:04d}-{(month-1+i)%12+1:02d}" for i in range(12)]
+    flows = dict.fromkeys(dates, D(0))
+
+    def receive(due, face, payments):
+        balance = D(face)
+        for when, amount in payments:
+            flows[when] += D(amount)
+            balance -= D(amount)
+        if due > data[6] and due in flows:
+            flows[due] += balance
+        return balance
+
+    for period, item, bill, part, due, face, payments in data[7][1]:
+        assert (period, item) == (start, code)
+        assert expected.pop((bill, part)) == (due, D(face))
+        receive(due, face, payments)
+    assert not expected
+    shipped = billed = outstanding = D(0)
+    for delivery, (_, _, quantity, fixed, _, parts) in shipments:
+        assert delivery not in used and fixed == price
+        shipped += D(quantity)
+        amount = (D(quantity)*D(price)).quantize(D(".01"), rounding=ROUND_HALF_UP)
+        assert amount == sum(D(face) for _, face, _ in parts)
+        billed += amount
+        outstanding += sum(receive(*part) for part in parts)
+    physical = next(row for row in result["tracking"] if row.get("deferred"))
+    assert D(physical["remaining"])/100 == pending-shipped
+    assert D(physical["ledger"]["billed"])/100 == billed
+    assert D(physical["due"])/100 == outstanding
+    # Separate current crop. No old stock, nominal contract value or forecast
+    # from the source year contributes to production or operating margin.
+    assert (D(result["sales"])-D(result["cost"]))/100 == D("40000")
+    flows["2028-02"] += D("50000")
+    balance = D(data[4][1])
+    period = analyze_project(result["invoiceProject"]).periods[0]
+    for i, row in enumerate(period.base.rows):
+        assert row.receipts == flows[dates[i]]
+        balance += flows[dates[i]] - (D("10000") if dates[i] == "2027-12" else 0)
+        assert row.closing_cash == balance == D(result["invoiceCash"]["balances"][i])/100
+
+
+physical_cases = json.loads(next(line.removeprefix("Carried deliveries: ")
+                                 for line in p.stdout.splitlines() if line.startswith("Carried deliveries: ")))
+assert len(physical_cases) == 12
+for case in physical_cases:
+    check_delivery_carry(**case)
+print(f"Carried deliveries: {len(physical_cases)} cases and {12*len(physical_cases)} monthly balances agreed.")

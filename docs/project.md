@@ -173,8 +173,8 @@ quando há saldos transportados. O registro da atividade com contratos
 acrescenta uma lista de até 24 contratos após as faturas. Cada contrato
 guarda número, código de produto com unidade, volume, preço e pares de
 número da fatura e número da entrega. O projeto de caixa continua V2.
-Ao virar o ano, guarde o plano de origem para consultar os vínculos. Só as
-parcelas pendentes passam ao novo exercício, sem compromissos físicos.
+Guarde o plano de origem para consultar os vínculos. Se houver entregas
+pendentes, a cópia do exercício seguinte usa V5, descrito abaixo.
 
 O controle confere identificadores declarados. Uma entrega lançada com
 outros identificadores ou declarada avulsa pode escapar da conferência.
@@ -184,13 +184,13 @@ variável ou de derivativos aqui. [Exemplo reproduzível](usability.md).
 ### Parcelas entre exercícios
 
 1. Confira as faturas até o último dos 12 meses e use **Salvar meu plano**.
-   Se houver saldo, abra **Preparar** no resultado. Revise as parcelas,
+   Se houver pendências, abra **Preparar**. Revise parcelas e contratos,
    informe o dinheiro disponível na abertura e a reserva em reais. Confirme
    **Iniciar próximo exercício**. É possível começar sem cadastrar a safra.
    **Voltar ao plano de origem** depende da cópia temporária em memória.
    Salve cada exercício separadamente antes de trocar ou fechar a página.
 2. Se já montou o ano seguinte, abra **Já tem o plano do ano anterior?**
-   e use **Trazer parcelas em aberto**. Selecione o plano guiado anterior
+   e use **Trazer parcelas e entregas pendentes**. Selecione o plano guiado anterior
    completo. O destino deve começar no mês imediatamente seguinte ao corte.
    Exemplo e plano próprio ficam separados. Uma abertura manual para a mesma
    atividade conflita com o transporte. Repetir o mesmo fechamento mantém
@@ -214,6 +214,51 @@ O valor é o saldo no início deste exercício. A lista de recebimentos contém
 apenas baixas deste exercício. O limite conjunto é de 240 parcelas.
 O CSV mostra a origem e o saldo de abertura, que pode ser menor que o
 valor de face original. [Exemplo reproduzível](usability.md).
+
+### Entregas entre exercícios
+
+A virada aceita contratos de preço fixo com volume ainda a entregar, mesmo
+que todas as faturas estejam quitadas. Confira o estoque por conta própria.
+O compromisso não comprova disponibilidade e não gera venda, estoque,
+margem ou recebimento no novo exercício. Não some produtos ou unidades
+diferentes. O plano de origem continua necessário para o histórico completo.
+
+1. Confira o último mês e siga a [abertura](#parcelas-entre-exercícios).
+   Cada contrato mantém o início do plano de origem, atividade, unidade,
+   número, preço e referências de entregas já usadas. Passa só a quantidade
+   contratada menos as entregas acumuladas. Uma parcela vencida pode
+   coexistir com um volume pendente. Confira os dois separadamente.
+2. Para produto da safra anterior efetivamente entregue, use **Registrar
+   entrega deste contrato**. Informe novo número de entrega, mês, quantidade
+   e vencimento. O preço fica fixo. Registre os pagamentos e avance o mês
+   de conferência. O lançamento usa a mesma regra de centavos das faturas.
+   Não o repita no estoque ou nas vendas da nova produção. Este fluxo não
+   trata substituição do produto por produção nova, perdas ou renegociação.
+3. O volume entregue reduz o compromisso. O caixa com faturas acrescenta
+   somente pagamentos e parcelas ainda a vencer no horizonte, no componente
+   `entregas_anteriores`. As parcelas trazidas de anos anteriores permanecem
+   em `saldos_anteriores`. A venda prevista da nova safra continua independente.
+4. Baixe o CSV de compromissos para conferir o volume inicial, o entregue e
+   o restante por contrato. O CSV de parcelas informa a origem do contrato
+   nas novas entregas vinculadas. Uma parcela financeira transportada
+   referencia a fatura do exercício em que foi gerada. Consulte esse plano
+   para recuperar seu vínculo. Só o plano guiado permite continuar a edição.
+
+O formato `agrofinbr-guide-v5` acrescenta ao fechamento uma lista de
+compromissos. Cada linha guarda início original, atividade, unidade,
+número, volume inicial pendente, preço, números de entregas anteriores
+e pares de nova entrega e fatura completa. Até 24 contratos e 24 faturas
+emitidas por atividade no exercício, contando os registros das duas safras.
+O limite de 240 parcelas inclui as transportadas. Não repita números de
+contrato na mesma atividade nem números de entrega no mesmo contrato entre
+anos. Números de fatura são únicos por atividade no exercício de emissão.
+
+Reimportar o mesmo fechamento conserva as baixas e entregas. Uma cópia
+anterior com só a parte financeira pode receber os compromissos do mesmo
+fechamento se as parcelas iniciais coincidirem. Divergências de prazo,
+quantidade, preço ou histórico de entregas da origem são recusadas quando
+já há compromissos importados. Os identificadores são declarados, sem
+autenticação documental. [Roteiro e exemplo](usability.md).
 
 ### Reutilização sem arquivo intermediário
 

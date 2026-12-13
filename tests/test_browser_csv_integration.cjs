@@ -1534,6 +1534,43 @@ async function main() {
     assert.equal(await evalJS("document.querySelector("+JSON.stringify(lastDelivery)+").value"),"2");
     assert.equal(await evalJS("document.querySelector('#g-soja-bills>.g-event:nth-child(2) select[id$=contract]').value"),"spot");
     console.log("Physical contracts: linked deliveries, duplicates, excess, spot sale, cash and V4 reloading passed.");
+    // A physical obligation is still open even after all earlier payments.
+    const paidContract=JSON.parse(await fs.readFile(contractFile,"utf8"));
+    paidContract[6]="2027-06";
+    for(const bill of paidContract[5][0][4])for(const part of bill[5])part[2]=[["2027-06",part[1]]];
+    const paidPath=path.join(dir,"paid-contract.json");
+    await fs.writeFile(paidPath,JSON.stringify(paidContract));
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",paidPath,"open-project");
+    assert.match(await invoiceText(),/100 sc de 60 kg/);
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-next summary').click();true");
+    await editField("#g-next-opening","5000");await editField("#g-next-reserve","2000");
+    await evalJS("document.getElementById('g-next-year').click();true");
+    assert.equal(await evalJS("document.getElementById('g-items').childElementCount"),0);
+    assert.ok(await evalJS("document.getElementById('g-bill-csv').hidden"));
+    assert.match(await invoiceText(),/5[.]000,00/);
+    await evalJS("document.getElementById('g-prior0-new').click();true");
+    const previousBill=key=>"#g-prior0-bills [id$="+key+"]";
+    for(const [field,v] of [["date","2027-07"],["qty","60"],["delivery","1"],["due","2027-08"]])
+      await editField(previousBill(field),v);
+    await editField("#g-cutoff","2027-07");
+    assert.match(await calculateGuide(),/número único/);
+    await editField(previousBill("delivery"),"3");
+    await calculateGuide();
+    assert.match(await invoiceText(),/40 sc de 60 kg/);
+    assert.match(await invoiceText(),/12[.]200,00/);
+    await fs.rename(contractFile,path.join(downloads,"fourth-guide.json"));
+    const shipmentFile=await takeJson("g-save","agrofinbr-plano.json");
+    assert.equal(JSON.parse(await fs.readFile(shipmentFile,"utf8"))[0],"agrofinbr-guide-v5");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",shipmentFile,"open-project");
+    assert.match(await invoiceText(),/12[.]200,00/);
+    await editField("#g-cutoff","2027-08");await calculateGuide();
+    assert.match(await invoiceText(),/Vencida/);
+    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/5[.]000,00/);
+    console.log("V5 physical only, duplicate delivery, open invoice, reloading and overdue cash passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const historyCount=await evalJS(`(()=>{

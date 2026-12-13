@@ -1,5 +1,12 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · saldo físico na virada
+
+[Compromissos anteriores](docs/project.md#entregas-entre-exercícios) derivam
+dos volumes contratados e das faturas declaradas localmente. Preço em R$
+por unidade do produto no contrato original. Um compromisso em aberto não
+é uma medição de estoque nem uma cotação atual. Não há nova fonte externa.
+
 ## 2026-12-13 · entregas contratadas
 
 [Contrato, entrega, quantidade e preço fixo](docs/project.md#entregas-por-contrato)
