@@ -21,6 +21,9 @@ Na [versão em revisão](docs/auditoria-2026-12-13.md), compare seus kg/ha
 no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
 escolhido. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
 antes da primeira entrega e levar a obrigação ao exercício seguinte.
+Se houver [cancelamento de parte do volume](docs/project.md#cancelamento-de-volume-por-acordo),
+registre mês e quantidade. O saldo a entregar muda sem alterar o estoque
+físico ou as parcelas já faturadas.
 
 Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
 e depois **Testar exemplo com faturas**. Confira pagamentos parciais,

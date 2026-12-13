@@ -1,5 +1,12 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · cancelamento de volume
+
+Mês e volume em centésimos da unidade contratada são declarações
+locais. O registro não é deduzido de faltas de estoque ou de pagamentos.
+Exemplos fictícios. Sem alteração de fontes externas ou de licenças.
+[Hipóteses e limites](docs/project.md#cancelamento-de-volume-por-acordo).
+
 ## 2026-12-13 · históricos agrícolas
 
 [IBGE, SIDRA, PAM e PPM](docs/regional.md) · 22 respostas conferidas,

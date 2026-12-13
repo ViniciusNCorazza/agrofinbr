@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Record agreed cancellations of undelivered contract quantities by month.
+  Reconcile current and carried commitments with inventory, export dated
+  changes and preserve invoices, cash and earlier cutoffs.
 - Add 57 IBGE crop histories and compare farm yield against a selected
   region and year. Validate regional ratios against exact fractions.
 - Reserve contracted volume before the first shipment. Carry obligations

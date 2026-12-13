@@ -66,8 +66,8 @@ disponível na abertura ou em qualquer fechamento. A análise não cobre o
 dia do vencimento nem comprova capacidade de pagamento.
 
 O estoque físico é a produção disponível menos as entregas. A parcela
-livre exclui tudo o que já foi vendido. A diferença entre vendido e
-entregue é o compromisso pendente. Não são admitidas vendas antecipadas
+livre exclui o vendido líquido de cancelamentos já vigentes. A diferença
+entre vendido líquido e entregue é o compromisso pendente. Não são admitidas vendas antecipadas
 acima da produção disponível neste controle. No modo mensal, o valor a receber considera
 somente entregas precificadas menos pagamentos recebidos. Não há saldo
 anterior, adiantamento, classificação de inadimplência ou identificação
@@ -239,14 +239,14 @@ diferentes. O plano de origem continua necessário para o histórico completo.
 1. Confira o último mês e siga a [abertura](#parcelas-entre-exercícios).
    Cada contrato mantém o início do plano de origem, atividade, unidade,
    número, preço e referências de entregas já usadas. Passa só a quantidade
-   contratada menos as entregas acumuladas. Uma parcela vencida pode
+   contratada menos as entregas e os cancelamentos acumulados. Uma parcela vencida pode
    coexistir com um volume pendente. Confira os dois separadamente.
 2. Para produto da safra anterior efetivamente entregue, use **Registrar
    entrega deste contrato**. Informe novo número de entrega, mês, quantidade
    e vencimento. O preço fica fixo. Registre os pagamentos e avance o mês
    de conferência. O lançamento usa a mesma regra de centavos das faturas.
    Não o repita no estoque ou nas vendas da nova produção. Este fluxo não
-   trata substituição do produto por produção nova ou renegociação.
+   trata substituição do produto por produção nova ou renegociação de preço.
 3. O volume entregue reduz o compromisso. O caixa com faturas acrescenta
    somente pagamentos e parcelas ainda a vencer no horizonte, no componente
    `entregas_anteriores`. As parcelas trazidas de anos anteriores permanecem
@@ -288,7 +288,7 @@ na mesma unidade do produto, com até duas casas decimais. Não use percentual.
 - **Disponível** = abertura − entregas destes contratos no plano − perdas
   − [consumo próprio e transferências declaradas](#consumo-próprio-e-transferências).
   As saídas não podem superar a abertura. **A entregar** soma os compromissos
-  trazidos do produto e desconta essas mesmas entregas. Uma entrega reduz
+  trazidos do produto e desconta as entregas e os cancelamentos. Uma entrega reduz
   os dois lados da comparação.
 - Se o disponível for menor, a diferença é a falta a cobrir. Se for maior,
   é o excedente. O alerta não bloqueia o plano. Conferir estoque não muda
@@ -327,7 +327,7 @@ meses, distribua as perdas conforme seus registros. O plano considera uma
 3. Em cada mês, o saldo calculado parte da abertura ou do saldo calculado
    anterior e desconta entregas, perdas, consumo próprio e transferências
    para outros fins daquele mês. Cada fatura conta
-   uma entrega, mesmo parcelada. O volume pendente desconta apenas entregas.
+   uma entrega, mesmo parcelada. O volume pendente desconta entregas e cancelamentos.
    A diferença é a contagem menos o saldo calculado. A falta pela contagem
    é o volume pendente menos o contado, com mínimo zero.
 4. Revise divergências antes de registrar mais perdas. Contar menos pode
@@ -375,11 +375,63 @@ acrescentam `consumo_proprio` e `transferencia_de_saida` ao final. O CSV
 mensal separa meses sem registro de zeros declarados. O resumo soma os
 valores informados e deixa em branco a categoria sem nenhum registro.
 
-O plano guiado usa `agrofinbr-guide-v8` quando algum mês, inclusive
+Sem cancelamentos, o plano usa `agrofinbr-guide-v8` quando algum mês, inclusive
 posterior à conferência, guarda uma dessas declarações. Só nesses meses
 o trio do V7 recebe mais dois textos decimais, consumo e transferência,
 nessa ordem. Um dos dois pode ser vazio. Retirar todas essas declarações
 restaura o V7 com o restante do histórico. [Exemplo](usability.md).
+
+### Cancelamento de volume por acordo
+
+No resultado de um contrato com saldo, use **Registrar cancelamento**.
+Também é possível abrir **Cancelamentos de volume** no cadastro. Só lance
+um acordo confirmado pelas partes, na unidade do contrato. Mantenha o
+volume original e o total vendido bruto. Informe o mês e a quantidade
+cancelada, depois recalcule. Some os acordos do mesmo contrato no mês.
+Para corrigir um erro, abra o cadastro e edite ou remova o lançamento.
+
+- **Compromisso restante** = compromisso inicial − entregas − cancelamentos
+  vigentes. Nenhum cancelamento pode atingir o que já foi entregue. O
+  conjunto de entregas e acordos salvos não pode exceder o volume original.
+- **Produção deste plano** · vendido líquido = total vendido informado
+  − cancelamentos vigentes. Livre = produção disponível − vendido líquido.
+  Exemplo fictício com 500 sc disponíveis, 200 vendidas e 25,50 canceladas.
+  Ficam 325,50 livres e 174,50 a entregar antes da primeira entrega.
+  Se revender as 25,50, some a nova venda ao bruto. Mantenha os dois
+  contratos e o registro do cancelamento. O total líquido deve caber
+  na produção disponível, assim como o volume original de cada contrato.
+- **Contrato anterior** · muda o saldo a entregar e a cobertura do
+  produto. O saldo físico se mantém. Nenhum volume é transferido para a
+  produção nova. O histórico mensal aplica a redução a partir do mês
+  indicado. A virada leva só o que falta entregar. Se o saldo zerar,
+  parcelas em aberto continuam sendo transportadas.
+- **Caixa** · um cancelamento de volume não estorna recebimentos, altera
+  o vencimento de parcelas ou muda a previsão original. Esta função não
+  calcula multas, indenizações, distratos financeiros, devoluções de
+  produto ou troca de preço. A hipótese de receita original pode precisar
+  de revisão. Guarde cópias distintas para cenários diferentes.
+- **Conferência** · datas após o corte ficam no plano salvo, fora dos
+  cálculos e exportações do período. A capacidade de voltar no tempo
+  vale para esses lançamentos. Vendas e produção são totais informados
+  para o corte, sem data individual de assinatura. Entregas e baixas
+  posteriores continuam impedindo antecipar o corte. Guarde o fechamento
+  original de cada mês para reproduzir seu contexto íntegro.
+
+**Arquivos.** O CSV de cancelamentos identifica exercício de origem,
+atividade, unidade, contrato, mês e volume. Para contratos anteriores
+com cancelamento vigente, os CSVs de compromissos, estoque e histórico
+acrescentam `volume_cancelado` ao fim. O histórico mostra o volume do mês.
+Os dois resumos mostram o acumulado até a conferência. Os arquivos de
+parcelas e caixa mantêm seus formatos.
+
+Com pelo menos um acordo salvo, inclusive posterior ao corte, o plano
+usa `agrofinbr-guide-v9`. Conserva os campos do V4 a V8 aplicável e
+acrescenta apenas nos contratos afetados uma lista ordenada de 1 a 12
+pares [mês, quantidade em texto com duas casas decimais]. É o sexto campo
+do contrato atual ou o nono do anterior. Leitores antigos recusam o V9.
+Retirar o último lançamento restaura o formato anterior compatível.
+O registro é local, editável e declaratório. Não autentica o acordo.
+Consulte o [exemplo de conferência](usability.md).
 
 ### Reutilização sem arquivo intermediário
 

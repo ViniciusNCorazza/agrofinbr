@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · cancelamento de volume
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `b2a750b`, main `1795b80`. Na retomada,
+dez PRs nas mesmas pontas e bases, #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [evidências](TESTS.md). Versão 0.17.0 sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a redução de 25 sc em agosto e voltar
+   a julho. Conferir V9 e os CSVs em `tests/test_browser_project.cjs`.
+2. R19 · estudar data da venda e da revenda antes de reconstruir saldos
+   de compromissos em meses anteriores à contratação. R16 depende de
+   pessoas e aparelhos. R14 e a memória de Londrina seguem pendentes.
+   AGENTS revisado, sem alteração de regras.
+
 ## 2026-12-13 · comparações regionais e primeira entrega
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch

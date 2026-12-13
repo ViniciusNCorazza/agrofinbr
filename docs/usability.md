@@ -1,5 +1,28 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · quando muda o volume a entregar
+
+Caso fictício a partir do [exemplo de saídas](#2026-12-13--duas-sacas-de-diferença).
+No fim de agosto, a contagem de 65 sc confere com o estoque. Ainda faltam
+25 sc para cobrir compromissos de 90. Só use o fluxo abaixo se houve acordo
+de cancelamento. Um déficit de estoque por si só não cancela entregas.
+
+1. Salve a cópia original. No contrato 17, com 100 sc iniciais e 60
+   entregues, escolha **Registrar cancelamento no contrato 17**. Informe
+   agosto de 2027 e 25 sc. Uma tentativa com 40,01 deve ser recusada.
+2. Use **Ver resultado**. Restam 15 sc no contrato 17 e 50 no 18.
+   O estoque de 65 cobre as duas obrigações. A parcela vencida continua
+   em R$ 5.200 e o caixa com faturas termina em R$ 7.000. Baixe o CSV
+   de cancelamentos e salve o plano com um nome distinto.
+3. Volte a julho. A falta de 20 sc permanece, sem o acordo de agosto no
+   CSV do período. Salve, reabra e avance para agosto. A cobertura exata
+   deve reaparecer. Remover o acordo com confirmação restaura a falta de
+   25 sc e a estrutura V8. [Regras e limites](project.md#cancelamento-de-volume-por-acordo).
+
+Antes, o formulário não registrava essa redução. Alterar a abertura
+quebraria a conciliação com o fechamento anterior. Agora bastam mês e
+volume, sem redigitar preço, número do contrato ou parcelas.
+
 ## 2026-12-13 · da reserva à primeira entrega
 
 Cenário fictício. No plano, use soja, 10 ha, 50 sc/ha, R$ 120/sc e custo

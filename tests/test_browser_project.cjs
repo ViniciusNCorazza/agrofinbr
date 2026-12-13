@@ -752,3 +752,107 @@ const useCases=monthlyCases.map(({data:source},n)=>{
  return {data,history:stock.history,stock:[stock.consumed,stock.moved,stock.available,stock.shortage,stock.excess]};
 });
 console.log("Other uses:",JSON.stringify(useCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// A cancellation releases an obligation without moving stock or cash.
+const {cancellationsCsv,deliveriesCsv}=ctx.module.exports;
+const reducePlan=(source,contract,events)=>{
+ const plan=structuredClone(source);plan[0]="agrofinbr-guide-v9";
+ (contract===null?plan[5][0][5][0]:plan[7][2][contract]).push(events);
+ return plan;
+};
+const released=reducePlan(diverted,0,[["2027-08","25.00"]]),revised=guidePlan(released);
+const priorPool=revised.stock[0];
+assert.equal(priorPool.available,6500n);
+assert.equal(priorPool.remaining,6500n);
+assert.equal(priorPool.shortage,0n);
+assert.equal(priorPool.history[0].remaining,9000n);
+assert.equal(priorPool.history[1].uncovered,0n);
+assert.equal(priorPool.history[1].variance,0n);
+assert.deepEqual(revised.invoiceCash,explained.invoiceCash);
+assert.equal(ctx.module.exports.invoiceCsv(revised),ctx.module.exports.invoiceCsv(explained));
+assert.match(cancellationsCsv(revised),/2027-08;2026-07;soja;soja_sc60;17;2027-08;25,00/);
+assert.match(stockCsv(revised),/65,00;65,00;0,00;0,00;Exato;1,25;0,75;25,00/);
+assert.match(deliveriesCsv(revised),/17;100,00;60,00;15,00;120,00;25,00/);
+assert.match(monthlyStockCsv(revised),/65,00;65,00;0,00;65,00;0,00;1,25;0,75;25,00/);
+const lookBack=structuredClone(released);lookBack[6]="2027-07";
+const past=guidePlan(lookBack);
+assert.equal(past.tracking[0].later,1);
+assert.equal(cancellationsCsv(past).trim().split("\r\n").length,1);
+for(const csv of [stockCsv,monthlyStockCsv,deliveriesCsv,ctx.module.exports.invoiceCsv])
+ assert.equal(csv(past),csv(julyAgain));
+const full=reducePlan(july,0,[["2027-07","40.00"]]);
+full[6]="2028-06";
+assert.equal(closingBalances(full).pending,false);
+assert.equal(closingBalances(full).total,520000n);
+const partialRelease=reducePlan(july,0,[["2027-08","25.00"]]);
+partialRelease[6]="2028-06";
+assert.equal(closingBalances(partialRelease).transfer[2][0][4],"15.00");
+assert.equal(attachBalances(partialRelease,physicalOnly),partialRelease);
+const newlySigned=reducePlan(waiting,null,[["2026-11","125.50"],["2027-05","74.50"]]);
+const reducedNow=guidePlan(newlySigned);
+assert.equal(reducedNow.tracking[0].free,80000n);
+assert.equal(reducedNow.tracking[0].remaining,100000n);
+assert.deepEqual(reducedNow.invoiceProject,reserved.invoiceProject);
+assert.equal(closingBalances(newlySigned).transfer[2][0][4],"1000.00");
+assert.match(cancellationsCsv(reducedNow),/2027-06;2026-07;soja;soja_sc60;17;2026-11;125,50/);
+const beforeCut=structuredClone(newlySigned);beforeCut[6]="2026-10";
+assert.equal(guidePlan(beforeCut).tracking[0].free,60000n);
+const contractedCut=guidePlan(reducePlan(handover,null,[["2027-05","100.00"]]));
+assert.equal(contractedCut.tracking[0].contracts[0].remaining,0n);
+assert.equal(contractedCut.tracking[0].due,8900000n);
+assert.deepEqual(contractedCut.invoiceCash,guidePlan(handover).invoiceCash);
+for(const bad of [[],null,[null],[["2027-07","40.01"]],[["2027-07","0.00"]],
+ [["2027-08","-1.00"]],[["2027-08","1.001"]],[["2027-08","1.00",0]],
+ [["2027-07","1.00"],["2027-07","2.00"]],[["2027-08","1.00"],["2027-07","2.00"]],
+ [["2027-07","0.01"],["2027-08","40.00"]],[["2027-06","1.00"]],[["2028-07","1.00"]]]){
+ assert.throws(()=>guidePlan(reducePlan(july,0,bad)));
+}
+for(const change of [p=>p[0]="agrofinbr-guide-v8",p=>p[7][2][0].pop(),p=>p[7][2][0].push([])]){
+ const x=structuredClone(released);change(x);assert.throws(()=>guidePlan(x));
+}
+assert.throws(()=>guidePlan(reducePlan(handover,null,[["2027-01","100.01"]])));
+const releaseCases=useCases.map(({data:source})=>{
+ const months=source[8][0][3];
+ const data=reducePlan(source,0,months.map(([date],i)=>[date,(1+i*.01).toFixed(2)]));
+ data[7][2][1].push([[months[1][0],"0.50"]]);
+ const result=guidePlan(data),base=guidePlan(source),[stock]=result.stock;
+ assert.deepEqual(result.invoiceProject,base.invoiceProject);
+ assert.deepEqual(result.invoiceCash,base.invoiceCash);
+ assert.equal(stock.available,base.stock[0].available);
+ assert.deepEqual(result.stock.slice(1),base.stock.slice(1));
+ return {data,history:stock.history,stock:[stock.consumed,stock.moved,stock.available,stock.shortage,stock.excess]};
+});
+console.log("Cancellations:",JSON.stringify(releaseCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// The gross sales helper may include the resale of a released quantity,
+// but neither a single initial commitment nor the net may exceed production.
+const resold=structuredClone(newlySigned);
+resold[5][0][2]="2000.00";
+resold[5][0][5].push(["23","soja_sc60","800.00","125.00","pending"]);
+assert.equal(guidePlan(resold).tracking[0].free,0n);
+resold[5][0][2]="2000.01";
+assert.throws(()=>guidePlan(resold),/produção disponível/);
+const excessive=structuredClone(newlySigned);
+excessive[5][0][2]=excessive[5][0][5][0][2]="1800.01";
+assert.throws(()=>guidePlan(excessive),/volume original/);
+const currentWithCuts=structuredClone(noPrior);
+currentWithCuts[5][0][5].push(["25","soja_sc60","10.00","120.00","pending"]);
+currentWithCuts[5][0][2]="410.00";
+currentWithCuts[5][0][5][0][0]="19";
+currentWithCuts[5][0][5][1].push([["2027-07","2.25"]]);
+currentWithCuts[0]="agrofinbr-guide-v9";
+for(const opening of [closeYear,physicalOnly]){
+ const attached=attachBalances(currentWithCuts,opening);
+ assert.equal(attached[0],"agrofinbr-guide-v9");
+ assert.equal(guidePlan(attached).tracking[0].contracts[1].remaining,775n);
+ assert.equal(attachBalances(attached,opening),attached);
+}
+for(const [code,unit] of Object.entries({soja:"soja_sc60",milho:"milho_sc60",cafe:"arabica_sc60",
+ canephora:"canephora_sc60",corte:"boi_arroba",leite:"leite_l"})){
+ const changed=reducePlan(openPhysical,0,[["2027-07","0.01"]]);
+ changed[7][2][0].splice(1,2,code,unit);
+ assert.equal(guidePlan(changed).stock[0].remaining,10000n);
+ changed[6]="2027-07";
+ assert.equal(guidePlan(changed).stock[0].remaining,9999n);
+ assert.ok(cancellationsCsv(guidePlan(changed)).includes(";"+code+";"+unit+";17;2027-07;0,01"));
+}

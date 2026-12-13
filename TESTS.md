@@ -1,5 +1,37 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · cancelamento de volume sobre b2a750b
+
+Linux, Python 3.12.14, Node 24.22.3, Chromium 156. [Procedimento](docs/usability.md).
+Validação local do candidato [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- O leitor anterior recusou a extensão. No caso com 65 sc em estoque,
+  90 pendentes e 25 canceladas em agosto, conferimos saldo de 15 sc
+  no contrato 17 e 50 no 18. Julho conservou déficit de 20 sc. O arquivo
+  de caixa e o CSV de parcelas ficaram idênticos em bytes. O Python
+  confirmou saldo de R$ 7.000. Em outro plano, o cancelamento de 25,50
+  em 200 sc deixou 174,50 para o exercício seguinte.
+- `node tests/test_browser_project.cjs` e
+  `PYTHONPATH=src python scripts/check_project_parity.py` passaram. O
+  cálculo independente em Decimal conferiu 78 fechamentos adicionais.
+  Casos de produto, limite de estoque, centésimo, revenda, datas inválidas,
+  duplicatas, excesso, saldo zero, fatura existente, abertura, reimportação,
+  corte anterior, virada e versões incompatíveis.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (446),
+  18 suítes de modelos Node e referência de Mercado, 15 scripts de paridade,
+  sincronização, privacidade, estrutura e CSP em 18 páginas. O HTML de
+  projeto passou de 292.751 a 299.604 bytes.
+- Chromium em HTTP de loopback para a suíte de integração pelo bloqueio
+  local de `file://`. O primeiro ensaio parou em um diálogo de substituição
+  e no limite de downloads seguidos. Isolamos a reabertura e espaçamos
+  downloads no roteiro local. A repetição passou com V9, 417 séries,
+  2.660 recortes regionais, Mercado offline sintético, navegação, contraste
+  básico, teclado e cinco larguras de 320 a 1280 px. Playwright em 320,
+  390, 768 e 1366 px com nove perfis simulados e dois fluxos de cancelamento
+  por largura. Reabrir julho e avançar reproduziu a cópia de agosto.
+  Importação inválida manteve o resultado. Remover o acordo restaurou o V8.
+  Sem teste com usuários reais, aparelho físico ou leitor de tela.
+
 ## 2026-12-13 · ampliação do histórico e primeira entrega sobre d937cfe
 
 [Resultados e fontes](docs/auditoria-2026-12-13.md) · Linux, Chromium,

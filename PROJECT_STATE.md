@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · cancelamento de volume
+
+Candidato #24 em `integration/farm-planning` sobre `b2a750b`, main
+`1795b80`. Contratos de preço fixo atuais e anteriores aceitam redução
+parcial ou integral do saldo sem entrega. O estoque físico, as faturas e
+o caixa permanecem independentes. [Cenário reproduzível](docs/usability.md).
+Os acordos são declaratórios. Preço, multas e devoluções continuam fora.
+Versão 0.17.0 sem publicação.
+
 ## 2026-12-13 · histórico e contratos antes de entregar
 
 Candidato #24 em `integration/farm-planning` sobre `d937cfe`, main

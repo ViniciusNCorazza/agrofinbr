@@ -24,7 +24,7 @@ Revisão: 2026-12-13 UTC. A estratégia, critérios de qualidade e evolução hi
 | R18 | P1 | [Plano guiado em revisão no #24](docs/project.md) | Estoque livre e comprometido, entregas e recebimentos parciais por atividade, realizado acumulado, garantia e devolução. Validar o roteiro da demonstração. |
 | R20 | P0 | [Correção na branch](docs/auditoria-2026-12-12.md) | Preservar empate decimal em faixas fixas e comparar limites de precisão em faixas aleatórias. |
 | R21 | P1 | [Históricos offline na branch](docs/regional.md) | Estender recortes após verificar mudanças de conceito de frutas e café. Validar séries anteriores e regras territoriais sem concatenar unidades distintas. |
-| R19 | P1 | [Primeira entrega opcional no cadastro](docs/project.md#entregas-por-contrato) no #24 | Conferir renegociações e cancelamento parcial com histórico auditável antes de permitir redução retroativa do compromisso. |
+| R19 | P1 | [Cancelamentos por mês](docs/project.md#cancelamento-de-volume-por-acordo) em revisão no #24 | Avaliar venda e revenda com data por contrato para reconstruir exposições passadas. Separar ajuste de preço, multa e devolução da redução de volume. Validar com R16. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

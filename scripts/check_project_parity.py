@@ -452,6 +452,7 @@ def check_months(data, history, stock=None):
     contracts = [c for c in data[7][2] if c[1] == code]
     committed = sum(D(c[4]) for c in contracts)
     bills = [bill for c in contracts for _, bill in c[7]]
+    changes = [(m, D(q)) for c in contracts if len(c) == 9 for m, q in c[8]]
     elapsed = [row for row in losses if row[0] <= data[6]]
     for (date, lost, measured, *uses), row in zip(elapsed, history, strict=True):
         for key, value in zip(("consumed", "moved"), uses or ("", ""), strict=True):
@@ -463,7 +464,8 @@ def check_months(data, history, stock=None):
         delivered = sum(D(b[2]) for b in bills if b[1] <= date)
         out = sum(D(v) for x in elapsed if x[0] <= date for v in [x[1], *x[3:]] if v)
         available = D(opening) - delivered - out
-        expected = committed - delivered
+        expected = committed - delivered - sum(q for m, q in changes if m <= date)
+        assert D(row["cancelled"])/100 == sum(q for m, q in changes if m == date)
         assert row["date"] == date
         assert [D(row[k])/100 for k in ("shipped", "lost", "balance", "remaining")] == [
             shipped, D(lost), available, expected]
@@ -499,3 +501,10 @@ assert len(uses) == 12
 for case in uses:
     check_months(**case)
 print(f"Other stock uses: {sum(len(c['history']) for c in uses)} month-end checks agreed.")
+
+changes = json.loads(next(line.removeprefix("Cancellations: ")
+                          for line in p.stdout.splitlines() if line.startswith("Cancellations: ")))
+assert len(changes) == 12
+for case in changes:
+    check_months(**case)
+print(f"Contract cancellations: {sum(len(c['history']) for c in changes)} month-end checks agreed.")

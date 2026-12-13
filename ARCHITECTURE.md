@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · redução do compromisso físico
+
+O guia V9 amplia os contratos atuais e transportados com pares mensais
+opcionais. `releases` valida o conjunto salvo, calcula a redução no corte
+e separa meses posteriores. A reconciliação das vendas parte do bruto.
+A redução afeta o compromisso pendente, sem alterar o livro de parcelas.
+`stockHistory` desconta o cancelamento apenas na obrigação do mês e
+`openDeliveries` transfere o restante líquido. A chave de reimportação
+continua sendo a abertura original. [Formato](docs/project.md#cancelamento-de-volume-por-acordo).
+
 ## 2026-12-13 · comparação e compromisso de entrega
 
 O histórico usa os códigos da API regional. O verificador consulta lotes
