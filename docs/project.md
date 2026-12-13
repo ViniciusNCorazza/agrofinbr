@@ -14,7 +14,8 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    de escala. Confira o período, os itens de custo e a unidade.
 2. **Ver resultado** mostra a margem sobre os gastos informados e o
    preço por unidade que cobre esses gastos. A simulação opcional de queda
-   reduz preço e volume de todas as atividades, mantendo os custos.
+   reduz preço e volume de todas as atividades. É possível aumentar
+   separadamente o gasto com alimentação no corte e no leite.
 3. Para avaliar caixa, escolha o mês inicial, dinheiro disponível, reserva
    e datas de pagamento e recebimento. Cada fluxo pode ocorrer em um mês
    ou ser dividido nos 12 meses. É possível incluir uma proposta de
@@ -30,6 +31,28 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    **Abrir plano** permite retomá-la no navegador. Guarde o arquivo em
    ambiente privado. Nada fica salvo automaticamente. Para comparar
    cenários, altere os valores, gere o relatório e reabra a primeira cópia.
+
+### Simular alta da alimentação
+
+No corte ou leite, escolha **Somar meus gastos** e preencha **Alimentação**
+na mesma base que os demais itens. Se criar gado e produzir leite, informe
+o gasto das duas atividades. Zero significa que não houve esse gasto.
+Se conhece apenas o custo agregado, mantenha a alta em zero.
+
+Abra **E se a alimentação subir ou a venda cair?**. Informe a alta
+percentual de 0 a 100 e use **Ver resultado**. A variação incide no
+gasto alimentar de todo o período. Não altera desempenho, dieta, volume
+ou custo das lavouras. As quedas opcionais de preço e produção aplicam-se
+a todas as vendas previstas. Com queda total de volume, o preço mínimo
+por unidade fica indefinido.
+
+Para itens por animal ou por litro, multiplica-se primeiro o gasto unitário
+pela quantidade original. O total alimentar e o acréscimo percentual são
+arredondados separadamente a centavos, com meio centavo para cima. Depois
+se distribui o novo custo pelos meses de pagamento. O planejamento mantém
+as mesmas regras para financiamentos, investimentos e garantias. Compare
+os saldos mensais com a previsão original. Contratos, faturas e movimentos
+realizados continuam independentes da simulação.
 
 ### Como conferir os gastos
 
@@ -496,14 +519,14 @@ Com o calendário completo, **Levar o plano para outras análises** oferece
 relatório detalhado, simulação de atraso e conciliação de vendas. Confirme
 a substituição do projeto detalhado. O plano guiado continua na página.
 A cópia de caixa usa V2 e leva as receitas e despesas previstas, o
-investimento e o financiamento. As quedas, registros realizados e garantias
+investimento e o financiamento. As variações simuladas, registros realizados e garantias
 ficam no plano guiado. A tela explicita a diferença na reserva antes de
 transferir uma previsão com garantia. V2 não tem conta de dinheiro bloqueado.
 Para a conciliação, escolha entre as atividades com recebimento único. A escolha sugere lote,
 quantidade, preço e mês. Confira a sugestão antes de incluir o negócio.
 
 O arquivo guiado simples usa o identificador `agrofinbr-guide-v1`, origem declarada,
-atividades, quedas, calendário e registros. O formato local aceita apenas
+atividades, variações simuladas, calendário e registros. O formato local aceita apenas
 listas e textos com tipos e limites definidos em `guidePlan`. A reabertura
 valida e recalcula antes de trocar os dados. É um arquivo do navegador.
 A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o

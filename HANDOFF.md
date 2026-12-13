@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · alimentação e caixa
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `2e6a513`, main `1795b80`. Na
+retomada, nove execuções verdes e pontas e bases de #16–23 e #5
+inalteradas em relação à pilha registrada abaixo. #5 continua separado,
+base informada pela API `34b2332`. Consulte `git log -1` e os
+[checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de versão, publicação, merge ou regra permanente.
+
+1. R16 · testar a [comparação de saldos](docs/usability.md) com pessoas,
+   teclado e leitor de tela. Reproduzir com **fazenda** do ZIP.
+2. R04 · exigir esclarecimento da origem de Itapetininga e Cunha em 2024
+   e de Francisco Beltrão em 2023. [Evidências](docs/conab-costs-audit.md#leite-estadual).
+   Não usar custos leiteiros retidos nem inferir o município pelo índice.
+3. R03 e R06 · seguem pendentes a memória das linhas 42 e 47 de Londrina
+   e as permissões estaduais. Manter as restrições da etapa anterior.
+
 ## 2026-12-13 · custos e séries estaduais
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

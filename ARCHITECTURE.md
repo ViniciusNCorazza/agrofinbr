@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · alimentação e preços mínimos
+
+O quarto campo do guia aceita a lista de variações anterior ou três
+percentuais em texto decimal. O terceiro é opcional, positivo e até
+100. Ele requer corte ou leite e alimentação explícita em cada um.
+Quando não há alta, o gravador preserva o formato anterior. Leitores
+antigos podem rejeitar o terceiro percentual. `guidePlan` separa o
+acréscimo por atividade e recalcula apenas o calendário simulado.
+
+Em Pecuária, `cashLimits` representa as entradas decimais do navegador
+em escala inteira comum. A divisão de valores inteiros define preços
+mínimos e tetos de gastos em centavos. A análise de desempenho mantém
+seus indicadores sem o arredondamento comercial. A paridade verifica
+os dois lados do limite com frações exatas em Python.
+
 ## 2026-12-13 · orçamento e referências locais
 
 - A atividade do guia preserva os formatos de seis a oito campos. O nono

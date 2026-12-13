@@ -19,6 +19,8 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
 Quatro planos fictícios acompanham o [roteiro de avaliação](docs/usability.md).
+Em **fazenda**, teste uma alta de 20% na alimentação e veja em que mês
+a reserva fica mais comprometida. [Veja como funciona](docs/project.md#simular-alta-da-alimentação).
 Abra **arroz**, edite **Meus gastos** e recalcule. O plano soma os itens
 e indica quanto vender para cobri-los. É possível comparar [custos da
 Conab](docs/project.md#como-conferir-os-gastos) sem alterar o orçamento.

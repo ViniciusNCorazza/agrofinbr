@@ -546,6 +546,9 @@ async function main() {
     await navigate(pathToFileURL(path.join(__dirname,"../docs/pecuaria.html")).href);
     await waitFor(()=>evalJS("!!document.getElementById('milkdetail-results') && document.querySelectorAll('#milkdetail-results .metric').length===14"),"detailed dairy initialization");
     assert.match(await evalJS("document.getElementById('milkdetail-results').textContent"),/13\.500,00/);
+    assert.match(await evalJS("document.getElementById('milkdetail-results').textContent"),/Preço mínimo CT.*?2,04/);
+    assert.match(await evalJS("document.getElementById('milkdetail-feed-change').closest('details').textContent"),/2,14 por litro/);
+    assert.match(await evalJS("document.getElementById('milk-feed-change').closest('details').textContent"),/1,63 por litro/);
     await editField("#beef-initialYield","50");
     assert.match(await evalJS("document.getElementById('beef-results').textContent"),/663,30/);
     await editField("#milkdetail-feed","31000");
@@ -1457,6 +1460,12 @@ async function main() {
     assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
     assert.match(await evalJS("document.getElementById('g-inventory').innerText"),/28[.]000,00/);
     assert.match(await evalJS("document.getElementById('g-sensitivity').innerText"),/77[.]750,00/);
+    await editField("#g-feedrise","20");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    const feedScenario=await evalJS("document.getElementById('g-run').click();document.getElementById('g-sensitivity').innerText");
+    for(const expected of ["45.780,00","24.000,00","2,32 por L","91.000,00","fev/2027","50.780,00"])assert.ok(feedScenario.includes(expected),expected);
+    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
+    assert.equal(await evalJS("document.querySelectorAll('#g-sensitivity details p').length"),12);
     const guidedPath=await takeJson("g-save","agrofinbr-plano.json");
     await editField("#g-soja-price","140");
     assert.ok(await evalJS("document.getElementById('g-result').hidden"));
@@ -1465,6 +1474,7 @@ async function main() {
     await chooseTask("Abrir ou salvar");
     await projectFile("#project-file",guidedPath,"open-project");
     assert.match(await evalJS("document.getElementById('g-income').innerText"),/162[.]000,00/);
+    assert.equal(await evalJS("document.getElementById('g-sensitivity').innerText"),feedScenario);
     await evalJS("window.confirm=()=>true;document.querySelector('#g-advanced summary').click();document.getElementById('g-sale').click();true");
     assert.equal(await evalJS("document.getElementById('rc-qty').value"),"1800.00");
     assert.equal(await evalJS("document.getElementById('rc-market').value"),"120.00");

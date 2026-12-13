@@ -15,6 +15,25 @@ original ÷ alimentação. Um teto negativo significa déficit mesmo com
 alimentação gratuita. Sem denominador positivo o indicador unitário
 fica ausente. A simulação não muda o desempenho zootécnico nem o caixa.
 
+### Quanto cobrar por litro ou arroba?
+
+Em [Pecuária](pecuaria.html), os indicadores de preço mínimo mostram
+o menor valor em centavos suficiente para cobrir a camada de custo
+escolhida. No corte, as deduções reduzem a receita disponível por arroba.
+No leite, as outras receitas reduzem o montante a cobrir com a venda.
+Os tetos de alimentação são arredondados para baixo, inclusive por
+animal-dia ou litro vendido. O limite por unidade pode deixar uma sobra
+no orçamento total. Nenhum teto constitui recomendação de dieta.
+
+No exemplo detalhado, R$ 61.000 de custo total menos R$ 2.000 de outras
+receitas deixam R$ 59.000 para 29.000 litros. A R$ 2,03 faltariam R$ 130.
+O mínimo é R$ 2,04. Com alimentação 10% mais cara, o custo sobe R$ 3.000
+e o mínimo passa a R$ 2,14. Para verificar o efeito no caixa com as
+demais atividades use a [simulação do guia](project.md#simular-alta-da-alimentação).
+O guia usa desembolsos próprios. O leite detalhado também inclui depreciação,
+gestão imputada e oportunidade no custo total. Não copie esses valores
+para o caixa como se fossem pagamentos.
+
 ## Transferência para o Projeto
 
 Com o mês inicial explícito, “Baixar atividade datada” gera um JSON do

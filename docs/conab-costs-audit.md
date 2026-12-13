@@ -434,6 +434,30 @@ Consulta de 2026-12-10. As 12 edições do [catálogo oficial](https://www.gov.b
 
 Em separado, a [matriz Conab](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535273330) do commit `0d65183` registrou 1.095 aceitas localmente, 639 em revisão e 13 índices. Mamona contribuiu com 9/17/1 nas mesmas categorias. O diagnóstico leiteiro acima constitui outro recorte.
 
+### Identidade das abas de leite em 2026-12-13
+
+O auditor reprocessou as doze edições acima com os mesmos hashes. Nas
+222 abas há 11 índices, 187 conciliações numéricas e 24 outras pendências.
+Os alertas de identidade são uma dimensão separada. Podem ocorrer juntos
+e não autorizam nenhuma importação de custo para o plano.
+
+| Evidência | Tratamento |
+|---|---|
+| SP, Itapetininga e Cunha de 2024 | O índice separa os municípios nas linhas 13 e 14. A4 indica Cunha nas duas abas. As 55 linhas extraídas nas colunas A a C coincidem, incluindo mês e valores. Sinalizar as duas e não atribuir o perfil pelo índice. |
+| PR, Francisco Beltrão de 2023 | A3 indica 2024, A4 Marechal Cândido Rondon e a linha 6 não traz o mês esperado. Conservar os dois conflitos mesmo quando a data impede a leitura dos custos. |
+| PR, Marechal Cândido Rondon de 2020 a 2022 | A4 traz o qualificador “Familiar”. Mantê-lo como pendência de identificação, sem deduzir o perfil pelo sufixo. |
+| MG, Muriaé de 2025 | A1 contém a UF em vez do título do método. Manter a rejeição. |
+
+Os alertas ficam em `identity_flags` e os totais por tipo em
+`identity_alerts`. A repetição de município, UF e mês aciona revisão
+mesmo com valores diferentes. A marca de duplicação exige ainda igualdade
+dos valores extraídos de A a C. Isso não prova igualdade de fórmulas
+ou de arquivos. O auditor reconhece abreviações verificadas da aba e
+remove a UF entre parênteses somente quando coincide com a da ficha.
+Nas 187 conciliadas, sete identificações de RO passam a corresponder ao
+índice e as duas de SP ficam retidas. O perfil atribuído passa de 167
+para 172. Não somar as duas abas paulistas como observações independentes.
+
 ## Reconciliacao do leite
 
 Em 2026-12-10 foram confrontados os 12 XLS oficiais do inventário acima. No índice de Goiás, a linha 10 classifica Orizona como agricultura familiar de 2014 a 2025. A classificação identifica o tipo de empreendimento. Pastagem, confinamento, suplementação e dias efetivos de lactação exigem documentação específica.

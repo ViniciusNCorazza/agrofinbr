@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6nx0dEwztl3J6YwGYA4P0whql0E0kD/823ymItIj2Ks=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5/HFNJf81BAdMxG2PgLPtNNW4so6GTb+0ZTmfCFcTeM=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -414,11 +414,15 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div id="g-items"></div>
 <div id="g-options" hidden>
 <details class="g-step" id="g-risk">
-<summary>E se preço ou produção cair?</summary>
-<p>A queda vale para todas as atividades. Os gastos ficam iguais. A simulação altera toda a previsão, inclusive volumes que você já negociou. Para avaliar vendas fixadas, use a conciliação.</p>
+<summary id="g-risk-title">E se preço ou produção cair?</summary>
+<p>As quedas valem para todas as atividades e não reduzem os gastos. A simulação altera toda a previsão, inclusive volumes que você já negociou. Para avaliar vendas fixadas, use a conciliação.</p>
 <div class="g-grid">
 <label for="g-pricefall">Queda de preço (%)<input id="g-pricefall" inputmode="decimal" value="0" maxlength="6"></label>
 <label for="g-volfall">Queda de produção (%)<input id="g-volfall" inputmode="decimal" value="0" maxlength="6"></label>
+<label id="g-feed-label" for="g-feedrise" hidden>Alta da alimentação (%)<input id="g-feedrise" aria-describedby="g-feed-help" inputmode="decimal" value="0" maxlength="6"></label>
+</div>
+<div id="g-feed-help" hidden>
+<p>Para simular uma alta de até 100%, use “Somar meus gastos” e preencha Alimentação em cada atividade de corte e leite. Informe zero se não houver esse gasto. O aumento incide no gasto alimentar do período, mesmo se a produção cair.</p>
 </div>
 </details>
 <div class="g-step">
@@ -1147,7 +1151,7 @@ if(typeof document!=="undefined"){
   const demo=["agrofinbr-guide-v1","demo",[
    ["soja","30.00","60.00","120.00","5000.00","unit"],
    ["milho","20.00","100.00","60.00","4200.00","unit"],
-   ["leite","120000.00","","2.50","2.00","unit"]
+   ["leite","120000.00","","2.50","2.00","unit",null,null,[["1.00","0.40","0.20","0.25","0.15"],null]]
   ],["10.00","5.00"],["2026-07","30000.00","10000.00",[
    ["soja","2027-03","2026-10"],["milho","2027-05","2026-12"],["leite","all","all"]
   ],["150000.00","2026-09","165000.00","2027-04","3"],["10000.00","2026-08"],["12000.00","2026-11","12000.00","2027-05"]],
@@ -1853,6 +1857,12 @@ if(typeof document!=="undefined"){
    box.append(fold,origin);
   }
   const budgets=new Map();
+  function refreshFeed(){
+   const show=budgets.has("leite")||budgets.has("corte");
+   g("feed-label").hidden=g("feed-help").hidden=!show;
+   if(!show)g("feedrise").value="0";
+   g("risk-title").textContent=show?"E se a alimentação subir ou a venda cair?":"E se preço ou produção cair?";
+  }
   function costLabel(row){
    return costReader().COST_PRODUCTS[row.sourceGroup]+" · "+row.uf+" · "+row.municipality+" · "+row.month+" · "+row.harvest+" · "+row.productivity+" kg/ha · "+row.sheet;
   }
@@ -1866,7 +1876,8 @@ if(typeof document!=="undefined"){
    details.id="g-"+code+"-expenses";
    const fields=labels.map((label,i)=>field(entries,code+"-expense"+i,label+" (R$)"));
    const state={report:null,parts:null};
-   budgets.set(code,state);
+   budgets.set(code,state);refreshFeed();
+   toggle.id="g-"+code+"-itemize";
    const describe=()=>basis.value==="unit"?"por "+unit:"da atividade";
    function fieldLabels(){
     fields.forEach((x,i)=>x.labels[0].firstChild.textContent=labels[i]+" (R$ "+describe()+")");
@@ -2022,7 +2033,7 @@ if(typeof document!=="undefined"){
    g("risk").hidden=false;g("pick-"+code).setAttribute("aria-pressed","true");g("options").hidden=false;g("clear").hidden=false;
   }
   function remove(code){
-   references.delete(code);quotes.delete(code);budgets.delete(code);
+   references.delete(code);quotes.delete(code);budgets.delete(code);refreshFeed();
    for(const suffix of ["","-dates","-history"])g(code+suffix).remove();
    g("pick-"+code).setAttribute("aria-pressed","false");g("options").hidden=!selected().length&&!brought;g("risk").hidden=!selected().length;refreshBilling();
   }
@@ -2054,6 +2065,20 @@ if(typeof document!=="undefined"){
     return [k,moneyInput(k+"-size"),k==="leite"?"":moneyInput(k+"-yield"),moneyInput(k+"-price"),moneyInput(k+"-cost"),value(k+"-basis"),...metadata];
    });
    const drops=[moneyInput("pricefall"),moneyInput("volfall")],records=[];
+   const rise=moneyInput("feedrise");
+   if(cents(rise)>10000n)bad(g("feedrise"),"Use uma alta de até 100%.");
+   if(cents(rise)){
+    for(const a of acts){
+     const code=a[0],index=feedIndex(code);
+     if(index===null||a[8]?.[0]?.[index])continue;
+     const warning="Detalhe a alimentação em "+types[code][0]+" ou deixe a alta em zero.";
+     if(!a[8]?.[0]){
+      bad(g(code+"-itemize"),warning);
+     }
+     bad(g(code+"-expense"+index),warning);
+    }
+    drops.push(rise);
+   }
    let calendar=[];
    if(yes("timed")){
     const start=required("start");
@@ -2097,7 +2122,7 @@ if(typeof document!=="undefined"){
     add(k);fill(k+"-size",n);if(y)fill(k+"-yield",y);fill(k+"-price",p);fill(k+"-cost",c);fill(k+"-basis",b);if(ref)attachReference(k,ref);if(quote)attachQuote(k,quote);
     if(budget)budgets.get(k).restore(...budget);
    }
-   if(data[3].length){fill("pricefall",data[3][0]);fill("volfall",data[3][1]);}
+   if(data[3].length){fill("pricefall",data[3][0]);fill("volfall",data[3][1]);if(data[3][2])fill("feedrise",data[3][2]);}
    if(data[4].length){
     const [start,o,r,dates,...payments]=data[4];
     g("timed").checked=true;g("calendar").hidden=false;
@@ -2403,9 +2428,33 @@ if(typeof document!=="undefined"){
     area.append(premise);
    }
    if(acts.length&&drops.some(x=>cents(x))){
-    const area=panel(g("sensitivity"),"Se o preço cair "+quantity(cents(drops[0]))+"% e a produção cair "+quantity(cents(drops[1]))+"%");
-    area.append(el("p","Margem de "+cent(r.lower-r.cost)+" · redução de "+cent(r.sales-r.lower)+" nas vendas."+
-     (timed?" Faltariam "+cent(r.stress.gap)+" para a reserva. Saldo disponível ao final de "+cent(r.stress.closing)+".":"")));
+    const changes=["Preço −","Produção −","Alimentação +"].flatMap((name,i)=>
+     drops[i]&&cents(drops[i])?[name+quantity(cents(drops[i]))+"%"]:[]);
+    const area=panel(g("sensitivity"),changes.join(" · "));
+    const extra=r.feedExtra??0n;
+    area.append(el("p","Margem de "+cent(r.lower-r.cost-extra)+" · redução de "+cent(r.sales-r.lower)+" nas vendas."+
+     (r.feedExtra!==undefined?" Gasto adicional com alimentação de "+cent(extra)+".":"")));
+    for(const item of r.items){
+     if(!item.feed)continue;
+     const [name,,,unit]=types[item.code],v=item.feed;
+     area.append(el("h4",name),el("p","Alimentação de "+cent(v.feed)+" para "+cent(v.feed+v.extra)+
+      ". Margem de "+cent(item.lower-v.newCost)+". "+
+      (v.floor===null?"Sem volume para calcular o preço mínimo.":
+       "Preço simulado "+cent(v.price)+" e mínimo "+cent(v.floor)+" por "+unit+".")));
+    }
+    if(timed){
+     const s=r.stress,opening=cents(calendar[1]),minimum=s.minimum===opening?"na abertura":"em "+pretty(ym(s.balances.indexOf(s.minimum)));
+     area.append(el("p",(s.gap?"Faltariam até "+cent(s.gap)+" para a reserva "+minimum+".":"A reserva seria mantida.")+
+      " Saldo disponível ao final de "+cent(s.closing)+"."),
+      noteLine("Simulação sobre o plano original, sem substituir contratos, faturas ou pagamentos registrados."));
+     const table=el("details");
+     table.append(el("summary","Comparar saldos mês a mês"));
+     for(const [i,value] of s.balances.entries()){
+      table.append(el("p",pretty(ym(i))+" · previsto "+cent(r.base.balances[i])+" · simulado "+cent(value)+
+       (value<cents(calendar[2])?" · abaixo da reserva":"")));
+     }
+     area.append(table);
+    }
    }
    for(const row of r.tracking){
     if(row.deferred){
@@ -2476,13 +2525,14 @@ if(typeof document!=="undefined"){
    g("sell").replaceChildren(...sales.map(item=>new Option(types[item.code][0],item.code)));
    g("sale-choice").hidden=sales.length<2;
    g("sale").textContent=sales.length?"Preços fixados e proteção":"Abrir conciliação sem venda pré-selecionada";
-   g("copy-note").textContent=(r.invoiceCash?"As opções abaixo usam a previsão original, sem faturas. ":"")+"Transfere as vendas previstas, custos, crédito e investimento. O cenário de queda, as entregas registradas e o bloqueio de garantias ficam somente no plano guiado. Salve o plano completo antes de sair."+g("copy-note").dataset.lock;
+   g("copy-note").textContent=(r.invoiceCash?"As opções abaixo usam a previsão original, sem faturas. ":"")+"Transfere as vendas previstas, custos, crédito e investimento. As variações simuladas, as entregas registradas e o bloqueio de garantias ficam somente no plano guiado. Salve o plano completo antes de sair."+g("copy-note").dataset.lock;
    g("answer").textContent=origin==="demo"?"Resultado · exemplo fictício":"Resultado da fazenda";
    g("result").hidden=false;g("answer").focus();g("answer").scrollIntoView({block:"start"});
   }
   function run(){
    g("form").querySelectorAll(".g-error").forEach(x=>x.remove());
    for(const x of g("form").querySelectorAll('[aria-invalid]')){x.removeAttribute("aria-invalid");x.removeAttribute("aria-describedby");}
+   g("feedrise").setAttribute("aria-describedby","g-feed-help");
    snapshot=null;calculated=null;g("result").hidden=true;
    try{
     const data=collect(),r=guidePlan(data);
@@ -2506,8 +2556,8 @@ if(typeof document!=="undefined"){
     if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
     get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));return;
    }
-   if(!confirm("Substituir o projeto detalhado aberto pelos 12 meses previstos? O plano guiado continua aqui. Não são transferidos garantias, quedas simuladas ou registros realizados."+g("copy-note").dataset.lock))return;
-   active=next[1][0][0];commit(next,(origin==="demo"?"Exemplo fictício. ":"")+"Previsão copiada do plano guiado. Garantias, quedas e registros realizados ficam fora deste relatório.");
+   if(!confirm("Substituir o projeto detalhado aberto pelos 12 meses previstos? O plano guiado continua aqui. Não são transferidos garantias, variações simuladas ou registros realizados."+g("copy-note").dataset.lock))return;
+   active=next[1][0][0];commit(next,(origin==="demo"?"Exemplo fictício. ":"")+"Previsão copiada do plano guiado. Garantias, variações simuladas e registros realizados ficam fora deste relatório.");
    if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
    if(target==="conciliar"){
     const candidate=calculated.items.find(item=>item.code===g("sell").value);
@@ -3012,6 +3062,9 @@ function costRefCaption(r){return COST_PRODUCTS[r.sourceGroup]+" · "+r.municipa
 /* END CONAB SELECTED REFERENCE MODEL */
  return costReader.cache={COST_PRODUCTS,parseCostReport,readSelectedCost,portableCostReport,costRefToday,costNorm};
 }
+function feedIndex(code){
+ return code==="corte"?1:code==="leite"?0:null;
+}
 function costNames(code){
  if(code==="corte")return ["Compra do lote","Alimentação","Sanidade","Pasto e manejo","Transporte e outros"];
  if(code==="leite")return ["Alimentação","Mão de obra paga","Sanidade e reprodução","Energia e manutenção","Outros gastos"];
@@ -3474,8 +3527,10 @@ function guidePlan(data){
  const bounded=n=>{check(n>=0n&&n<=LIMIT,"Verifique a escala dos valores. Limite de um trilhão por valor.");return n;};
  const product=(a,b)=>bounded((a*b+50n)/100n);
  const cut=(a,p)=>(a*(10000n-p)+5000n)/10000n;
- const drops=arr(shock).length?arr(shock,2).map(x=>fixed(x)):[0n,0n];
- check(drops.every(n=>n<=10000n),"A queda deve ficar entre 0% e 100%.");
+ const drops=arr(shock).length?arr(shock,shock.length===3?3:2).map(x=>fixed(x)):[0n,0n];
+ const rise=drops[2]??0n;
+ check(drops.length!==3||rise>0n,"Retire a alta vazia de alimentação.");
+ check(drops.every(n=>n<=10000n),"Use percentuais entre 0% e 100%.");
  const items=new Map();
  for(const entry of activities){
   const [code,base,yieldText,priceText,costText,basis,ref,quote,budget]=arr(entry,entry?.length===9?9:entry?.length===8?8:entry?.length===7?7:6);
@@ -3499,10 +3554,25 @@ function guidePlan(data){
   const cost=basis==="unit"?product(size,expense):expense;
   const sales=product(qty,price),lower=product(cut(qty,drops[1]),cut(price,drops[0]));
   const floor=(cost*100n+qty-1n)/qty;
-  items.set(code,{code,qty,cost,sales,lower,floor});
+  const item={code,qty,cost,sales,lower,floor};
+  const index=feedIndex(code);
+  if(rise&&index!==null){
+   const value=budget?.[0]?.[index];
+   check(!!value,"Falta o gasto alimentar de corte ou leite.");
+   const feed=basis==="unit"?product(size,cents(value)):cents(value);
+   const extra=bounded((feed*rise+5000n)/10000n);
+   const volume=cut(qty,drops[1]),newCost=bounded(cost+extra);
+   item.feed={feed,extra,volume,newCost,price:cut(price,drops[0]),
+    floor:volume?(newCost*100n+volume-1n)/volume:null};
+  }
+  items.set(code,item);
  }
  const list=[...items.values()],sum=k=>list.reduce((s,x)=>s+x[k],0n);
  const result={items:list,sales:sum("sales"),cost:sum("cost"),lower:sum("lower"),tracking:[]};
+ if(rise){
+  check(list.some(item=>item.feed),"A alta de alimentação exige uma atividade de corte ou leite.");
+  result.feedExtra=list.reduce((total,item)=>total+(item.feed?.extra??0n),0n);
+ }
  arr(actuals);
  if(!arr(calendar).length){
   check(!actuals.length,"Defina os meses antes de registrar entregas.");return result;
@@ -3521,10 +3591,12 @@ function guidePlan(data){
   const [code,saleDate,costDate]=arr(line,3),item=list[i];
   check(code===item.code,"Confira os meses de cada atividade.");
   item.income=allocate(item.sales,saleDate);item.outgo=allocate(item.cost,costDate);
-  const part=amounts=>[code,"activity",zeroRows().map((r,j)=>{
-   r[0]=textCents(amounts[j]);r[1]=textCents(item.outgo[j]);return r;
+  const part=(amounts,costs)=>[code,"activity",zeroRows().map((r,j)=>{
+   r[0]=textCents(amounts[j]);r[1]=textCents(costs[j]);return r;
   }),""];
-  components.push(part(item.income));lowerParts.push(part(allocate(item.lower,saleDate)));
+  components.push(part(item.income,item.outgo));
+  const simulated=item.feed?allocate(item.feed.newCost,costDate):item.outgo;
+  lowerParts.push(part(allocate(item.lower,saleDate),simulated));
  }
  function append(part){components.push(part);lowerParts.push(part);}
  if(arr(loan).length){

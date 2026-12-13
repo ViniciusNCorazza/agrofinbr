@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · conferência das planilhas de leite da Conab
+
+Reconsulta das duas páginas do [catálogo oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/pecuarios/bovinocultura-de-leite/bovinocultura-de-leite).
+Os 12 arquivos conferem com os [hashes e períodos registrados](docs/conab-costs-audit.md#leite-estadual).
+A conferência cruzada de índice, nome de aba e cabeçalho revelou uma
+repetição em SP e conflitos no PR. Todos os custos permanecem para
+revisão local. Nenhum histórico foi redistribuído. Os gastos separados
+do exemplo **fazenda** são hipóteses fictícias que preservam o total
+anterior. Não foram obtidos das planilhas.
+
 ## 2026-12-13 · preços ao produtor no Espírito Santo
 
 - [Incaper, Sispreço](https://incaper.es.gov.br/sispreco) · coleta de

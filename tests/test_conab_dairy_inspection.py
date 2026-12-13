@@ -1,12 +1,13 @@
 """Synthetic dairy workbooks only."""
 import sys
 import unittest
+from unittest.mock import patch
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from inspect_conab_dairy import ITEMS, SUMS, TOTAL_LABELS, index_profiles, inspect_sheet, reconcile
+from inspect_conab_dairy import ITEMS, SUMS, TOTAL_LABELS, index_profiles, inspect_sheet, inspect_workbook, reconcile
 
 
 def fixture():
@@ -38,6 +39,42 @@ class DairyInspectionTests(unittest.TestCase):
                 rows[row] = value
                 self.assertNotIn("reported_costs", self.inspect(rows))
         self.assertEqual(inspect_sheet("Índice", [], date.today())["status"], "index")
+
+
+    def test_header_conflicts_survive_missing_month(self):
+        rows = fixture()
+        rows[5] = ["", ""]
+        report = inspect_sheet("Outro-GO-2023", rows, date(2025, 1, 1))
+        self.assertEqual(report["reason"], "unknown_reference_month")
+        self.assertEqual(report["identity_flags"], ["municipality_conflict", "year_conflict"])
+        self.assertEqual(report["municipality_cell"], "A4")
+
+    def test_only_matching_state_suffix_can_unlock_index_profile(self):
+        rows = fixture()
+        profiles = [("EXEMPLO", "GO", 2024, 2024, "Agricultura Familiar", "A2")]
+        rows[3] = ["Município: Exemplo (GO)"]
+        report = inspect_sheet("Exemplo-GO-2024", rows, date(2025, 1, 1), profiles)
+        self.assertEqual(report["enterprise_evidence"], ["Índice!A2"])
+        for city in ("Exemplo (SC)", "Exemplo Familiar", "Outro"):
+            rows[3] = ["Município: " + city]
+            report = inspect_sheet("Exemplo-GO-2024", rows, date(2025, 1, 1), profiles)
+            self.assertIn("identity_flags", report)
+            self.assertNotIn("enterprise_type", report)
+
+    @patch("inspect_conab_dairy.workbook_rows")
+    def test_duplicate_data_and_same_month_distinct_profiles(self, read):
+        a, b, c = fixture(), fixture(), fixture()
+        for rows in (a, b, c):
+            rows[0] = ["Custo de produção estimado - Agricultura familiar"]
+        b[-1].append("extra formatting")
+        c[-1][1] += 1
+        read.return_value = [("Exemplo-GO-2024", a), ("Outro-GO-2024", b), ("Terceiro", c)]
+        reports = inspect_workbook(b"", date(2025, 1, 1))
+        for i, report in enumerate(reports):
+            self.assertIn("same_location_month", report["identity_flags"])
+            self.assertEqual("duplicate_columns_abc" in report["identity_flags"], i < 2)
+            self.assertNotIn("enterprise_type", report)
+            self.assertEqual(report["status"], "review")
 
 
 class ReconciliationTests(unittest.TestCase):

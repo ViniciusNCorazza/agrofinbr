@@ -1,5 +1,17 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · alimentação e caixa do PR #24
+
+Revisão sobre `2e6a513` em `integration/farm-planning`. A página
+[Pecuária](docs/livestock.md) passa a arredondar preços mínimos para
+cima e tetos para baixo. O guia antes mantinha os gastos fixos. Agora
+recalcula os 12 saldos com a alta alimentar de corte e leite sem editar
+o orçamento original. [Exemplo e resultado](docs/usability.md).
+
+A [auditoria leiteira](docs/conab-costs-audit.md#leite-estadual)
+separa consistência aritmética e identificação. Pendem evidências de
+origem e manejo. Versão 0.17.0 sem merge ou publicação.
+
 ## 2026-12-13 · custos e séries estaduais do PR #24
 
 Sobre `18c2c49` em `integration/farm-planning`, main `1795b80`.

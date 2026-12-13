@@ -332,6 +332,62 @@ def verify_funded_investments():
     print(f"Financed investment: {len(cases)} schedules, dated CSV and equity flows verified.")
 
 
+def verify_livestock_limits():
+    """Check both sides of each quoted cent with exact, independent rational arithmetic."""
+    rng = Random(20261213)
+    cases = []
+    for i in range(100):
+        price = rng.randint(1, 30000) / 100
+        change = rng.choice([-20, -10, 10, 20, 30, 50])
+        sold = rng.randrange(101)
+        beef = dict(placed=100, sold=sold, days=100, initial=350.5, gain=rng.randrange(250) / 100,
+                    yieldPct=rng.randint(4500, 5800) / 100, exposure=rng.randint(sold * 100, 10000),
+                    feed=rng.randint(0, 2000) / 100, other=2.12, buy=2600.25, fixed=8500.04,
+                    price=price, deduction=rng.choice([0, 1.25, 100]))
+        cases.append(("beef", beef, change))
+        milk = dict(days=30, cows=50, produced=30000, sold=rng.randint(0, 3000000) / 100,
+                    price=price / 100, feed=rng.randint(0, 3000000) / 100,
+                    other=6000.02, otherRevenue=rng.randint(0, 40000))
+        cases.append(("milk", dict(milk, fixed=9500.01), change))
+        cases.append(("milkdetail", dict(milk, labor=6000, health=2000, reproduction=500,
+                                         energy=1800.99, dep=5000, management=3500, opportunity=2000), change))
+    output = subprocess.check_output(
+        ["node", str(ROOT / "tests/test_browser_livestock.cjs"), "--limits"],
+        input=json.dumps(cases), text=True, timeout=30,
+    )
+    results = json.loads(output.split("Limits: ")[-1])
+    for (mode, inputs, change), result in zip(cases, results, strict=True):
+        x = {k: Fraction(str(v)) for k, v in inputs.items()}
+        feed = x["feed"]
+        units = volume = x["sold"]
+        if mode == "beef":
+            units = x["exposure"]
+            feed *= units
+            carcass = (x["initial"] + x["gain"] * x["days"]) * x["yieldPct"] / 100
+            volume *= carcass / 15 * (1 - x["deduction"] / 100)
+            expense = x["placed"] * x["buy"] + units * x["other"] + x["fixed"] + feed
+        else:
+            expense = sum(x.get(k, 0) for k in ("labor", "health", "reproduction", "energy", "other",
+                                                "dep", "management", "opportunity", "fixed")) + feed - x["otherRevenue"]
+        required = expense + feed * change / 100
+        if volume:
+            cents = int(result["simulated"])
+            assert cents >= 0 and cents * volume >= required * 100
+            assert not cents or (cents - 1) * volume < required * 100
+        else:
+            assert result["simulated"] is None
+        available = volume * x["price"] - expense + feed
+        assert result["deficit"] == (available < 0)
+        assert int(result["limit"]) == abs(math.floor(available * 100))
+        if available >= 0 and units:
+            assert int(result["perUnit"]) == math.floor(available * 100 / units)
+        else:
+            assert result["perUnit"] is None
+        if feed:
+            assert int(result["change"]) == math.floor((available / feed - 1) * 10000)
+    print(f"Livestock: {len(cases)} exact price floors and feed ceilings verified.")
+
+
 def main() -> None:
     total = (
         verify_budget(extract("test_browser_demo.cjs", "Core budget reference: "))
@@ -340,6 +396,7 @@ def main() -> None:
         + verify_dated_financing(extract("test_browser_investment.cjs", "Dated fixed financing reference: "))
     )
     print(f"Python/JavaScript core parity: {total} fields agree.")
+    verify_livestock_limits()
     verify_recovery_cases()
     verify_funded_investments()
 

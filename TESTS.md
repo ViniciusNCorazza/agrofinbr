@@ -1,5 +1,32 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · alimentação e caixa sobre 2e6a513
+
+Árvore local do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+em Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+O novo SHA pode ser obtido com `git log -1`.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou 453 testes.
+  Passaram as 19 suítes Node, 15 scripts de paridade, estrutura, privacidade
+  e sincronização. Em `scripts/check_project_parity.py`, 48 planos com
+  oráculo Decimal incluem 24 altas de alimentação. Conferidos saldos,
+  reserva e preço mínimo com volume parcial ou nulo. Em
+  `scripts/check_core_parity.py`, 300 cenários de corte e leite com
+  frações exatas verificam o preço suficiente e o centavo imediatamente
+  inferior, deduções, limites de alimentação e casos sem denominador.
+- `python scripts/inspect_conab_dairy.py arquivo.xls --output revisao.json`
+  em 12 originais (xlrd 2.0.2). As 222 disposições e reconciliações
+  aritméticas foram comparadas com a base. Nenhuma mudou. Novas
+  verificações de identidade em [leite](docs/conab-costs-audit.md#leite-estadual).
+- Suíte Chromium de integração via loopback pelo bloqueio local de
+  `file://`. 18 páginas, cinco larguras, teclado básico, 417 séries,
+  3.304 pares IBGE, Mercado offline e cópia guiada. Playwright em
+  320, 390, 768 e 1.366 px com conexão externa bloqueada confirmou
+  [os saldos do exemplo](docs/usability.md), a reabertura do cenário,
+  a diferença entre campo vazio e zero e o foco após erro. Leite
+  detalhado com preço mínimo de R$ 2,04 e de R$ 2,14 com alta de 10%.
+  As nove jornadas anteriores passaram. Sem validação com pessoas.
+
 ## 2026-12-13 · custos e séries estaduais sobre 18c2c49
 
 Árvore local de `integration/farm-planning`, Linux, Python 3.12.14,

@@ -1,5 +1,24 @@
 # Revisão orientada à decisão do usuário
 
+## Decisão de caixa na pecuária · 2026-12-13
+
+Peça ao participante que abra **fazenda** e estime quanto dinheiro extra
+seria necessário para manter a reserva com alimentação 20% mais cara,
+mantendo as quedas de 10% no preço e 5% na produção. Observe se distingue
+o cenário da previsão e se consegue salvar e reabrir a comparação.
+
+Para conferência do observador, a alimentação simulada do leite parte
+de R$ 1 por litro em 120 mil litros. A alta custa R$ 24 mil no ano.
+A falta máxima para manter a reserva passa de R$ 77.750 em dezembro
+de 2026 para R$ 91 mil em fevereiro de 2027, diferença de R$ 13.250.
+O caixa final simulado passa de R$ 74.780 para R$ 50.780. O cenário
+original sem nenhuma variação mantém a falta máxima de R$ 56 mil.
+
+Antes era preciso modificar o custo, repetir o cálculo e guardar os
+saldos para comparação. O exemplo agora pede uma taxa e um recálculo.
+A tela mostra os 12 pares de saldos. Observação técnica em navegador.
+A avaliação com produtores e em aparelhos físicos segue pendente.
+
 ## Reavaliar custos e escolha de produto · 2026-12-13
 
 - Entregue o plano **arroz**. Peça para aumentar sementes e mudas em

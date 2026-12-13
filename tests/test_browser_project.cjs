@@ -227,6 +227,28 @@ for(let i=0;i<24;i++){
  if(i%4)data[4][5]=[];
  guides.push({data,result:guidePlan(data)});
 }
+// Combined changes affect the stress calendar only. Include both feeding bases.
+for(let i=0;i<24;i++){
+ const data=structuredClone(guides[i].data);
+ data[2][2].push(null,null,[["3000.00","1500.11","","249.89",""],null]);
+ const milk=data[2][3];
+ if(i%2){
+  milk[4]="100.01";milk[5]="total";
+  milk.push(null,null,[["75.00","25.01","","",""],null]);
+ }else milk.push(null,null,[["1.01","0.99","","",""],null]);
+ data[3].push(i? (i*3.77).toFixed(2):"100.00");
+ if(i===1)data[3][1]="100.00";
+ const result=guidePlan(data);
+ const base=structuredClone(data);base[3].pop();
+ const unchanged=guidePlan(base);
+ for(const key of ["base","project","tracking","sales","cost"])assert.deepEqual(result[key],unchanged[key]);
+ if(i===1)assert.equal(result.items[3].feed.floor,null);
+ guides.push({data,result});
+}
+for(const mutate of [p=>p[3][2]="0.00",p=>p[3][2]="-1.00",p=>p[3][2]="100.01",p=>p[3].push("1.00"),
+ p=>p[2][3].length=6,p=>{p[2][2][8][0]=["4750.00","","","",""];}]){
+ const data=structuredClone(guides[24].data);mutate(data);assert.throws(()=>guidePlan(data));
+}
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
 
 const {regionalYield}=ctx.module.exports;

@@ -63,3 +63,31 @@ near(feedStress("milk",m,d,20).perUnit,47500/29000);
 assert.equal(feedStress("milk",m,{result:-35000},10).perUnit,null);
 assert.equal(feedStress("milk",{...m,feed:0},d,10).change,null);
 assert.throws(()=>feedStress("milk",m,d,101));
+
+const {cashLimits}=context.module.exports;
+const limits=(id,x,pct=0)=>cashLimits(id,x,id==="beef"?beefCalc(x):id==="milk"?milkCalc(x):context.module.exports.dairyDetail(x),pct);
+const detailInputs={...m,labor:6000,health:2000,reproduction:1000,energy:2000,other:4000,dep:7000,management:5000,opportunity:4000};
+const thresholds=limits("milkdetail",detailInputs,10);
+assert.equal(thresholds.prices.ctBreakEven,204n);
+assert.equal(thresholds.prices.coeBreakEven,149n);
+assert.equal(thresholds.prices.cotBreakEven,190n);
+assert.equal(thresholds.simulated,214n);
+assert.equal(thresholds.perUnit,150n);
+assert.equal(limits("milk",m).perUnit,163n);
+assert.equal(limits("milk",{...m,sold:0}).simulated,null);
+assert.equal(limits("milk",{...m,otherRevenue:60000}).simulated,0n);
+assert.equal(limits("milk",{...m,otherRevenue:0,feed:0.1,other:0.2,fixed:0,sold:1}).simulated,30n);
+assert.equal(limits("milk",{...m,otherRevenue:0,feed:1e-7,other:0,fixed:0,sold:1}).simulated,1n);
+assert.equal(limits("beef",{...b,deduction:100}).simulated,null);
+assert.equal(limits("beef",{...b,sold:0,exposure:0}).perUnit,null);
+for(const pct of [-20,-10,0,10,20,30,50]){
+ const value=limits("beef",b,pct);
+ const cost=449300+119400*pct/100;
+ assert.ok(Number(value.simulated)*1851.3*.99/100>=cost);
+ assert.ok(Number(value.simulated-1n)*1851.3*.99/100<cost);
+}
+
+if(process.argv.includes("--limits")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ console.log("Limits:",JSON.stringify(cases.map(([id,x,pct])=>limits(id,x,pct)),(_,v)=>typeof v==="bigint"?String(v):v));
+}

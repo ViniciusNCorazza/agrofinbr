@@ -133,17 +133,34 @@ def guided_oracle(plan, result):
     def per_month(amount, when):
         return distribute(amount, 12) if when == "all" else [amount if d == when else D(0) for d in months]
 
-    for variant, (price_drop, volume_drop) in (("base", (0, 0)), ("stress", map(D, drops))):
+    for variant, (price_drop, volume_drop) in (("base", (0, 0)), ("stress", map(D, drops[:2]))):
         flows = [D(0)] * 12
-        for i, (code, size, productivity, price, cost, unit) in enumerate(activities):
+        rise = D(drops[2]) if variant == "stress" and len(drops) == 3 else D(0)
+        total_extra = D(0)
+        for i, (code, size, productivity, price, cost, unit, *references) in enumerate(activities):
             qty = rounded(D(size)*D(productivity or 1))
             expense = rounded(D(cost) * (D(size) if unit == "unit" else 1))
             floor = (expense/qty).quantize(D(".01"), rounding=ROUND_CEILING)
             assert D(result["items"][i]["floor"])/100 == floor
             sales = rounded(rounded(qty*(100-volume_drop)/100)*rounded(D(price)*(100-price_drop)/100))
+            if rise and code in ("corte", "leite"):
+                amount = D(references[2][0][int(code == "corte")])
+                feed = rounded(amount * D(size)) if unit == "unit" else amount
+                extra = rounded(feed * rise / 100)
+                expense += extra
+                total_extra += extra
+                simulated = result["items"][i]["feed"]
+                assert D(simulated["newCost"]) / 100 == expense
+                volume = rounded(qty * (100 - volume_drop) / 100)
+                if volume:
+                    assert D(simulated["floor"]) / 100 == (expense / volume).quantize(D(".01"), rounding=ROUND_CEILING)
+                else:
+                    assert simulated["floor"] is None
             _, income, payment = dates[i]
             assert code == dates[i][0]
             flows = [v+a-b for v, a, b in zip(flows, per_month(sales, income), per_month(expense, payment))]
+        if rise:
+            assert D(result["feedExtra"]) / 100 == total_extra
         if loan:
             amount, release, total, first, count_text = loan
             flows[months.index(release)] += D(amount)

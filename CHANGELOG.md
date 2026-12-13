@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Combine livestock feed increases with price and output scenarios in
+  farm cash flow. Show month-by-month balances and use directional
+  rounding for minimum sale prices and feed budgets.
+- Flag dairy worksheet identity conflicts and repeated cost columns
+  without treating reconciled amounts as verified farm references.
 - Allow itemized spending and show minimum sales volume for all 14 farm
   activities. Compare eight crops against validated local Conab cost
   references without posting those costs to cash flow.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HkUX0gtSdMFwY4RBeErX+2EcXfR0nUPtLiZWlrZK99A=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hWFM0g7QPb6W2GjOEjdaFBP0JFHHTGtCdfyMNvQ2sG0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simulação gratuita de custos e indicadores de bovinos de corte e leite."><title>AgroFinBR | Pecuária</title>
 <style>
 :root{color-scheme:light;--ink:#20382c;--muted:#506259;--line:#dbe4dc;--accent:#236b45;--loss:#a33135}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{line-height:1.15;font-size:clamp(1.8rem,4vw,2.5rem);margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}p{margin:0 0 12px}.muted{font-size:.9rem;color:var(--muted)}a{color:var(--accent)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:4px}label{font-weight:600;font-size:.9rem}input{width:100%;font:inherit;padding:10px;border:1px solid #9bad9d;border-radius:8px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}button{font:inherit;font-weight:600;padding:10px 16px;color:white;background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}button.secondary{color:var(--accent);background:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.metric{padding:12px;border:1px solid var(--line);border-radius:10px}.metric strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.negative,.error{color:var(--loss)}.error{min-height:1.5em;margin:12px 0 0}.nav{display:flex;gap:16px;flex-wrap:wrap}.note{border-left:3px solid var(--accent);padding-left:12px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:480px){main{padding:18px 12px}.panel{padding:14px}}@media print{.actions{display:none}.panel{break-inside:avoid}body{background:#fff}}
 
@@ -314,6 +314,46 @@ function feedStress(id,x,r,pct){
  return {limit,perUnit:units&&limit>=0?limit/units:null,change:feed?base*100/feed:null,
   result:base-feed*bounded(pct,-100,100)/100};
 }
+// Derive executable limits from input decimals. Keep ratios in the model
+// unrounded for analysis. A price rounds up and a spending limit rounds down.
+function cashLimits(id,x,r,change=0){
+ const beef=id==="beef",detail=id==="milkdetail";
+ const parts=Object.entries(x).filter(([,v])=>typeof v==="number").map(([key,v])=>{
+  const [m,p="0"]=String(v).split("e"),[a,b=""]=m.split(".");
+  return [key,BigInt(a+b),b.length-Number(p)];
+ });
+ const places=Math.max(0,...parts.map(row=>row[2])),s=10n**BigInt(places);
+ const q=Object.fromEntries(parts.map(([k,n,d])=>[k,n*10n**BigInt(places-d)]));
+ // net sales volume = numerator / denominator. Expenses use scale s.
+ let numerator=q.sold,denominator=s,units=q.sold,feed=q.feed;
+ const costs={};
+ if(beef){
+  const weight=q.initial+q.gain*BigInt(x.days);
+  numerator=weight*q.yieldPct*(100n*s-q.deduction)*BigInt(x.sold);
+  denominator=15n*100n*100n*s**3n;
+  units=BigInt(r.exposure)*s;
+  feed=q.feed*BigInt(r.exposure);
+  costs.breakEven=q.buy*BigInt(x.placed)+feed+q.other*BigInt(r.exposure)+q.fixed;
+ }else if(detail){
+  costs.coeBreakEven=feed+q.labor+q.health+q.reproduction+q.energy+q.other-q.otherRevenue;
+  costs.cotBreakEven=costs.coeBreakEven+q.dep+q.management;
+  costs.ctBreakEven=costs.cotBreakEven+q.opportunity;
+ }else costs.breakEven=feed+q.other+q.fixed-q.otherRevenue;
+ const cost=detail?costs.ctBreakEven:costs.breakEven;
+ const minimum=(amount,pct=0)=>{
+  if(!numerator)return null;
+  const n=(amount*100n+feed*BigInt(pct))*denominator,d=s*numerator;
+  return n>0n?(n+d-1n)/d:0n;
+ };
+ const prices=Object.fromEntries(Object.entries(costs).map(([key,n])=>[key,minimum(n)]));
+ const available=numerator*q.price-(cost-feed)*denominator;
+ const delta=available-feed*denominator;
+ return {prices,simulated:minimum(cost,change),
+  deficit:available<0n,limit:available<0n?(-available*100n+denominator*s-1n)/(denominator*s):available*100n/(denominator*s),
+  perUnit:units&&available>=0n?available*100n/(denominator*units):null,
+  // Hundredths of a percentage point. A required cut rounds up.
+  change:feed?(delta<0n?-((-delta*10000n+feed*denominator-1n)/(feed*denominator)):delta*10000n/(feed*denominator)):null};
+}
 function beefCalc(x){
  const n=whole(x.placed,1),s=whole(x.sold),d=whole(x.days,1);if(s>n)throw new RangeError("Cabeças vendidas não podem superar as alojadas.");
  let exposure=n*d;
@@ -363,9 +403,9 @@ const dairyDetailGroups=[
  {title:"3B · Despesas efetivas — COE",hint:"Desembolsos diretos do período (alimentação, mão de obra paga, sanidade, reprodução, energia e outros).",fields:[["feed","Alimentação (R$)",30000],["labor","Mão de obra paga (R$)",6000],["health","Sanidade e medicamentos (R$)",2000],["reproduction","Reprodução (R$)",1000],["energy","Energia e combustíveis (R$)",2000],["other","Outros custos operacionais (R$)",4000]]},
  {title:"3C · Reposição, gestor e oportunidade — COT / CT",hint:"Depreciação, pró-labore/trabalho familiar não pago e custo de oportunidade dos recursos próprios.",fields:[["dep","Depreciação (R$)",7000],["management","Gestor e trabalho próprio não pagos (R$)",5000],["opportunity","Oportunidade dos recursos próprios (R$)",4000]]}
 ];
-const dairyDetailMetrics=[["economicProfit","Lucro/prejuízo econômico","money"],["ctBreakEven","Preço de equilíbrio CT/L vendido","money"],["costProduced","CT/L produzido","money"],["costSold","CT/L vendido","money"],["perCow","Produção (L/vaca/dia)","n"],["revenue","Receita total","money"],["coe","COE","money"],["cot","COT","money"],["ct","CT","money"],["grossMargin","Margem sobre COE","money"],["netMargin","Margem sobre COT","money"],["feedProduced","Alimentação/L produzido","money"],["coeBreakEven","Preço de equilíbrio COE/L","money"],["cotBreakEven","Preço de equilíbrio COT/L","money"]];
-const beefMetrics=[["weight","Peso vivo final (kg/cab.)","n"],["carcass","Carcaça (kg/cab.)","n"],["arrobas","Arrobas vendidas","n"],["loss","Cabeças não vendidas (%)","pct"],["feed","Custo de alimentação","money"],["cost","Custo total","money"],["gross","Receita bruta","money"],["net","Receita após deduções","money"],["result","Resultado operacional","money"],["perHead","Resultado/cab. alojada","money"],["margin","Margem sobre receita líquida","pct"],["costArroba","Custo/@ vendida","money"],["breakEven","Preço bruto de equilíbrio/@","money"],["nonpurchase","Despesas pós-compra do lote","money"],["liveGain","Ganho vivo (kg, animais vendidos)","n"],["costLiveGain","Custo/kg de ganho vivo","money"],["carcassGain","Arrobas de carcaça ganhas (estimativa)","n"],["costCarcassGain","Custo/@ de ganho estimado","money"]];
-const milkMetrics=[["perCow","Produção (L/vaca/dia)","n"],["marketed","Leite comercializado","pct"],["soldPerDay","Litros vendidos/dia","n"],["milkRevenue","Receita do leite","money"],["revenue","Receita total","money"],["cost","Custo total","money"],["result","Resultado operacional","money"],["margin","Margem sobre receita total","pct"],["costLiter","Custo/L vendido","money"],["feedLiter","Alimentação/L vendido","money"],["resultLiter","Resultado/L vendido","money"],["breakEven","Preço de equilíbrio/L","money"]];
+const dairyDetailMetrics=[["economicProfit","Lucro/prejuízo econômico","money"],["ctBreakEven","Preço mínimo CT/L vendido","money"],["costProduced","CT/L produzido","money"],["costSold","CT/L vendido","money"],["perCow","Produção (L/vaca/dia)","n"],["revenue","Receita total","money"],["coe","COE","money"],["cot","COT","money"],["ct","CT","money"],["grossMargin","Margem sobre COE","money"],["netMargin","Margem sobre COT","money"],["feedProduced","Alimentação/L produzido","money"],["coeBreakEven","Preço mínimo COE/L","money"],["cotBreakEven","Preço mínimo COT/L","money"]];
+const beefMetrics=[["weight","Peso vivo final (kg/cab.)","n"],["carcass","Carcaça (kg/cab.)","n"],["arrobas","Arrobas vendidas","n"],["loss","Cabeças não vendidas (%)","pct"],["feed","Custo de alimentação","money"],["cost","Custo total","money"],["gross","Receita bruta","money"],["net","Receita após deduções","money"],["result","Resultado operacional","money"],["perHead","Resultado/cab. alojada","money"],["margin","Margem sobre receita líquida","pct"],["costArroba","Custo/@ vendida","money"],["breakEven","Preço bruto mínimo/@","money"],["nonpurchase","Despesas pós-compra do lote","money"],["liveGain","Ganho vivo (kg, animais vendidos)","n"],["costLiveGain","Custo/kg de ganho vivo","money"],["carcassGain","Arrobas de carcaça ganhas (estimativa)","n"],["costCarcassGain","Custo/@ de ganho estimado","money"]];
+const milkMetrics=[["perCow","Produção (L/vaca/dia)","n"],["marketed","Leite comercializado","pct"],["soldPerDay","Litros vendidos/dia","n"],["milkRevenue","Receita do leite","money"],["revenue","Receita total","money"],["cost","Custo total","money"],["result","Resultado operacional","money"],["margin","Margem sobre receita total","pct"],["costLiter","Custo/L vendido","money"],["feedLiter","Alimentação/L vendido","money"],["resultLiter","Resultado/L vendido","money"],["breakEven","Preço mínimo/L","money"]];
 const CASH_LIMIT=100000000000000n;
 function cashCents(value){
  if(typeof value!=="string"||! /^[0-9]{1,13}(?:[.,][0-9]{1,2})?$/.test(value))throw new RangeError("Informe valores não negativos com até dois decimais, sem separador de milhares.");
@@ -471,15 +511,19 @@ if(typeof document!=="undefined"){
   label.htmlFor=selection.id=id+"-feed-change";answer.setAttribute("role","status");
   for(const pct of [10,20,30,50,-10,-20])selection.add(new Option((pct>0?"+":"")+pct+"%",String(pct)));
   stress.append(el("summary","Quanto posso gastar com alimentação?"),label,selection,answer,
-   el("p","Cenário com desempenho, preços e demais gastos constantes. "+(id==="milkdetail"?"Inclui custo de oportunidade. O caixa considera apenas desembolsos. ":"")+"A simulação não altera o orçamento nem o caixa.","muted"));
+   el("p","Mínimos arredondados para cima e tetos para baixo. Desempenho, preços e demais gastos constantes. "+(id==="milkdetail"?"Inclui custo de oportunidade. O caixa considera apenas desembolsos. ":"")+"A simulação não altera o orçamento nem o caixa.","muted"));
   output.after(more,stress);
+  const asMoney=n=>"R$ "+(n/100n).toLocaleString("pt-BR")+","+(n%100n).toString().padStart(2,"0");
   function simulate(x,r){
    selection.onchange=()=>{
     const v=feedStress(id,x,r,Number(selection.value));
-    const ceiling=v.limit<0?"Mesmo zerando a alimentação, faltariam "+money.format(-v.limit)+".":
-     "Limite para cobrir os custos de "+money.format(v.limit)+(v.perUnit===null?"":" ("+money.format(v.perUnit)+(id==="beef"?" por animal-dia":" por litro vendido")+")")+"."+
-     (v.change===null?"":v.change<0?" Seria preciso reduzir o gasto em "+number.format(-v.change)+"%.":" A alta máxima seria de "+number.format(v.change)+"%.");
-    answer.textContent=ceiling+" Com a variação escolhida, o resultado "+(id==="milkdetail"?"econômico ":"")+"seria "+money.format(v.result)+".";
+    const c=cashLimits(id,x,r,Number(selection.value));
+    const ceiling=c.deficit?"Mesmo zerando a alimentação, faltariam "+asMoney(c.limit)+".":
+     "Limite para cobrir os custos de "+asMoney(c.limit)+(c.perUnit===null?"":" ("+asMoney(c.perUnit)+(id==="beef"?" por animal-dia":" por litro vendido")+")")+"."+
+     (c.change===null?"":c.change<0n?" Seria preciso reduzir o gasto em "+number.format(Number(-c.change)/100)+"%.":" A alta máxima seria de "+number.format(Number(c.change)/100)+"%.");
+    answer.textContent=ceiling+" Com a variação escolhida, o resultado "+(id==="milkdetail"?"econômico ":"")+"seria "+money.format(v.result)+"."+
+     (c.simulated===null?" Sem venda líquida por unidade para estimar o preço mínimo.":
+      " Preço mínimo nesse cenário de "+asMoney(c.simulated)+(id==="beef"?" por arroba antes das deduções.":" por litro vendido."));
    };
    selection.onchange();stress.hidden=false;
   }
@@ -508,8 +552,8 @@ if(typeof document!=="undefined"){
    try{
     if(!form.checkValidity())throw new RangeError("Confira os campos destacados.");
     const x=Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,["exposure","initialYield"].includes(k)&&e.value===""?null:e.valueAsNumber]));
-    const r=calc(x);simulate(x,r);
-    for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));if(!priority.includes(key))cell.setAttribute("data-extra","");
+    const r=calc(x),limits=cashLimits(id,x,r);simulate(x,r);
+    for(const [key,label,type] of metrics){const value=r[key];if(value===null)continue;const formatted=Object.hasOwn(limits.prices,key)?asMoney(limits.prices[key]):type==="money"?money.format(value):number.format(value)+(type==="pct"?"%":"");const cell=el("div",undefined,"metric");cell.append(el("span",label,"muted"),el("strong",formatted,value<0?"negative":""));if(!priority.includes(key))cell.setAttribute("data-extra","");
      target.append(cell);}
     expand(more.getAttribute("aria-expanded")==="true");more.hidden=false;
     estimates.set(id,id==="beef"
@@ -538,7 +582,7 @@ if(typeof document!=="undefined"){
  setup("milkdetail",dairyDetailGroups,dairyDetail,dairyDetailMetrics);
  refPanel(get,r=>refTarget(r,r.product==="leite"?"milkdetail":r.product==="boi"?"beef":"buy"),t=>{get(t.id).value=t.value;get(t.id).dispatchEvent(new Event("input",{bubbles:true}));});
 }
-if(typeof module!=="undefined")module.exports={feedStress,activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
+if(typeof module!=="undefined")module.exports={cashLimits,feedStress,activityDocument,herdSchedule,cropCashCsv,refDecode,refTarget,beefCalc,milkCalc,dairyDetail};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);
