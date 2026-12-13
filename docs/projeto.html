@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JpYoAVgSBRK9fKl9KT+iL90q/R2otfXUDhqVldJzwC0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6nx0dEwztl3J6YwGYA4P0whql0E0kD/823ymItIj2Ks=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -138,7 +138,7 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 .g-grid,.g-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(176px,100%),1fr));gap:12px;align-items:end}
 #guiado summary{cursor:pointer;color:#19503e;font-weight:700;padding:10px 0;min-height:44px}
 #guiado .g-step h3,#guiado .g-step h4{margin:4px 0 10px}
-#guiado .g-hint{font-size:.92rem;color:#485f55;margin:5px 0 12px}
+#guiado .g-hint{overflow-wrap:anywhere;font-size:.92rem;color:#485f55;margin:5px 0 12px}
 .g-line{padding:12px 0;border-top:1px solid #dbe7de;margin-top:12px}
 .g-actions{margin:15px 0 6px}
 .g-metrics{align-items:stretch;margin:12px 0}
@@ -1852,6 +1852,121 @@ if(typeof document!=="undefined"){
    fold.append(el("summary","Consultar rendimento do IBGE"),line,info,apply);
    box.append(fold,origin);
   }
+  const budgets=new Map();
+  function costLabel(row){
+   return costReader().COST_PRODUCTS[row.sourceGroup]+" · "+row.uf+" · "+row.municipality+" · "+row.month+" · "+row.harvest+" · "+row.productivity+" kg/ha · "+row.sheet;
+  }
+  function explainCost(row){
+   return "Conab declarada no arquivo local · "+costLabel(row)+" · "+[...new Set([...row.crop,...row.technical])].join(" · ")+
+    ". Valores nominais. Confira sistema, ano e região. A origem não foi autenticada.";
+  }
+  function budgetEditor(box,code,amount,basis){
+   const details=el("details"),toggle=button("Somar meus gastos",()=>activate()),entries=el("div",undefined,"g-grid");
+   const unit=types[code][4],notice=noteLine(""),labels=costNames(code);
+   details.id="g-"+code+"-expenses";
+   const fields=labels.map((label,i)=>field(entries,code+"-expense"+i,label+" (R$)"));
+   const state={report:null,parts:null};
+   budgets.set(code,state);
+   const describe=()=>basis.value==="unit"?"por "+unit:"da atividade";
+   function fieldLabels(){
+    fields.forEach((x,i)=>x.labels[0].firstChild.textContent=labels[i]+" (R$ "+describe()+")");
+   }
+   function total(){
+    if(!state.parts)return;
+    state.parts=fields.map(x=>x.value.trim());
+    try{
+     const values=state.parts.map(v=>v?textCents(cents(v,false)):"");
+     const sum=costSum(code,values);
+     amount.value=textCents(sum,",");
+     notice.textContent="Soma "+describe()+" · "+cent(sum)+". Campos vazios ficam fora da conta.";
+    }catch(e){amount.value="";notice.textContent=e.message;}
+   }
+   function activate(saved){
+    if(!saved&&amount.value&&!confirm("Substituir o custo único pela soma dos gastos? A soma começa em branco."))return;
+    fields.forEach((x,i)=>x.value=saved?saved[i].replace(".",","):"");
+    fieldLabels();amount.readOnly=true;state.parts=[];details.hidden=false;toggle.hidden=true;
+    details.open=!saved;total();
+    if(!saved){invalidate();fields[0].focus();}
+   }
+   function stop(){
+    state.parts=null;amount.readOnly=false;toggle.hidden=false;details.hidden=true;
+    fields.forEach(x=>x.value="");
+   }
+   basis.onchange=()=>{
+    if((amount.value||state.parts)&&!confirm("Mudar a unidade e limpar os gastos desta atividade?")){
+     basis.value=basis.value==="unit"?"total":"unit";return;
+    }
+    stop();amount.value="";invalidate();amount.focus();
+   };
+   state.restore=(parts,ref)=>{
+    if(parts)activate(parts);
+    if(ref)state.setRef(costReference(code,ref));
+   };
+   state.read=()=>{
+    if(!state.parts&&!state.report)return null;
+    let parts=null;
+    if(state.parts){
+     parts=fields.map(x=>x.value.trim()?moneyInput(x.id.slice(2)):"");
+     if(!parts.some(Boolean))bad(fields[0],"Informe ao menos um gasto ou volte ao custo único.");
+     amount.value=textCents(costSum(code,parts),",");
+    }
+    return [parts,state.report];
+   };
+   entries.oninput=total;
+   notice.setAttribute("role","status");
+   details.append(el("summary","Meus gastos · editar soma"),
+    noteLine("Use a mesma unidade em todos os itens. Separe apenas desembolsos, sem repetir valores ou incluir depreciação e juros já lançados no financiamento."),
+    notice,entries,button("Voltar ao custo único",()=>{
+     if(!confirm("Manter apenas a soma e apagar a divisão dos gastos?"))return;
+     stop();invalidate();amount.focus();
+    }));
+   details.hidden=true;box.append(toggle,details);
+   if(!["milho","soja","trigo","cafe","canephora","aveia","cevada","sorgo"].includes(code))return;
+   const fold=el("details"),status=noteLine(""),chosen=noteLine(""),preview=noteLine(""),choice=el("select");
+   fold.id="g-"+code+"-compare-cost";status.setAttribute("role","status");
+   const file=el("input"),label=el("label","Relatório local de custos da Conab"),options=el("label","Município, época e sistema");
+   file.type="file";file.accept=".json,application/json";label.htmlFor=file.id="g-"+code+"-report";label.append(file);
+   options.htmlFor=choice.id="g-"+code+"-ref";options.append(choice);options.hidden=true;
+   const clear=button("Retirar referência",()=>{
+    if(!confirm("Retirar a referência deste plano? Os seus gastos ficam iguais."))return;
+    state.report=null;chosen.textContent="";clear.hidden=true;invalidate();status.textContent="Referência retirada.";
+   });
+   clear.hidden=true;state.setRef=row=>{
+    state.report=costReader().portableCostReport(row);chosen.textContent=explainCost(row);clear.hidden=false;
+   };
+   let rows=[],token=0;
+   const use=button("Comparar com este sistema",()=>{
+    const row=rows[choice.selectedIndex];if(!row)return;
+    if(state.report&&!confirm("Trocar a referência de comparação? Os gastos informados não mudam."))return;
+    try{costReference(code,costReader().portableCostReport(row));}
+    catch{status.textContent="A aba excede o limite da referência individual ou é incompatível.";return;}
+    state.setRef(row);invalidate();status.textContent="Referência incluída. Use Ver resultado para comparar por hectare.";
+   });
+   use.hidden=true;
+   choice.onchange=()=>{preview.textContent=explainCost(rows[choice.selectedIndex]);};
+   // Browsing does not change the active plan until the user applies a row.
+   for(const x of [file,choice])x.oninput=e=>e.stopPropagation();
+   file.onchange=async()=>{
+    const source=file.files[0];if(!source)return;
+    const attempt=++token;file.value="";status.textContent="Conferindo o arquivo…";
+    rows=[];choice.replaceChildren();preview.textContent="";options.hidden=use.hidden=true;
+    try{
+     check(source.size<=16*1024*1024,"O relatório supera 16 MiB.");
+     const text=new TextDecoder("utf-8",{fatal:true}).decode(await source.arrayBuffer());
+     if(attempt!==token||!box.isConnected)return;
+     const reader=costReader(),report=reader.parseCostReport(text,reader.costRefToday());
+     rows=report.rows.filter(r=>acceptsCost(code,r)).sort((a,b)=>b.month.localeCompare(a.month)||a.municipality.localeCompare(b.municipality,"pt-BR"));
+     check(rows.length,"Sem aba aceita para esta cultura e etapa. Confira o produto e a unidade.");
+     for(const row of rows)choice.add(new Option(costLabel(row)));
+     options.hidden=use.hidden=false;choice.onchange();
+     status.textContent=rows.length+" referências disponíveis. Confira a safra, a tecnologia e a produtividade antes de comparar.";
+    }catch(e){if(attempt===token)status.textContent=(e instanceof RangeError?e.message:"Arquivo de custos inválido.")+" O plano foi preservado.";}
+   };
+   fold.append(el("summary","Comparar custos com a Conab"),
+    noteLine("Abra um relatório agrícola normalizado ou a referência individual salva em Custos. O plano guarda apenas a aba escolhida e mantém seus gastos no caixa."),
+    label,status,options,preview,use,clear);
+   box.append(fold,chosen);
+  }
   function add(code){
    if(!Object.hasOwn(saleUnits,guideUnits[code]))g("others").open=true;
    const [name,base,per,unit,costUnit]=types[code];
@@ -1862,14 +1977,11 @@ if(typeof document!=="undefined"){
    if(per)field(grid,code+"-yield",per);
    field(grid,code+"-price","Preço por "+unit+" (R$)");
    const unitChoice=field(grid,code+"-basis","Como informar o custo?","basis","Por "+costUnit);
-   unitChoice.onchange=()=>{
-    const price=g(code+"-cost");
-    if(price.value){price.value="";msg("A unidade do custo mudou. Informe o valor na nova unidade.");price.focus();}
-   };
-   field(grid,code+"-cost","Custo informado (R$)");
+   const amount=field(grid,code+"-cost","Custo informado (R$)");
    box.append(noteLine(code==="corte"?"Use o peso de carcaça em arrobas. Inclua a compra dos animais e demais custos do lote.":code==="leite"?"Informe a produção total vendável e os gastos do mesmo período.":"Use produção vendável em "+unit+". Inclua os gastos do ciclo. A média anual pode reunir mais de uma safra."));
    if(Object.hasOwn(YIELDS,code))referencePicker(box,code);
    if(Object.hasOwn(WEEKLY,code))quotePicker(box,code);
+   budgetEditor(box,code,amount,unitChoice);
    if(["cafe","canephora"].includes(code))box.append(noteLine("Café beneficiado em produção. Inclua colheita, beneficiamento e o custo anual da formação da lavoura. Separe as espécies e confira a qualidade e a praça."));
    if(["cana","mandioca"].includes(code))box.append(noteLine("Considere só a colheita deste ciclo. Rateie a implantação entre cortes, quando houver. Use seu preço líquido por tonelada, conforme qualidade e frete."));
    const market=el("a","Consultar preços de "+name.toLowerCase()+" em outra aba");
@@ -1910,7 +2022,7 @@ if(typeof document!=="undefined"){
    g("risk").hidden=false;g("pick-"+code).setAttribute("aria-pressed","true");g("options").hidden=false;g("clear").hidden=false;
   }
   function remove(code){
-   references.delete(code);quotes.delete(code);
+   references.delete(code);quotes.delete(code);budgets.delete(code);
    for(const suffix of ["","-dates","-history"])g(code+suffix).remove();
    g("pick-"+code).setAttribute("aria-pressed","false");g("options").hidden=!selected().length&&!brought;g("risk").hidden=!selected().length;refreshBilling();
   }
@@ -1936,7 +2048,11 @@ if(typeof document!=="undefined"){
   }
   function readPlan(){
    const codes=selected();
-   const acts=codes.map(k=>[k,moneyInput(k+"-size"),k==="leite"?"":moneyInput(k+"-yield"),moneyInput(k+"-price"),moneyInput(k+"-cost"),value(k+"-basis"),...(quotes.has(k)?[references.get(k)??null,quotes.get(k)]:references.has(k)?[references.get(k)]:[])]);
+   const acts=codes.map(k=>{
+    const budget=budgets.get(k).read(),ref=references.get(k),quote=quotes.get(k);
+    const metadata=budget?[ref??null,quote??null,budget]:quote?[ref??null,quote]:ref?[ref]:[];
+    return [k,moneyInput(k+"-size"),k==="leite"?"":moneyInput(k+"-yield"),moneyInput(k+"-price"),moneyInput(k+"-cost"),value(k+"-basis"),...metadata];
+   });
    const drops=[moneyInput("pricefall"),moneyInput("volfall")],records=[];
    let calendar=[];
    if(yes("timed")){
@@ -1977,8 +2093,9 @@ if(typeof document!=="undefined"){
    if(!confirmed&&changed&&!confirm("Substituir o plano guiado desta página? Salve uma cópia antes se quiser guardá-lo.")){msg("Plano atual mantido.");return;}
    clear();origin=data[1];g("example").hidden=origin!=="demo";
    const fill=(k,v)=>g(k).value=v.replace(".",",");
-   for(const [k,n,y,p,c,b,ref,quote] of data[2]){
+   for(const [k,n,y,p,c,b,ref,quote,budget] of data[2]){
     add(k);fill(k+"-size",n);if(y)fill(k+"-yield",y);fill(k+"-price",p);fill(k+"-cost",c);fill(k+"-basis",b);if(ref)attachReference(k,ref);if(quote)attachQuote(k,quote);
+    if(budget)budgets.get(k).restore(...budget);
    }
    if(data[3].length){fill("pricefall",data[3][0]);fill("volfall",data[3][1]);}
    if(data[4].length){
@@ -2259,8 +2376,30 @@ if(typeof document!=="undefined"){
      el("p",(a[2]?quantity(cents(a[1]))+" "+(item.code==="corte"?"animais":"ha")+" × "+quantity(cents(a[2]))+" "+unit+" por "+basis+". ":"")+
       "Preço "+cent(cents(a[3]))+" por "+unit+". Venda "+cent(item.sales)+" e custo total "+cent(item.cost)+"."+
       (timed?" Recebe "+pretty(calendar[3][i][1])+" e paga "+pretty(calendar[3][i][2])+".":"")));
+    const price=cents(a[3]),needed=(item.cost*100n+price-1n)/price;
+    const available=item.qty-needed;
+    premise.append(el("p","Ao preço informado, venda mínima de "+quantity(needed)+" "+unit+
+     " para cobrir os gastos. "+(available>=0n?"Sobram "+quantity(available):"Faltam "+quantity(-available))+" "+unit+" na previsão."));
     if(a[6])area.append(noteLine(referenceText(item.code,a[6])));
     if(a[7])area.append(noteLine(quoteText(item.code,a[7])));
+    const [parts,report]=a[8]||[];
+    if(parts){
+     const labels=costNames(item.code);
+     premise.append(el("p","Gastos "+(a[5]==="unit"?"por "+basis:"da atividade")+" · "+
+      parts.flatMap((v,i)=>v?[labels[i]+" "+cent(cents(v))]:[]).join(" · ")));
+    }
+    if(report){
+     const ref=costReference(item.code,report),perHa=v=>(v*100n+cents(a[1])/2n)/cents(a[1]);
+     const cost=perHa(item.cost),sales=perHa(item.sales);
+     area.append(el("h4","Comparação por hectare"),noteLine(explainCost(ref)),
+      el("p","Sua venda prevista "+cent(sales)+"/ha · seus gastos "+cent(cost)+"/ha."));
+     // Compare the displayed amounts, in cents, before scaling to any farm area.
+     for(const [key,label] of [["variavel","Variável"],["operacional","Operacional"],["total","Total"]]){
+      const layer=referenceCents(ref.portable.costs[key].brl_ha);
+      area.append(el("p",label+" · "+cent(layer)+"/ha · venda prevista menos essa referência "+cent(sales-layer)+"/ha."));
+     }
+     area.append(noteLine("São três comparações alternativas, sem somar as camadas. A receita usa sua produtividade e preço. Referências de períodos diferentes não foram corrigidas pela inflação. O caixa usa apenas seus gastos."));
+    }
     area.append(premise);
    }
    if(acts.length&&drops.some(x=>cents(x))){
@@ -2392,7 +2531,7 @@ if(typeof document!=="undefined"){
     !confirm("Há registros em atividades com acompanhamento desmarcado. Salvar sem esses lançamentos?"))return;
    if(!yes("timed")&&value("start")&&!confirm("O calendário está desmarcado. Salvar somente a produção e os cenários, sem os meses, crédito, garantia ou registros de vendas?"))return;
    const content=JSON.stringify(snapshot)+"\n";
-   if(content.length>MAX_BYTES){msg("O plano excede 256 KiB. Confira o histórico antes de salvar uma cópia.");return;}
+   if(new TextEncoder().encode(content).length>MAX_BYTES){msg("O plano excede 256 KiB. Confira o histórico antes de salvar uma cópia.");return;}
    download("agrofinbr-plano.json",content,"application/json");
    msg("Cópia preparada. Guarde-a em local privado e use Abrir plano para retomar.");
   };
@@ -2803,6 +2942,110 @@ function weeklyPrice(code,quote){
  check(typeof code==="string"&&Object.hasOwn(WEEKLY,code)&&typeof uf==="string"&&Object.hasOwn(WEEKLY[code],uf)&&
   typeof date==="string"&&Object.hasOwn(WEEKLY[code][uf],date),"Confira o produto, o estado e a semana do preço da Conab.");
  return WEEKLY[code][uf][date];
+}
+// Keep the validated cost model in sync with Custos, Safra and Liquidez.
+function costReader(){
+ if(costReader.cache)return costReader.cache;
+/* BEGIN CONAB SELECTED REFERENCE MODEL */
+const COST_PRODUCTS={soja:"Soja",milho1:"Milho · arquivo 1ª safra",milho2:"Milho · arquivo 2ª safra",arabica:"Café arábica",conilon:"Café conilon",trigo:"Trigo",sorgo:"Sorgo",aveia:"Aveia",cevada:"Cevada",canola:"Canola",girassol:"Girassol",mamona:"Mamona",frango:"Avicultura"};
+const COST_MARKET={soja:"soja",milho1:"milho",milho2:"milho",arabica:"cafe",conilon:"cafe_robusta",trigo:"trigo",sorgo:"sorgo",aveia:"aveia"};
+const COST_LAYERS=["variavel","operacional","total"],COST_UNITS=["brl_ha","brl_sc60kg"];
+const COST_UFS=new Set("AC AL AP AM BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" "));
+const costNorm=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
+function costCheck(ok,message="Relatório de custos inválido ou incompatível."){if(!ok)throw new RangeError(message);}
+function costText(x,max=300){costCheck(typeof x==="string"&&x.length>0&&x.length<=max&&!/[\u0000-\u001f\u007f]/.test(x));return x;}
+function costTexts(x){costCheck(Array.isArray(x)&&x.length<=30);return x.map(v=>costText(v,600));}
+function costNum(x,max=1e9){costCheck(typeof x==="string"&&x.length<=50&&/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d{1,3})?$/.test(x));const n=Number(x);costCheck(Number.isFinite(n)&&n>=0&&n<=max);return n;}
+function costMonth(x,cutoff){costCheck(typeof x==="string"&&/^(?:19[9]\d|20\d{2})-(?:0[1-9]|1[0-2])$/.test(x)&&x<=cutoff);return x;}
+function costCell(x){costCheck(typeof x==="string"&&/^[A-Z]{1,3}[1-9]\d{0,6}$/.test(x));return x;}
+function costSource(x){costText(x,500);costCheck(/^https:\/\/www\.gov\.br\/conab\/pt-br\/atuacao\/informacoes-agropecuarias\/custos-de-producao\/arquivos-custo-de-producao\/[A-Za-z0-9_.%/-]+\/@@download(?:\/file)?$/.test(x)&&!x.includes(".."));return x;}
+function parseCostReport(text,cutoff){
+ costCheck(typeof text==="string"&&text.length<=16*1024*1024,"Arquivo de custos acima do limite de 16 MiB.");
+ const data=JSON.parse(text.replace(/^\uFEFF/,"")),a=data?.audit,rows=data?.sheets;
+ costCheck(a&&Array.isArray(rows)&&rows.length>0&&rows.length<=5000&&a.worksheets===rows.length);
+ costCheck(Object.hasOwn(COST_PRODUCTS,a.source)&&/^[a-f0-9]{64}$/.test(a.sha256));
+ const source=costSource(a.url),seen=new Set(),out=[],counts={index:0,review:0,accepted_local:0};
+ for(const r of rows){
+  costCheck(r&&Object.hasOwn(counts,r.status));counts[r.status]++;
+  const sheet=costText(r.sheet,150);costCheck(!seen.has(sheet),"Aba duplicada no relatório.");seen.add(sheet);
+  if(r.status!=="accepted_local")continue;
+  costCheck(r.source_group===a.source&&r.source_url===source&&r.source_sha256===a.sha256);
+  const municipality=costText(r.municipality,150),uf=r.uf,harvest=costText(r.harvest,150),month=costMonth(r.reference_month,cutoff);
+  costCheck(COST_UFS.has(uf));const productivity=costNum(r.productivity_kg_ha,1e6);costCheck(productivity>0);
+  const technical=costTexts(r.technical_description),crop=costTexts(r.crop_description),basis=costTexts(r.calculation_basis),report=costTexts(r.report_type);
+  costCheck(technical.length&&crop.length&&report.length);
+  const stage=r.cultivation_stage===null?null:costText(r.cultivation_stage,150);
+  costCheck(!["arabica","conilon"].includes(a.source)||stage!==null);
+  const productivityBasis=r.productivity_basis;costCheck(["explicit_per_hectare","per_hectare_verified_by_cost_reconciliation"].includes(productivityBasis));
+  const costs={};for(const layer of COST_LAYERS){
+   const l=r.costs?.[layer];costCheck(l&&l.cells);
+   costs[layer]={brl_ha:costNum(l.brl_ha),brl_sc60kg:costNum(l.brl_sc60kg),cells:{brl_ha:costCell(l.cells.brl_ha),brl_sc60kg:costCell(l.cells.brl_sc60kg)}};
+   const sacks=productivity/60,tol=.02+.01/sacks;
+   costCheck(Math.abs(costs[layer].brl_ha/sacks-costs[layer].brl_sc60kg)<=tol+1e-8,"Custos incompatíveis com a produtividade.");
+  }
+  for(const u of COST_UNITS)costCheck(costs.variavel[u]<=costs.operacional[u]&&costs.operacional[u]<=costs.total[u]&&costs.total[u]>0);
+
+  // Copy only validated fields and exact original decimal strings. No
+  // household inputs, free-form unknown fields or computed prices travel.
+  const portable={sheet,status:"accepted_local",source_group:a.source,source_url:source,source_sha256:a.sha256,
+   municipality,uf,harvest,reference_month:month,productivity_kg_ha:r.productivity_kg_ha,technical_description:technical,crop_description:crop,calculation_basis:basis,report_type:report,cultivation_stage:stage,productivity_basis:productivityBasis,
+   costs:Object.fromEntries(COST_LAYERS.map(l=>[l,{brl_ha:r.costs[l].brl_ha,brl_sc60kg:r.costs[l].brl_sc60kg,cells:costs[l].cells}]))};
+  out.push({key:a.sha256+"/"+sheet,sourceGroup:a.source,source,sha:a.sha256,sheet,municipality,uf,harvest,month,productivity,technical,crop,basis,report,stage,productivityBasis,costs,portable});
+ }
+ for(const [k,v] of Object.entries(counts))costCheck((a.counts?.[k]??0)===v,"Contagem de abas inconsistente.");
+ return {rows:out,review:counts.review,index:counts.index};
+}
+
+function portableCostReport(r){
+ costCheck(r&&r.portable);
+ return {audit:{source:r.sourceGroup,url:r.source,sha256:r.sha,worksheets:1,counts:{accepted_local:1,review:0,index:0},use:"local only; selected reference; original source not authenticated by browser"},sheets:[r.portable]};
+}
+function readSelectedCost(text,cutoff){
+ costCheck(typeof text==="string"&&text.length<=32768,"Referência individual acima de 32 KiB.");
+ const data=parseCostReport(text,cutoff);
+ costCheck(data.rows.length===1&&!data.review&&!data.index,"Importe uma referência individual exportada da página Custos.");
+ return data.rows[0];
+}
+function costRefToday(){return new Date(Date.now()-3*3600000).toISOString().slice(0,7);}
+function costRefCaption(r){return COST_PRODUCTS[r.sourceGroup]+" · "+r.municipality+"/"+r.uf+" · "+r.harvest+" · "+r.month+" · "+r.technical.join(" | ")+" · "+r.crop.join(" | ")+" · "+(r.stage??"Etapa não declarada")+" · "+r.sheet+" · SHA-256 "+r.sha+" · "+r.source;}
+
+/* END CONAB SELECTED REFERENCE MODEL */
+ return costReader.cache={COST_PRODUCTS,parseCostReport,readSelectedCost,portableCostReport,costRefToday,costNorm};
+}
+function costNames(code){
+ if(code==="corte")return ["Compra do lote","Alimentação","Sanidade","Pasto e manejo","Transporte e outros"];
+ if(code==="leite")return ["Alimentação","Mão de obra paga","Sanidade e reprodução","Energia e manutenção","Outros gastos"];
+ return ["Sementes e mudas","Fertilizantes e corretivos","Defensivos","Operações e mão de obra","Colheita, frete e outros"];
+}
+function acceptsCost(code,row){
+ const product={milho1:"milho",milho2:"milho",arabica:"cafe",conilon:"canephora",
+  soja:"soja",trigo:"trigo",sorgo:"sorgo",aveia:"aveia",cevada:"cevada"}[row.sourceGroup];
+ const coffee=["cafe","canephora"].includes(code);
+ const words=costReader().costNorm(row.crop.join(" ")).split(/[^a-z]+/);
+ return product===code&&words.includes(coffee?"cafe":code)&&
+  (coffee?costReader().costNorm(row.stage)==="producao":!row.stage);
+}
+function costReference(code,report){
+ const reader=costReader(),ref=reader.readSelectedCost(JSON.stringify(report),reader.costRefToday());
+ check(acceptsCost(code,ref),"Referência incompatível com a atividade ou etapa de produção.");
+ check(JSON.stringify(reader.portableCostReport(ref))===JSON.stringify(report),"A referência salva contém campos não reconhecidos.");
+ return ref;
+}
+// Original nonnegative decimal strings were validated by parseCostReport.
+function referenceCents(text){
+ const [mantissa,power="0"]=text.toLowerCase().split("e");
+ const [whole,fraction=""]=mantissa.split(".");
+ const digits=BigInt(whole+fraction),places=2+Number(power)-fraction.length;
+ if(places>=0)return digits*10n**BigInt(places);
+ const scale=10n**BigInt(-places);
+ return (digits+scale/2n)/scale;
+}
+function costSum(code,parts){
+ const values=arr(parts,costNames(code).length);
+ check(values.some(v=>v!==""),"Informe ao menos um gasto ou volte ao custo único.");
+ const sum=values.reduce((s,v)=>s+(v===""?0n:cents(v)),0n);
+ check(sum<=LIMIT,"A soma dos gastos ultrapassa o limite do plano.");
+ return sum;
 }
 function regionalYield(code,place,year){
  const {YIELDS,PLACES}=referenceData();
@@ -3235,9 +3478,15 @@ function guidePlan(data){
  check(drops.every(n=>n<=10000n),"A queda deve ficar entre 0% e 100%.");
  const items=new Map();
  for(const entry of activities){
-  const [code,base,yieldText,priceText,costText,basis,ref,quote]=arr(entry,entry?.length===8?8:entry?.length===7?7:6);
-  if(entry.length===8)check(weeklyPrice(code,quote)===priceText,"O preço não confere com a referência da Conab. Edite o preço para usar uma hipótese própria.");
-  if(entry.length===7||entry.length===8&&ref!==null){
+  const [code,base,yieldText,priceText,costText,basis,ref,quote,budget]=arr(entry,entry?.length===9?9:entry?.length===8?8:entry?.length===7?7:6);
+  if(entry.length===9){
+   const [parts,report]=arr(budget,2);
+   check(parts!==null||report!==null,"Detalhamento vazio.");
+   if(parts!==null)check(costSum(code,parts)===cents(costText),"O custo não confere com a soma dos gastos.");
+   if(report!==null)costReference(code,report);
+  }
+  if(entry.length===8||entry.length===9&&quote!==null)check(weeklyPrice(code,quote)===priceText,"O preço não confere com a referência da Conab. Edite o preço para usar uma hipótese própria.");
+  if(entry.length===7||entry.length>=8&&ref!==null){
    const [place,year]=arr(ref,2);
    check(typeof place==="string"&&typeof code==="string"&&regionalYield(code,place,year)===yieldText&&typeof yieldText==="string","A referência de rendimento não confere com o IBGE desta versão.");
   }
@@ -3409,7 +3658,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

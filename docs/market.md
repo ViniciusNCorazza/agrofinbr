@@ -1,5 +1,36 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Boletins do Espírito Santo
+
+Se tiver autorização para uso local, obtenha um ou mais PDFs originais
+do [Sispreço do Incaper](https://incaper.es.gov.br/sispreco) pelos links
+no [manifesto](../scripts/incaper_sources.json). Guarde-os em uma pasta
+privada. Para gerar o arquivo use Python 3.10+ e o utilitário opcional
+`pdftotext` (Poppler) no terminal, a partir da raiz do repositório.
+Substitua os caminhos pelos seus. O arquivo de saída precisa ser novo.
+
+```sh
+PYTHONPATH=src python scripts/import_incaper.py ~/boletins ~/precos-es.json --confirm-local-use
+```
+
+Escolha o produto em [Mercado](mercado.html#chuchu) e importe o JSON.
+Confira a série e informe o custo na mesma unidade para ver em quantos
+meses o preço o cobriu. Na importação a seleção segue a mesma série,
+depois o mesmo produto e por último o primeiro produto recebido. Os
+filtros de mercado e nível voltam a exibir todas as opções. A coluna
+**Mensal** é a média publicada ao produtor no ES. O último dia do mês
+identifica o período. Não indica uma transação nessa data. O Incaper
+acompanha municípios de produção expressiva e pode revisar os dados.
+
+O conversor trabalha sem rede. Confere SHA-256 antes da extração,
+ano, mês, cabeçalho, produto, unidade, seis posições e número de linhas
+mapeadas. Usa centavos nominais publicados sem refazer a média das
+semanas. Um asterisco na média não cria ponto. Duplicatas e arquivos
+desconhecidos são contados e ignorados. Arquivos revisados pela fonte
+exigem nova conferência. Não reúna por média culturas, tipos de café,
+ovos de tamanhos diferentes ou mandioca de mesa e industrial.
+Veja [escopo e lacunas](../DATA_SOURCES.md). Mantenha os arquivos privados.
+
 ## O preço cobriu meu custo?
 
 Para produtor, indicador físico ou série local à vista em reais, informe

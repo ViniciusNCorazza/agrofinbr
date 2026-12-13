@@ -31,11 +31,39 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    ambiente privado. Nada fica salvo automaticamente. Para comparar
    cenários, altere os valores, gere o relatório e reabra a primeira cópia.
 
+### Como conferir os gastos
+
+Informe o custo único ou escolha **Somar meus gastos**. Use a mesma base
+nos cinco grupos, por hectare na lavoura, por animal vendido no corte,
+por litro no leite ou o total da atividade. No leite, prefira o total
+quando os centavos por litro forem insuficientes. Em branco significa
+item fora da soma. Digite zero se não houve gasto. Ao mudar a base,
+confirme a limpeza ou cancele para preservar o trabalho. Voltar ao custo
+único mantém a soma válida e descarta a divisão após confirmação.
+
+Em **Conferir valores**, confira a venda mínima para cobrir os gastos
+da atividade. Dividimos a despesa pelo preço informado e arredondamos
+para cima em passos de 0,01 da unidade vendida, antes de arredondar
+a receita. No corte o volume é em arrobas de carcaça. Não inclui
+a reserva financeira nem o cronograma de recebimentos.
+
+Em **Comparar custos com a Conab**, abra um relatório agrícola JSON
+normalizado ou a referência individual salva em [Custos](custos.html).
+Escolha uma aba e confirme o sistema. Há suporte a soja, milho (arquivos
+de primeira e segunda safra distintos), trigo, aveia, cevada, sorgo e
+cafés arábica e conilon em produção. Verifique sistema, região, safra,
+produtividade e mês. Compare a receita prevista por ha separadamente
+com o custo variável, operacional e total por ha. Cada camada já contém
+a anterior. Valores nominais de épocas diferentes não medem eficiência.
+A escolha não gera pagamentos nem troca o preço ou a produtividade.
+Consulte [a auditoria](conab-costs-audit.md) e a [distinção entre
+desembolso e custo econômico](economics.md).
+
 ### Rendimento de referência
 
 Use **Consultar rendimento do IBGE** ou venha do [Painel](painel.html#historico).
 Confira espécie, local e ano antes de aplicar a média. Ela é calculada localmente
-sobre os agregados oficiais. A cópia salva pode incluir ao final da atividade o par
+sobre os agregados oficiais. A cópia salva pode incluir no sétimo campo da atividade o par
 de textos `[código IBGE, ano]`. O leitor confere a conversão e recusa divergências.
 Editar o rendimento remove a origem. Para café em produção inclua os custos de
 colheita, beneficiamento e formação apropriados ao período. A conciliação aceita

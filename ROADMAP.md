@@ -25,7 +25,7 @@ Revisão: 2026-12-13 UTC. A estratégia, critérios de qualidade e evolução hi
 | R20 | P0 | [Correção na branch](docs/auditoria-2026-12-12.md) | Preservar empate decimal em faixas fixas e comparar limites de precisão em faixas aleatórias. |
 | R21 | P1 | [Históricos offline na branch](docs/regional.md) | Estender recortes após verificar mudanças de conceito de frutas e café. Validar séries anteriores e regras territoriais sem concatenar unidades distintas. |
 | R19 | P1 | [Cancelamentos por mês](docs/project.md#cancelamento-de-volume-por-acordo) em revisão no #24 | Contratação e revenda datadas implementadas no V10. Validar com R16. Reabrir multas, devoluções e renegociações apenas com casos de uso e documentos de referência. |
-| R22 | P1 | [Avaliação integrada](docs/usability.md) no #24 | Priorizar R16 e R06. Obter amostra com licença, unidade e nível comercial do IEA ou Incaper e comparar cobertura com DERAL. Depois testar custo por sistema, cultura e safra com produtividade e preço editáveis. Garantir leitura de cotações antigas ao atualizar a base. |
+| R22 | P1 | [Custos por atividade](docs/project.md#como-conferir-os-gastos) e [Incaper local](docs/market.md#boletins-do-espírito-santo) no #24 | R16 com usuários. Validar equivalência de sistema e período da Conab, documentar revisões dos boletins e obter termos de redistribuição antes de qualquer inclusão pública. Preservar referências e planos anteriores. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

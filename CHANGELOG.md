@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Allow itemized spending and show minimum sales volume for all 14 farm
+  activities. Compare eight crops against validated local Conab cost
+  references without posting those costs to cash flow.
+- Import reviewed Incaper ES bulletins locally and preserve the intended
+  product when opening multi-product files. No Incaper prices are bundled.
 - Add 23 aquaculture histories, Brazilian rural credit flows and balances,
   eight guided crops and 400 selectable producer quotations. Compare
   prices to unit costs and livestock budgets to feed expense changes.

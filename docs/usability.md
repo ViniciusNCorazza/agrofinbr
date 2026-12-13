@@ -1,5 +1,23 @@
 # Revisão orientada à decisão do usuário
 
+## Reavaliar custos e escolha de produto · 2026-12-13
+
+- Entregue o plano **arroz**. Peça para aumentar sementes e mudas em
+  R$ 100/ha, recalcular e reabrir a cópia. Observe se a pessoa identifica
+  a unidade e explica a variação da margem de R$ 37.435,81 para
+  R$ 36.435,81. Na base anterior o custo único exigia somar por fora.
+  Agora o total é automático, com cinco entradas opcionais e nenhum
+  campo obrigatório novo para quem já tem o custo.
+- Peça para comparar um custo de milho com um relatório local autorizado.
+  Confira se a pessoa distingue a safra e a própria despesa das três
+  referências. Antes a comparação exigia consultar outra página e
+  transportar valores. Agora basta abrir o arquivo e confirmar uma aba.
+- Em Mercado selecione chuchu, importe um arquivo de vários produtos
+  com chuchu fora da primeira linha e identifique o preço por kg. Registre
+  se precisou selecionar de novo. Na base anterior houve uma troca
+  automática para banana nanica. A correção elimina essa nova seleção.
+  Estes resultados são técnicos. O teste com pessoas continua pendente.
+
 ## Avaliação integrada · roteiro de 2026-12-13
 
 Extraia a pasta inteira, abra **ABRIR.html** e entregue apenas a tarefa

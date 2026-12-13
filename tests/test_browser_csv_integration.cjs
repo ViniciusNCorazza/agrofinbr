@@ -380,6 +380,26 @@ async function main() {
     assert.equal(await evalJS("JSON.stringify([document.getElementById('opening').value,document.getElementById('reserve').value,document.getElementById('summary').textContent])"),beforeCash);
     console.log("Chromium portable reference: exported exact original data, transferred confirmed productivity only, preserved cash assumptions and rejected invalid file.");
 
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href);
+    await evalJS(`(()=>{
+     const g=k=>document.getElementById("g-"+k);
+     g("pick-milho").click();
+     const set=(k,v)=>{const x=g("milho-"+k);x.value=v;x.dispatchEvent(new Event("input",{bubbles:true}));};
+     set("size","10");set("yield","100");set("price","80");set("basis","unit");
+     Array.from(g("milho").querySelectorAll("button")).find(x=>x.textContent==="Somar meus gastos").click();
+     set("expense0","1500,55");set("expense1","2499,45");return true;
+    })()`);
+    assert.equal(await evalJS("document.getElementById('g-milho-cost').value"),"4000,00");
+    await putReferenceFile("g-milho-report",refLocalPath);
+    await waitFor(()=>evalJS("document.getElementById('g-milho-ref').length===2"),"compatible cost references");
+    await evalJS("document.querySelector('#g-milho-compare-cost button').click();document.getElementById('g-run').click();true");
+    assert.match(await evalJS("document.getElementById('g-each').textContent"),/test-2025.*Total .*6[.]000,00.*2[.]000,00/);
+    assert.match(await evalJS("document.getElementById('g-summary').textContent"),/40[.]000,00/);
+    await putReferenceFile("g-milho-report",badRefPath);
+    await waitFor(()=>evalJS("document.getElementById('g-milho-compare-cost').textContent.includes('preservado')"),"invalid cost ignored");
+    assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
+    console.log("Farm itemization, local cost comparison, invalid reference preservation passed.");
+
     }
 
 
@@ -1074,6 +1094,13 @@ async function main() {
     await evalJS("document.getElementById('reset').click();true");
     assert.equal(await evalJS("document.getElementById('ipca-status').textContent"),indexBefore);
     assert.equal(await evalJS("document.getElementById('future-panel').hidden"),true);
+    const mixed=marketHeader+"chuchu;Simulado ES;BRL/kg;producer;monthly;local;2025-01-31;3\n"+
+      "boi;Simulado ES;BRL/@;producer;monthly;local;2025-01-31;301\n";
+    await putMarketFile("market-file","mixed.csv",mixed);
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('meta').textContent.includes('Simulado ES')"),"imported producer price selected");
+    assert.equal(await evalJS("document.getElementById('product').value"),"boi");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/301,00/);
+    await evalJS("document.getElementById('reset').click();true");
     console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));

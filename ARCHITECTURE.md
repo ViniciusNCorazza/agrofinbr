@@ -1,5 +1,22 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · orçamento e referências locais
+
+- A atividade do guia preserva os formatos de seis a oito campos. O nono
+  opcional é `[itens, referência]`. Nas posições sete e oito use nulo
+  para origens ausentes. Pelo menos um componente do nono precisa existir.
+  Cinco textos decimais ou vazios seguem a ordem de `costNames`. A soma
+  em centavos precisa conferir com o custo do plano antes da restauração.
+  Leitores antigos podem rejeitar o campo adicional.
+- O teste de paridade do leitor Conab inclui Projeto, Custos, Liquidez
+  e Safra. Só uma aba validada por atividade pode viajar no plano. A
+  origem é declarada, sem autenticação. A comparação mantém a receita
+  e o custo próprios separados das três camadas. Valores decimais são
+  arredondados a centavos antes da diferença por hectare.
+- O conversor opcional do Incaper usa entrada por hash e saída de
+  `market_json` com fonte local. Somente o script usa Poppler. A página
+  conserva a seleção importada mesmo ao terminar a carga do CEPEA.
+
 ## 2026-12-13 · referências e planejamento
 
 - SIDRA → vetores compactos da produção → Painel e subconjunto de

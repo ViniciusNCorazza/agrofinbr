@@ -19,6 +19,12 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
 Quatro planos fictícios acompanham o [roteiro de avaliação](docs/usability.md).
+Abra **arroz**, edite **Meus gastos** e recalcule. O plano soma os itens
+e indica quanto vender para cobri-los. É possível comparar [custos da
+Conab](docs/project.md#como-conferir-os-gastos) sem alterar o orçamento.
+O [conversor do Incaper](docs/market.md#boletins-do-espírito-santo)
+é opcional e fica no repositório. Os preços do Incaper ficam fora do ZIP.
+
 Para gerar o pacote a partir do repositório, use
 `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` em um caminho novo.
 Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md).

@@ -880,3 +880,23 @@ for(const change of [a=>a[5][0][6]="2026-09",a=>a[5][1][6]="2026-11",a=>a[2]="56
  a=>a[5][0][6]="2027-07",a=>a[5][0][5]=[],a=>{a[5][0][4]=[["1","1"]];a[4]=[["1","2026-10","1.00","125.00","",[["2026-10","125.00",[]]]]];}]){
  const dirty=structuredClone(resale);change(dirty[5][0]);assert.throws(()=>guidePlan(dirty));
 }
+
+const detailedRice=structuredClone(referencedRice);
+detailedRice[2][0].push([["1000.01","2999.99","1500.00","2500.00",""],null]);
+assert.deepEqual(guidePlan(detailedRice),guidePlan(referencedRice));
+for(const change of [v=>v[8][0].pop(),v=>v[8][0][0]="1000.02",v=>v[8][0][2]="-1500.00",
+ v=>v[8][0].fill(""),v=>v[8]=[null,null],v=>v[8][1]={}]){
+ const draft=structuredClone(detailedRice);change(draft[2][0]);assert.throws(()=>guidePlan(draft));
+}
+
+for(const code of ["soja","milho","trigo","cafe","canephora","aveia","cevada","sorgo","arroz","feijao","mandioca","cana","leite","corte"]){
+ for(const basis of ["unit","total"]){
+  const activity=[code,"20.00",code==="leite"?"":"12.00","4.00","2.50",basis];
+  const data=["agrofinbr-guide-v1","own",[activity],[],[],[]];
+  const expected=guidePlan(data);
+  activity.push(null,null,[["1.25","","0.00","1.24","0.01"],null]);
+  const result=guidePlan(data);
+  assert.deepEqual(result,expected);
+  assert.equal(result.cost,basis==="unit"?5000n:250n);
+ }
+}

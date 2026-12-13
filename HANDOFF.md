@@ -1,5 +1,24 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · custos e séries estaduais
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `18c2c49`, main `1795b80`.
+Veja `git log -1` e [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Na retomada, oito execuções verdes na base. Conferidas as pontas
+de #16–23 na ordem de consolidação abaixo, sem alterações. #5 segue
+separado (`f22305d`, base informada pela API `34b2332`). Sem merge,
+publicação ou alteração da versão 0.17.0. Regras permanentes preservadas.
+
+1. Regerar o [ZIP](README.md#comece-pela-sua-fazenda) e observar a
+   tarefa do arroz e do milho com participantes. [Roteiro](docs/usability.md).
+2. R22/R06 · conferir revisões no Incaper com o manifesto e documentar
+   direitos de uso. Manter a exclusão dos períodos ambíguos e preservar
+   as cópias antigas do guia. SGS e SIDRA reconferidos em [TESTS](TESTS.md).
+3. R03/R04 · manter retenções de Londrina e do leite. Identificar a
+   memória das linhas 42 e 47 antes de reclassificar. Conferir a
+   equivalência do #5 antes de decisões de integração.
+
 ## 2026-12-13 · avaliação integrada
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

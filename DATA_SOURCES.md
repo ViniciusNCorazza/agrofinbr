@@ -1,5 +1,31 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · preços ao produtor no Espírito Santo
+
+- [Incaper, Sispreço](https://incaper.es.gov.br/sispreco) · coleta de
+  120 PDFs vinculados no catálogo. [Manifesto](scripts/incaper_sources.json)
+  com mês, URL, SHA-256 e linhas mapeadas para as 67 edições admitidas
+  de 2019-12 a 2026-07, com lacunas. Reprodução e distribuição de série
+  transformada sem autorização confirmada. [Conversão local](docs/market.md#boletins-do-espírito-santo)
+  condicionada ao direito de uso. PDFs e valores fora do repositório e ZIP.
+- Das 53 demais edições, há anuários, imagens, formatos incompatíveis,
+  divergência de ano no cabeçalho de fevereiro de 2022 e março de 2024
+  e edição parcial de agosto de 2025. Nesta última, a média do chuchu
+  difere da anual para o mesmo mês. Não substituir por outro boletim.
+  A unidade “Saca de 60” sem massa explícita ficou de fora.
+- No recorte mapeado há 1.551 preços nominais, 14 ausências marcadas,
+  26 séries e 21 produtos. Oito sem preço incorporado ganham opção local
+  no ES (banana nanica, beterraba, boi magro, cebola, cenoura, chuchu,
+  repolho e tomate). Quinze das 21 chaves coincidem com o DERAL/PR.
+  Coincidência de chave não comprova equivalência de qualidade ou praça.
+  A distribuição permanece em 309.212 observações e 417 séries.
+- [Direitos autorais do IEA](https://www.iea.agricultura.sp.gov.br/out/direitos.php)
+  permitem redistribuir o material original sem alterações, com atribuição
+  e para fins não comerciais. Não inferir licença para normalizações.
+  Consulta de preços com verificação humana. Sem automação dessa barreira.
+- [Custos](docs/conab-costs-audit.md) · reutilizados relatórios locais
+  já auditados. Nenhuma promoção das abas em revisão. Sem nova licença.
+
 ## 2026-12-13 · escopo da avaliação integrada
 
 - [IBGE](docs/regional.md) acrescenta seis respostas PPM 3940, com

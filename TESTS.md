@@ -1,5 +1,41 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · custos e séries estaduais sobre 18c2c49
+
+Árvore local de `integration/farm-planning`, Linux, Python 3.12.14,
+Node 24.22.3 e Chromium 156. Para o novo SHA ver `git log -1` e
+[execuções do PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (450),
+  19 suítes Node, 15 scripts de paridade, sincronização de interface e
+  estudo, estrutura e privacidade. Itens e custo único coincidem nos
+  dois modos das 14 atividades. Testados valores vazios, divergências de
+  centavos, troca de cultura, status retido e arredondamento decimal.
+- `PYTHONPATH=src python scripts/check_production_history.py --online`
+  passou após o 503 da etapa anterior. BCB e SIDRA iguais aos históricos
+  incorporados (188 meses e 202.132 células). Os 400 preços do guia
+  foram confrontados com a base local de Mercado.
+- [Conversão do Incaper](docs/market.md#boletins-do-espírito-santo)
+  com Poppler 25.03.0. Segunda extração com PyMuPDF 1.26.6, por posição
+  vertical e última coluna, usando o mesmo mapa de produtos. As 1.551
+  observações e 14 ausências conferem nas 67 edições. Verificação local
+  fora da CI. O gerador offline DERAL aceitou 12.345 observações.
+- Em 13 relatórios locais da Conab a leitura, seleção e reabertura
+  individual no modelo do guia aceitaram 1.056 de 1.095 abas liberadas.
+  Excluídas 9 de canola, 21 de girassol e 9 de mamona por falta de
+  atividade equivalente. Sem alteração das 639 retidas. Em Chromium,
+  comparadas opções de milho de segunda safra (203 abas) com reabertura.
+- `tests/test_browser_csv_integration.cjs` reproduzida via loopback por
+  bloqueio local de `file://`. Passaram 18 páginas em 320, 360, 390,
+  768 e 1.280 px, teclado básico, 417 séries e 3.304 pares IBGE.
+  Playwright em 320, 390, 768 e 1.366 px confirmou a edição de arroz
+  descrita no [roteiro](docs/usability.md) e a seleção de chuchu ao
+  importar várias séries. Antes aparecia banana. As nove jornadas
+  anteriores passaram com arquivos de teste separados após colisão de
+  nomes temporários entre duas execuções. ZIP extraído com conexão
+  bloqueada, quatro exemplos e 24 produtos CEPEA em 360 px. Não houve
+  teste com pessoas ou certificação de acessibilidade.
+
 ## 2026-12-13 · avaliação integrada sobre cb2453b
 
 Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Vincule o commit

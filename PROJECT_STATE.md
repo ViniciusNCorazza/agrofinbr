@@ -1,5 +1,22 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · custos e séries estaduais do PR #24
+
+Sobre `18c2c49` em `integration/farm-planning`, main `1795b80`.
+Versão 0.17.0. [Demonstração](README.md#comece-pela-sua-fazenda)
+de 18 páginas e quatro planos para revisão, sem publicação.
+
+| Decisão | Base | Candidato |
+|---|---|---|
+| Orçar 14 atividades | Custo único | Opção de cinco itens, total e volume mínimo |
+| Comparar o sistema produtivo | Consultar custos separadamente | Referência Conab por ha em oito culturas, sem alterar caixa |
+| Conferir preços ao produtor no ES | Normalização manual | Conversão local de 67 edições compatíveis, sem redistribuição |
+| Abrir arquivo com vários produtos | Primeiro produto do arquivo | Prioridade à série ou ao produto em consulta |
+
+A [verificação online](TESTS.md) do BCB e IBGE passou. Faltam
+validação com pessoas, esclarecimento das divergências de fonte e
+permissão de redistribuição das séries adicionais.
+
 ## 2026-12-13 · avaliação integrada do PR #24
 
 Base da revisão `cb2453b`, main `1795b80`, branch
