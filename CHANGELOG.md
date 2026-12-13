@@ -2,6 +2,8 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Carry unpaid instalments into the next twelve-month plan, preserving
+  their origin and new payments without duplicating sales or cash.
 - Track invoices and opening receivables, allocate partial payments to
   instalments, flag overdue balances and compare replacement cash flows.
   Preserve monthly guide files and export a separate V2 cash project.

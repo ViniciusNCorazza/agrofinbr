@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · virada do exercício
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `040514d`, main `1795b80`. Na retomada,
+dez PRs com as pontas e bases anteriores. #16–23 integrados na branch,
+#5 separado. Para esta entrega use `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [evidências locais](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) o fechamento de junho, antecipação em
+   julho e atraso em agosto. Guardar os dois exercícios. [Guia V3](docs/project.md#parcelas-entre-exercícios).
+2. Próximo R19 · conferir entregas parciais de um contrato sem repetir
+   faturamento. R16 requer participantes e aparelhos. Londrina segue
+   pendente da memória de cálculo original.
+
 ## 2026-12-13 UTC · parcelas e caixa comparável
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch

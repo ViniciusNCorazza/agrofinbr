@@ -298,3 +298,102 @@ for(let n=0;n<12;n++){
  invoiceCases.push({data,result});
 }
 console.log("Invoice cases:",JSON.stringify(invoiceCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// Synthetic July-to-June handover. A paid instalment disappears without
+// renumbering the next one. A paid opening balance must not carry again.
+const {closingBalances,attachBalances}=ctx.module.exports;
+const closeData=structuredClone(invoiced);
+closeData[6]="2027-06";
+closeData[5][0][4][0][5][1][0]="2027-08";
+assert.throws(()=>closingBalances(invoiced),/último mês/);
+assert.throws(()=>closingBalances(guide),/faturas/);
+const closeYear=closingBalances(closeData);
+assert.equal(closeYear.total,6500000n);
+assert.equal(closeYear.next,"2027-07");
+assert.equal(closeYear.transfer[1].length,3);
+const carryOnly=["agrofinbr-guide-v3","own",[],["0.00","0.00"],
+ ["2027-07","5000.00","2000.00",[],[],[],[]],[],"2027-06",closeYear.transfer];
+const openReview=guidePlan(carryOnly);
+assert.equal(openReview.sales,0n);
+assert.equal(openReview.base.closing,500000n);
+assert.equal(openReview.invoiceCash.closing,4500000n);
+assert.equal(openReview.tracking[0].ledger.overdue,2500000n);
+assert.equal(openReview.tracking[0].ledger.future,4000000n);
+assert.equal(openReview.tracking[0].ledger.delivered,undefined);
+const newCrop=["agrofinbr-guide-v1","own",[["soja","10.00","50.00","100.00","10000.00","total"]],[],
+ ["2027-07","5000.00","2000.00",[["soja","2028-02","2027-12"]],[],[],[]],[]];
+const added=attachBalances(newCrop,closingBalances(closeData));
+assert.equal(guidePlan(newCrop).invoiceProject,undefined);
+assert.equal(guidePlan(added).sales,5000000n);
+assert.equal(guidePlan(added).invoiceCash.closing,8500000n);
+added[6]="2027-07";
+added[7][1][1][6].push(["2027-07","10000.00"]);
+const repeated=attachBalances(added,closingBalances(closeData));
+assert.equal(repeated,added);
+assert.equal(guidePlan(repeated).invoiceCash.closing,8500000n);
+assert.match(ctx.module.exports.invoiceCsv(guidePlan(added)),/soja;1;Plano 2026-07;2;2027-08;40000,00;10000,00;30000,00/);
+added[6]="2027-08";
+assert.equal(guidePlan(added).invoiceCash.closing,5500000n);
+assert.equal(guidePlan(added).tracking[0].due,5500000n);
+const changedSource=structuredClone(closeData);
+changedSource[5][0][4][1][5][0][2][0][1]="10000.01";
+assert.throws(()=>attachBalances(added,closingBalances(changedSource)),/outra conferência/);
+const other=structuredClone(newCrop);other[1]="demo";
+assert.throws(()=>attachBalances(other,closeYear),/fictícios/);
+other[1]="own";other[4][0]="2027-08";
+assert.throws(()=>attachBalances(other,closeYear),/destino/);
+for(const change of [
+ (r,x)=>x[4]=[],(r,x)=>x[7][0]="2027-05",(r,x)=>x[6]="2028-07",
+ r=>r.push(r[0]),r=>r.length=0,r=>r[0][0]="2026-06",r=>r[0][0]="2027-07",
+ r=>r[0][1]="__proto__",r=>r[0][2]="=2+3",r=>r[0][3]="13",r=>r[0][3]=1,
+ r=>r[1][4]="2027-03",r=>r[1][5]="0.00",r=>r[1][6][0][1]="40000.01",
+ r=>r[1][6][0][0]="2027-06",r=>r[1][6][0][0]="2027-09",
+ (r,x)=>x[5].push(["soja","0.00","0.00",[],[["4","","","","1.00",[["2027-01","1.00",[]]]]]])
+]){
+ const bad=structuredClone(added);change(bad[7][1],bad);assert.throws(()=>guidePlan(bad));
+}
+const closedAgain=structuredClone(added);
+closedAgain[6]="2028-06";
+closedAgain[7][1][0][6].push(["2028-01","10000.00"]);
+const third=closingBalances(closedAgain);
+assert.equal(third.total,4500000n);
+assert.equal(third.transfer[1][0][3],"2");
+assert.equal(third.transfer[1][0][0],"2026-07");
+assert.equal(third.transfer[1][0][6].length,0);
+closedAgain[7][1][1][6].push(["2028-02","30000.00"]);
+closedAgain[7][1][2][6].push(["2028-06","15000.00"]);
+assert.throws(()=>closingBalances(closedAgain),/quitadas/);
+const rolloverCases=[];
+for(let m=0;m<12;m++){
+ const source=structuredClone(closeData);
+ const date=k=>new Date(Date.UTC(2027,6+k,1)).toISOString().slice(0,7);
+ source[5][0][4][0][5][1][0]=date(m+1);
+ const current=attachBalances(newCrop,closingBalances(source));
+ current[6]=date(m);
+ current[7][1][1][6].push([date(m),(100.01+27.35*m).toFixed(2)]);
+ current[7][1][0][6].push([date(0),"9999.99"]);
+ if(m%2)current[5]=[["soja","500.00","400.00",[],[
+  ["1","2027-07","400.00","130.00","",[["2027-08","52000.00",[["2027-07","29999.99"]]]]]
+ ]]];
+ rolloverCases.push({source,current,result:guidePlan(current)});
+}
+console.log("Yearly cases:",JSON.stringify(rolloverCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// Check a full ledger and the last valid year without building a huge DOM.
+const many=structuredClone(carryOnly);
+many[7][1]=Array.from({length:240},(_,i)=>["2026-07","soja",String(i+1),"1","2027-09","0.01",[]]);
+assert.equal(guidePlan(many).invoiceCash.closing,500240n);
+many[7][1].push(["2026-07","soja","241","1","2027-09","0.01",[]]);
+assert.throws(()=>guidePlan(many),/240/);
+const finalYear=structuredClone(carryOnly);
+finalYear[4][0]="2199-01";
+finalYear[6]="2199-12";
+finalYear[7]=["2198-12",[["2198-01","soja","2","1","2199-01","100.00",[]]]];
+assert.equal(guidePlan(finalYear).tracking[0].ledger.overdue,10000n);
+assert.throws(()=>closingBalances(finalYear),/2199/);
+const monthlyWithPrior=structuredClone(newCrop);
+monthlyWithPrior[5]=[["soja","500.00","50.00",[["2027-07","20.00","120.00","0.00","10.00"]]]];
+const mixed=guidePlan(attachBalances(monthlyWithPrior,closeYear));
+assert.equal(mixed.tracking[0].due,240000n);
+assert.equal(mixed.tracking[1].due,6500000n);
+assert.equal(mixed.invoiceCash.closing,8500000n);

@@ -1,5 +1,33 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · transporte de parcelas sobre 040514d
+
+Branch `integration/farm-planning`, [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Resultados locais.
+
+- `PYTHONPATH=src python -m unittest discover -s tests` passou com 445
+  testes. `python scripts/check_privacy.py` passou em 296 arquivos de texto.
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Mais 12 cenários comparados com Decimal, 144 fechamentos
+  mensais, inclusive antecipação e nova venda da mesma atividade. Node
+  cobre também três exercícios, quitação, limite de 240 parcelas, 2199,
+  chaves repetidas e conflitos de origem e calendário.
+- Passaram as 18 suítes Node de modelos, `tests/test_market_reference.cjs`,
+  os 15 scripts de paridade, sincronização da interface e estudo e
+  `python scripts/check_site_structure.py` (18 páginas, 35 scripts,
+  614 links locais e 298 rótulos). Projeto passou de 239.355 a 252.461 bytes.
+- `tests/test_browser_csv_integration.cjs` em HTTP de loopback local
+  porque o ambiente bloqueia `file://`. Verificação por arquivo no CI.
+  Passaram as 18 páginas em 320, 360, 390, 768 e 1280 px, navegação,
+  foco inicial, contraste básico, 417 séries, 1.064 combinações regionais,
+  Mercado offline sintético e virada com reabertura V3.
+- Playwright em 320, 390, 768 e 1366 px, nove perfis sintéticos em cada
+  largura, faturas e [roteiro da virada](docs/usability.md). Cancelamento,
+  conflito e reimportação idêntica preservaram as baixas. Exportações
+  lidas em Python confirmaram R$ 15 mil e R$ 55 mil. Revisão visual das
+  três páginas A4 geradas pelo Chromium. Sem teste com pessoas ou
+  dispositivos físicos.
+
 ## 2026-12-13 UTC · faturas sobre 461d274
 
 Revisão local na branch `integration/farm-planning` do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24).

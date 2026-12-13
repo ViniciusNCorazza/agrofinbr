@@ -244,3 +244,63 @@ invoice_cases = json.loads(next(line.removeprefix("Invoice cases: ")
 for case in invoice_cases:
     check_invoices(case["data"], case["result"])
 print(f"Receivables: {len(invoice_cases)} cases agreed with Decimal instalments and monthly cash.")
+
+
+def yearly_oracle(case):
+    """Recover outstanding principal from the original invoices, in reais."""
+    source, current, result = (case[k] for k in ("source", "current", "result"))
+    expected = {}
+    for code, _, _, _, bills in source[5]:
+        for number, _, _, _, _, parts in bills:
+            for part, (due, face, receipts) in enumerate(parts, 1):
+                net = D(face) - sum(D(v) for _, v in receipts)
+                if net:
+                    expected[source[4][0], code, number, str(part)] = (due, net)
+    closed, lines = current[7]
+    assert closed == source[6]
+    assert len(expected) == len(lines)
+    history = result["tracking"][-1]["ledger"]
+    assert D(history["opening"])/100 == sum(net for _, net in expected.values())
+    year, month = map(int, current[4][0].split("-"))
+    dates = [f"{year+(month-1+i)//12:04d}-{(month-1+i)%12+1:02d}" for i in range(12)]
+    flows = dict.fromkeys(dates, D(0))
+    late = later = outside = D(0)
+    for start, code, number, part, due, face, payments in lines:
+        assert expected.pop((start, code, number, part)) == (due, D(face))
+        balance = D(face)
+        for date, amount in payments:
+            flows[date] += D(amount)
+            balance -= D(amount)
+        if due <= current[6]:
+            late += balance
+        elif due in flows:
+            flows[due] += balance
+            later += balance
+        else:
+            outside += balance
+    assert not expected
+    assert [D(history[k])/100 for k in ("overdue", "future", "beyond")] == [late, later, outside]
+    # New crop and carried payments are independent, including when both
+    # seasons use the same invoice number. All figures here are synthetic.
+    assert D(result["sales"])/100 == D("50000")
+    if current[5]:
+        flows["2027-07"] += D("29999.99")
+        if current[6] < "2027-08":
+            flows["2027-08"] += D("22000.01")
+    else:
+        flows["2028-02"] += D("50000")
+    period = analyze_project(result["invoiceProject"]).periods[0]
+    balance = minimum = D(current[4][1])
+    for i, row in enumerate(period.base.rows):
+        assert flows[dates[i]] == row.receipts
+        balance += flows[dates[i]] - (D("10000") if dates[i] == "2027-12" else 0)
+        minimum = min(minimum, balance)
+        assert row.closing_cash == balance == D(result["invoiceCash"]["balances"][i])/100
+    assert D(result["invoiceCash"]["gap"])/100 == max(0, D(current[4][2])-minimum)
+
+
+yearly_cases = json.loads(next(line.removeprefix("Yearly cases: ")
+                              for line in p.stdout.splitlines() if line.startswith("Yearly cases: ")))
+for case in yearly_cases:
+    yearly_oracle(case)
+print(f"Annual rollover: {len(yearly_cases)} closures and {12*len(yearly_cases)} monthly balances agreed.")

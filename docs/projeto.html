@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sxzb5Hjp7S3h+NB/cwSCs7QpVufoKszjAZaBTr9skVg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+yNj2kuFvFwMB8XfY8GheUu3aVG+R7mFyUmsfcpPRyI=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -156,6 +156,11 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 #guiado .g-parts .g-line{border-left:3px solid #468268;padding:8px 0 8px 12px}
 #guiado .g-payments .g-grid{margin-top:12px}
 #guiado .g-event input[readonly]{background:#e5ede5}
+#guiado #g-brought{border-left:4px solid #38785e;padding-left:12px}
+#guiado #g-old-parts summary{overflow-wrap:anywhere}
+#guiado #g-old-parts .g-grid{margin:12px 0}
+#guiado #g-inventory details+details{margin-top:6px}
+#guiado #g-next .g-grid{margin:12px 0}
 #guiado #g-review select{width:100%;min-height:46px}
 #guiado #g-inventory summary.g-alert{padding:10px;border-radius:8px}
 @media(max-width:700px){
@@ -394,6 +399,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 </div>
 <p class="no-paper" id="g-intro">Escolha uma ou mais atividades. Salve o plano antes de sair para continuar depois.</p>
 <p id="g-example" hidden>Exemplo fictício · confira os valores antes de usar. Alterações feitas sobre o exemplo mantêm esta identificação.</p>
+<input id="g-previous-file" type="file" accept=".json,application/json" hidden aria-label="Plano fechado do exercício anterior">
 <input id="g-file" type="file" accept=".json,application/json" hidden aria-label="Abrir plano guardado">
 <form id="g-form" class="no-paper" novalidate autocomplete="off">
 <div id="g-pam" hidden></div>
@@ -420,6 +426,11 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div id="g-schedules"></div>
 <div id="g-extras"></div>
 <div id="g-follow"></div>
+<div id="g-brought" class="g-line" hidden></div>
+<details class="g-line"><summary>Já tem o plano do ano anterior?</summary>
+<p>Preencha o calendário atual e escolha uma cópia do plano guiado com as faturas conferidas até o último mês. Confira as baixas antes de confirmar.</p>
+<button id="g-previous" type="button" class="secondary">Trazer parcelas em aberto</button>
+</details>
 <div class="g-line" id="g-review" hidden>
 <h3>Conferir as faturas</h3>
 <label for="g-cutoff">Último mês já conferido<select id="g-cutoff" data-month="month"><option value="">Escolha o mês</option></select></label>
@@ -427,7 +438,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 </div>
 </div>
 </div>
-<div class="g-actions"><button id="g-run" type="submit">Ver resultado</button><button class="secondary" type="button" id="g-save">Salvar meu plano</button></div>
+<div class="g-actions"><button id="g-run" type="submit">Ver resultado</button><button class="secondary" type="button" id="g-save">Salvar meu plano</button><button class="secondary" type="button" hidden id="g-back-year">Voltar ao plano de origem</button></div>
 </div>
 </form>
 <p id="g-msg" role="status" tabindex="-1"></p>
@@ -1138,6 +1149,7 @@ if(typeof document!=="undefined"){
    x.push("2027-04");
    load(x);
   }
+  let brought=null,previousYear=null;
   let origin="own",snapshot=null,calculated=null,changed=false,seq=0,stamp=0;
   const selected=()=>[...g("items").children].map(x=>x.dataset.code);
   const value=id=>g(id).value,yes=id=>g(id).checked;
@@ -1187,6 +1199,7 @@ if(typeof document!=="undefined"){
   const pretty=d=>d==="all"?"por igual nos 12 meses":labels[Number(d.slice(5))-1]+"/"+d.slice(0,4);
   function updateMonths(x){
    const saved=x.value;x.replaceChildren(new Option("Escolha o mês",""));
+   if(brought&&x===g("cutoff"))x.add(new Option("Abertura · sem mês fechado",brought[0]));
    if(x.dataset.month==="when")x.add(new Option("Por igual nos 12 meses","all"));
    if(validStart(value("start")))for(let i=0;i<12;i++)x.add(new Option(pretty(ym(i)),ym(i)));
    x.value=saved;if(x.selectedIndex<0)x.value="";
@@ -1205,7 +1218,7 @@ if(typeof document!=="undefined"){
   }
   // Keep monthly totals and individual invoices mutually exclusive per activity.
   function refreshBilling(){
-   let visible=false;
+   let visible=!!brought;
    for(const code of selected()){
     const invoices=g(code+"-bills").childElementCount,monthly=g(code+"-lines").childElementCount;
     g(code+"-monthly").hidden=!!invoices;g(code+"-invoicing").hidden=!!monthly;
@@ -1213,6 +1226,130 @@ if(typeof document!=="undefined"){
    }
    g("review").hidden=!visible;
   }
+  function billInput(area,id,label,kind,v){
+    const x=field(area,id,label,kind);
+    if(v)x.value=v.replace(".",",");
+    return x;
+  }
+  function paymentEditor(part,values){
+    const payments=el("div",undefined,"g-payments");
+    function receive(values){
+     if(payments.childElementCount>=12){msg("Agrupe os pagamentos da parcela por mês.");return;}
+     const p="pay"+(++seq),row=el("div",undefined,"g-grid");
+     row.dataset.key=p;
+     const when=billInput(row,p+"date","Recebido em","month",values?.[0]);
+     billInput(row,p+"paid","Valor recebido (R$)","",values?.[1]);
+     row.append(button("Retirar pagamento",()=>{
+      if(confirm("Retirar este pagamento?")){row.remove();invalidate();addPayment.focus();}
+     }));
+     payments.append(row);
+     if(!values){invalidate();when.focus();}
+    }
+    const addPayment=button("Registrar recebimento",()=>receive());
+    addPayment.classList.add("g-receive");
+    part.append(payments,addPayment);
+    if(values)values.forEach(receive);
+  }
+  function paymentsFrom(part){
+     const payments=[...part.querySelector(".g-payments").children].map(row=>{
+      const p=row.dataset.key;
+      return [required(p+"date"),moneyInput(p+"paid")];
+     });
+     payments.sort((a,b)=>a[0].localeCompare(b[0]));
+     return payments;
+  }
+  function setBrought(data){
+   brought=data||null;
+   g("brought").replaceChildren();g("brought").hidden=!brought;
+   g("start").readOnly=!!brought;g("timed").disabled=!!brought;
+   g("back-year").hidden=!previousYear;
+   g("options").hidden=!brought&&!selected().length;
+   g("risk").hidden=!selected().length;
+   if(brought){
+    g("clear").hidden=false;
+    const [close,rows]=brought,area=g("brought");
+    area.append(el("h3","Saldos de exercícios anteriores"),noteLine("Fechamento de "+pretty(close)+
+     " · "+rows.length+" parcela(s). Registre somente o que entrou a partir de "+pretty(ym(0))+". Não inclua esses valores nas vendas da nova safra."));
+    const list=el("div");list.id="g-old-parts";
+    for(const [source,code,id,part,due,value,payments] of rows){
+     const detail=el("details",undefined,"g-line");
+     detail.append(el("summary",types[code][0]+" · fatura "+id+" · parcela "+part+" · "+cent(cents(value))),
+      noteLine("Plano iniciado em "+pretty(source)+" · vencimento "+pretty(due)+"."));
+     paymentEditor(detail,payments);
+     list.append(detail);
+    }
+    area.append(list);
+   }
+   refresh();refreshBilling();
+  }
+  function collectBrought(){
+   const [close,rows]=brought;
+   return [close,rows.map((row,i)=>[...row.slice(0,6),paymentsFrom(g("old-parts").children[i])])];
+  }
+  function closeWarning(close){
+   const skipped=close.monthly.map(k=>types[k][0]).join(", ");
+   return "Transportar "+close.transfer[1].length+" parcela(s) em aberto de "+pretty(close.transfer[0])+
+    ", no total de "+cent(close.total)+"? Confira se todos os recebimentos foram registrados."+
+    (skipped?" Os totais mensais de "+skipped+" não identificam parcelas e ficam de fora.":"");
+  }
+  function nextYear(area,data,r){
+   const due=r.tracking.reduce((v,row)=>v+(row.ledger?row.due:0n),0n);
+   if(!due)return;
+   const group=el("div",undefined,"g-line no-paper");
+   group.append(el("h4","Levar saldos ao próximo ano"));
+   area.append(group);
+   if(r.cutoff!==ym(11)){
+    group.append(noteLine("Confira as entradas até "+pretty(ym(11))+" antes de transportar saldos. O mês conferido agora é "+pretty(r.cutoff)+"."),
+     button("Revisar mês de conferência",()=>g("cutoff").focus()));
+    return;
+   }
+   if(calendarIndex(data[4][0])+23>=2200*12){
+    group.append(noteLine("O próximo plano ultrapassaria dezembro de 2199."));return;
+   }
+   const close=closingBalances(data),fold=el("details");
+   fold.append(el("summary","Preparar "+pretty(close.next)+" · "+cent(close.total)+" a receber"),
+    noteLine("A nova abertura leva só parcelas pendentes. Salve o exercício atual antes de avançar. Informe o dinheiro disponível e a reserva separadamente. Não copiamos vendas, estoque, pagamentos, custos, crédito ou garantia."));
+   for(const [source,code,id,part,date,amount] of close.transfer[1]){
+    fold.append(el("p",types[code][0]+" · plano "+pretty(source)+" · fatura "+id+" · parcela "+part+" · "+pretty(date)+" · "+cent(cents(amount))));
+   }
+   const grid=el("div",undefined,"g-grid"),status=el("p");status.setAttribute("role","status");
+   const opening=field(grid,"next-opening","Dinheiro na abertura (R$)"),reserve=field(grid,"next-reserve","Reserva no novo plano (R$)");
+   const enter=button("Iniciar próximo exercício",()=>{
+    if(data!==snapshot||busy)return;
+    try{
+     const calendar=[close.next,moneyInput("next-opening"),moneyInput("next-reserve"),[],[],[],[]];
+     const next=["agrofinbr-guide-v3",close.origin,[],["0.00","0.00"],calendar,[],close.transfer[0],close.transfer];
+     guidePlan(next);
+     if(!confirm(closeWarning(close)+" O novo plano será aberto nesta página."))return;
+     load(next,true,data);
+    }catch(e){status.textContent=e instanceof RangeError?e.message:"Confira a abertura.";}
+   });
+   for(const x of [opening,reserve])x.oninput=()=>{
+    x.removeAttribute("aria-invalid");x.parentElement.querySelectorAll(".g-error").forEach(n=>n.remove());status.textContent="";
+   };
+   enter.id="g-next-year";fold.id="g-next";fold.append(grid,enter,status);group.append(fold);
+  }
+  g("back-year").onclick=()=>{if(previousYear)load(previousYear);};
+  g("previous").onclick=()=>g("previous-file").click();
+  g("previous-file").onchange=()=>{
+   const prior=stamp;
+   if(!g("previous-file").files.length)return;
+   readSelected("g-previous-file",MAX_BYTES,text=>{
+    check(prior===stamp,"O plano mudou. Selecione novamente a origem.");
+    const closing=closingBalances(decodeLocal(text));
+    if(brought){
+     check(origin===closing.origin&&value("start")===closing.next&&sameBalances(brought,closing.transfer),
+      "O fechamento é diferente. Mantivemos as parcelas e os pagamentos atuais.");
+     msg("Estes saldos já estão no plano. Mantivemos os pagamentos registrados.");return;
+    }
+    check(!selected().some(k=>!yes(k+"-record")&&(g(k+"-bills").childElementCount||g(k+"-lines").childElementCount)),
+     "Há registros desmarcados. Confira o acompanhamento antes de trazer os saldos.");
+    const current=collect(),updated=attachBalances(current,closing);
+    if(!confirm(closeWarning(closing)))return;
+    setBrought(updated[7]);g("cutoff").value=updated[6];
+    invalidate();run();
+   },msg);
+  };
   function addBill(code,bill,opening=false){
    const list=g(code+"-bills");
    if(list.childElementCount>=24){msg("Use até 24 faturas por atividade.");return;}
@@ -1221,11 +1358,7 @@ if(typeof document!=="undefined"){
    box.dataset.key=key;box.dataset.prior=prior?"yes":"no";
    parts.className="g-parts";
    box.append(el("h4",prior?"Saldo de uma venda anterior":"Venda entregue"),head,parts);
-   const input=(area,id,label,kind,v)=>{
-    const x=field(area,id,label,kind);
-    if(v)x.value=v.replace(".",",");
-    return x;
-   };
+   const input=billInput;
    const used=new Set([...list.children].map(x=>value(x.dataset.key+"id")));
    let n=1;while(used.has(String(n)))n++;
    const id=input(head,key+"id","Nº da fatura","count",bill?bill[0]:String(n));id.maxLength=6;
@@ -1270,35 +1403,22 @@ if(typeof document!=="undefined"){
    head.addEventListener("input",update);
    function addPart(data){
     if(parts.childElementCount>=12){msg("Use até 12 parcelas por fatura.");return;}
-    const k="part"+(++seq),part=el("div",undefined,"g-line"),grid=el("div",undefined,"g-grid"),payments=el("div");
-    part.dataset.key=k;payments.className="g-payments";
+    const k="part"+(++seq),part=el("div",undefined,"g-line"),grid=el("div",undefined,"g-grid");
+    part.dataset.key=k;
     const due=input(grid,k+"due","Vencimento","",null);
     due.type="month";due.removeAttribute("inputmode");due.min="1900-01";due.max="2199-12";
     if(data)due.value=data[0];
     input(grid,k+"face","Parcela (R$)","",data?.[1]);
-    function receive(values){
-     if(payments.childElementCount>=12){msg("Agrupe os pagamentos da parcela por mês.");return;}
-     const p="pay"+(++seq),row=el("div",undefined,"g-grid");
-     row.dataset.key=p;
-     const when=input(row,p+"date","Recebido em","month",values?.[0]);
-     input(row,p+"paid","Valor recebido (R$)","",values?.[1]);
-     row.append(button("Retirar pagamento",()=>{
-      if(confirm("Retirar este pagamento?")){row.remove();invalidate();addPayment.focus();}
-     }));
-     payments.append(row);
-     if(!values){invalidate();when.focus();}
-    }
-    const addPayment=button("Registrar recebimento",()=>receive());
-    addPayment.classList.add("g-receive");
-    part.append(grid,payments,addPayment,button("Retirar parcela",()=>{
+    part.append(grid);
+    paymentEditor(part,data?.[2]);
+    part.append(button("Retirar parcela",()=>{
      if(parts.childElementCount===1){msg("A fatura precisa de um vencimento. Para excluir, retire a fatura.");return;}
      if(confirm("Retirar a parcela e seus pagamentos? Se restar uma única parcela, ela assumirá o total da fatura.")){
       part.remove();update();invalidate();split.focus();
      }
     }));
     parts.append(part);
-    if(data)data[2].forEach(receive);
-    else{
+    if(!data){
      if(parts.childElementCount===2)g(parts.firstElementChild.dataset.key+"face").value="";
      update();invalidate();due.focus();
     }
@@ -1319,11 +1439,7 @@ if(typeof document!=="undefined"){
     const key=box.dataset.key,prior=box.dataset.prior==="yes";
     const parts=[...box.querySelector(".g-parts").children].map(part=>{
      const id=part.dataset.key;
-     const payments=[...part.querySelector(".g-payments").children].map(row=>{
-      const p=row.dataset.key;
-      return [required(p+"date"),moneyInput(p+"paid")];
-     });
-     payments.sort((a,b)=>a[0].localeCompare(b[0]));
+     const payments=paymentsFrom(part);
      return [required(id+"due"),moneyInput(id+"face"),payments];
     });
     const id=required(key+"id").trim();
@@ -1432,12 +1548,12 @@ if(typeof document!=="undefined"){
    monthly.append(noteLine("Para acompanhar só os totais, use uma linha por mês. Informe zero quando não houver movimento. Se não entregou, deixe o preço vazio. Registre os gastos pagos desde o início do plano para comparar."),movements,button("Adicionar mês",()=>addEventLine(code)));
    form.append(line,billing,monthly);
    tracking.append(form);g("follow").append(tracking);
-   g("pick-"+code).setAttribute("aria-pressed","true");g("options").hidden=false;g("clear").hidden=false;
+   g("risk").hidden=false;g("pick-"+code).setAttribute("aria-pressed","true");g("options").hidden=false;g("clear").hidden=false;
   }
   function remove(code){
    references.delete(code);
    for(const suffix of ["","-dates","-history"])g(code+suffix).remove();
-   g("pick-"+code).setAttribute("aria-pressed","false");g("options").hidden=!selected().length;refreshBilling();
+   g("pick-"+code).setAttribute("aria-pressed","false");g("options").hidden=!selected().length&&!brought;g("risk").hidden=!selected().length;refreshBilling();
   }
   for(const [code,[title]] of Object.entries(types)){
    const b=button(title,()=>{
@@ -1448,7 +1564,7 @@ if(typeof document!=="undefined"){
      add(code);
      if(window.innerWidth<=700)g(code).scrollIntoView({block:"start"});
     }
-    invalidate();msg(selected().length?"":"Escolha uma atividade para começar.");
+    invalidate();msg(selected().length||brought?"":"Escolha uma atividade para começar.");
    });
    b.id="g-pick-"+code;b.setAttribute("aria-pressed","false");g("picks").append(b);
   }
@@ -1473,18 +1589,19 @@ if(typeof document!=="undefined"){
      records.push([k,moneyInput(k+"-stock"),moneyInput(k+"-sold"),events,...(bills.length?[bills]:[])]);
     }
    }
+   if(brought)return ["agrofinbr-guide-v3",origin,acts,drops,calendar,records,required("cutoff"),collectBrought()];
    if(records.some(row=>row.length===5))return ["agrofinbr-guide-v2",origin,acts,drops,calendar,records,required("cutoff")];
    return ["agrofinbr-guide-v1",origin,acts,drops,calendar,records];
   }
   function clear(){
    g("form").querySelectorAll(".g-error").forEach(x=>x.remove());selected().forEach(remove);g("form").reset();origin="own";g("example").hidden=true;
    for(const key of Object.keys(extras))g(key+"-box").hidden=true;
-   g("calendar").hidden=true;g("risk").open=false;g("clear").hidden=true;
+   previousYear=null;setBrought(null);g("calendar").hidden=true;g("risk").open=false;g("clear").hidden=true;
    invalidate();changed=false;msg("");g("pam").hidden=true;refresh();
   }
-  function load(data){
+  function load(data,confirmed=false,previous=null){
    guidePlan(data);
-   if(changed&&!confirm("Substituir o plano guiado desta página? Salve uma cópia antes se quiser guardá-lo.")){msg("Plano atual mantido.");return;}
+   if(!confirmed&&changed&&!confirm("Substituir o plano guiado desta página? Salve uma cópia antes se quiser guardá-lo.")){msg("Plano atual mantido.");return;}
    clear();origin=data[1];g("example").hidden=origin!=="demo";
    const fill=(k,v)=>g(k).value=v.replace(".",",");
    for(const [k,n,y,p,c,b,ref] of data[2]){
@@ -1502,6 +1619,7 @@ if(typeof document!=="undefined"){
       fields.forEach(([id],j)=>fill(id,payments[i][j]));
      }
     });
+    if(data[7]){previousYear=previous;setBrought(data[7]);}
     if(data[6])fill("cutoff",data[6]);
     for(const [k,stock,sold,events,bills] of data[5]){
      g(k+"-record").checked=true;g(k+"-track").hidden=false;
@@ -1526,18 +1644,24 @@ if(typeof document!=="undefined"){
   const quantity=n=>textCents(n,",").replace(/,00$/,"");
   function showInvoices(area,row,cutoff){
    const l=row.ledger;
-   area.append(el("p","Conferido até "+pretty(cutoff)+" · saldo inicial "+cent(l.opening)+
+   if(row.carried)area.append(el("p","Abertura de "+cent(l.opening)+" − pagamentos no novo plano de "+cent(l.received)+" = saldo de "+cent(l.due)+"."));
+   else area.append(el("p","Conferido até "+pretty(cutoff)+" · saldo inicial "+cent(l.opening)+
     " + entregas "+cent(l.billed)+" − recebimentos "+cent(l.received)+" = saldo a receber "+cent(l.due)+"."));
    metrics(area,[["Vencido",cent(l.overdue),l.overdue>0n],["A vencer no plano",cent(l.future)],["Após o plano",cent(l.beyond)]]);
-   area.append(noteLine("Recebimentos previstos até a conferência · "+cent(row.plannedIncome)+". Confira se todas as baixas foram registradas."));
-   for(const line of l.lines){
-    const detail=el("details"),summary=el("summary","Fatura "+line.id+" · parcela "+line.part+" · "+pretty(line.due)+" · "+line.status+" · saldo "+cent(line.balance));
+   if(!row.carried)area.append(noteLine("Recebimentos previstos até a conferência · "+cent(row.plannedIncome)+". Confira se todas as baixas foram registradas."));
+   for(const [position,line] of l.lines.entries()){
+    const title=line.source?types[line.code][0]+" · plano "+pretty(line.source)+" · ":"";
+    const detail=el("details"),summary=el("summary",title+"Fatura "+line.id+" · parcela "+line.part+" · "+pretty(line.due)+" · "+line.status+" · saldo "+cent(line.balance));
     if(line.status==="Vencida")summary.className="g-alert";
     detail.append(summary,el("p",(line.date?"Entrega de "+pretty(line.date)+" · "+quantity(cents(line.qty))+" "+types[row.code][3]+" a "+cent(cents(line.price)):"Saldo anterior ao plano")+
      ". Parcela de "+cent(line.face)+" · recebido "+cent(line.received)+"."));
     for(const [date,value] of line.receipts)detail.append(el("p",pretty(date)+" · "+cent(cents(value))));
     if(line.balance){
      const record=button("Registrar recebimento nesta parcela",()=>{
+      if(row.carried){
+       const box=g("old-parts").children[position];box.open=true;
+       box.querySelector(".g-receive").click();box.scrollIntoView({block:"center"});return;
+      }
       const bill=[...g(row.code+"-bills").children].find(x=>value(x.dataset.key+"id").trim()===line.id);
       const part=bill.querySelector(".g-parts").children[line.part-1];
       part.querySelector(".g-receive").click();
@@ -1550,11 +1674,16 @@ if(typeof document!=="undefined"){
   }
   function showInvoiceCash(r){
    const cash=r.invoiceCash,area=panel(g("inventory"),"Como as faturas mudam o caixa?");
-   const rows=r.tracking.filter(x=>x.ledger),names=rows.map(x=>types[x.code][0]).join(", ");
-   area.append(el("p","Cenário separado · "+names+". Substituímos toda a previsão de entradas dessas atividades pelos recebimentos registrados e saldos a vencer dentro do plano. Vendas sem fatura e valores vencidos ficam fora. Gastos e demais atividades seguem a previsão."));
-   const original=rows.reduce((s,row)=>s+r.items.find(i=>i.code===row.code).sales,0n);
-   const replacements=rows.reduce((s,row)=>s+row.received+row.ledger.future,0n);
-   area.append(el("p","Entradas substituídas · "+cent(original)+" previstos por "+cent(replacements)+" com faturas. Diferença de "+cent(replacements-original)+"."));
+   const rows=r.tracking.filter(x=>x.ledger),current=rows.filter(x=>!x.carried),carry=rows.find(x=>x.carried);
+   const names=current.map(x=>types[x.code][0]).join(", ");
+   if(carry)area.append(el("p","Dos saldos anteriores, entram "+cent(carry.received)+" recebidos e "+cent(carry.ledger.future)+
+    " a vencer no período. Pendências vencidas não entram sem pagamento. A abertura não altera o estoque nem a venda da nova safra."));
+   if(current.length){
+    area.append(el("p","Cenário separado · "+names+". Substituímos toda a previsão de entradas dessas atividades pelos recebimentos registrados e saldos a vencer dentro do plano. Vendas sem fatura e valores vencidos ficam fora. Gastos e demais atividades seguem a previsão."));
+    const original=current.reduce((s,row)=>s+r.items.find(i=>i.code===row.code).sales,0n);
+    const replacements=current.reduce((s,row)=>s+row.received+row.ledger.future,0n);
+    area.append(el("p","Entradas substituídas · "+cent(original)+" previstos por "+cent(replacements)+" com faturas. Diferença de "+cent(replacements-original)+"."));
+   }
    metrics(area,[["Saldo final previsto",cent(r.base.closing)],["Saldo final com faturas",cent(cash.closing)],["Falta para a reserva com faturas",cent(cash.gap),cash.gap>0n]]);
    const detail=el("details");detail.append(el("summary","Conferir os 12 fechamentos"));
    for(let i=0;i<12;i++){
@@ -1580,20 +1709,22 @@ if(typeof document!=="undefined"){
     const noLock=analyze(r.project)[0].base;
     g("copy-note").dataset.lock=" Sem a garantia, a falta para a reserva no projeto detalhado é de "+micro(noLock.reserveGap)+".";
    }else g("copy-note").dataset.lock="";
-   const first=timed?r.base.balances.findIndex(x=>x<0n):-1;
-   g("summary").className=timed?r.base.gap?"g-alert":"":margin<0n?"g-alert":"";
+   const focusCash=data[7]?r.invoiceCash:r.base;
+   const first=timed?focusCash.balances.findIndex(x=>x<0n):-1;
+   g("summary").className=timed?focusCash.gap?"g-alert":"":margin<0n?"g-alert":"";
    g("summary").textContent=timed?(
+    (data[7]?"Caixa com faturas · ":"")+
     (first<0?"Nenhum fechamento negativo.":"Primeiro mês negativo em "+pretty(ym(first))+". ")+
-    (r.base.gap?" Para manter a reserva, faltam até "+cent(r.base.gap)+".":" A reserva é mantida nos 12 meses.")):
+    (focusCash.gap?" Para manter a reserva, faltam até "+cent(focusCash.gap)+".":" A reserva é mantida nos 12 meses.")):
     (margin<0n?"Faltam "+cent(-margin)+" para cobrir os gastos.":margin?"Sobram "+cent(margin)+" após os gastos informados.":"A venda cobre exatamente os gastos.");
-   metrics(g("income"),[["Vendas previstas",cent(r.sales)],["Gastos de produção",cent(r.cost)],["Margem prevista",cent(margin),margin<0n]]);
+   if(acts.length)metrics(g("income"),[["Vendas previstas",cent(r.sales)],["Gastos de produção",cent(r.cost)],["Margem prevista",cent(margin),margin<0n]]);
    if(!timed)g("income").append(button("Ver quando pode faltar dinheiro",()=>{
     g("timed").click();g("start").focus();g("calendar").scrollIntoView({block:"start"});
    }));
-   g("income").append(noteLine("Margem sobre os custos informados. Confira despesas, impostos e remuneração do trabalho antes de interpretar como lucro."));
+   if(acts.length)g("income").append(noteLine("Margem sobre os custos informados. Confira despesas, impostos e remuneração do trabalho antes de interpretar como lucro."));
    if(timed){
     const {closing,minimum,balances,held,debt}=r.base;
-    const area=panel(g("income"),"Caixa disponível · "+pretty(ym(0))+" a "+pretty(ym(11)));
+    const area=panel(g("income"),(data[7]?"Previsão sem faturas · ":"Caixa disponível · ")+pretty(ym(0))+" a "+pretty(ym(11)));
     const tight=balances.indexOf(minimum),needs=balances.map((v,i)=>v<0n?pretty(ym(i)):"").filter(Boolean);
     area.append(el("p","Menor saldo de "+cent(minimum)+(minimum===cents(calendar[1])?" na abertura":" em "+pretty(ym(tight)))+". Saldo final de "+cent(closing)+"."));
     if(needs.length)area.append(el("p","Meses no vermelho · "+needs.join(", ")+"."));
@@ -1631,12 +1762,17 @@ if(typeof document!=="undefined"){
     if(a[6])area.append(noteLine(referenceText(a[6])));
     area.append(premise);
    }
-   if(drops.some(x=>cents(x))){
+   if(acts.length&&drops.some(x=>cents(x))){
     const area=panel(g("sensitivity"),"Se o preço cair "+quantity(cents(drops[0]))+"% e a produção cair "+quantity(cents(drops[1]))+"%");
     area.append(el("p","Margem de "+cent(r.lower-r.cost)+" · redução de "+cent(r.sales-r.lower)+" nas vendas."+
      (timed?" Faltariam "+cent(r.stress.gap)+" para a reserva. Saldo disponível ao final de "+cent(r.stress.closing)+".":"")));
    }
    for(const row of r.tracking){
+    if(row.carried){
+     const area=panel(g("inventory"),"Parcelas trazidas de outros exercícios");
+     area.append(noteLine(r.cutoff===data[7][0]?"Na abertura, sem mês encerrado.":"Conferência até "+pretty(r.cutoff)+"."));
+     showInvoices(area,row,r.cutoff);continue;
+    }
     const [name,,,unit]=types[row.code],area=panel(g("inventory"),name+" · vendas registradas");
     metrics(area,[["Livre para vender",quantity(row.free)+" "+unit],["Ainda a entregar",quantity(row.remaining)+" "+unit],["A receber",cent(row.due),row.due>0n]]);
     area.append(el("p","Em estoque "+quantity(row.stored)+" "+unit+". Entregue "+quantity(row.delivered)+" "+unit+" por "+cent(row.billed)+"."));
@@ -1654,12 +1790,12 @@ if(typeof document!=="undefined"){
     }
     area.append(noteLine("Conferência separada do caixa previsto. Inclui apenas movimentos informados. Confira se faltam meses."));
    }
-   if(r.invoiceCash)showInvoiceCash(r);
+   if(r.invoiceCash){showInvoiceCash(r);nextYear(g("inventory"),data,r);}
    else if(origin==="demo"){
     const tryBills=button("Testar exemplo com faturas",demoInvoices);
     tryBills.id="g-demo-bills";tryBills.classList.add("no-paper");g("inventory").append(tryBills);
    }
-   g("advanced").hidden=!timed;
+   g("advanced").hidden=!timed||!acts.length;
    const sales=timed?r.items.filter(item=>item.income.filter(Boolean).length===1&&calendar[3].find(row=>row[0]===item.code)[1]!=="all"):[];
    g("sell").replaceChildren(...sales.map(item=>new Option(types[item.code][0],item.code)));
    g("sale-choice").hidden=sales.length<2;
@@ -1689,8 +1825,8 @@ if(typeof document!=="undefined"){
    if(dirtyParams||dirtyComponent||busy){msg("Conclua a edição no projeto detalhado antes de transferir.");return;}
    const next=withBills?calculated.invoiceProject:calculated.project;
    if(withBills){
-    if(!next||!confirm("Substituir o projeto detalhado pelo cenário com faturas? As entradas dessas atividades serão trocadas pelos pagamentos e saldos a vencer no plano. Vencidos, garantias e simulações de queda ficam fora."))return;
-    active=next[1][0][0];commit(next,"Cenário com faturas. Gastos previstos, sem garantia bloqueada. Confira as atividades com prefixo faturas_.");
+    if(!next||!confirm("Substituir o projeto detalhado pelo cenário com faturas? As vendas registradas por fatura substituem a previsão dessas atividades. Saldos transportados entram à parte conforme pagamentos e vencimentos no plano. Vencidos, garantias e simulações de queda ficam fora."))return;
+    active=next[1][0][0];commit(next,"Cenário com faturas. Gastos previstos, sem garantia bloqueada. Confira as entradas de faturas e os saldos anteriores.");
     if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
     get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));return;
    }
@@ -1728,7 +1864,7 @@ if(typeof document!=="undefined"){
   };
   g("demo").onclick=()=>load(demo);
   g("clear").onclick=()=>{if(confirm("Apagar o plano guiado desta página?")){clear();g("pick-soja").focus();}};
-  g("edit").onclick=()=>g(selected()[0]+"-size").focus();
+  g("edit").onclick=()=>g(selected().length?selected()[0]+"-size":"opening").focus();
   g("print").onclick=()=>{
    if(!snapshot)return;
    const opened=[...g("result").querySelectorAll("details:not([open]):not(.no-paper)")];
@@ -1745,7 +1881,7 @@ if(typeof document!=="undefined"){
    readSelected("g-file",MAX_BYTES,text=>{
     check(prior===stamp,"O plano mudou. Abra a cópia novamente.");
     const data=decodeLocal(text);
-    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2"].includes(data[0]))load(data);
+    if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3"].includes(data[0]))load(data);
     else{
      const plan=openPlan(text);
      if(!confirm("Esta cópia é do projeto detalhado. Substituir os valores daquele projeto? O plano guiado ficará nesta página.")){msg("Plano atual mantido.");return;}
@@ -1997,7 +2133,7 @@ if(typeof document!=="undefined"){
  async function readSelected(id,limit,handler,onError=status){
   if(busy)return;const file=get(id).files[0];if(!file){onError("Selecione o arquivo local.");return;}
   if(file.size>limit){onError("Arquivo acima do limite.");return;}
-  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read","rc-read","g-open"];ids.forEach(k=>get(k).disabled=true);
+  busy=true;const rev=revision,ids=["open-project","read-component","open-reference","read-debt","dated-read","rc-read","g-open","g-previous"];ids.forEach(k=>get(k).disabled=true);
   try{const s=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());check(rev===revision,"Projeto alterado durante a leitura. Leia novamente.");handler(s);}
   catch(e){onError(e instanceof RangeError?e.message:"Arquivo local inválido ou não legível.");}
   finally{busy=false;ids.forEach(k=>get(k).disabled=false);get(id).value="";draftState();}
@@ -2018,7 +2154,7 @@ if(typeof document!=="undefined"){
  get("save-project").addEventListener("click",()=>safe(()=>{analyze(project);download("agrofinbr-projeto.json",JSON.stringify(project)+"\n","application/json;charset=utf-8");status("Arquivo local preparado com componentes e premissas confirmados.");}));
  get("open-project").addEventListener("click",()=>safe(()=>{requireClean();readSelected("project-file",MAX_BYTES,s=>{
   const data=decodeLocal(s);
-  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2"].includes(data[0])){loadGuide(data);return;}
+  if(Array.isArray(data)&&["agrofinbr-guide-v1","agrofinbr-guide-v2","agrofinbr-guide-v3"].includes(data[0])){loadGuide(data);return;}
   openDetailed(openPlan(s));
  });}));
  function openDetailed(loaded){
@@ -2126,9 +2262,37 @@ function regionalYield(code,place,year){
  return textCents((BigInt(tonnes[i])*100000n+d/2n)/d);
 }
 // The month of review is closed. No unpaid instalment is treated as cash.
+function instalmentBook(offset,last){
+ const paid=Array(12).fill(0n),schedule=Array(12).fill(0n),lines=[];
+ let overdue=0n,future=0n,beyond=0n;
+ function post(line,first){
+  const {id,part,due,face,receipts,source,code}=line,i=calendarIndex(due)-offset;
+  const label=(source?code+" · "+source+" · ":"")+"Fatura "+id+" · ";
+  check(face>0n,label+"informe o valor positivo da parcela.");
+  let received=0n,prev=-1;
+  check(arr(receipts).length<=12,label+"agrupe recebimentos da parcela por mês.");
+  for(const payment of receipts){
+   const [when,value]=arr(payment,2),m=calendarIndex(when)-offset,v=cents(value);
+   check(m>prev&&m>=first&&m<=last&&v>0n,label+"confira os recebimentos positivos em ordem, da entrega até a conferência, um por mês e parcela.");
+   prev=m;received+=v;paid[m]+=v;
+  }
+  const balance=face-received;
+  check(balance>=0n,label+"o recebido supera a parcela "+part+". Confira a qual fatura pertence o pagamento.");
+  const status=!balance?"Quitada":i<=last?"Vencida":i<12?"A vencer":"Após o plano";
+  if(i<=last)overdue+=balance;
+  else if(i<12){future+=balance;schedule[i]+=balance;}
+  else beyond+=balance;
+  lines.push({...line,received,balance,status});
+ }
+ function summary(){
+  return {overdue,future,beyond,lines,paid,schedule,received:paid.reduce(add,0n),
+   due:overdue+future+beyond,income:paid.map((v,i)=>v+schedule[i])};
+ }
+ return {post,summary};
+}
 function invoiceLedger(invoices,offset,last){
- const ids=new Set(),paid=Array(12).fill(0n),schedule=Array(12).fill(0n),lines=[];
- let delivered=0n,billed=0n,opening=0n,overdue=0n,future=0n,beyond=0n;
+ const ids=new Set(),ledger=instalmentBook(offset,last);
+ let delivered=0n,billed=0n,opening=0n;
  check(arr(invoices).length>=1&&invoices.length<=24,"Use de 1 a 24 faturas por atividade.");
  for(const bill of invoices){
   const [id,date,qty,price,prior,parts]=arr(bill,6);
@@ -2152,40 +2316,83 @@ function invoiceLedger(invoices,offset,last){
    check(i>previous&&(first===-1||i>=first),label+"ordene os vencimentos a partir da entrega e agrupe os do mesmo mês.");
    previous=i;
    const face=cents(amount);
-   check(face>0n,label+"informe o valor positivo da parcela.");
    assigned+=face;
-   let received=0n,prev=-1;
-   check(arr(receipts).length<=12,label+"agrupe recebimentos da parcela por mês.");
-   for(const payment of receipts){
-    const [when,value]=arr(payment,2),m=calendarIndex(when)-offset,v=cents(value);
-    check(m>prev&&m>=first&&m<=last&&v>0n,label+"confira os recebimentos positivos em ordem, da entrega até a conferência, um por mês e parcela.");
-    prev=m;received+=v;paid[m]+=v;
-   }
-   const balance=face-received;
-   check(balance>=0n,label+"o recebido supera a parcela "+(j+1)+". Confira a qual fatura pertence o pagamento.");
-   const status=!balance?"Quitada":i<=last?"Vencida":i<12?"A vencer":"Após o plano";
-   if(i<=last)overdue+=balance;
-   else if(i<12){future+=balance;schedule[i]+=balance;}
-   else beyond+=balance;
-   lines.push({id,date,qty,price,part:j+1,due,face,received,balance,status,receipts});
+   ledger.post({id,date,qty,price,part:j+1,due,face,receipts},first);
   }
   check(assigned===total,label+"a soma das parcelas deve ser de R$ "+textCents(total,",")+".");
  }
- return {delivered,billed,opening,overdue,future,beyond,lines,paid,schedule,received:paid.reduce(add,0n),
-  due:overdue+future+beyond,income:paid.map((v,i)=>v+schedule[i])};
+ return {delivered,billed,opening,...ledger.summary()};
 }
 function invoiceCsv(result){
  const rows=[["conferencia","atividade","fatura","origem","parcela","vencimento","valor_brl","recebido_brl","saldo_brl","situacao"]];
  for(const row of result.tracking)if(row.ledger)for(const l of row.ledger.lines)
-  rows.push([result.cutoff,row.code,l.id,l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status]);
+  rows.push([result.cutoff,l.code||row.code,l.id,l.source?"Plano "+l.source:l.date||"Saldo inicial",l.part,l.due,...[l.face,l.received,l.balance].map(x=>textCents(x,",")),l.status]);
  return "\uFEFF"+rows.map(r=>r.join(";")).join("\r\n")+"\r\n";
 }
+// Keep the immutable reference (origin period, activity, invoice and original
+// instalment) even when only the last instalment survives a year boundary.
+function closingBalances(data){
+ const report=guidePlan(data),start=data[4][0];
+ check(report.invoiceCash,"Use o plano guiado com faturas, salvo após a conferência do último mês.");
+ check(calendarIndex(report.cutoff)===calendarIndex(start)+11,"Confira os pagamentos até o último mês do plano antes de avançar.");
+ check(calendarIndex(start)+23<2200*12,"O próximo plano ultrapassaria dezembro de 2199.");
+ const rows=[];
+ for(const row of report.tracking)if(row.ledger){
+  for(const line of row.ledger.lines)if(line.balance)
+   rows.push([line.source||start,line.code||row.code,line.id,String(line.part),line.due,textCents(line.balance),[]]);
+ }
+ check(rows.length,"Todas as parcelas estão quitadas. Não há saldo para transportar.");
+ const next=String(Number(start.slice(0,4))+1)+start.slice(4);
+ return {next,origin:data[1],transfer:[report.cutoff,rows],total:rows.reduce((s,v)=>s+cents(v[5]),0n),
+  monthly:report.tracking.filter(r=>!r.ledger).map(r=>r.code)};
+}
+function sameBalances(a,b){
+ const keys=rows=>JSON.stringify(rows.map(r=>JSON.stringify(r.slice(0,6))).sort());
+ return a[0]===b[0]&&keys(a[1])===keys(b[1]);
+}
+function attachBalances(current,closing){
+ guidePlan(current);
+ const {next,origin,transfer}=closing;
+ check(current[1]===origin,"Mantenha exemplos fictícios separados dos planos próprios.");
+ check(current[4][0]===next,"O plano de destino precisa começar em "+next+".");
+ if(current[7]){
+  check(sameBalances(current[7],transfer),"Já existem saldos de outra conferência. Mantivemos os valores e pagamentos atuais.");
+  return current; // Re-importing must never erase payments or duplicate balances.
+ }
+ const updated=["agrofinbr-guide-v3",...current.slice(1,6),current[6]||transfer[0],transfer];
+ guidePlan(updated);
+ return updated;
+}
+function carriedLedger(transfer,offset,last){
+ const [close,items]=arr(transfer,2),seen=new Set(),ordered=new Map();
+ check(calendarIndex(close)===offset-1,"O fechamento anterior deve preceder imediatamente o início do plano.");
+ check(arr(items).length>0&&items.length<=240,"Use de 1 a 240 saldos anteriores.");
+ const ledger=instalmentBook(offset,last);
+ let opening=0n;
+ for(const item of items){
+  const [source,code,id,part,due,value,receipts]=arr(item,7);
+  const age=offset-calendarIndex(source);
+  check(age>=12&&age%12===0&&typeof code==="string"&&Object.hasOwn(guideUnits,code),"Confira o exercício e a atividade da parcela anterior.");
+  check(matches(id,/^[1-9][0-9]{0,5}$/)&&matches(part,/^(?:[1-9]|1[0-2])$/),"Identificação inválida na parcela anterior.");
+  const invoice=source+"/"+code+"/"+id,key=invoice+"/"+part;
+  check(!seen.has(key),"A mesma parcela anterior aparece mais de uma vez.");
+  seen.add(key);
+  const previous=ordered.get(invoice);
+  check(!previous||(Number(part)>previous.part&&calendarIndex(due)>previous.due),"Preserve a ordem e os vencimentos das parcelas anteriores.");
+  ordered.set(invoice,{part:Number(part),due:calendarIndex(due)});
+  const face=cents(value);
+  ledger.post({id,source,code,part:Number(part),due,face,receipts},0);
+  opening+=face;
+ }
+ return {opening,...ledger.summary()};
+}
 function guidePlan(data){
- const detailed=data?.[0]==="agrofinbr-guide-v2";
- const [version,origin,activities,shock,calendar,actuals,cutoff]=arr(data,detailed?7:6);
- if(detailed)check(arr(actuals).some(a=>arr(a).length===5),"Inclua ao menos uma fatura.");
+ const carry=data?.[0]==="agrofinbr-guide-v3",detailed=carry||data?.[0]==="agrofinbr-guide-v2";
+ const [version,origin,activities,shock,calendar,actuals,cutoff,transfer]=arr(data,carry?8:detailed?7:6);
+ if(carry)check(arr(calendar).length===7,"Defina o calendário para conferir os saldos anteriores.");
+ if(detailed&&!carry)check(arr(actuals).some(a=>arr(a).length===5),"Inclua ao menos uma fatura.");
  check((detailed||version==="agrofinbr-guide-v1")&&["demo","own"].includes(origin),"Escolha um plano guiado do AgroFinBR.");
- check(arr(activities).length>0&&activities.length<=Object.keys(guideUnits).length,"Escolha ao menos uma atividade.");
+ check((arr(activities).length>0||carry)&&activities.length<=Object.keys(guideUnits).length,"Escolha ao menos uma atividade.");
  const fixed=(s,positive=false)=>{
   const n=cents(s);
   check(!positive||n>0n,"Quantidade e preço devem ser maiores que zero.");return n;
@@ -2270,7 +2477,9 @@ function guidePlan(data){
    debt:cash.months.map(m=>m.amounts[4]/10000n),held};
  }
  result.base=liquidity(result.project);result.stress=liquidity(build(lowerParts));
- const seen=new Set(),review=detailed?index(cutoff):-1;
+ const seen=new Set(),openingOnly=carry&&cutoff===arr(transfer,2)[0];
+ const review=detailed&&!openingOnly?index(cutoff):-1;
+ if(openingOnly)check(!actuals.some(a=>arr(a).length===5),"Selecione o mês já conferido antes de incluir faturas da nova produção.");
  let instalments=0;
  if(detailed){result.cutoff=cutoff;result.invoiceProject=clone(result.project);}
  for(const entry of actuals){
@@ -2308,10 +2517,21 @@ function guidePlan(data){
   result.tracking.push({code,last,delivered,billed,received,spent,free:stock-sold,remaining:sold-delivered,
    stored:stock-delivered,due:billed-received,plannedIncome:toDate(item.income),plannedExpense:toDate(item.outgo)});
  }
+ if(carry){
+  const ledger=carriedLedger(transfer,offset,review);
+  check(instalments+ledger.lines.length<=240,"Use até 240 parcelas entre faturas atuais e saldos anteriores.");
+  const sources=new Set(ledger.lines.map(l=>l.code));
+  check(!result.tracking.some(row=>sources.has(row.code)&&row.ledger?.opening),
+   "Já há saldo transportado nessa atividade. Não repita a abertura manual.");
+  result.tracking.push({carried:true,ledger,received:ledger.received,due:ledger.due});
+  const months=zeroRows();
+  ledger.income.forEach((v,i)=>{months[i][0]=textCents(v);});
+  result.invoiceProject[1][0][5].push(["saldos_anteriores","activity",months,""]);
+ }
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

@@ -1475,6 +1475,38 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#g-soja-bills>.g-event:nth-child(2) .g-payments input').length"),2);
     assert.ok(await evalJS("document.getElementById('g-result').hidden"));
     console.log("Invoice ageing, partial payment, payment allocation, replacement cash and V2 reloading passed.");
+    // A previous-year instalment cannot become a new delivery or cash at opening.
+    await openPage("projeto.html");
+    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-bills').click();true");
+    assert.equal(await evalJS("!!document.getElementById('g-next-year')"),false);
+    await editField("#g-soja-bills .g-parts>.g-line:nth-child(2) input[type=month]","2027-08");
+    await editField("#g-cutoff","2027-06");
+    await evalJS("document.getElementById('g-run').click();document.querySelector('#g-next summary').click();true");
+    await editField("#g-next-opening","5000");
+    await editField("#g-next-reserve","2000");
+    await evalJS("document.getElementById('g-next-year').click();true");
+    assert.equal(await evalJS("document.getElementById('g-start').value"),"2027-07");
+    assert.equal(await evalJS("document.getElementById('g-items').childElementCount"),0);
+    assert.equal(await evalJS("document.getElementById('g-old-parts').childElementCount"),3);
+    assert.match(await invoiceText(),/45[.]000,00/);
+    await evalJS("document.querySelectorAll('#g-inventory details')[1].querySelector('button').click();true");
+    await editField("#g-old-parts>details:nth-child(2) select","2027-07");
+    await editField("#g-old-parts>details:nth-child(2) input","10000");
+    await evalJS("document.getElementById('g-run').click();true");
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    await editField("#g-cutoff","2027-08");
+    await evalJS("document.getElementById('g-run').click();true");
+    assert.match(await invoiceText(),/55[.]000,00/);
+    assert.match(await invoiceText(),/15[.]000,00/);
+    await fs.rename(billedPath,path.join(downloads,"second-guide.json"));
+    const yearFile=await takeJson("g-save","agrofinbr-plano.json");
+    assert.equal(JSON.parse(await fs.readFile(yearFile,"utf8"))[0],"agrofinbr-guide-v3");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",yearFile,"open-project");
+    assert.match(await invoiceText(),/55[.]000,00/);
+    assert.equal(await evalJS("document.querySelectorAll('#g-old-parts .g-payments input').length"),1);
+    console.log("Annual rollover: cutoff, outstanding principal, prepayment, new cash and guide V3 passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const historyCount=await evalJS(`(()=>{

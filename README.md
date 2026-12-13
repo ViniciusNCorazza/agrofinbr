@@ -20,6 +20,9 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
 e depois **Testar exemplo com faturas**. Confira pagamentos parciais,
 [parcelas vencidas e efeito no caixa](docs/project.md#vendas-por-fatura).
+Depois de conferir o último mês, você pode [levar as parcelas em aberto
+ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e acompanhar
+o que entrou sem repetir as vendas.
 
 [Produção regional do IBGE](docs/painel.html#historico) ·
 [Risco de preço](docs/risco.html) · [Resultados da auditoria](docs/auditoria-2026-12-12.md).

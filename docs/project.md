@@ -108,13 +108,14 @@ os lançamentos anteriores. Uma atividade pode usar faturas e outra, totais.
 4. O saldo a receber é o saldo inicial em aberto mais as entregas do período
    menos os pagamentos. O saldo inicial não aumenta o volume entregue nem
    o dinheiro em caixa. Valores posteriores ao plano continuam visíveis,
-   fora dos doze meses de caixa. Não há transporte automático entre anos.
+   fora dos doze meses de caixa. O transporte exige conferência e confirmação.
 
 #### Como interpretar a diferença de caixa
 
 A previsão original permanece intacta. O cenário com faturas substitui
-**todas** as entradas previstas de cada atividade que tem fatura, inclusive
-se a única fatura for de saldo anterior. Até a conferência entram somente
+**todas** as entradas previstas de cada atividade com fatura digitada no
+próprio exercício, inclusive uma abertura manual. Parcelas trazidas pelo
+fechamento anterior têm tratamento separado, descrito abaixo. Até a conferência entram somente
 pagamentos registrados. Depois dela entram somente os saldos das parcelas
 a vencer no horizonte, descontadas as antecipações. Uma pendência vencida
 não tem nova data presumida. Inclua todas as vendas pertinentes antes de
@@ -138,6 +139,40 @@ máxima para a reserva passa de R$ 56 mil para R$ 53 mil porque R$ 3 mil da
 dívida anterior entraram em julho, antes do pior mês. Sem a garantia de
 R$ 12 mil bloqueada em dezembro, faltariam R$ 41 mil no cenário com faturas.
 
+### Parcelas entre exercícios
+
+1. Confira as faturas até o último dos 12 meses e use **Salvar meu plano**.
+   Se houver saldo, abra **Preparar** no resultado. Revise as parcelas,
+   informe o dinheiro disponível na abertura e a reserva em reais. Confirme
+   **Iniciar próximo exercício**. É possível começar sem cadastrar a safra.
+   **Voltar ao plano de origem** depende da cópia temporária em memória.
+   Salve cada exercício separadamente antes de trocar ou fechar a página.
+2. Se já montou o ano seguinte, abra **Já tem o plano do ano anterior?**
+   e use **Trazer parcelas em aberto**. Selecione o plano guiado anterior
+   completo. O destino deve começar no mês imediatamente seguinte ao corte.
+   Exemplo e plano próprio ficam separados. Uma abertura manual para a mesma
+   atividade conflita com o transporte. Repetir o mesmo fechamento mantém
+   as baixas do destino. Saldos diferentes são recusados.
+3. O corte inicial é o fim do exercício anterior. Avance o corte ao lançar
+   recebimentos. A abertura a receber soma só os valores pendentes, já
+   descontados os pagamentos anteriores. Cada pagamento novo reduz o saldo
+   da parcela e entra no caixa no mês informado. Só o restante a vencer
+   dentro do plano entra como previsão. Depois do vencimento, sem baixa,
+   ele sai da previsão e continua na lista de cobranças.
+4. As parcelas transportadas não alteram a margem nem substituem as vendas
+   da nova safra. No projeto de caixa com faturas, confira o componente
+   `saldos_anteriores`. Não some a mesma cobrança como venda do ano.
+   Totais mensais sem fatura, estoque, caixa, gastos, crédito e garantias
+   não passam ao ano seguinte. Confira esses itens separadamente.
+
+O plano com transporte usa `agrofinbr-guide-v3`. Acrescenta ao V2 o mês
+do fechamento de origem e as parcelas. Cada linha preserva início do plano
+original, atividade, número da fatura, número da parcela e vencimento.
+O valor é o saldo no início deste exercício. A lista de recebimentos contém
+apenas baixas deste exercício. O limite conjunto é de 240 parcelas.
+O CSV mostra a origem e o saldo de abertura, que pode ser menor que o
+valor de face original. [Exemplo reproduzível](usability.md).
+
 ### Reutilização sem arquivo intermediário
 
 Com o calendário completo, **Levar o plano para outras análises** oferece
@@ -157,7 +192,7 @@ valida e recalcula antes de trocar os dados. É um arquivo do navegador.
 A opção **Baixar projeto de caixa** fornece a previsão V2 para a CLI e o
 editor detalhado. Nenhum formato autentica as informações declaradas.
 
-Com faturas, o plano usa `agrofinbr-guide-v2` e acrescenta o mês de corte.
+Com faturas e sem transporte, o plano usa `agrofinbr-guide-v2` e acrescenta o mês de corte.
 Cada atividade detalhada mantém a lista de movimentos mensais vazia e
 acrescenta uma lista de faturas. Cada fatura contém número, mês de entrega,
 volume, preço, saldo de abertura e parcelas. A abertura deixa entrega,

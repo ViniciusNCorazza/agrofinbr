@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## Transporte de parcelas · 2026-12-13
+
+`closingBalances` recalcula o plano de origem e extrai só saldos positivos
+ao fim dos 12 meses. `attachBalances` valida o destino antes da alteração.
+A [cópia guiada V3](docs/project.md#parcelas-entre-exercícios) preserva
+a chave composta por início original, atividade, fatura e parcela. A
+comparação inclui corte, vencimento e saldo inicial, excluindo baixas novas.
+`carriedLedger` e faturas correntes usam `instalmentBook` em centavos.
+O componente `saldos_anteriores` soma apenas pagamentos e previsões ainda
+válidas ao caixa com faturas. O projeto de caixa continua V2. Não há
+persistência automática nem autenticação da origem.
+
 ## Faturas e caixa comparável · 2026-12-13 UTC
 
 O [contrato do plano guiado](docs/project.md#vendas-por-fatura) continua em V1

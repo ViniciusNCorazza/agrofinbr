@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · saldos de exercícios anteriores
+
+Fonte local declarada no [plano guiado](docs/project.md#parcelas-entre-exercícios).
+O início original, a atividade e os números de fatura e parcela identificam
+a obrigação dentro do plano. Saldo em R$ no corte mensal, líquido de baixas
+anteriores. A validação interna não comprova titularidade, pagamento ou
+autenticidade. Sem consulta bancária, novos preços ou fontes externas.
+
 ## 2026-12-13 UTC · faturas declaradas
 
 Entradas locais do usuário ou [exemplo fictício](docs/project.md#vendas-por-fatura).

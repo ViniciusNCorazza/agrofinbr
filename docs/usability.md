@@ -1,5 +1,30 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · o que ainda tenho a receber da safra anterior?
+
+No [plano guiado](projeto.html#guiado), use **Testar exemplo** e **Testar
+exemplo com faturas**. Esta variação é fictícia.
+
+1. Na fatura 1, mude o vencimento da segunda parcela para agosto de 2027.
+   Confira até junho de 2027, use **Ver resultado** e salve o plano.
+   Dos R$ 48 mil da parcela, R$ 8 mil já entraram. Somando os R$ 25 mil
+   vencidos, ficam R$ 65 mil em três parcelas.
+2. Use **Preparar jul/2027**. Informe 5000 na abertura e 2000 na reserva.
+   Inicie o exercício e confirme. Antes era preciso digitar os saldos à
+   mão. Agora as três parcelas mantêm origem e vencimento sem redigitação.
+   Caixa final com faturas de R$ 45 mil, incluindo R$ 40 mil a vencer.
+3. Registre R$ 10 mil em julho na parcela de agosto. Confira até julho e
+   recalcule. Restam R$ 55 mil em aberto. Os R$ 10 mil recebidos e os
+   R$ 30 mil a vencer mantêm o caixa final em R$ 45 mil.
+4. Confira agosto sem nova baixa. Os R$ 55 mil estão vencidos. O caixa
+   final cai para R$ 15 mil. Salve, reabra e traga o mesmo fechamento
+   anterior. Compare as cópias e confira as três linhas no CSV.
+5. Adicione soja, 10 ha a 50 sc/ha, R$ 100/sc de 60 kg com recebimento em
+   fevereiro de 2028 e custo total de R$ 10 mil em dezembro de 2027.
+   Margem de R$ 40 mil. Caixa final de R$ 45 mil na previsão original
+   e R$ 55 mil com o recebimento de julho. Os R$ 55 mil vencidos continuam
+   fora do caixa. Compare com o relatório impresso.
+
 ## 2026-12-13 UTC · duas vendas e um saldo anterior
 
 No [plano guiado](projeto.html#guiado), toque em **Testar exemplo**,

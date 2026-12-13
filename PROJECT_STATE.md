@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · recebimentos entre safras
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`040514d`, base `1795b80`. [Transporte confirmado](docs/project.md#parcelas-entre-exercícios)
+em memória ou por arquivo, inclusive para uma safra já planejada. A cópia
+V3 mantém a origem e preserva pagamentos ao repetir a importação. V1 e V2
+continuam legíveis. O fechamento cobre apenas parcelas de faturas.
+[Validação](TESTS.md) · [Próximas entregas](ROADMAP.md).
+
 ## 2026-12-13 UTC · recebimentos por fatura
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
