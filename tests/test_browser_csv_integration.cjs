@@ -1571,6 +1571,38 @@ async function main() {
     assert.match(await invoiceText(),/Vencida/);
     assert.match(await evalJS("document.getElementById('g-summary').innerText"),/5[.]000,00/);
     console.log("V5 physical only, duplicate delivery, open invoice, reloading and overdue cash passed.");
+    // A single count covers both soybean contracts. Missing input is not zero.
+    await openPage("projeto.html");
+    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-stock').click();true");
+    const stockText=()=>evalJS("document.getElementById('g-stock-check').innerText");
+    const stockSummary=()=>evalJS("document.getElementById('g-summary').innerText");
+    assert.equal(await evalJS("document.querySelectorAll('#g-prior-soja-opening').length"),1);
+    for(const part of ["2 contratos","70 sc de 60 kg","90 sc de 60 kg","20 sc de 60 kg"])
+      assert.ok((await stockText()).includes(part),part);
+    assert.match(await stockSummary(),/faltam 20 sc.*12[.]200,00/);
+    await fs.rename(shipmentFile,path.join(downloads,"fifth-guide.json"));
+    const stockFile=await takeJson("g-save","agrofinbr-plano.json");
+    assert.equal(JSON.parse(await fs.readFile(stockFile,"utf8"))[0],"agrofinbr-guide-v6");
+    await openPage("projeto.html");
+    await chooseTask("Abrir ou salvar");
+    await projectFile("#project-file",stockFile,"open-project");
+    assert.match(await stockSummary(),/faltam 20 sc/);
+    await evalJS("window.confirm=()=>false;true");
+    await editField("#g-cutoff","2027-08");
+    assert.match(await calculateGuide(),/perdas acumuladas/);
+    assert.ok(await evalJS("document.getElementById('g-result').hidden"));
+    await evalJS("window.confirm=()=>true;true");
+    await calculateGuide();
+    assert.match(await stockSummary(),/faltam 20 sc.*7[.]000,00/);
+    await editField("#g-prior-soja-opening","69,99");
+    assert.match(await calculateGuide(),/superam/);
+    await editField("#g-prior-soja-opening","160");
+    await calculateGuide();assert.match(await stockText(),/Exata/);
+    await editField("#g-prior-soja-opening","");
+    assert.match(await calculateGuide(),/estoque anterior/);
+    await editField("#g-prior-soja-loss","");
+    await calculateGuide();assert.match(await stockText(),/não conferido/);
+    console.log("V6 shared prior inventory, losses, cutoff review, missing counts and cash passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
     const historyCount=await evalJS(`(()=>{

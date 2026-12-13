@@ -25,6 +25,10 @@ ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e conferir
 [quanto falta entregar](docs/project.md#entregas-entre-exercícios),
 inclusive quando as faturas anteriores já foram pagas.
 
+Para conferir se o estoque cobre dois contratos, escolha **Testar exemplo**
+e **Testar estoque e perdas**. [Confira o saldo por produto](docs/project.md#estoque-e-perdas)
+e baixe o CSV, mesmo quando a contagem ainda está pendente.
+
 Para saber quanto falta entregar, use **Testar exemplo** e **Testar duas
 entregas por contrato**. Confira o [volume, as faturas e os pagamentos
 do contrato](docs/project.md#entregas-por-contrato) separadamente da venda avulsa.

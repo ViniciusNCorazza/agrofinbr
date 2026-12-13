@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · estoque de origem
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `0136d09`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a falta de 20 sc com caixa positivo e
+   comparar a cobertura exata. [V6](docs/project.md#estoque-e-perdas)
+   permite uma abertura e perdas acumuladas por produto.
+2. R19 · investigar contagens por mês e perdas datadas sem dupla baixa.
+   R16 ainda requer pessoas e aparelhos. Falta a memória de cálculo de
+   Londrina. AGENTS revisado, regras mantidas.
+
 ## 2026-12-13 · entregas na virada
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

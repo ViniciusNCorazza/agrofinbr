@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare shared opening inventory less shipments and losses against
+  outstanding commitments by product. Export shortages separately and
+  distinguish missing counts from zero without changing cash forecasts.
 - Carry outstanding delivery obligations independently of unpaid invoices.
   Track subsequent shipments and receipts without copying stock or sales.
   Export the remaining quantities separately from receivable instalments.

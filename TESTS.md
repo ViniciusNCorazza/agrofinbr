@@ -1,5 +1,35 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · estoque compartilhado sobre 0136d09
+
+`integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Linux, Python 3.12.14, Node 24.22.3 e Chromium 156. Evidências locais.
+
+- Antes, 40 e 50 sc pendentes apareciam por contrato e era preciso somar
+  e comparar fora do plano. [Agora](docs/usability.md), uma abertura e
+  uma perda atendem aos dois contratos. A falta de 20 sc e a cobertura
+  exata geraram arquivos de caixa idênticos. A leitura Python confirmou
+  R$ 12.200 finais. Na virada seguinte, 90 sc pendentes sem estoque presumido.
+- `node tests/test_browser_project.cjs` e `PYTHONPATH=src python scripts/check_project_parity.py`
+  passaram. Em 12 cenários, Decimal comparou abertura líquida com compromisso
+  inicial em 36 verificações de produto. Os 144 saldos mensais coincidiram
+  com os casos de referência sem estoque. Testados duplicidade, unidade,
+  saídas excessivas, frações, contagem ausente e zero declarado.
+- Passaram `PYTHONPATH=src python -m unittest discover -s tests` (445 testes),
+  18 suítes Node de modelos, `tests/test_market_reference.cjs`, 15 scripts
+  de paridade, `python scripts/check_privacy.py`, sincronização da interface
+  e estudo e `python scripts/check_site_structure.py` (614 links, 298 rótulos).
+  Projeto passou de 270.313 a 278.170 bytes.
+- `tests/test_browser_csv_integration.cjs` em loopback HTTP pelo bloqueio
+  local de `file://`. Fluxo por arquivo no CI. Passaram revisão de perdas
+  ao mudar o mês, Mercado offline sintético, 417 séries, 1.064 combinações
+  regionais, navegação, foco inicial, contraste básico e 18 páginas em
+  320, 360, 390, 768 e 1280 px sem estouro horizontal.
+- Playwright em 320, 390, 768 e 1366 px. Nove perfis sintéticos por largura
+  e fluxo de estoque com reabertura V6 idêntica, arquivo inválido recusado,
+  produção nova independente e conferência dos CSVs. Revisão visual das
+  duas páginas A4 do exemplo. Sem pesquisa com pessoas ou aparelhos físicos.
+
 ## 2026-12-13 · transporte físico sobre 618cf8a
 
 `integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

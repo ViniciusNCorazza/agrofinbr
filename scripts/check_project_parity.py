@@ -409,3 +409,38 @@ assert len(physical_cases) == 12
 for case in physical_cases:
     check_delivery_carry(**case)
 print(f"Carried deliveries: {len(physical_cases)} cases and {12*len(physical_cases)} monthly balances agreed.")
+
+
+def check_prior_stock(data, stock, balances, reference):
+    """Recompute in physical units, without using browser contract totals."""
+    declared = {code: (unit, D(opening), D(loss)) for code, unit, opening, loss in data[8]}
+    contracts = data[7][2]
+    assert len(stock) == len({row[1] for row in contracts})
+    for item in stock:
+        code = item["code"]
+        group = [row for row in contracts if row[1] == code]
+        assert item["contracts"] == len(group)
+        assert all(row[2] == item["unit"] for row in group)
+        initial = sum(D(row[4]) for row in group)
+        shipped = sum(D(bill[2]) for row in group for _, bill in row[7])
+        assert [D(item[key])/100 for key in ("committed", "delivered", "remaining")] == [
+            initial, shipped, initial-shipped]
+        keys = ("opening", "loss", "available", "shortage", "excess")
+        if code not in declared:
+            assert all(item[key] is None for key in keys)
+            continue
+        unit, opening, loss = declared[code]
+        assert unit == item["unit"]
+        # Compare net opening against the original obligation. A delivery
+        # consumes inventory and reduces outstanding volume by the same amount.
+        net = opening-loss
+        assert [D(item[key])/100 for key in keys] == [
+            opening, loss, net-shipped, max(0, initial-net), max(0, net-initial)]
+    assert balances == reference["result"]["invoiceCash"]["balances"]
+
+
+stock_cases = json.loads(next(line.removeprefix("Stock cases: ")
+                              for line in p.stdout.splitlines() if line.startswith("Stock cases: ")))
+for case, reference in zip(stock_cases, physical_cases, strict=True):
+    check_prior_stock(**case, reference=reference)
+print(f"Prior stock: {len(stock_cases)} cases, {sum(len(c['stock']) for c in stock_cases)} product checks agreed.")

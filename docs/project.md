@@ -218,7 +218,7 @@ valor de face original. [Exemplo reproduzível](usability.md).
 ### Entregas entre exercícios
 
 A virada aceita contratos de preço fixo com volume ainda a entregar, mesmo
-que todas as faturas estejam quitadas. Confira o estoque por conta própria.
+que todas as faturas estejam quitadas. [Confira o estoque e as perdas](#estoque-e-perdas).
 O compromisso não comprova disponibilidade e não gera venda, estoque,
 margem ou recebimento no novo exercício. Não some produtos ou unidades
 diferentes. O plano de origem continua necessário para o histórico completo.
@@ -233,7 +233,7 @@ diferentes. O plano de origem continua necessário para o histórico completo.
    e vencimento. O preço fica fixo. Registre os pagamentos e avance o mês
    de conferência. O lançamento usa a mesma regra de centavos das faturas.
    Não o repita no estoque ou nas vendas da nova produção. Este fluxo não
-   trata substituição do produto por produção nova, perdas ou renegociação.
+   trata substituição do produto por produção nova ou renegociação.
 3. O volume entregue reduz o compromisso. O caixa com faturas acrescenta
    somente pagamentos e parcelas ainda a vencer no horizonte, no componente
    `entregas_anteriores`. As parcelas trazidas de anos anteriores permanecem
@@ -259,6 +259,41 @@ fechamento se as parcelas iniciais coincidirem. Divergências de prazo,
 quantidade, preço ou histórico de entregas da origem são recusadas quando
 já há compromissos importados. Os identificadores são declarados, sem
 autenticação documental. [Roteiro e exemplo](usability.md).
+
+### Estoque e perdas
+
+Para cada produto com contratos trazidos de exercícios anteriores, use
+**Conferir estoque** no resultado. Declare uma única quantidade de abertura
+disponível para esses contratos, incluindo o que já entregou neste plano.
+Exclua volumes destinados a outros fins e a produção nova. Informe também
+as perdas físicas acumuladas desde a abertura até o mês de conferência,
+na mesma unidade do produto, com até duas casas decimais. Não use percentual.
+
+- Se ainda não conferiu, deixe os dois campos vazios. Para ausência de
+  perdas confirmada, informe zero. Antes do primeiro mês, só cabe perda zero.
+  Ao mudar de mês, confirme ou corrija as perdas mantidas do cálculo anterior.
+- **Disponível** = abertura − entregas destes contratos no plano − perdas.
+  As saídas não podem superar a abertura. **A entregar** soma os compromissos
+  trazidos do produto e desconta essas mesmas entregas. Uma entrega reduz
+  os dois lados da comparação.
+- Se o disponível for menor, a diferença é a falta a cobrir. Se for maior,
+  é o excedente. O alerta não bloqueia o plano. Conferir estoque não muda
+  compras, margens, pagamentos nem o caixa previsto.
+- O CSV de estoque tem uma linha por produto, com unidade e mês. Um estoque
+  desconhecido deixa vazios abertura, perdas, disponível, falta e excedente.
+  O CSV de compromissos continua detalhando cada contrato separadamente.
+
+O cálculo pressupõe que o volume declarado serve aos contratos do mesmo
+produto, mesmo com origens em anos distintos. Confira qualidade, localização
+e prazos à parte. Não há alocação por lote ou ordem de entrega. Na virada,
+confira de novo o estoque. Apenas o compromisso restante passa adiante
+como obrigação física.
+
+O plano guiado com alguma conferência usa `agrofinbr-guide-v6`. O nono
+campo contém uma lista não vazia de linhas com código de atividade, unidade,
+abertura e perdas, as duas quantidades em texto decimal. No máximo uma
+linha por produto com contrato anterior. Sem conferência, esses contratos
+continuam no V5. Os arquivos V1 a V5 seguem legíveis. [Exemplo](usability.md).
 
 ### Reutilização sem arquivo intermediário
 

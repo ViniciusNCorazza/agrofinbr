@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · disponibilidade física por produto
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`0136d09`, main `1795b80`. [Estoque declarado e perdas](docs/project.md#estoque-e-perdas)
+opcionais para contratos de exercícios anteriores. O V6 compartilha uma
+contagem por produto, exibe a falta na impressão e exporta CSV. Sem
+contagem, a disponibilidade fica desconhecida. V1–V5 continuam legíveis.
+Não há conciliação de lotes nem histórico mensal das perdas.
+
 ## 2026-12-13 · compromissos entre exercícios
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

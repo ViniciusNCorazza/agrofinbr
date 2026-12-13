@@ -1,5 +1,23 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · há produto suficiente para os dois contratos?
+
+Na [página inicial](index.html), escolha **Planejar minha fazenda**,
+**Testar exemplo** e **Testar estoque e perdas**. Dados fictícios.
+
+1. Em julho de 2027, faltam 40 e 50 sacas de soja de 60 kg nos contratos
+   17 e 18. Com 140 na abertura, 60 entregues e 10 perdidas, sobram 70.
+   Faltam 20 para as 90 pendentes. Confira o alerta e baixe o CSV de
+   estoque. Há uma linha para soja e duas no CSV de compromissos.
+2. Use **Revisar estoque de soja**. Troque 140 por 160 e recalcule.
+   A cobertura passa a exata. O saldo final previsto com faturas continua
+   em R$ 12.200. Desfaça a conferência apagando ambos os campos. O saldo
+   físico fica desconhecido. Salve e reabra o plano para conferir.
+3. Volte ao exemplo com perdas. Avance até agosto sem registrar outro
+   pagamento. Ao recalcular, revise as perdas. Mantendo 10, faltam as
+   mesmas 20 sacas. Os R$ 5.200 vencidos saem da previsão de entradas
+   e o saldo final cai para R$ 7.000. [Como calcular](project.md#estoque-e-perdas).
+
 ## 2026-12-13 · a safra acabou e ainda falta entregar
 
 No [plano guiado](projeto.html#guiado), use **Testar exemplo** e **Testar

@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · disponibilidade para contratos anteriores
+
+[Abertura e perdas](docs/project.md#estoque-e-perdas) são declarações
+locais do usuário em unidades físicas do produto. As entregas vêm das
+faturas vinculadas no exercício. Falta e excedente são cálculos condicionais
+à compatibilidade dos volumes. Nenhum dado de armazém, preço ou nova
+fonte pública foi incorporado. O exemplo de soja é fictício.
+
 ## 2026-12-13 · saldo físico na virada
 
 [Compromissos anteriores](docs/project.md#entregas-entre-exercícios) derivam

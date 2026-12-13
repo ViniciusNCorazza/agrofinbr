@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## Estoque anterior e perdas · 2026-12-13
+
+`priorStock` agrupa as linhas validadas de `previousDeliveries` por atividade
+em centésimos de unidade com BigInt. Lê o campo opcional de contagens do
+V6 e rejeita produto estranho, repetido, unidade divergente ou saídas sem
+saldo. `null` indica ausência de contagem. `showStock` e `stockCsv` usam
+o mesmo resultado. Nenhum saldo físico entra em `invoiceLedger` ou no
+projeto financeiro. `reviewLosses` pede confirmação ao mudar a conferência
+sem alterar o acumulado. A virada exige nova contagem.
+
 ## Obrigações físicas e caixa · 2026-12-13
 
 `openDeliveries` extrai só compromissos com volume pendente. O fechamento

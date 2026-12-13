@@ -560,3 +560,67 @@ for(let n=0;n<12;n++){
  crossYearCases.push({source,data,result});
 }
 console.log("Carried deliveries:",JSON.stringify(crossYearCases,(_,v)=>typeof v==="bigint"?String(v):v));
+
+// One prior stock count per product. Two contracts share the same opening,
+// even when their plan years differ. The new crop is a separate pool.
+const shared=structuredClone(july);
+shared[7][2].push(["2025-07","soja","soja_sc60","18","50.00","125.00",["1"],[]]);
+const unchecked=guidePlan(shared);
+assert.equal(unchecked.stock.length,1);
+assert.equal(unchecked.stock[0].shortage,null);
+assert.match(ctx.module.exports.stockCsv(unchecked),/150,00;;60,00;;;90,00;;;Não conferido/);
+const countedPlan=structuredClone(shared);
+countedPlan[0]="agrofinbr-guide-v6";
+countedPlan.push([["soja","soja_sc60","140.00","10.00"]]);
+const covered=guidePlan(countedPlan);
+assert.equal(covered.stock[0].contracts,2);
+assert.equal(covered.stock[0].available,7000n);
+assert.equal(covered.stock[0].remaining,9000n);
+assert.equal(covered.stock[0].shortage,2000n);
+assert.equal(covered.stock[0].excess,0n);
+assert.match(ctx.module.exports.stockCsv(covered),/150,00;140,00;60,00;10,00;70,00;90,00;20,00;0,00;Insuficiente/);
+assert.deepEqual(covered.invoiceCash,unchecked.invoiceCash);
+assert.deepEqual(covered.invoiceProject,unchecked.invoiceProject);
+assert.equal(ctx.module.exports.invoiceCsv(covered),ctx.module.exports.invoiceCsv(unchecked));
+assert.equal(ctx.module.exports.deliveriesCsv(covered),ctx.module.exports.deliveriesCsv(unchecked));
+for(const change of [
+ x=>x.pop(),x=>x[8]=[],x=>x[8]=null,x=>x[8].push(x[8][0]),x=>x[8][0][1]="milho_sc60",
+ x=>x[8][0][0]="__proto__",x=>x[8][0][3]="-1.00",x=>x[8][0][3]="",x=>x[8][0][3]=0,
+ x=>x[8][0][2]="69.99",x=>x[8][0][3]="80.01",x=>x[8][0][2]="0.001",x=>x[0]="agrofinbr-guide-v5"
+]){
+ const x=structuredClone(countedPlan);change(x);assert.throws(()=>guidePlan(x));
+}
+const zeroStock=structuredClone(openPhysical);
+zeroStock[0]="agrofinbr-guide-v6";zeroStock.push([["soja","soja_sc60","0.00","0.00"]]);
+assert.equal(guidePlan(zeroStock).stock[0].shortage,10000n);
+assert.equal(attachBalances(zeroStock,physicalOnly),zeroStock);
+zeroStock[8][0].splice(2,2,"120.00","1.00");
+assert.throws(()=>guidePlan(zeroStock),/abertura/);
+const stockYear=structuredClone(countedPlan);
+stockYear[6]="2028-06";
+const nextStock=closingBalances(stockYear);
+assert.equal(nextStock.transfer.length,3);
+assert.equal(nextStock.transfer[2].length,2);
+assert.equal(nextStock.total,520000n);
+const stockCases=[];
+for(const [n,base] of crossYearCases.entries()){
+ const data=structuredClone(base.data);
+ data[0]="agrofinbr-guide-v6";
+ const carried=data[7][2];
+ carried.push(["2025-07","soja","soja_sc60","18","50.00","125.00",["1"],[]]);
+ carried.push(["2026-07","milho","milho_sc60","17","75.00","60.00",["1"],[]]);
+ // Same price and shipment IDs in different products must not merge stocks.
+ carried.push(["2026-07","cafe","arabica_sc60","17","1.00","60.00",["1"],[]]);
+ const loss=(n*0.11).toFixed(2),diff=[-100,-0.01,0,0.01][n%4];
+ data.push([["soja","soja_sc60",(150+Number(loss)+diff).toFixed(2),loss],
+            ["milho","milho_sc60","1000.00","5.01"]]);
+ const result=guidePlan(data);
+ assert.equal(result.stock[2].available,null);
+ assert.equal(result.stock[1].excess,91999n);
+ assert.deepEqual(result.invoiceCash,base.result.invoiceCash);
+ assert.deepEqual(result.invoiceProject,base.result.invoiceProject);
+ assert.equal(result.sales,base.result.sales);
+ assert.equal(result.cost,base.result.cost);
+ stockCases.push({data,stock:result.stock,balances:result.invoiceCash.balances});
+}
+console.log("Stock cases:",JSON.stringify(stockCases,(_,v)=>typeof v==="bigint"?String(v):v));
