@@ -24,6 +24,19 @@ def crops():
 
 class RegionalTests(unittest.TestCase):
     @patch("agrofinbr.regional.sidra")
+    def test_new_crop_without_previous_observation(self, source):
+        from agrofinbr.regional import REGIONAL_PRODUCTS, _PRODUCTS
+        self.assertEqual(set(REGIONAL_PRODUCTS), set(_PRODUCTS))
+        source.return_value = [row(v, year, n, u, "83384")
+                               for year, a, q, p in [(2024, None, None, None), (2025, "25", "40", "64")]
+                               for v, n, u in [("216", a, "Hectares"), ("214", q, "Toneladas"),
+                                               ("215", p, "Mil Reais")]]
+        report = regional_benchmark("canola", "31", 2025)
+        self.assertIn("Canola", regional_html(report))
+        self.assertTrue(all(m.change_pct is None for m in report.indicators))
+        self.assertEqual(report.indicators[3].current_value, 1600)
+
+    @patch("agrofinbr.regional.sidra")
     def test_permanent_crop_pairs_and_category_guard(self, source):
         from agrofinbr.regional import _PERENNIALS
         for name, code in _PERENNIALS.items():

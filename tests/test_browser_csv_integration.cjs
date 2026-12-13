@@ -1507,6 +1507,21 @@ async function main() {
     assert.match(await invoiceText(),/55[.]000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#g-old-parts .g-payments input').length"),1);
     console.log("Annual rollover: cutoff, outstanding principal, prepayment, new cash and guide V3 passed.");
+    await openPage("projeto.html");
+    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-contract').click();true");
+    await editField("#g-soja-sold","0");
+    const totalSold=()=>evalJS("document.querySelector('#g-soja-sum-sold').click();document.querySelector('#g-soja-sold').value");
+    assert.equal(await totalSold(),"1400");
+    await evalJS("for(const b of document.querySelectorAll('#g-soja-bills button'))if(b.textContent==='Retirar fatura')b.click();document.getElementById('g-run').click();true");
+    assert.match(await invoiceText(),/Sem entrega até/);
+    await evalJS("window.confirm=()=>false;true");
+    assert.equal(await totalSold(),"1400");
+    await evalJS("window.confirm=()=>true;true");
+    assert.equal(await totalSold(),"1200");
+    await evalJS("document.getElementById('g-run').click();true");
+    assert.equal(await evalJS("document.getElementById('g-bill-csv').hidden"),true);
+    await evalJS("document.querySelector('#g-soja-contracts button').click();true");
+    assert.deepEqual(await evalJS("['contract','price'].map(k=>document.querySelector('#g-soja-bills [id$='+k+']').value=== (k==='contract'?document.querySelector('#g-soja-contracts [data-key]').dataset.key:document.querySelector('#g-soja-contracts [id$=rate]').value))"),[true,true]);
     // Cross-check the fixed-price contract without adding its nominal
     // amount to the invoice cash flows a second time.
     await openPage("projeto.html");
@@ -1672,10 +1687,14 @@ async function main() {
     console.log("V8 reserved stock, consumption, transfer, cutoff, correction and restoration passed.");
     await openPage("painel.html");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
-    const historyCount=await evalJS(`(()=>{
+    const productCount=await evalJS("document.querySelector('#h-product').options.length");
+    assert.equal(productCount,95);
+    // Bound each debugger command even on slower CI runners.
+    let historyCount=0;
+    for(let pos=0;pos<productCount;pos+=10)historyCount+=await evalJS(`(()=>{
       const el=id=>document.getElementById("h-"+id),product=el("product"),place=el("place");
       let checked=0;
-      for(const p of product.options)for(const g of place.options){
+      for(const p of Array.from(product.options).slice(${pos},${pos+10}))for(const g of place.options){
         product.value=p.value;place.value=g.value;place.dispatchEvent(new Event("change"));
         const m=el("choice").hidden?0:2,ref=annual(p.value,g.value,m,0);
         const svg=el("chart"),circles=svg.querySelectorAll("circle");
@@ -1690,12 +1709,27 @@ async function main() {
       }
       return checked;
     })()`);
-    assert.equal(historyCount,1064);
+    assert.equal(historyCount,2660);
     console.log(historyCount+" IBGE product and geography combinations rendered with dates, markers and segment counts.");
+    await filterHistory("place","1");await filterHistory("product","83384");
+    assert.match(await evalJS("document.querySelector('#h-note').textContent"),/incluiu.*2025/);
+    assert.equal(await evalJS("document.querySelector('#h-year').options.length"),1);
+    await editField("#h-kg","3000");await editField("#h-ha","1,5");
+    const compareFarm=()=>evalJS("document.querySelector('#h-form').requestSubmit();document.querySelector('#h-result').textContent");
+    assert.match(await compareFarm(),/2[.]000 kg.ha.*349,02 kg.ha/);
+    await editField("#h-ha","0");assert.doesNotMatch(await compareFarm(),/Minha produtividade/);
+    await filterHistory("product","2698");
+    assert.match(await evalJS("document.querySelector('#h-note').textContent"),/encerrada/);
+    assert.equal(await evalJS("document.querySelector('#h-ha').value+document.querySelector('#h-result').textContent"),"");
+    await filterHistory("product","2682");
+    assert.equal(await evalJS("document.querySelector('#h-compare').hidden"),true);
     await filterHistory("product","31619");await filterHistory("place","31");
     assert.equal(await evalJS("document.querySelectorAll('#h-chart circle').length"),14);
     await filterHistory("range","5");
     assert.equal(await evalJS("document.querySelectorAll('#h-chart circle').length"),5);
+    await filterHistory("year","2024");
+    assert.equal(await evalJS("document.getElementById('h-plan').hash"),"#pam-cafe-31-2024");
+    await filterHistory("year","2025");
     const pamHash=await evalJS("document.getElementById('h-plan').hash");
     assert.equal(pamHash,"#pam-cafe-31-2025");
     await filterHistory("place","11");await filterHistory("product","2685");

@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-13 · comparações regionais e primeira entrega
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `d937cfe`, main `1795b80`. Dez PRs
+com as mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Use `git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão 0.17.0, sem merge nem publicação. Regras de AGENTS mantidas.
+
+1. [Reproduzir](docs/usability.md) cadastro e virada. Conferir [evidências](TESTS.md).
+2. R14 · revisar as unidades de melancia e melão por época. R19 · validar
+   com usuários a entrega sem fatura e o cancelamento parcial antes de
+   redefinir obrigações. R16 requer testes com pessoas e dispositivos.
+   Em Londrina, aguardar memória documental para as linhas 42 e 47.
+
 ## 2026-12-13 · outras saídas do estoque reservado
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

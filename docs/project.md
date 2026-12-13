@@ -144,9 +144,19 @@ R$ 12 mil bloqueada em dezembro, faltariam R$ 41 mil no cenário com faturas.
 No acompanhamento por faturas, use **Conferir contrato de preço fixo**.
 Informe número interno, quantidade total e preço por unidade. Inclua a
 quantidade contratada no total vendido da atividade. O cadastro é opcional
-e exige ao menos uma entrega faturada. Use a mesma unidade da atividade
+e pode anteceder a primeira entrega. Use a mesma unidade da atividade
 (sc de 60 kg, litro ou arroba de carcaça). Não há conversão entre produtos.
 
+- **Somar contratos e entregas avulsas** propõe o total das quantidades
+  contratadas mais as entregas sem vínculo no exercício. Confirme antes de
+  substituir. Acrescente outras vendas manualmente. Esse total é uma cópia
+  pontual. Confira novamente depois de editar volumes e vínculos.
+- Sem entrega, o contrato reserva quantidade já disponível e deixa a
+  cobrança zerada. O calendário original permanece separado. No cenário
+  com faturas, somente entradas documentadas substituem a previsão inteira
+  da atividade, mesmo que somem zero. O CSV de parcelas só aparece com parcelas.
+- Use **Registrar entrega deste contrato** para trazer vínculo e preço.
+  Confira o número da entrega, mês, quantidade e vencimento.
 - Em cada fatura do período, escolha o contrato ou **Venda avulsa**.
   A escolha do contrato preenche o preço quando o campo está vazio.
   O sistema recusa preço divergente. Valores já digitados são preservados.
@@ -172,7 +182,10 @@ O formato local `agrofinbr-guide-v4` mantém a estrutura do V2 ou do V3
 quando há saldos transportados. O registro da atividade com contratos
 acrescenta uma lista de até 24 contratos após as faturas. Cada contrato
 guarda número, código de produto com unidade, volume, preço e pares de
-número da fatura e número da entrega. O projeto de caixa continua V2.
+número da fatura e número da entrega. Antes da primeira entrega, a chave
+`"pending"` substitui a lista de pares e, na virada, a lista de números
+anteriores. Uma lista vazia continua inválida nesses campos. Versões
+antigas do navegador recusam essa extensão. O projeto de caixa continua V2.
 Guarde o plano de origem para consultar os vínculos. Se houver entregas
 pendentes, a cópia do exercício seguinte usa V5, descrito abaixo.
 

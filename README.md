@@ -17,6 +17,11 @@ os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
+Na [versão em revisão](docs/auditoria-2026-12-13.md), compare seus kg/ha
+no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
+escolhido. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
+antes da primeira entrega e levar a obrigação ao exercício seguinte.
+
 Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
 e depois **Testar exemplo com faturas**. Confira pagamentos parciais,
 [parcelas vencidas e efeito no caixa](docs/project.md#vendas-por-fatura).
@@ -228,7 +233,7 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Indicadores econômicos regionais
 
-Consulte 22 categorias de lavouras, incluindo café total e por espécie,
+Consulte 79 categorias de lavouras, incluindo café total e por espécie,
 cacau e frutas, além de bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços

@@ -1,5 +1,35 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-13 · ampliação do histórico e primeira entrega sobre d937cfe
+
+[Resultados e fontes](docs/auditoria-2026-12-13.md) · Linux, Chromium,
+Node e Python, em `integration/farm-planning`. Ver também [CI por revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- Com `PYTHONPATH=src`, `python scripts/check_production_history.py --online`
+  conferiu 193.760 células, e `python scripts/check_regional_history.py`
+  conferiu 41.013 relatórios por frações, Decimal e leitor JavaScript.
+  IPCA, abate e crédito conferidos em rotina local separada.
+- `python -m unittest discover -s tests` passou em 446 testes, além das 18
+  suítes de modelos Node, `tests/test_market_reference.cjs` e 15 scripts
+  de paridade. Incluem 89.082 valores de caixa, 14.606 campos monetários
+  de projetos e 6.672 campos de Mercado. Verificações de privacidade,
+  sincronização, sintaxe, 35 scripts, CSP, 614 links e 301 rótulos passaram.
+  `scripts/benchmark_stability.py` executado. Sem ensaio de intrusão.
+- Chromium local com `tests/test_browser_csv_integration.cjs` adaptado ao
+  loopback HTTP pelo bloqueio local de `file://`. As 18 páginas passaram
+  em 320, 360, 390, 768 e 1280 px, foco inicial, contraste básico e salto
+  para conteúdo. Gráficos das 417 séries de Mercado e 2.660 pares de
+  atividade e território, com lacunas, validação de arquivos, referências,
+  impressão e Mercado offline sintético. No CI, caminho por arquivo.
+- Playwright · nove perfis simulados em 320, 390, 768 e 1366 px. Mais
+  dois percursos antes/depois em cada largura. A versão anterior bloqueou
+  contrato sem entrega. A atual aceitou a reserva, reabriu o plano,
+  transportou o compromisso e exportou caixa e parcelas após entrega parcial.
+  A comparação de MG aplicou o ano escolhido no vínculo do plano. Uma
+  colisão de nome de script temporário com `fractions` foi corrigida fora
+  do repositório. Repetimos o auditor de pares e a execução combinada do
+  navegador com sucesso. Sem validação com pessoas ou aparelhos físicos.
+
 ## 2026-12-13 · outras saídas sobre ab0409d
 
 `integration/farm-planning` no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

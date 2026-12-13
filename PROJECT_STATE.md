@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-13 · histórico e contratos antes de entregar
+
+Candidato #24 em `integration/farm-planning` sobre `d937cfe`, main
+`1795b80`. Versão 0.17.0 sem publicação. [Auditoria e limites](docs/auditoria-2026-12-13.md).
+O Painel fornece 95 categorias de produção, 79 de lavouras. A comparação
+por ano dispensa relatório externo. O plano guiado mantém seis atividades
+e aceita quatro referências agrícolas do Painel. O contrato pode aguardar
+a primeira entrega durante a virada sem gerar recebível. A reserva exige
+produção disponível. Não abrange venda de produção futura sem cobertura.
+
 ## 2026-12-13 · destino das saídas
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

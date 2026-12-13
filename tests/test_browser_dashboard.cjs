@@ -62,7 +62,7 @@ for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora
 
 const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;
 let combinations=0;
-assert.equal(Object.keys(HISTORY).length,38);
+assert.equal(Object.keys(HISTORY).length,95);
 for(const [code,places] of Object.entries(PRODUCTION)){
  assert.equal(Object.keys(places).length,28);
  for(const [place,series] of Object.entries(places)){

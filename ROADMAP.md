@@ -17,14 +17,14 @@ Revisão: 2026-12-13 UTC. A estratégia, critérios de qualidade e evolução hi
 | R11 | P2 | Bloqueado por decisão do mantenedor | Publicar versão somente com autorização explícita, CI, build, metadados e revisão de distribuição. Não confundir 0.18 em desenvolvimento com release. |
 | R12 | P1 | Integrado na main (`a54c5c8`) | Correções numéricas `N01`–`N09` (incluindo `copy_abs()` em `hedge`, `wholefarm`, `study`, `regional` e `reporting._money` sob baixa precisão `Decimal`), integração safra-caixa e financiamento datado SAC/PRICE integrados na `main` e validados em [test_numeric_boundaries.py](tests/test_numeric_boundaries.py). |
 | R13 | P1 | Entregue no candidato #24 | [Atividade datada](docs/project.md) com origem declarada, BRL e bloqueio por mês. CSV preservado. Confirmar em campo com R16. |
-| R14 | P1 | PAM com 22 categorias na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
+| R14 | P1 | PAM com 79 categorias na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
 | R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os nove perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
 | R17 | P1 | Cenário mensal em revisão no #24 | [Vendas e repasses](docs/project.md) por atividade/mês e futuros vendidos CCM/BGI com ajustes anteriores. Conferir liquidação residual, caixa sem hedge e duplicidade ao reabrir. |
 | R18 | P1 | [Plano guiado em revisão no #24](docs/project.md) | Estoque livre e comprometido, entregas e recebimentos parciais por atividade, realizado acumulado, garantia e devolução. Validar o roteiro da demonstração. |
 | R20 | P0 | [Correção na branch](docs/auditoria-2026-12-12.md) | Preservar empate decimal em faixas fixas e comparar limites de precisão em faixas aleatórias. |
 | R21 | P1 | [Históricos offline na branch](docs/regional.md) | Estender recortes após verificar mudanças de conceito de frutas e café. Validar séries anteriores e regras territoriais sem concatenar unidades distintas. |
-| R19 | P1 | [Consumo próprio e transferências na branch](docs/project.md#consumo-próprio-e-transferências) | Próxima etapa · avaliar o registro de contrato antes da primeira entrega. Preservar o volume pendente na virada sem exigir fatura fictícia ou antecipar recebimentos. |
+| R19 | P1 | [Primeira entrega opcional no cadastro](docs/project.md#entregas-por-contrato) no #24 | Conferir renegociações e cancelamento parcial com histórico auditável antes de permitir redução retroativa do compromisso. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.

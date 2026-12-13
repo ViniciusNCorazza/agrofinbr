@@ -1,5 +1,24 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-13 · da reserva à primeira entrega
+
+Cenário fictício. No plano, use soja, 10 ha, 50 sc/ha, R$ 120/sc e custo
+total de R$ 40 mil. Veja o resultado. Planeje os 12 meses desde jul/2026
+com R$ 5 mil iniciais, reserva zero, receita em abr/2027 e custos em ago/2026.
+
+1. Acompanhe 500 sc disponíveis. Cadastre contrato 17 de 200 sc a R$ 120.
+   Some contratos e entregas avulsas, confirme e confira até jun/2027.
+   Sem fatura, verifique 300 sc livres, 200 pendentes e R$ 0 a receber.
+2. Salve e reabra o plano. Prepare jul/2027 com abertura fictícia de
+   R$ 5 mil e reserva zero. O valor inicial é declarado separadamente.
+3. Registre a entrega 1 de 60 sc em julho, vencendo em agosto. Confira
+   até julho. Restam 140 sc. Os R$ 7.200 a vencer entram no cenário de
+   agosto. Saldo final projetado de R$ 12.200 sem outras movimentações.
+
+Antes, o passo 1 exigia uma fatura. Agora o atalho da entrega preenche
+vínculo e preço. O total vendido pode ser conferido sem redigitar 200.
+[Comparação regional e resultados](auditoria-2026-12-13.md).
+
 ## 2026-12-13 · duas sacas de diferença
 
 Comece pelo [exemplo de julho e agosto](#2026-12-13--o-que-mudou-desde-a-última-contagem)

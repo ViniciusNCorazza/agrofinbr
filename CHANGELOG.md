@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add 57 IBGE crop histories and compare farm yield against a selected
+  region and year. Validate regional ratios against exact fractions.
+- Reserve contracted volume before the first shipment. Carry obligations
+  into the next plan, prefill shipment details and reconcile spot sales.
 - Separate own use and transfers out of reserved stock from losses and
   deliveries. Compare counts without changing invoices or cash, and keep
   the existing CSV layout until an additional quantity is recorded.

@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-13 · históricos agrícolas
+
+[IBGE, SIDRA, PAM e PPM](docs/regional.md) · 22 respostas conferidas,
+95 categorias, 28 territórios. A política de atribuição de 2026-12-12
+continua aplicável. Incluímos agregados normalizados com unidades e
+marcadores originais. [Conferência, demais fontes e limites](docs/auditoria-2026-12-13.md).
+Produção própria, contratos e entregas são entradas locais do usuário.
+
 ## 2026-12-13 · consumo e transferência para outros fins
 
 [Outras saídas](docs/project.md#consumo-próprio-e-transferências) são

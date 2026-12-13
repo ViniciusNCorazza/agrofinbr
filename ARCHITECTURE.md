@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-13 · comparação e compromisso de entrega
+
+O histórico usa os códigos da API regional. O verificador consulta lotes
+de até dez categorias, valida cada grade e reconstrói o mesmo conjunto
+normalizado. A comparação reutiliza `annual` e `compareYield`. A referência
+do plano continua restrita ao subconjunto conferido em `YIELDS`.
+
+`reconcileContracts` distingue o estado explícito `"pending"` de vínculos
+inválidos. Só a linha com contratos admite zero faturas. A virada conserva
+esse estado até a primeira entrega, quando passa a guardar identificadores
+reais. A soma auxiliar exige confirmação e não substitui as verificações de
+volume, preço e unicidade. [Formato e compatibilidade](docs/project.md#entregas-por-contrato).
+
 ## Destinação do estoque reservado · 2026-12-13
 
 `stockVersion` escolhe a menor versão compatível de V5 a V8 e confere

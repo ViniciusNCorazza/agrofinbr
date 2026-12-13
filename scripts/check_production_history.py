@@ -28,14 +28,18 @@ def unit(var, code):
     return {"216": "Hectares", "214": "Toneladas", "105": "Cabeças"}[var]
 
 
-def query(table, level):
-    cl, cats, variables, start = TABLES[table]
+def query(table, level, cats=None):
+    cl, codes, variables, start = TABLES[table]
+    if cats is None:
+        cats = codes
     return (f"https://apisidra.ibge.gov.br/values/t/{table}/n{level}/all/v/{','.join(variables)}"
             f"/p/{start}-{END}/c{cl}/{','.join(cats)}")
 
 
-def normalize(rows, table, level):
-    _, cats, variables, start = TABLES[table]
+def normalize(rows, table, level, cats=None):
+    _, codes, variables, start = TABLES[table]
+    if cats is None:
+        cats = codes
     states = UF_CODES if level == 3 else {"1"}
     cells = {}
     for row in rows[1:]:
@@ -56,11 +60,14 @@ def normalize(rows, table, level):
 
 def collect(fetch):
     data = {}
-    for table in TABLES:
+    for table, (_, codes, _, _) in TABLES.items():
         for level in (1, 3):
-            part = normalize(fetch(table, level), table, level)
-            for code, locations in part.items():
-                data.setdefault(code, {}).update(locations)
+            # Bound response size even for 52 years across all states.
+            for start in range(0, len(codes), 10):
+                cats = codes[start:start+10]
+                part = normalize(fetch(query(table, level, cats)), table, level, cats)
+                for code, locations in part.items():
+                    data.setdefault(code, {}).update(locations)
     return data
 
 
@@ -71,7 +78,7 @@ def embedded(page, name):
 
 def check(online):
     data = embedded("painel", "PRODUCTION")
-    if online and collect(lambda t, n: get_json(query(t, n), 90)) != data:
+    if online and collect(lambda url: get_json(url, 90)) != data:
         raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
     assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}
     assert set(data) == {c for _, codes, _, _ in TABLES.values() for c in codes}
@@ -93,7 +100,7 @@ def check(online):
                         else:
                             raise ValueError("Unreviewed observation")
     digest = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    assert digest == "bb7b4ad3f1354982b98b3251b6ca632f07ceb8105a048de7bb86d0227f5c80bc"
+    assert digest == "1bc5d10e024ea277c6299c3e3e9a4b6cdaeeeb55b3c4811ae78efb81de7d82b9"
     places = embedded("painel", "PLACES")
     assert places == embedded("projeto", "PLACES") and set(places) == UF_CODES | {"1"}
     print(totals, digest)

@@ -1,12 +1,12 @@
 # Indicadores regionais do IBGE
 
-## Histórico local no Painel · coleta de 2026-12-12
+## Histórico local no Painel · coleta de 2026-12-13
 
 Fonte dos agregados de produção física · IBGE, SIDRA, PAM e PPM. Brasil e
-27 UFs em 38 categorias. Os intervalos indicam o período consultado. A
+27 UFs em 95 categorias. Os intervalos indicam o período consultado. A
 disponibilidade varia por produto, local e ano.
 
-- PAM 1612, dez lavouras temporárias de 1974 a 2025. PAM 1613, doze
+- PAM 1612, 41 lavouras temporárias de 1974 a 2025. PAM 1613, 38
   permanentes de 2002 a 2025, com café por espécie a partir de 2012 e
   açaí a partir de 2015. Os códigos constam da tabela da API abaixo.
   Consultamos área colhida (216, ha) e quantidade produzida (214, t).
@@ -19,8 +19,23 @@ disponibilidade varia por produto, local e ano.
   galinha e de codorna em mil dúzias, mel de abelha, casulos do bicho-da-seda
   e lã em kg.
 
-Das 68.544 células, 50.967 são positivas e 151 contêm zero numérico.
-Preservamos os 14.812 sinais `-` e os 2.614 sinais `...` nos dados de
+Segundo a [PAM](https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9117-producao-agricola-municipal-culturas-temporarias-e-permanentes.html),
+14 categorias começaram em 2025 (83374 a 83387). Centeio, ervilha, juta,
+linho, rami, chá-da-índia, marmelo e tungue tiveram a série encerrada.
+Um ponto isolado não sustenta uma tendência. Não incluímos abacaxi e coco
+da baía em mil frutos, melancia e melão com mudanças históricas de unidade,
+agregados sem rendimento comparável ou as antigas séries de látex líquido
+e caju. Não confunda milho verde com milho em grão.
+
+Em **Comparar minha produtividade com a região**, escolha um ano do recorte
+com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
+o rendimento de referência. A relativa divide a diferença pela referência
+e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
+também limpa as entradas. Em **Rendimento**, o atalho de simulação para
+as quatro culturas compatíveis leva apenas cultura, local e ano públicos.
+
+Das 193.760 células, 82.529 são positivas e 151 contêm zero numérico.
+Preservamos os 63.516 sinais `-` e os 47.564 sinais `...` nos dados de
 origem do CSV. O traço pode indicar zero absoluto na convenção da fonte.
 Por cautela, o painel só calcula sobre números explícitos. Não interpola
 nem transforma símbolos em números. O CSV distingue os campos de origem
@@ -38,19 +53,33 @@ identificam o recorte de cada tabela. Apenas os agregados normalizados
 integram o Painel. Para repetir a comparação de todas as células e da cópia
 parcial do plano, rode `PYTHONPATH=src python scripts/check_production_history.py --online`.
 O SHA-256 do conjunto normalizado na serialização do verificador é
-`bb7b4ad3f1354982b98b3251b6ca632f07ceb8105a048de7bb86d0227f5c80bc`.
+`1bc5d10e024ea277c6299c3e3e9a4b6cdaeeeb55b3c4811ae78efb81de7d82b9`.
 Uma revisão pelo IBGE exige examinar as diferenças antes de atualizar a base.
 
-| Consulta SIDRA | SHA-256 da resposta na coleta |
-|---|---|
-| [1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | `883afbe4779e36190b57065393d4e4d8ab26cda449fb88c4196080669383399e` |
-| [1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | `3a08253bdeaa0c2084d7e457c22726c9b98235b92b417defba15889d86bf20aa` |
-| [1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736) | `1a6befe900e57902583517a7bda891e9fac2ade77f5c71acbce7e9e51cdd3bb0` |
-| [1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736) | `ec706d5d782d73cb0d4e9e0720034a0950937e3c8aabfbe87d24e7056fe1e68d` |
-| [3939 · Brasil](https://apisidra.ibge.gov.br/values/t/3939/n1/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | `93ed8288e31fcdda8be7649087332d0518c3b63703ec80043b4e891e1c32527c` |
-| [3939 · UF](https://apisidra.ibge.gov.br/values/t/3939/n3/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | `be950647ffbb29df33091b13652c5b598eb42b2ade9eb87de477cc656b46630b` |
-| [74 · Brasil](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | `59b1e5ca58782c83cf9b26738130a718ad4c27cab34ebaa872054b515dc9e991` |
-| [74 · UF](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | `bed5f8aa9440e4888dfed2a12f82f3dd59580546b1c0f677b1409af72781fa37` |
+| Consulta SIDRA | Células | SHA-256 da resposta na coleta |
+|---|---:|---|
+| [1 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/109180) | 104 | `c3f7f892ab25b80b7984ff57e21751a9d053646821fb511e28710a5ff9ba72e8` |
+| [2 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 1040 | `b09e85b073db15351e58142fd9466b97b53fa1990c3def6a7f242ab96a089432` |
+| [3 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 1040 | `883afbe4779e36190b57065393d4e4d8ab26cda449fb88c4196080669383399e` |
+| [4 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 1040 | `109f672a2830103101b636eac8a69697c5086f69dbafe06e7c56d4a529064260` |
+| [5 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 1040 | `156b67fd5184ef22ccd2ce42a5c08b733bb9968773ef6e22c79ba7083b781b09` |
+| [6 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/109180) | 2808 | `7ba7406825dcea3eddb25195a779b9cdd750f653ea2b3093d34ee05d601e07a8` |
+| [7 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 28080 | `0a3bafb02ae3ba1bb7d5fd6ac5fe5573dee05687684ec45cf5ffbe32ad15b14f` |
+| [8 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 28080 | `3a08253bdeaa0c2084d7e457c22726c9b98235b92b417defba15889d86bf20aa` |
+| [9 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 28080 | `f6beefac5e20163fed35e91db381fcbc4221903986355c3dcb4605d1ae49e73e` |
+| [10 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 28080 | `1c8a59388713a46be0ca68b4581eb30cb1ac72390dbe76e63009f59243adfbd4` |
+| [11 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 480 | `7b30a49646a122764d2739fd763bd0e2b5229c673e386a480833ae8ffa32cc92` |
+| [12 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 480 | `78e8c16a3179814e6b59b8da41f9762cc68efd98d9385d54364535eec366a32b` |
+| [13 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 480 | `9407edf0844d332957fcdb8c307c68e539e52d7fb2c5e049771aeeb198b2f11a` |
+| [14 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 384 | `de26cbe3174277067719a785664ff9d9b21ce79c4063a694ec0f01ed966acda4` |
+| [15 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 12960 | `df22beadae8fabca0fcb7d99cac6c1cca37b74c8a2591060d38d285e5a5f3285` |
+| [16 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 12960 | `0a5d7b073e8041626efaa9c19d0f0a946a3158231191547f941764173fd74093` |
+| [17 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 12960 | `71b307c751685892f1a6b3b9ad88965725ac3ed3c12c00c49c272889daf643ca` |
+| [18 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 10368 | `c43b1a1ff96f2e2a29a93d9923ff51e83cb5b5dccb808d28758cb497cb13ffcd` |
+| [19 · 3939 · Brasil](https://apisidra.ibge.gov.br/values/t/3939/n1/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | 520 | `93ed8288e31fcdda8be7649087332d0518c3b63703ec80043b4e891e1c32527c` |
+| [20 · 3939 · UF](https://apisidra.ibge.gov.br/values/t/3939/n3/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | 14040 | `be950647ffbb29df33091b13652c5b598eb42b2ade9eb87de477cc656b46630b` |
+| [21 · 74 · Brasil](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 312 | `59b1e5ca58782c83cf9b26738130a718ad4c27cab34ebaa872054b515dc9e991` |
+| [22 · 74 · UF](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 8424 | `bed5f8aa9440e4888dfed2a12f82f3dd59580546b1c0f677b1409af72781fa37` |
 
 ## API de dois anos e consulta municipal
 
@@ -82,10 +111,68 @@ tempo real nem avaliação de uma propriedade individual.
 | mango · manga | PAM / 1613 | 216, 214, 215 | c82/2737 |
 | lemon · limão | PAM / 1613 | 216, 214, 215 | c82/2734 |
 | papaya · mamão | PAM / 1613 | 216, 214, 215 | c82/2736 |
+| pumpkin · Abóbora | PAM / 1612 | 216, 214, 215 | c81/83374 |
+| hay_alfalfa · Alfafa fenada | PAM / 1612 | 216, 214, 215 | c81/40471 |
+| lettuce · Alface | PAM / 1612 | 216, 214, 215 | c81/83375 |
+| garlic · Alho | PAM / 1612 | 216, 214, 215 | c81/2690 |
+| peanut · Amendoim (em casca) | PAM / 1612 | 216, 214, 215 | c81/2691 |
+| oats · Aveia (em grão) | PAM / 1612 | 216, 214, 215 | c81/2693 |
+| sweet_potato · Batata-doce | PAM / 1612 | 216, 214, 215 | c81/2694 |
+| potato · Batata-inglesa | PAM / 1612 | 216, 214, 215 | c81/2695 |
+| forage_cane · Cana para forragem | PAM / 1612 | 216, 214, 215 | c81/40470 |
+| canola · Canola | PAM / 1612 | 216, 214, 215 | c81/83384 |
+| onion · Cebola | PAM / 1612 | 216, 214, 215 | c81/2697 |
+| carrot · Cenoura | PAM / 1612 | 216, 214, 215 | c81/83381 |
+| rye · Centeio (em grão) | PAM / 1612 | 216, 214, 215 | c81/2698 |
+| barley · Cevada (em grão) | PAM / 1612 | 216, 214, 215 | c81/2699 |
+| chayote · Chuchu | PAM / 1612 | 216, 214, 215 | c81/83379 |
+| pea · Ervilha (em grão) | PAM / 1612 | 216, 214, 215 | c81/2700 |
+| fava_bean · Fava (em grão) | PAM / 1612 | 216, 214, 215 | c81/2701 |
+| tobacco · Fumo (em folha) | PAM / 1612 | 216, 214, 215 | c81/2703 |
+| sesame · Gergelim | PAM / 1612 | 216, 214, 215 | c81/83383 |
+| sunflower · Girassol (em grão) | PAM / 1612 | 216, 214, 215 | c81/109179 |
+| yam · Inhame | PAM / 1612 | 216, 214, 215 | c81/83382 |
+| jute · Juta (fibra) | PAM / 1612 | 216, 214, 215 | c81/2704 |
+| linseed · Linho (semente) | PAM / 1612 | 216, 214, 215 | c81/2705 |
+| malva · Malva (fibra) | PAM / 1612 | 216, 214, 215 | c81/2706 |
+| green_corn · Milho verde | PAM / 1612 | 216, 214, 215 | c81/83377 |
+| strawberry · Morango | PAM / 1612 | 216, 214, 215 | c81/83378 |
+| bell_pepper · Pimentão | PAM / 1612 | 216, 214, 215 | c81/83376 |
+| ramie · Rami (fibra) | PAM / 1612 | 216, 214, 215 | c81/2712 |
+| cabbage · Repolho | PAM / 1612 | 216, 214, 215 | c81/83380 |
+| tomato · Tomate | PAM / 1612 | 216, 214, 215 | c81/2715 |
+| triticale · Triticale (em grão) | PAM / 1612 | 216, 214, 215 | c81/109180 |
+| avocado · Abacate | PAM / 1613 | 216, 214, 215 | c82/2717 |
+| tree_cotton · Algodão arbóreo (em caroço) | PAM / 1613 | 216, 214, 215 | c82/2718 |
+| acerola · Acerola | PAM / 1613 | 216, 214, 215 | c82/83385 |
+| olive · Azeitona | PAM / 1613 | 216, 214, 215 | c82/2719 |
+| rubber · Borracha (látex coagulado) | PAM / 1613 | 216, 214, 215 | c82/2721 |
+| persimmon · Caqui | PAM / 1613 | 216, 214, 215 | c82/2724 |
+| cashew_nut · Castanha de caju | PAM / 1613 | 216, 214, 215 | c82/2725 |
+| tea · Chá-da-índia (folha verde) | PAM / 1613 | 216, 214, 215 | c82/2726 |
+| cupuacu · Cupuaçu | PAM / 1613 | 216, 214, 215 | c82/83386 |
+| oil_palm · Dendê (cacho de coco) | PAM / 1613 | 216, 214, 215 | c82/2728 |
+| yerba_mate · Erva-mate (folha verde) | PAM / 1613 | 216, 214, 215 | c82/2729 |
+| fig · Figo | PAM / 1613 | 216, 214, 215 | c82/2730 |
+| guava · Goiaba | PAM / 1613 | 216, 214, 215 | c82/2731 |
+| soursop · Graviola | PAM / 1613 | 216, 214, 215 | c82/83387 |
+| guarana · Guaraná (semente) | PAM / 1613 | 216, 214, 215 | c82/2732 |
+| passion_fruit · Maracujá | PAM / 1613 | 216, 214, 215 | c82/2738 |
+| quince · Marmelo | PAM / 1613 | 216, 214, 215 | c82/2739 |
+| walnut · Noz (fruto seco) | PAM / 1613 | 216, 214, 215 | c82/2740 |
+| palm_heart · Palmito | PAM / 1613 | 216, 214, 215 | c82/90001 |
+| pear · Pera | PAM / 1613 | 216, 214, 215 | c82/2741 |
+| peach · Pêssego | PAM / 1613 | 216, 214, 215 | c82/2742 |
+| black_pepper · Pimenta-do-reino | PAM / 1613 | 216, 214, 215 | c82/2743 |
+| sisal · Sisal ou agave (fibra) | PAM / 1613 | 216, 214, 215 | c82/2744 |
+| tangerine · Tangerina | PAM / 1613 | 216, 214, 215 | c82/2745 |
+| tung · Tungue (fruto seco) | PAM / 1613 | 216, 214, 215 | c82/2746 |
+| annatto · Urucum (semente) | PAM / 1613 | 216, 214, 215 | c82/2747 |
 | cattle | PPM / 3939 | 105 | c79/2670 |
 | milk | PPM / 74 | 106, 215 | c80/2682 |
 
-Fontes oficiais: [PAM 1612](https://sidra.ibge.gov.br/tabela/1612),
+Fontes oficiais · [PAM 1612](https://sidra.ibge.gov.br/tabela/1612),
+[PAM 1613](https://sidra.ibge.gov.br/tabela/1613),
 [PPM 3939](https://sidra.ibge.gov.br/tabela/3939),
 [PPM 74](https://sidra.ibge.gov.br/tabela/74).
 Metadados de códigos também conferidos no catálogo público não oficial
@@ -182,7 +269,7 @@ A [consulta completa por UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v
 cobriu 2000–2025, dez culturas, 27 UFs e três variáveis. Resposta bruta
 SHA-256 `a6ff52727149d50a2c1094588fbdb92afd3296826c1d990d99d060ddc851e57a`.
 Foram 21.060 células, incluindo 5.130 hífens tratados como marcadores.
-O [auditor](../scripts/check_regional_history.py) consulta uma vez por tabela e reproduz
+Naquela coleta, o [auditor](../scripts/check_regional_history.py) consultou uma vez por tabela e reproduziu
 localmente as 6.750 combinações de anos consecutivos no Python e no leitor
 JavaScript. Não é uma auditoria de todos os municípios. O Painel preserva a
 amostra inicial de quatro produtos de MG em 2024. O acervo consultado não

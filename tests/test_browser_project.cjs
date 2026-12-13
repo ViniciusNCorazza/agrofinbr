@@ -482,6 +482,33 @@ assert.equal(both.transfer[1].length,4);
 assert.deepEqual(physicalOnly.transfer[2],both.transfer[2]);
 const openPhysical=["agrofinbr-guide-v5","own",[],["0.00","0.00"],
  ["2027-07","5000.00","2000.00",[],[],[],[]],[],"2027-06",physicalOnly.transfer];
+// A signed contract can still await its first shipment at year-end.
+const waiting=structuredClone(handover),pendingRow=waiting[5][0];
+pendingRow[2]="1200.00";pendingRow[4]=[];pendingRow[5][0][4]="pending";
+const reserved=guidePlan(waiting),locked=reserved.tracking[0];
+assert.equal(locked.free,60000n);
+assert.equal(locked.contracts[0].remaining,120000n);
+assert.equal(locked.billed+locked.received+locked.due+locked.delivered,0n);
+assert.equal(reserved.base.closing,guidePlan(handover).base.closing);
+assert.equal(reserved.base.closing-reserved.invoiceCash.closing,21600000n);
+const toShip=closingBalances(waiting);
+assert.equal(toShip.total,0n);
+assert.equal(toShip.transfer[2][0][6],"pending");
+const firstShipment=structuredClone(openPhysical);
+firstShipment[7]=toShip.transfer;
+assert.equal(guidePlan(firstShipment).invoiceCash.closing,500000n);
+firstShipment[6]="2027-07";
+firstShipment[7][2][0][7].push(["1",["1","2027-07","60.00","120.00","",[["2027-08","7200.00",[]]]]]);
+const shipped=guidePlan(firstShipment);
+assert.equal(shipped.tracking[0].remaining,114000n);
+assert.equal(shipped.tracking[0].due,720000n);
+assert.equal(shipped.invoiceCash.closing,1220000n);
+firstShipment[6]="2028-06";
+assert.equal(JSON.stringify(closingBalances(firstShipment).transfer[2][0][6]),'["1"]');
+for(const change of [r=>r[2]="1199.99",r=>r[5][0][4]=[],r=>r[5][0][4]="",r=>r.pop(),
+ r=>r[4].push(["1","2027-03","1.00","120.00","",[["2027-03","120.00",[]]]])]){
+ const invalid=structuredClone(waiting);change(invalid[5][0]);assert.throws(()=>guidePlan(invalid));
+}
 const initialPhysical=guidePlan(openPhysical);
 assert.equal(initialPhysical.sales,0n);
 assert.equal(initialPhysical.items.length,0);
