@@ -55,7 +55,7 @@ def build(output):
         for path, data in files.items():
             bundle.writestr("docs/" + path, data)
         bundle.write(assets / "ABRIR.html", "ABRIR.html")
-        for name in ("soja-pr", "fazenda", "arroz", "revenda", "estoque"):
+        for name in ("integrado", "soja-pr", "fazenda", "arroz", "revenda", "estoque"):
             bundle.write(assets / (name + ".json"), "exemplos/" + name + ".json")
 
 

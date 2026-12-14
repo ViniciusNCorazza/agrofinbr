@@ -1,0 +1,50 @@
+"""Revision checks on the same embedded vectors that are used offline."""
+from base64 import b64encode
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import unittest
+
+from scripts.guide_versions import advance, embedded, verify
+
+
+def replace(html, name, value):
+    def csp(text):
+        script = re.search(r"<script>(.*?)</script>", text, re.S)[1]
+        return b64encode(sha256(script.encode()).digest()).decode()
+
+    payload = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    result = re.sub(r"^ *const " + name + r"=.*?;$", f" const {name}={payload};", html, flags=re.M)
+    return result.replace(csp(html), csp(result))
+
+
+class TestGuideVersions(unittest.TestCase):
+    def test_review_and_preserve_editions(self):
+        page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
+        verify(page)
+        panel = embedded(page, "PANEL")
+        points = panel[1]["soja"]["PR"].split(",")
+        index = panel[0].index("2026-12-07")
+        self.assertEqual(points[index], "14040")
+        points[index] = "14500"
+        panel[1]["soja"]["PR"] = ",".join(points)
+        revised = replace(page, "PANEL", panel)
+        with self.assertRaisesRegex(ValueError, "Unversioned"):
+            verify(revised)
+        with self.assertRaisesRegex(ValueError, "Unordered"):
+            advance(page, revised, embedded(page, "EDITIONS")[0])
+        first, changes = advance(page, revised, "2099-01-01")
+        key = "soja|conab_painel|PR|2026-12-07"
+        self.assertEqual(changes, {key: "140.40"})
+        del panel[1]["soja"]["PR"]
+        second, removed = advance(first, replace(first, "PANEL", panel), "2099-01-02")
+        self.assertEqual(removed[key], "145.00")
+        verify(second)
+        history = embedded(second, "EDITIONS")
+        history[2][0][2][key] = "145.01"
+        with self.assertRaisesRegex(ValueError, "Historical"):
+            verify(replace(second, "EDITIONS", history))
+        history[2].clear()
+        with self.assertRaisesRegex(ValueError, "Missing original"):
+            verify(replace(second, "EDITIONS", history))

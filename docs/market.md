@@ -1,5 +1,21 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Do Mercado ao plano · 2026-12-14
+
+O atalho usa a última observação nominal da série semanal ao produtor
+selecionada, inclusive quando a consulta está em termos reais. A data
+fica explícita. O plano resolve localmente a chave pública de produto,
+UF, fonte e data. Para outras semanas, use o seletor do plano. A ação
+não transfere valores de importações, preços de atacado, futuros ou
+indicadores de outro nível comercial. Consulte [como comparar o preço
+com os gastos](project.md#preço-da-semana). A lista de datas e preços
+que cobrem o gasto só é montada quando solicitada.
+
+O recorte contém 417 séries, 309.363 pontos e 34 de 63 categorias com
+preços. As 29 restantes não ganham cotações por associação com outro
+produto. A ampliação desta rodada está na [PPM](livestock.md), separada
+das cotações. Permanecem os limites de uso e redistribuição das fontes.
+
 ## Preços semanais de dezembro de 2026
 
 Em 2026-12-14 foram conferidos os 15 CSVs do

@@ -18,7 +18,10 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
-Cinco planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
+Seis planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
+Abra [soja e leite no Paraná](docs/projeto.html#exemplo-integrado) para comparar
+margens, simular uma quebra de produção e identificar a falta para a reserva.
+O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
 Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
 O guia permite consultar 8.808 preços em 12 atividades e guardar a origem
 na cópia do plano e no CSV de margens.

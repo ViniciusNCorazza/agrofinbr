@@ -1,5 +1,20 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
+## Leite por vaca ordenhada · 2026-12-14
+
+No [plano](projeto.html#guiado), escolha **Leite**, abra **Preço da Conab
+e produção de leite**, selecione uma UF e abra **Litros por vaca ordenhada
+no ano**. Compare a UF ao Brasil no mesmo ano. O cálculo usa produção
+anual em mil litros × 1.000 dividida pelo número de vacas ordenhadas.
+O total do Brasil usa os agregados do país. O cálculo conserva a precisão
+até o arredondamento final de 0,01 L, com empate para cima.
+
+A PPM não identifica os litros vendidos, dias de lactação, quantidade
+média de vacas em lactação, sistema alimentar ou perdas da fazenda.
+O indicador serve para contextualizar a escala. Não preenche volume
+de venda nem receita. Anos sem denominador positivo ou sem observação
+numérica ficam fora da comparação. Veja as [fontes](regional.md).
+
 ## Quanto posso gastar com alimentação?
 
 No orçamento de corte, some a alimentação do ciclo ao resultado líquido

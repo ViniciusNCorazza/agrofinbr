@@ -1,5 +1,36 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-14 · edições das referências no guia
+
+O fragmento do Mercado identifica apenas um ponto público. O guia
+resolve o valor local, confirma a aplicação e invalida a atribuição
+em edição manual. O exemplo integrado é carregado só na abertura da
+página. O resumo usa a mesma cópia calculada da tela e do CSV.
+O leitor V1–V10 aceita valores atribuídos à fonte quando comprovados
+pela edição atual ou anterior. [Contrato e limites](docs/project.md).
+
+`scripts/guide_versions.py` indexa 19.090 preços e rendimentos iniciais
+por produto, fonte, local e data. Valores em centésimos na unidade do
+guia. SHA-256 do mapa canônico por edição e diferenças reversas para
+reconstruir cada antecessora até a âncora de `936f475`. Uma inclusão
+tem valor anterior nulo. A conferência protege contra perda acidental
+de histórico. Não autentica a autoria de arquivos. O histórico cobre
+os valores aplicáveis ao guia, não os arquivos brutos das fontes.
+
+1. Antes de atualizar, guarde o HTML revisado com
+   `git show HEAD:docs/projeto.html > anterior.html` fora dos arquivos a
+   incluir no commit. Atualize os dados após a revisão das fontes.
+2. Para o Painel, use o comando de sincronização abaixo. Ao alterar o
+   recorte ele interrompe a verificação e pede a revisão das diferenças.
+3. Execute `python scripts/guide_versions.py anterior.html AAAA-MM-DD`
+   com data posterior à edição vigente. Examine inclusões, alterações,
+   exclusões e unidades. Se a unidade, definição ou origem mudou,
+   trate a nova série separadamente. Não aprove como revisão numérica.
+4. Após a revisão repita com `--write` para atualizar histórico e CSP.
+   Rode `PYTHONPATH=src python scripts/check_production_history.py`,
+   testes de cópias, paridade e navegador. Sem alteração de valores,
+   mantenha a edição. Não renove a âncora nem descarte as diferenças.
+
 ## 2026-12-14 · séries semanais no plano
 
 O Mercado guarda os pontos do Painel Commodities e o registro de

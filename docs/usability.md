@@ -1,5 +1,39 @@
 # Revisão orientada à decisão do usuário
 
+## Teste guiado de soja e leite · 2026-12-14
+
+Descompacte a pasta inteira. Em **ABRIR.html**, escolha **Testar soja e leite**.
+O [atalho da demonstração](projeto.html#exemplo-integrado) abre o exemplo
+fictício já calculado. Para testar com outra pessoa, guarde as respostas
+abaixo até ela terminar. Anote ações, hesitações, erros e ajuda necessária.
+
+1. Confira as vendas e os gastos. Qual atividade deixa mais dinheiro
+   depois dos gastos? A reserva fica coberta em novembro?
+2. Veja a soja e abra a comparação por semanas. Quais semanas cobrem
+   o custo por saca? Confira a fonte e o ano do rendimento.
+3. Abra o resumo, escolha **Salvar como PDF** se o navegador oferecer
+   essa opção e baixe as margens em CSV. Confira qual atividade perde
+   mais margem com as quedas de preço e volume e a alta da alimentação.
+4. Troque o preço da soja por um valor próprio, recalcule e salve a
+   cópia. Reabra e confira se o preço editado ficou sem atribuição à Conab.
+
+### Conferência do exemplo original
+
+Vendas de R$ 405.707,04 menos gastos de R$ 324.000 deixam R$ 81.707,04.
+O leite responde por R$ 80.400. A soja exige R$ 138,25/sc de 60 kg
+para cobrir o gasto. Sete de 54 semanas do Painel no PR atingem esse
+piso. A reserva de R$ 10.000 fica descoberta em R$ 7.500 no pior mês
+previsto, novembro de 2026. Com preço −10%, volume −5% e alimentação
++20%, a margem vai a −R$ 1.462,48. O leite perde R$ 70.800. Faltam até
+R$ 37.000 para a reserva. O CSV de margens separa as atividades e o
+resumo mostra também o caixa e as parcelas.
+
+Sem esse atalho era preciso escolher o plano, abrir o seletor de
+arquivos e localizar o JSON para reproduzir uma simulação específica.
+A demonstração agora abre em um clique. O caminho para dados próprios
+continua separado. **Abrir plano** continua disponível para os seis
+arquivos. Ensaios automatizados não medem compreensão por pessoas.
+
 ## O preço cobriu os gastos da soja? · 2026-12-14
 
 Abra **soja-pr** e peça ao participante para localizar o custo por saca,

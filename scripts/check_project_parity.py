@@ -6,6 +6,8 @@ import io
 import json
 import math
 import subprocess
+from check_production_history import embedded
+from agrofinbr.economics import economic_budget
 from agrofinbr import analyze_project, activity_impacts, reconcile
 
 root=Path(__file__).resolve().parents[1]
@@ -173,9 +175,28 @@ def guided_oracle(plan, result, comparison, exported):
             margin = sales - expense
             rate = rounded(margin * 100 / sales) if sales else None
             per_scale = rounded(margin / D(size))
+            budget = economic_budget(sales, expense, quantity=volume)
+            assert budget.gross_margin == margin
+            return_pct = rounded(margin * 100 / expense) if expense else None
+            target = None if expense and not unit_price else D(0)
+            if unit_price:
+                target = (expense / unit_price).quantize(D(".01"), ROUND_CEILING)
+            yield_target = None
+            if code != "leite" and target is not None:
+                # First representable productivity whose rounded volume covers target.
+                lo, hi = 0, int(target * 100 / D(size)) + 1
+                while lo < hi:
+                    middle = (lo + hi) // 2
+                    if rounded(D(middle) / 100 * D(size)) >= target:
+                        hi = middle
+                    else:
+                        lo = middle + 1
+                yield_target = D(lo) / 100
             item = comparison["rows"][i]
             assert code == item["code"] == dates[i][0]
             measures = item["base" if variant == "base" else "scenario"]
+            for key, amount in (("returnPct", return_pct), ("volume", target), ("yieldNeeded", yield_target)):
+                assert (D(measures[key]) / 100 if measures[key] is not None else None) == amount
             assert D(measures["margin"]) / 100 == margin
             assert D(measures["perScale"]) / 100 == per_scale
             assert (D(measures["rate"]) / 100 if measures["rate"] is not None else None) == rate
@@ -184,6 +205,9 @@ def guided_oracle(plan, result, comparison, exported):
                 assert row["atividade"] == code
                 assert row["cenario"] == ("previsto" if variant == "base" else "simulado")
                 assert decimal(row, "alta_alimentacao_pct") == (rise if code in ("corte", "leite") else None)
+                assert decimal(row, "margem_pct_gastos") == return_pct
+                assert decimal(row, "volume_equilibrio") == target
+                assert decimal(row, "produtividade_equilibrio") == yield_target
                 keys = ("escala", "volume", "preco_brl", "vendas_brl", "gastos_brl", "margem_brl",
                         "margem_pct_vendas", "margem_brl_por_escala", "preco_minimo_brl")
                 assert [decimal(row, k) for k in keys] == [
@@ -573,3 +597,17 @@ assert len(changes) == 12
 for case in changes:
     check_months(**case)
 print(f"Contract cancellations: {sum(len(c['history']) for c in changes)} month-end checks agreed.")
+
+# Rebuild IBGE PPM yields from raw state series using Decimal.
+milk = embedded("painel", "PRODUCTION")["2682"]
+cattle = embedded("projeto", "DAIRY")
+derived = json.loads(next(x.removeprefix("PPM values: ") for x in p.stdout.splitlines()
+                          if x.startswith("PPM values: ")))
+assert set(derived) == set(milk) == set(cattle)
+for place, records in derived.items():
+    cows = cattle[place][1].split(",")
+    expected = [(str(year), rounded(D(a) * 1000 / D(b)))
+                for year, (a, b) in enumerate(zip(milk[place][0], cows, strict=True), 1974)
+                if b and int(b) > 0 and type(a) is int]
+    assert [(v["year"], D(v["liters"])) for v in records] == expected
+print("PPM state and country productivity:", sum(map(len, derived.values())), "observations verified.")

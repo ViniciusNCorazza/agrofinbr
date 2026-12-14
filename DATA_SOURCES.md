@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-14 · vacas ordenhadas e leite
+
+IBGE, PPM 94 e 74, Brasil e UFs de 1974 a 2025.
+[Consultas, unidades, ausências e hashes](docs/regional.md).
+Os 1.435 resultados de [litros por vaca](docs/livestock.md) reutilizam
+o leite da PPM 74 já presente no Painel. Estatísticas públicas agregadas
+sob a [política do IBGE](https://www.ibge.gov.br/acesso-informacao/dados-abertos.html).
+Manter atribuição e acesso aos dados. Sem nova autorização comercial.
+Os 13 relatórios de custos continuam locais e fora da demonstração.
+
 ## 2026-12-14 · nova edição do Painel Commodities
 
 Conab via [Painel Commodities](https://painelcommodities.com.br/dados/),

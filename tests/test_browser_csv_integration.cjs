@@ -915,6 +915,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('cattle-metrics').textContent"),/2026-Q2/);
     await evalJS("document.getElementById('market-type').value='conab_siagro';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     await waitFor(()=>evalJS("document.getElementById('quote').textContent.includes('329,33')"),"official market sample");
+    assert.equal(await evalJS("document.getElementById('plan-price').getAttribute('href')"),"projeto.html#preco-corte-MT-conab_siagro-2026-10-02");
     assert.equal(await evalJS("document.getElementById('ratio-result').hidden"),false);
     assert.equal(await evalJS("document.getElementById('return-correlation-panel').hidden"),false);
     const initialMarketAxes=await evalJS("("+visibleAxisLabels.toString()+")()");
@@ -953,6 +954,7 @@ async function main() {
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),27);
     await evalJS("document.getElementById('market-type').value='all';document.getElementById('market-type').dispatchEvent(new Event('change'));true");
     await evalJS("document.getElementById('product').value='cafe';document.getElementById('product').dispatchEvent(new Event('change'));true");
+    assert.ok(await evalJS("document.getElementById('plan-reference').hidden"));
     assert.match(await evalJS("document.getElementById('quote').textContent"),/1\.641,64/);
     assert.equal(await evalJS("Number(document.querySelector('#chart path[data-observations]').getAttribute('data-observations'))"),7537);
     assert.equal(await evalJS("document.querySelectorAll('#season-chart circle').length"),12);
@@ -1868,11 +1870,37 @@ async function main() {
     assert.equal(await choosePrice("soja","basis","total"),"unit");
     assert.equal(await evalJS("document.getElementById('g-soja-cost').value"),"8400");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
+    const printable=await evalJS("window.print=()=>{};document.getElementById('g-short').click();document.getElementById('g-brief').textContent");
+    assert.match(printable,/140,40.*59,83/);
+    assert.ok(await evalJS("window.dispatchEvent(new Event('afterprint'));document.getElementById('g-brief').hidden"));
     await choosePrice("soja","coverage","MT");
     assert.match(await evalJS("document.getElementById('g-each').textContent"),/Siagro .*30 semanas.*Painel Commodities .*4 de 54 semanas/);
     assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
     console.log("Weekly producer prices: source separation and cost coverage passed.");
+    await openPage("projeto.html");
+    await evalJS("document.getElementById('g-pick-soja').click();true");
+    await choosePrice("soja","place","41");
+    assert.match(await evalJS("document.getElementById('g-soja-regional').textContent"),/140,40/);
+    await evalJS("window.confirm=()=>false;document.querySelector('#g-soja-regional button').click();true");
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"");
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-soja-regional button').click();true");
+    assert.equal(await evalJS("document.getElementById('g-soja-yield').value"),"60,76");
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
+    await evalJS("document.getElementById('g-pick-leite').click();true");
+    await choosePrice("leite","uf","MG");
+    assert.match(await evalJS("document.getElementById('g-leite-ppm').closest('details').textContent"),/3398,31 L\/vaca/);
+    assert.equal(await evalJS("document.getElementById('g-leite-size').value"),"");
+    await navigate("about:blank");
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#preco-soja-PR-conab_painel-2026-12-07");
+    assert.equal(await evalJS("document.getElementById('g-soja')===null"),true);
+    assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.getElementById('g-soja-price').value"),"140,40");
+    await navigate("about:blank");
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+"#exemplo-integrado");
+    assert.match(await evalJS("document.getElementById('g-income').textContent"),/81.707,04/);
+    assert.match(await evalJS("document.getElementById('g-summary').textContent"),/7.500,00/);
+    assert.match(await evalJS("document.getElementById('g-answer').textContent"),/exemplo fictício/);
+    console.log("Regional price and yield confirmation, milk productivity, integrated demo and transfer passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
@@ -1908,6 +1936,16 @@ async function main() {
           if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment?.startsWith("pam-")){
             assert.equal(target,"projeto.html");assert.match(fragment,/^pam-(soja|milho|cafe|canephora)-[0-9]{1,2}-[0-9]{4}$/);
             assert.ok(content.includes('id="g-pam"'));
+          }else if(fragment?.startsWith("preco-")){
+            assert.equal(name,"mercado.html");
+            assert.equal(target,"projeto.html");
+            assert.match(fragment,/^preco-[a-z]+-[A-Z]{2}-conab_(painel|siagro)-[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+            const context={module:{exports:{}}};
+            require("node:vm").runInNewContext(content.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+            const [,code,state,source,...parts]=fragment.split("-");
+            const key=[state,parts.join("-")];
+            if(source==="conab_painel")key.push(source);
+            assert.ok(Number(context.module.exports.weeklyPrice(code,key))>0);
           }else if(fragment&&target==="mercado.html")marketDeepLinks.add(fragment);else if(fragment)assert.ok(content.includes('id="'+fragment+'"'),name+" missing fragment "+href);
         }
       }

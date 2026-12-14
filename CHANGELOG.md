@@ -2,6 +2,13 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Connect producer prices, regional yields, local cost comparisons and
+  the farm plan. Show break-even output, margin relative to costs,
+  qualifying historical dates and a printable cash summary. Preserve
+  reviewed values in old plans and require confirmation for revisions.
+- Add annual IBGE milk per cow comparisons, a one-click soybean and
+  dairy scenario and six plans in the offline evaluation package.
+
 - Refresh 15 Conab price files via Painel Commodities, adding 151 weekly
   observations and recording a Maranhão rice revision. Offer 8,808
   producer prices across 12 guided activities with separate sources,

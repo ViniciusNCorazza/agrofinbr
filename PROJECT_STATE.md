@@ -1,5 +1,20 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-14 · avaliação integrada no PR #24
+
+Em `integration/farm-planning`, sobre `936f475`, a [demonstração](docs/usability.md)
+reúne produção, compras, vendas previstas, crédito, garantia e cenário.
+Mercado e Painel oferecem atalhos por referência pública. O plano
+compara margens, limiares de equilíbrio e meses críticos, preserva
+referências de edições anteriores e imprime resumo. A PPM acrescenta
+1.435 comparações anuais calculáveis para Brasil e UFs. Custos Conab
+dependem de relatório local validado, sem incorporação automática.
+O exemplo mantém hipóteses separadas dos dados públicos.
+
+[Validação local](TESTS.md) sobre a branch. [Critérios de revisão](ROADMAP.md).
+Sem validação humana ou homologação comercial. Main verificada em
+`1795b80`. Pacote 0.17.0, sem merge, release ou publicação.
+
 ## 2026-12-14 · preços no PR #24
 
 Sobre `bcb47bb` em `integration/farm-planning`, o Mercado passou a

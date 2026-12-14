@@ -1,5 +1,25 @@
 # Indicadores regionais do IBGE
 
+## PPM de leite · coleta de 2026-12-14
+
+A consulta no planejamento combina a produção da [tabela 74](https://sidra.ibge.gov.br/tabela/74)
+com as vacas ordenhadas da [tabela 94](https://sidra.ibge.gov.br/tabela/94).
+IBGE, Brasil e 27 UFs, 1974–2025. A variável 107 está em cabeças e a
+106, categoria 2682, em mil litros. Em 1.456 pares possíveis há 1.435
+indicadores calculáveis e 21 ausências, armazenadas como campos vazios.
+Não interpolar. Veja o [método](livestock.md).
+
+| Resposta da API de agregados | SHA-256 dos bytes recebidos |
+| --- | --- |
+| [94 · vacas ordenhadas](https://servicodados.ibge.gov.br/api/v3/agregados/94/periodos/all/variaveis/107?localidades=N1%5Ball%5D%7CN3%5Ball%5D) | `4966ecec68fa174aaab2568eaf88c858e81231833fed3dd5c0a4643029a0b0f2` |
+| [74 · leite](https://servicodados.ibge.gov.br/api/v3/agregados/74/periodos/all/variaveis/106?localidades=N1%5Ball%5D%7CN3%5Ball%5D&classificacao=80%5B2682%5D) | `14eb4fa96a62471e8e3b3808d5ddace312216efde360bccd913aa5f52c2e466d` |
+
+O verificador de produção compara o leite com o Painel, confere o hash
+normalizado e, em modo online, confronta as vacas com o SIDRA em
+[nível nacional](https://apisidra.ibge.gov.br/values/t/94/n1/all/v/107/p/1974-2025)
+e [estadual](https://apisidra.ibge.gov.br/values/t/94/n3/all/v/107/p/1974-2025).
+São canais do mesmo produtor estatístico.
+
 ## Histórico local no Painel · coleta de 2026-12-13
 
 Fonte dos agregados de produção física · IBGE, SIDRA, PAM e PPM. Brasil e

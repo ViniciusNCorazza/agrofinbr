@@ -1,5 +1,56 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Da região ao caixa · 2026-12-14
+
+Em [Mercado](mercado.html), escolha um preço semanal ao produtor
+compatível e siga **Planejar com o preço nominal**. Confira a semana
+e aplique o preço. Para começar pelo [plano](projeto.html#guiado),
+escolha a atividade e abra **Rendimento do IBGE e preços da região**.
+Selecione uma UF e o ano da PAM. Havendo preço, é possível confirmar
+o par rendimento e último preço da fonte ou aplicar apenas um deles.
+O guia mantém área e gastos. Preço semanal e rendimento anual podem
+ser de períodos diferentes. Confira safra, sistema, classe e praça.
+
+Na comparação de custos, escolha um relatório Conab local validado.
+Confira a UF sugerida, o município, a data, a produtividade e o sistema.
+Cada camada tem sua própria venda de equilíbrio por hectare. Compare
+os gastos variáveis, operacionais e totais separadamente. A comparação
+não muda seu orçamento. O preço e o volume da fazenda continuam editáveis.
+
+### Equilíbrio e retorno
+
+A razão entre margem e gastos é percentual do período. Com gasto igual
+a zero ela fica indefinida. No CSV, confira `margem_pct_gastos`,
+`volume_equilibrio` e `produtividade_equilibrio`. Mantém-se o gasto
+total do cenário, mesmo quando a entrada original era por unidade.
+O volume mínimo é gasto dividido pelo preço, arredondado **para cima**
+ao centésimo de unidade. Com preço zero e gasto positivo não há solução.
+Em lavouras e corte, busca-se a menor produtividade em passos de 0,01
+cujo produto pela área ou pelos animais vendidos, arredondado ao centésimo
+com empate para cima, alcance o volume mínimo. No leite, usam-se litros
+vendidos. O número de vacas e a produção diária não são inferidos.
+A comparação de margens totais considera o tamanho informado da atividade.
+
+O resumo para impressão sai dos mesmos cálculos do plano, com premissas,
+origens, previsão, cenário, crédito e saldos disponíveis quando informados.
+Para conferir entregas, obrigações e movimentos de estoque use a impressão
+detalhada. Margem sobre gastos informados, lucro econômico, caixa disponível
+e capacidade de pagamento são conceitos distintos. O resumo não atesta
+solvência. O projeto detalhado recebe a previsão confirmada de doze meses.
+Simulações e garantias bloqueadas permanecem no plano guiado.
+
+### Cópias e revisões
+
+O guia confere chave e valor com a edição atual e com as edições
+documentadas desde 2026-12-14. Se a série mudar ou desaparecer, conserva
+o valor salvo e identifica a divergência. Se houver uma revisão, use o
+botão de atualização para conferir e confirmar a troca. Guarde uma nova
+cópia. A frequência histórica é recalculada sobre a série disponível.
+Os campos `pam_edicao_compativel` e `conab_edicao_compativel` indicam a
+edição mais recente que comprova o valor. Não datam a gravação do arquivo.
+Valores editados manualmente ficam sem a referência. Chaves e valores
+desconhecidos com atribuição pública são recusados.
+
 ## Plano guiado da fazenda
 
 Na [página inicial](index.html) escolha **Planejar minha fazenda** ou
@@ -84,7 +135,7 @@ desembolso e custo econômico](economics.md).
 
 ### Rendimento de referência
 
-Use **Consultar rendimento do IBGE** ou venha do [Painel](painel.html#historico).
+Use a consulta de rendimento do IBGE ou venha do [Painel](painel.html#historico).
 Confira espécie, local e ano antes de aplicar a média. Ela é calculada localmente
 sobre os agregados oficiais. A cópia salva pode incluir no sétimo campo da atividade o par
 de textos `[código IBGE, ano]`. O leitor confere a conversão e recusa divergências.
@@ -125,7 +176,7 @@ Editar o preço apaga sua origem. Se a cotação for usada, a atividade
 inclui no sétimo campo a referência PAM ou nulo. O oitavo campo guarda
 `[UF, data]` para Siagro e `[UF, data, "conab_painel"]` para Painel
 Commodities. A leitura exige igualdade de preço, fonte, produto, UF e
-data com esta edição. Leitores anteriores podem rejeitar a nova origem.
+data com uma edição verificada. Leitores anteriores podem rejeitar a nova origem.
 O CSV identifica a fonte em `conab_fonte` e a data em `conab_semana`.
 As oito lavouras em **Outras culturas** usam calendário, custos, vendas,
 contratos e caixa. A conciliação separada de preços mantém suas seis unidades.

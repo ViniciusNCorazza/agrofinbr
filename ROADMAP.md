@@ -27,11 +27,29 @@ Revisão: 2026-12-14 UTC. A estratégia, critérios de qualidade e evolução hi
 | R19 | P1 | [Cancelamentos por mês](docs/project.md#cancelamento-de-volume-por-acordo) em revisão no #24 | Contratação e revenda datadas implementadas no V10. Validar com R16. Reabrir multas, devoluções e renegociações apenas com casos de uso e documentos de referência. |
 | R22 | P1 | [Custos por atividade](docs/project.md#como-conferir-os-gastos) e [Incaper local](docs/market.md#boletins-do-espírito-santo) no #24 | R16 com usuários, incluindo [alimentação e reserva](docs/usability.md). Validar equivalência de sistema e período da Conab, documentar revisões dos boletins e obter termos de redistribuição antes de qualquer inclusão pública. Preservar referências e planos anteriores. |
 | R23 | P1 | [Comparação por atividade](docs/project.md#margem-por-atividade) no #24 | Validar com R16 se participantes distinguem queda da margem, efeito acumulado no mês crítico e falta para a reserva, inclusive ao consultar UFs e exportar o CSV. |
+| R24 | P0 | [Avaliação integrada](docs/usability.md) no #24 | Conferir a cópia antiga, o exemplo e o resumo na árvore revisada. Concluir os checks dessa árvore e revisar a integração antes de eventual autorização. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.
 Para R06, repetir a conferência integral de IPCA na próxima coleta e separar
 as janelas anuais do BCB. A ampliação PAM não preenche lacunas de cotações.
+
+## Candidata à avaliação · 2026-12-14
+
+- **Bloqueiam disponibilização segura** · checks falhos, perda de cópias,
+  divergências monetárias ou distribuição indevida. Verificar a árvore
+  final do PR, resolver falhas reproduzíveis e obter autorização para
+  integração e publicação. A avaliação local não exige lançamento.
+- **Importantes na evolução** · R16 com pessoas, teclado e leitor de tela
+  em dispositivos reais. Reduzir a rolagem dos resultados e ampliar os
+  testes de revisão histórica conforme chegarem edições reais.
+- **Opcionais** · cruzar diesel, fertilizantes e juros separadamente por
+  sistema após conciliar quantidades, unidade, região, período e moeda.
+  Investigar rotação e safras sucessivas com datas de ocupação da área.
+- **Externas** · direitos comerciais e de redistribuição, 29 lacunas de
+  preço, memória de Londrina e identidade de abas de leite. Aguardar
+  evidência por fonte. Manter custos locais fora do ZIP. Nenhuma dessas
+  ampliações é pré-requisito para avaliar os exemplos.
 
 ## Dependências e acompanhamento
 

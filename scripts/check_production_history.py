@@ -154,7 +154,10 @@ def write_panel():
     old = script_hash(text)
     if count != 1 or text.count(old) != 1:
         raise ValueError("Check the guide template and CSP before updating")
+    if text == updated:
+        return False
     path.write_text(updated.replace(old, script_hash(updated)), encoding="utf-8")
+    return True
 
 
 def check_prices():
@@ -175,10 +178,50 @@ def check_prices():
     assert panel_prices() == embedded("projeto", "PANEL")
 
 
+def collect_cows(fetch):
+    """Check the aggregates archive against SIDRA without new HTTP endpoints."""
+    result = {}
+    for level, places in [(1, {"1"}), (3, UF_CODES)]:
+        rows = fetch(f"https://apisidra.ibge.gov.br/values/t/94/n{level}/all/v/107/p/1974-{END}")
+        cells = {}
+        for row in rows[1:]:
+            key = (row["D1C"], row["D3C"])
+            raw = row["V"]
+            if (row["NC"] != str(level) or row["D2C"] != "107" or row["MN"] != "Cabeças"
+                    or row["MC"] != "24" or key in cells or key[0] not in places
+                    or (raw != "..." and not re.fullmatch("[0-9]+", raw))):
+                raise ValueError("Review PPM geography, unit, marker or duplicate")
+            cells[key] = "" if raw == "..." else raw
+        years = [str(y) for y in range(1974, END+1)]
+        if set(cells) != {(place, year) for place in places for year in years}:
+            raise ValueError("Incomplete PPM geography or year")
+        for place in places:
+            result[place] = ",".join(cells[place, year] for year in years)
+    return result
+
+
+def check_dairy(production, online=False):
+    dairy = embedded("projeto", "DAIRY")
+    assert set(dairy) == UF_CODES | {"1"}
+    for place, (milk, cows) in dairy.items():
+        assert [int(v) if v else "..." for v in milk.split(",")] == production["2682"][place][0]
+        assert len(cows.split(",")) == END-1974+1
+    fingerprint = sha256(json.dumps(dairy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert fingerprint == "4e052e534f11dbc3658285a4a7b496e1ee3e3baf785beec8057bbcf50bd91ccc"
+    if online and collect_cows(lambda url: get_json(url, 60)) != {k: v[1] for k, v in dairy.items()}:
+        raise ValueError("Review PPM revisions before updating")
+
+
 def check(online):
+    if __package__:
+        from .guide_versions import verify
+    else:
+        from guide_versions import verify
+    verify((DOCS / "projeto.html").read_text(encoding="utf-8"))
     check_credit(online)
     check_prices()
     data = embedded("painel", "PRODUCTION")
+    check_dairy(data, online)
     if online and collect(lambda url: get_json(url, 90)) != data:
         raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
     assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}
@@ -212,6 +255,7 @@ if __name__ == "__main__":
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--write-panel", action="store_true", help="Sync the reviewed weekly panel into the guide")
     args = parser.parse_args()
-    if args.write_panel:
-        write_panel()
+    if args.write_panel and write_panel():
+        raise SystemExit("Panel staged locally. Review scripts/guide_versions.py PREVIOUS.html YYYY-MM-DD "
+                         "before --write and rerun check_production_history.py.")
     check(args.online)

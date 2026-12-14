@@ -1,5 +1,24 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-14 · avaliação integrada da fazenda
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`. Partida `936f475`, main `1795b80`.
+Recupere o SHA desta entrega com `git log -1` e confira os
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para o mesmo SHA. Evidência local em [TESTS.md](TESTS.md).
+Sem merge, publicação ou mudança de 0.17.0 e das regras permanentes.
+
+1. R24 e R16 · gere um ZIP novo com
+   `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip`.
+   Extraia, abra **ABRIR.html** e aplique o [roteiro](docs/usability.md)
+   com pessoas e em celular físico. Confira fontes, reserva e impressão.
+2. R06 · na próxima revisão de dados, preserve o HTML anterior e siga
+   [as etapas de versionamento](ARCHITECTURE.md). O novo verificador
+   bloqueia mudanças sem histórico. As revisões de teste foram simuladas.
+3. R03 e R04 · aguardar memória das linhas 42 e 47 de Londrina e
+   identificação das abas de leite. Não promover custos retidos.
+
 ## 2026-12-14 · preços estaduais no plano
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

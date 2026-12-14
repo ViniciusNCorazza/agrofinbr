@@ -1,5 +1,61 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-14 · da série regional à reserva de caixa
+
+Árvore local sobre `936f475` do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Python 3.12, Node 24, Chromium em Linux. O SHA da entrega está em
+`git log -1`. Não atribuir a ele checks de outra revisão.
+
+- 454 testes por `PYTHONPATH=src python -m unittest discover -s tests`,
+  19 suítes Node fora da integração, 15 verificadores de paridade,
+  estrutura, sincronização, conferência de produção e privacidade.
+  Em `check_project_parity.py`, 49 planos, incluindo o [integrado](docs/usability.md),
+  passaram pela comparação com Decimal, orçamento econômico e busca
+  binária da produtividade mínima. Conferidos CSV, cenários, saldos e
+  garantias. A comparação do projeto verificou 14.606 campos em 66 casos.
+- Conferidas PPM 74 e 94, 28 séries de cada e 1.435 quocientes em
+  Decimal. A chamada online direcionada a `check_dairy` confirmou a 94
+  pelo SIDRA. Sem nova coleta integral do BCB ou dos preços. Recontagem
+  dos 13 relatórios locais de custos manteve 1.095 abas aceitas,
+  639 em revisão e 13 índices. Nenhuma aba restrita incluída.
+- Chromium com rede externa bloqueada, roteamento local por loopback
+  para reproduzir `test_browser_csv_integration.cjs` neste ambiente.
+  Verificadas 18 páginas em 320, 360, 390, 768 e 1280 px, controles
+  rotulados, foco inicial, atalhos, contraste do corpo e largura.
+  Conferidos 417 gráficos de preço e 3.304 combinações do IBGE.
+  Nove percursos em quatro larguras. Não houve ensaio com pessoas,
+  leitor de tela, dispositivo físico ou outros navegadores.
+- Teste adicional a 320, 390, 768 e 1366 px. Mercado → soja PR →
+  rendimento PAM → 10 ha a R$ 8.400/ha. No relatório local de soja
+  foram oferecidas 74 opções do PR. A margem continuou R$ 1.307,04
+  após comparar custos. Sete datas em 54 semanas. Testado também o
+  atalho integrado e uma UF inválida.
+- Em cópias temporárias, preço revisado de 140,40 para 145,00, retirada
+  do rendimento e depois da série estadual. V1 e V10 preservaram os
+  valores ao abrir e salvar. Recusar conservou o preço e aceitar
+  recalculou. No exemplo V10 o cenário vazio é salvo como duas quedas
+  de 0%. Testes permanentes rejeitam histórico truncado, preço adulterado
+  e alteração sem edição. O teste de links passou a verificar a chave
+  do Mercado contra o guia, pois ela não é um ID da página.
+- ZIP descompactado e conferido com `python -m zipfile -t`. Abertura
+  pelo atalho, seis JSON, arquivos históricos CEPEA e download do CSV.
+  Seis resumos A4 de uma página via Chromium com impressão capturada
+  em PDF. Conferência visual do resumo integrado e comparação com CSV.
+  Impressora física e seletor nativo de PDF não testados.
+
+### Medição local antes e depois
+
+Em 390 × 855 px, 15 pares alternados após três de aquecimento, usando
+a mesma página original de `936f475` e a revisada, sem rede externa.
+Medianas de `domContentLoadedEventEnd − responseEnd` de 30,5 para
+25,8 ms. Clique programático em **Testar exemplo** até ler a altura do
+resultado de 15,5 para 15,8 ms. Altura de 5.060 para 5.383 px. HTML
+do projeto de 503.561 para 542.084 bytes e Mercado de 1.102.828 para
+1.103.657. O guia decodifica PAM por atividade e região e abre a lista
+de semanas sob demanda. Os tempos variam com a máquina. O novo resumo
+e os indicadores aumentaram a rolagem. O formulário inicial do guia
+manteve zero campos expostos a 390 px antes de escolher a atividade.
+
 ## 2026-12-14 · preços semanais sobre bcb47bb
 
 Árvore local do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)

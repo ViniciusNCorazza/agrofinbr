@@ -250,6 +250,8 @@ for(const mutate of [p=>p[3][2]="0.00",p=>p[3][2]="-1.00",p=>p[3][2]="100.01",p=
  const data=structuredClone(guides[24].data);mutate(data);assert.throws(()=>guidePlan(data));
 }
 const {marginsCsv,marginComparison,quoteCoverage}=ctx.module.exports;
+const combinedGuide=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/integrado.json"),"utf8"));
+guides.push({data:combinedGuide,result:guidePlan(combinedGuide)});
 for(const entry of guides){
  entry.comparison=marginComparison(entry.result);
  entry.csv=marginsCsv(entry.data);
@@ -262,7 +264,7 @@ assert.equal(mixedExample.leaders.join(),"leite");
 assert.deepEqual(Array.from(mixedExample.rows,m=>[m.base.margin,m.scenario.margin,m.loss,m.throughTrough]),[
  [6600000n,3468000n,3132000n,0n],[3600000n,1860000n,1740000n,0n],[6000000n,-750000n,6750000n,4500000n]
 ]);
-assert.ok(marginsCsv(farmExample).includes("leite;leite_l;litro;120000,00;simulado;10,00;5,00;20,00;114000,00;2,25;256500,00;264000,00;-7500,00;-2,92;-0,06;2,32;67500,00;2027-02;45000,00;;;;;\r\n"));
+assert.ok(marginsCsv(farmExample).includes("leite;leite_l;litro;120000,00;simulado;10,00;5,00;20,00;114000,00;2,25;256500,00;264000,00;-7500,00;-2,92;-0,06;2,32;67500,00;2027-02;45000,00;;;;;;-2,84;117333,34;;;\r\n"));
 const tiedPlan=["agrofinbr-guide-v1","own",["soja","milho"].map(code=>[code,"2.00","2.00","1.00","1.01","total"]),["0.00","100.00"],[],[]];
 const tie=marginComparison(guidePlan(tiedPlan));
 assert.equal(tie.leaders.join(),"soja,milho");
@@ -302,10 +304,10 @@ assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
 const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
 assert.equal(regionalPlan[1],"demo");
 assert.equal(guidePlan(regionalPlan).sales,8424000n);
-assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel\r\n$/);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-14\r\n$/);
 const legacyPlan=structuredClone(regionalPlan);
 legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
-assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro\r\n$/);
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-14\r\n$/);
 for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
  ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
  assert.throws(()=>weeklyPrice("soja",quote));
@@ -313,11 +315,46 @@ for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-
 for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
  assert.throws(()=>weeklyPrice(product,[state,"2026-12-07","conab_painel"]));
 }
+// Simulate a revised week and a discontinued PAM series in an isolated edition.
+{
+ const saved=structuredClone(combinedGuide);
+ assert.deepEqual(JSON.parse(script.match(/const integratedDemo=(.*);/)[1]),saved);
+ const original=JSON.stringify(saved),next={module:{exports:{}}};
+ vm.runInNewContext(script,next);
+ vm.runInNewContext(`
+  referenceData().EDITIONS.splice(0,3,"2027-01-01","simulation",[["2026-12-14","previous",{
+    "soja|conab_painel|PR|2026-12-07":"140.40","soja|pam|41|2025":"60.76"
+  }]]);
+  priceBooks("soja").conab_painel.PR["2026-12-07"]="145.00";
+  delete referenceData().YIELDS.soja["41"];
+ `,next);
+ const updated=next.module.exports;
+ assert.equal(updated.guidePlan(saved).sales,40570704n);
+ assert.match(updated.marginsCsv(saved),/;59,83;2026-12-14;2026-12-14/);
+ assert.equal(JSON.stringify(saved),original);
+ saved[2][0][2]="60.77";
+ assert.throws(()=>updated.guidePlan(saved));
+ saved[2][0][2]="60.76";
+ saved[2][0][3]="140.41";
+ assert.throws(()=>updated.guidePlan(saved));
+ saved[2][0][3]="145.00";
+ assert.equal(updated.guidePlan(saved).sales,40850200n);
+}
 regionalPlan[2][0][3]="140.41";
 assert.throws(()=>marginsCsv(regionalPlan));
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
 
-const {regionalYield}=ctx.module.exports;
+const {regionalYield,minimumOutput,dairyHistory}=ctx.module.exports;
+assert.equal(dairyHistory("31").at(-1).liters,"3398.31");
+assert.equal(dairyHistory("31").length,52);
+assert.equal(dairyHistory("99").length,0);
+assert.equal(minimumOutput(8400000n,14040n,1000n,"soja").yieldNeeded,5983n);
+assert.equal(minimumOutput(155n,0n,100n,"milho").yieldNeeded,null);
+assert.equal(minimumOutput(0n,0n,100n,"milho").yieldNeeded,0n);
+assert.equal(minimumOutput(10000n,199n,150n,"leite").yieldNeeded,null);
+assert.equal(minimumOutput(1n,100n,50n,"soja").yieldNeeded,1n);
+assert.equal(tie.rows[0].scenario.returnPct,-10000n);
+console.log("PPM values:",JSON.stringify(Object.fromEntries(["1",...Object.keys(vm.runInNewContext("referenceData().PLACES",ctx))].map(k=>[k,dairyHistory(k)]))));
 assert.equal(regionalYield("cafe","31","2025"),"23.73");
 assert.equal(regionalYield("cafe","31","2009"),null);
 assert.equal(regionalYield("cafe","99","2025"),null);
