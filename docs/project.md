@@ -98,18 +98,35 @@ colheita, beneficiamento e formação apropriados ao período. A conciliação a
 
 ### Preço da semana
 
-Consulte a Conab dentro da atividade. O recorte traz 400 observações
-semanais ao produtor já conferidas em Mercado, entre fevereiro e outubro
-de 2026. Soja, milho, trigo, arroz, mandioca, dois cafés, boi e leite
-usam a unidade do boletim. A praça e semana são escolhidas pelo usuário.
+Abra **Consultar preço da Conab**. Escolha o estado, a fonte quando
+houver duas e a semana. Confira a origem e a unidade antes de aplicar.
+O guia traz 8.808 observações semanais ao produtor, divididas entre
+187 séries. A abrangência varia por produto e estado.
+
+- **Siagro** usa o fim da semana. São 400 preços de fevereiro a outubro
+  de 2026 para soja, milho, trigo, arroz, mandioca, dois cafés, boi e leite.
+- **Conab via Painel Commodities** usa o início da semana. São 8.408
+  preços de dezembro de 2025 a dezembro de 2026 para soja, milho, trigo,
+  arroz, sorgo granífero, feijão sem classe ou cor especificada, cana,
+  raiz de mandioca, boi gordo e leite. Não transfira um preço genérico
+  para uma variedade específica sem conferir a compatibilidade.
+  Para cana e mandioca, R$/kg × 1.000 resulta em R$/t. O guia preserva
+  os milésimos do preço por kg antes da conversão. Por exemplo, R$ 1,285/kg
+  equivale a R$ 1.285,00/t. Não há cotação integrada para aveia ou cevada.
+
+A Conab é a fonte primária das duas séries. A mesma semana pode aparecer
+nas duas. Confira cada frequência separadamente. Veja as
+[restrições e revisões](market.md#preços-semanais-de-dezembro-de-2026).
+
 Confirme que a qualidade e a região são adequadas. Um valor médio anual
 da PAM pode incluir duas safras. Não presuma esse rendimento em cada uma.
 
 Editar o preço apaga sua origem. Se a cotação for usada, a atividade
-inclui no sétimo campo a referência PAM ou nulo, e no oitavo o par
-[UF, data da semana]. A leitura exige igualdade de preço, produto e data
-com os boletins desta edição. Preserve as referências antigas em futuras
-atualizações. Leitores anteriores podem rejeitar atividades novas.
+inclui no sétimo campo a referência PAM ou nulo. O oitavo campo guarda
+`[UF, data]` para Siagro e `[UF, data, "conab_painel"]` para Painel
+Commodities. A leitura exige igualdade de preço, fonte, produto, UF e
+data com esta edição. Leitores anteriores podem rejeitar a nova origem.
+O CSV identifica a fonte em `conab_fonte` e a data em `conab_semana`.
 As oito lavouras em **Outras culturas** usam calendário, custos, vendas,
 contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
 
@@ -119,7 +136,7 @@ escolha anterior. Isso não preenche o preço. Conferir outra semana não
 muda o preço aplicado. Confira avisos de UFs diferentes entre rendimento,
 preço e referência de gastos. Mesmo na mesma UF, confira praça e período.
 
-Em **Em quantas semanas o preço cobriu meus gastos?**, cada UF tem seu
+Na seção **Em quantas semanas o preço cobriu meus gastos?**, cada série tem seu
 próprio denominador de observações disponíveis. O numerador conta preços
 nominais iguais ou superiores ao custo previsto dividido pelo volume
 previsto, arredondado para cima ao centavo. Não é preço mínimo oficial.

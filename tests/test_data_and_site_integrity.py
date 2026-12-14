@@ -130,7 +130,7 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
             all_series.extend(json.loads((DOCS / entry["file"]).read_text(encoding="utf-8"))[1])
 
         self.assertEqual(len(all_series), 417)
-        self.assertEqual(sum(len(row[6]) for row in all_series), 309212)
+        self.assertEqual(sum(len(row[6]) for row in all_series), 309363)
         unique_keys = Counter(tuple(row[:6]) for row in all_series)
         self.assertEqual(len(unique_keys), 417)
         covered_products = {row[0] for row in all_series}

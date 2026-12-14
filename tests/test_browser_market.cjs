@@ -42,9 +42,21 @@ assert.throws(()=>parseIPCA('["agrofinbr-ipca-v1",[["2026-12","7000"]]]',"2026-1
 console.log("History: B3 maturity separation, CSV import, merge conflicts, seasonal index and IPCA validation passed.");
 
 const extra=summarize(SUPPLEMENTAL,"2026-12-08");
-assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),9702);
+assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),9853);
 assert.equal(SUPPLEMENTAL_META.length,15);assert.ok(!extra.some(s=>s.product==="milho"&&s.market==="MT"));assert.ok(!extra.some(s=>s.product==="arroz"&&s.market==="RS"));
 assert.ok(extra.every(s=>s.source==="conab_painel"&&s.points.every(p=>new Date(p.time).getUTCDay()===1)));
+for(const [product,url,hash,raw,accepted,held] of SUPPLEMENTAL_META){
+ const rows=SUPPLEMENTAL[1].filter(x=>x[0]===product);
+ assert.equal(accepted,rows.reduce((n,x)=>n+x[6].length,0));
+ assert.equal(raw,accepted+held.reduce((n,x)=>n+x[1],0));
+ for(const [state] of held)assert.ok(!rows.some(x=>x[1]===state));
+ assert.match(hash,/^[0-9a-f]{64}$/);
+ assert.ok(markupForSource(url,hash));
+}
+function markupForSource(url,hash){
+ const piece=html.split('href="'+url+'"')[1];
+ return piece?.split("</li>")[0].includes(hash);
+}
 const corn=data.find(s=>s.product==="milho"&&s.market==="MT");
 const ratio=ratioPoints(boi,corn);assert.equal(ratio.length,30);assert.ok(Math.abs(ratio.at(-1).value-329.33/49.87)<1e-12);
 assert.throws(()=>ratioPoints(boi,extra.find(s=>s.product==="milho"&&s.market==="PR")));
@@ -70,7 +82,7 @@ assert.equal(coffee[0].first_date,"1996-09-02");
 assert.ok(coffee.every(s=>s.latest_date==="2026-12-08"&&s.points.every(p=>p.value>0)));
 assert.ok(coffee.every(s=>seasonality(s.points).every(m=>m.years>=20&&m.index!==null)));
 assert.equal(CEPEA_HISTORY_META[1][4],106);
-assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-08").reduce((n,s)=>n+s.observations,0),37732);
+assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-08").reduce((n,s)=>n+s.observations,0),37883);
 assert.equal(coffee[0].points.find(p=>p.date==="2026-09-04").value,1659.93);
 assert.equal(coffee[2].points.find(p=>p.date==="2026-09-04").value,976.71);
 console.log("CEPEA historical source: 4 series, 27480 original positive prices, seasonal coverage and aggregate validation passed.");
@@ -103,7 +115,7 @@ const markup=html.slice(0,html.indexOf('<script>'));
 for(const key of completeCatalog)assert.ok(markup.includes('id="'+key+'"'),key+' missing static navigation anchor');
 const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08"))];
 const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
-assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
+assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309363);
 for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
 const {matchesMarket,nominalSeriesCSV}=ctx.module.exports;
 for(const series of totalPublic){
@@ -128,7 +140,7 @@ const precisionRows=header+"milho;São Paulo;BRL/kg;producer;weekly;local;2026-0
  "milho;São Paulo;BRL/kg;producer;weekly;local;2026-01-09;99999999.999999\n";
 const precisionSeries=parseCSV(precisionRows,"2026-12-08")[0];
 assert.deepEqual(parseCSV(nominalSeriesCSV(precisionSeries),"2026-12-08")[0],precisionSeries);
-console.log("Nominal CSV verified for all 417 series, including all 309212 dates and prices. Commercial levels and precision passed.");
+console.log("Nominal CSV verified for all 417 series, including all 309363 dates and prices. Commercial levels and precision passed.");
 console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");
 
 // Independent reference implementations for the optimized chart inputs.

@@ -1,5 +1,21 @@
 # Revisão orientada à decisão do usuário
 
+## O preço cobriu os gastos da soja? · 2026-12-14
+
+Abra **soja-pr** e peça ao participante para localizar o custo por saca,
+conferir em quantas semanas o preço cobriu os gastos no Paraná e comparar
+com Mato Grosso sem trocar o preço do plano. Observe se identifica as
+duas fontes de MT, evita somar as semanas e encontra a origem no CSV.
+
+O exemplo combina 10 ha, 60 sc/ha e R$ 8.400/ha fictícios com o preço
+nominal de R$ 140,40/sc de 60 kg no PR, semana iniciada em 07/12/2026
+(Conab via Painel Commodities). As 600 sacas geram R$ 84.240 em vendas
+e R$ 240 de margem sobre os gastos. A R$ 140/sc de equilíbrio, foram
+5 de 54 semanas no PR e 4 de 54 em MT via Painel. O boletim de MT
+tem outra janela. Em `bcb47bb` não havia PR no seletor da soja e era
+preciso digitar a cotação. Agora basta selecionar e aplicar, com origem.
+O ensaio de navegador não substitui a observação de participantes.
+
 ## Qual atividade pesa no mês crítico? · 2026-12-13
 
 Em **fazenda**, simule alimentação 20% mais cara, com quedas de preço de

@@ -1,5 +1,35 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-14 · preços semanais sobre bcb47bb
+
+Árvore local do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+em Linux, Python 3.12, Node 24 e Chromium. Ver `git log -1` para o SHA.
+
+- Recoleta com `scripts/review_market_sources.py` para os 15 produtos
+  aceitos do Painel. Leitura separada com csv e Decimal dos arquivos
+  originais conferiu hashes, datas e preços dos 9.853 pontos aceitos,
+  108 retidos, 151 novos e [uma revisão](docs/market.md#preços-semanais-de-dezembro-de-2026).
+  Conferidos também os 8.408 valores derivados, incluindo 1.676 conversões
+  de kg para t. Não houve nova coleta de boletins, ovos ou custos.
+- `PYTHONPATH=src python -m unittest discover -s tests` passou 453 testes.
+  Passaram 19 suítes Node, 15 scripts de paridade, sincronização,
+  estrutura e privacidade. `scripts/check_production_history.py` passou.
+  O teste do guia confrontou 8.808 preços com o Mercado, inclusive no
+  limite e um centavo acima. Leitura de referências antigas e recusa
+  de data, fonte ou preço incompatíveis. CSV nominal das 417 séries.
+- Na primeira integração, trocar a base após preencher o custo abriu
+  uma confirmação e interrompeu o teste. O ensaio agora escolhe a
+  unidade antes do valor e testa cancelar a troca sem perder o resultado.
+  A regressão Chromium via loopback passou nas 18 páginas em cinco
+  larguras, com navegação, teclado e contraste básicos e Mercado offline.
+- Playwright em 320, 390, 768 e 1.366 px conferiu soja PR, sorgo GO,
+  leite MG, mandioca AC, feijão PR e cana SP, cancelamento, restauração
+  e CSV. Nove jornadas anteriores passaram. O ZIP produzido por
+  `scripts/build_evaluation.py` passou em `python -m zipfile -t`.
+  A 360 px sem rede externa abriram os cinco exemplos extraídos e os
+  produtos do arquivo CEPEA. A exportação de **soja-pr** preservou
+  o preço, a semana e a fonte. Sem validação com pessoas ou aparelho físico.
+
 ## 2026-12-13 · margens e referências sobre 482c26b
 
 Árvore local da [revisão #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)

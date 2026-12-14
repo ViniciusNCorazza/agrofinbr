@@ -108,6 +108,55 @@ def check_credit(online):
                 assert values[f"01/{month}/{year}"] == str(row[column])
 
 
+def panel_prices():
+    """Lossless subset in the guide's sales units. Blank slots are missing weeks."""
+    from datetime import date
+    from decimal import Decimal
+
+    units = {"boi": "15kg", "arroz": "sc50kg", "leite": "L", "cana": "kg", "mandioca": "kg",
+             **dict.fromkeys(("soja", "milho", "trigo", "sorgo", "feijao_generico"), "sc60kg")}
+    selected = {}
+    dates = set()
+    for product, state, unit, level, freq, source, points in embedded("mercado", "SUPPLEMENTAL")[1]:
+        if product not in units:
+            continue
+        code = {"boi": "corte", "feijao_generico": "feijao"}.get(product, product)
+        if ((unit, level, freq, source) != ("BRL/" + units[product], "producer", "weekly", "conab_painel")
+                or (product, state) in {("milho", "MT"), ("arroz", "RS")} or not points
+                or state in selected.setdefault(code, {})):
+            raise ValueError(f"Unreviewed series for {product} {state}")
+        values = selected[code][state] = {}
+        for day, raw in points:
+            cents = Decimal(raw) * (100000 if units[product] == "kg" else 100)
+            if (not cents.is_finite() or cents <= 0 or cents != int(cents)
+                    or date.fromisoformat(day).weekday() != 0 or day in values):
+                raise ValueError(f"Review {product} {state} {day}")
+            dates.add(day)
+            values[day] = str(int(cents))
+    weeks = sorted(dates)
+    return [weeks, {k: {uf: ",".join(prices.get(day, "") for day in weeks)
+                        for uf, prices in states.items()} for k, states in selected.items()}]
+
+
+def write_panel():
+    """Refresh only from reviewed Mercado data, then update the inline CSP."""
+    from base64 import b64encode
+
+    path = DOCS / "projeto.html"
+    text = path.read_text(encoding="utf-8")
+
+    def script_hash(html):
+        code = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+        return "sha256-" + b64encode(sha256(code.encode()).digest()).decode()
+
+    payload = json.dumps(panel_prices(), separators=(",", ":"))
+    updated, count = re.subn(r"^ const PANEL=.*?;$", " const PANEL=" + payload + ";", text, flags=re.M)
+    old = script_hash(text)
+    if count != 1 or text.count(old) != 1:
+        raise ValueError("Check the guide template and CSP before updating")
+    path.write_text(updated.replace(old, script_hash(updated)), encoding="utf-8")
+
+
 def check_prices():
     catalog = embedded("mercado", "SNAPSHOT")[1]
     eligible = {"boi": ("corte", "15kg"), "leite": ("leite", "L"),
@@ -123,6 +172,7 @@ def check_prices():
         assert state not in selected.setdefault(key, {}) and len(dict(points)) == len(points)
         selected[key][state] = dict(points)
     assert selected == embedded("projeto", "WEEKLY")
+    assert panel_prices() == embedded("projeto", "PANEL")
 
 
 def check(online):
@@ -160,4 +210,8 @@ def check(online):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true")
-    check(parser.parse_args().online)
+    parser.add_argument("--write-panel", action="store_true", help="Sync the reviewed weekly panel into the guide")
+    args = parser.parse_args()
+    if args.write_panel:
+        write_panel()
+    check(args.online)

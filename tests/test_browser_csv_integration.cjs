@@ -1841,11 +1841,38 @@ async function main() {
     assert.match(await invoiceText(),/Contrato 18/);
     assert.match(await invoiceText(),/30 sc de 60 kg/);
     await openPage("projeto.html");
-    await evalJS("document.querySelector('#g-pick-arroz').click();document.querySelector('#g-arroz-week').closest('details').querySelector('button').click();true");
+    await evalJS("document.querySelector('#g-pick-arroz').click();const riceState=document.getElementById('g-arroz-uf');riceState.value='RS';riceState.onchange();document.querySelector('#g-arroz-week').closest('details').querySelector('button').click();true");
     assert.equal(await evalJS("document.querySelector('#g-arroz-price').value"),"81,53");
     await editField("#g-arroz-price","85");
     assert.equal(await evalJS("document.querySelector('#g-arroz-source').textContent"),"");
     console.log("Dated resale and removal of historical rice price attribution passed.");
+    await openPage("projeto.html");
+    await evalJS("document.getElementById('g-pick-soja').click();true");
+    const choosePrice=async(code,field,value)=>evalJS(`(()=>{
+      const x=document.getElementById("g-"+${JSON.stringify(code)}+"-"+${JSON.stringify(field)});
+      x.value=${JSON.stringify(value)};
+      for(const name of ["input","change"])x.dispatchEvent(new Event(name,{bubbles:true}));
+      return x.value;
+    })()`);
+    await choosePrice("soja","uf","PR");
+    assert.equal(await evalJS("document.getElementById('g-soja-week').options.length"),54);
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"");
+    await evalJS("document.querySelector('#g-soja-week').closest('details').querySelector('button').click();true");
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
+    assert.match(await evalJS("document.getElementById('g-soja-source').textContent"),/Conab via Painel Commodities .*07.12.2026/);
+    await choosePrice("soja","basis","unit");
+    for(const [id,val] of [["size","10"],["yield","60"],["cost","8400"]])await editField("#g-soja-"+id,val);
+    await evalJS("document.getElementById('g-run').click();true");
+    assert.match(await evalJS("document.getElementById('g-each').textContent"),/5 de 54 semanas/);
+    await evalJS("window.confirm=()=>false;true");
+    assert.equal(await choosePrice("soja","basis","total"),"unit");
+    assert.equal(await evalJS("document.getElementById('g-soja-cost').value"),"8400");
+    assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
+    await choosePrice("soja","coverage","MT");
+    assert.match(await evalJS("document.getElementById('g-each').textContent"),/Siagro .*30 semanas.*Painel Commodities .*4 de 54 semanas/);
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
+    assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
+    console.log("Weekly producer prices: source separation and cost coverage passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

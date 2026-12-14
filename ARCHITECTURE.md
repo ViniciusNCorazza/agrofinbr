@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-14 · séries semanais no plano
+
+O Mercado guarda os pontos do Painel Commodities e o registro de
+aquisição. Após revisar novas edições, executar
+`PYTHONPATH=src python scripts/check_production_history.py --write-panel`
+para sincronizar o recorte do guia e seu CSP. Sem a opção, o script
+compara as páginas offline. A conversão em Decimal exige centavos
+exatos na unidade de venda. Cada vetor usa as datas observadas em comum
+como índice e campos vazios para lacunas. O navegador decodifica sob
+demanda por atividade. A cópia guarda [a chave de origem](docs/project.md#preço-da-semana)
+e o leitor exige correspondência exata. Antes de revisar preços futuros,
+testar as cópias antigas, inclusive referências a valores retificados.
+
 ## 2026-12-13 · comparação de atividades
 
 O guia preserva o formato salvo. `guidePlan` calcula os dois conjuntos

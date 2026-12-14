@@ -18,7 +18,10 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
-Quatro planos fictícios acompanham o [roteiro de avaliação](docs/usability.md).
+Cinco planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
+Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
+O guia permite consultar 8.808 preços em 12 atividades e guardar a origem
+na cópia do plano e no CSV de margens.
 Em **fazenda**, teste uma alta de 20% na alimentação e veja em que mês
 a reserva fica mais comprometida. Em **Margem por atividade**, compare
 as perdas de soja, milho e leite e baixe os valores em CSV.
@@ -80,7 +83,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.212 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.252 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.363 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.403 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 ## Hedge agropecuário e comercialização
 

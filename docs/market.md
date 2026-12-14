@@ -1,5 +1,28 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Preços semanais de dezembro de 2026
+
+Em 2026-12-14 foram conferidos os 15 CSVs do
+[Painel Commodities](https://painelcommodities.com.br/dados/) já usados
+pelo Mercado. A origem primária é a Conab. Os 9.961 registros incluem
+9.853 observações aceitas e 108 retidas. O total do Mercado chegou a
+309.363 preços em 417 séries. São 151 observações adicionais, das quais
+131 na semana iniciada em 07/12 e 20 em novembro. A cobertura continua
+em 34 das 63 opções. Consulte os hashes por arquivo em
+**Cobertura e arquivos das séries** no [Mercado](mercado.html).
+
+O preço do arroz no Maranhão para 30/11/2026 passou de R$ 84,50 para
+R$ 85,75 por saca de 50 kg no arquivo do intermediário. Mantivemos o
+valor da nova edição após conferir a identidade do registro. A fonte
+não informa a causa. O código e os dados anteriores estão em `bcb47bb`.
+Os preços de milho MT e arroz RS via Painel continuam em revisão por
+divergência com os boletins. Cada série retida tem 54 pontos. Ovos
+continuam fora dessa fonte por unidade pendente.
+
+No [plano](project.md#preço-da-semana) há apenas produtos compatíveis.
+Não agregue boletim e intermediário em uma mesma frequência. Não use a
+proporção histórica como probabilidade de cobrir o custo na próxima safra.
+
 ## Boletins do Espírito Santo
 
 Se tiver autorização para uso local, obtenha um ou mais PDFs originais

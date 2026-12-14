@@ -1,5 +1,19 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-14 · nova edição do Painel Commodities
+
+Conab via [Painel Commodities](https://painelcommodities.com.br/dados/),
+uso informativo não comercial com atribuição dupla. [Método, períodos e
+restrições](docs/market.md#preços-semanais-de-dezembro-de-2026). Os 15 CSVs
+foram lidos integralmente e comparados com `bcb47bb`. Nenhum registro
+aceito anterior desapareceu. Uma revisão de arroz MA substituiu R$ 84,50
+por R$ 85,75 por saca em 30/11/2026. SHA-256 do CSV anterior
+`9d49c0654dfb0ad82314bbfa1c30428919324db1c03583d33e5e798e4378216d`,
+atual `a2d23cfb98ef04392f40cac54cb3713d48e41c663806f9870e5fa3ba1d272be5`.
+Os URLs e hashes dos 15 arquivos estão em `SUPPLEMENTAL_META` no Mercado.
+O guia usa 8.408 pontos do Painel e 400 de boletins. O recorte do guia
+não aumenta o inventário do Mercado. Sem alteração de licenças.
+
 ## 2026-12-13 · comparação do plano com referências regionais
 
 Reuso dos agregados PAM e de 400 cotações Conab Siagro ao produtor,
@@ -245,7 +259,7 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 
 | Fonte | Situação e recorte documentado | Metodologia, direitos e limitações |
 | --- | --- | --- |
-| [Conab — preços](https://consultaprecosdemercado.conab.gov.br/) | 550 observações de 30 boletins e 9.702 via Painel Commodities (10.252 no total). | Atribuição e uso não comercial conforme condições documentadas; Painel exige atribuição dupla. Recorte, não exportação integral; respeitar limites do portal. [Método](docs/market.md). |
+| [Conab — preços](https://consultaprecosdemercado.conab.gov.br/) | 550 observações de 30 boletins e 9.853 via Painel Commodities (10.403 no total). | Atribuição e uso não comercial conforme condições documentadas; Painel exige atribuição dupla. Recorte, não exportação integral; respeitar limites do portal. [Método](docs/market.md). |
 | [Painel Commodities](https://painelcommodities.com.br/dados/) | Intermediário de dados Conab, 15 CSV revisados, séries separadas. | Identificar provedor original e intermediário, divergências e frequências; não tratar como fonte independente. [Decisões](docs/market-data-017.md). |
 | [CEPEA/ESALQ](https://cepea.org.br/) | 298.960 observações na base histórica estática, incluindo 31 arquivos normalizados e séries anteriores. | CC BY-NC 4.0 conforme documentação da fonte, atribuição e uso não comercial; sem MIT sobre dados. Índice com SHA-256 normalizado no PR #11; acesso opcional agrobr local. [Método](docs/market.md). |
 | [Conab — custos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/) | Importação local: 13 arquivos processados na matriz de normalização, 1.095 abas aceitas localmente, 639 em revisão, 13 índices. Inventário ampliado: 48 arquivos agrícolas/3.786 abas, 18 pecuários/503 abas, 37 de sociobiodiversidade/1.851 abas (incluem edições e índices). | Não são séries independentes nem custos incorridos. Preservar safra, município, sistema, produtividade, unidade, mês, etapa, célula e hash; metodologia Conab não equivale automaticamente a COE/COT. Redistribuição não autorizada pelo projeto. [Auditoria](docs/conab-costs-audit.md). |

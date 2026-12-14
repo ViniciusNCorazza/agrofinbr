@@ -262,7 +262,7 @@ assert.equal(mixedExample.leaders.join(),"leite");
 assert.deepEqual(Array.from(mixedExample.rows,m=>[m.base.margin,m.scenario.margin,m.loss,m.throughTrough]),[
  [6600000n,3468000n,3132000n,0n],[3600000n,1860000n,1740000n,0n],[6000000n,-750000n,6750000n,4500000n]
 ]);
-assert.ok(marginsCsv(farmExample).includes("leite;leite_l;litro;120000,00;simulado;10,00;5,00;20,00;114000,00;2,25;256500,00;264000,00;-7500,00;-2,92;-0,06;2,32;67500,00;2027-02;45000,00;;;;\r\n"));
+assert.ok(marginsCsv(farmExample).includes("leite;leite_l;litro;120000,00;simulado;10,00;5,00;20,00;114000,00;2,25;256500,00;264000,00;-7500,00;-2,92;-0,06;2,32;67500,00;2027-02;45000,00;;;;;\r\n"));
 const tiedPlan=["agrofinbr-guide-v1","own",["soja","milho"].map(code=>[code,"2.00","2.00","1.00","1.01","total"]),["0.00","100.00"],[],[]];
 const tie=marginComparison(guidePlan(tiedPlan));
 assert.equal(tie.leaders.join(),"soja,milho");
@@ -277,22 +277,44 @@ assert.ok(!marginsCsv(tiedPlan).includes(";simulado;"));
 const marketCtx={module:{exports:{}},TextEncoder};
 const marketHtml=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8");
 vm.runInNewContext(marketHtml.match(/<script>([\s\S]*?)<\/script>/)[1],marketCtx);
+const {weeklyPrice}=ctx.module.exports;
+const {SNAPSHOT,SUPPLEMENTAL}=marketCtx.module.exports;
 let pointsChecked=0,seriesChecked=0;
-for(const [product,uf,,,,,points] of marketCtx.module.exports.SNAPSHOT[1]){
- const code=({boi:"corte",cafe_robusta:"canephora"})[product]||product;
- if(!["corte","leite","canephora","arroz","mandioca","soja","milho","trigo","cafe"].includes(code))continue;
- const prices=points.map(([,price])=>Math.round(Number(price)*100));
- for(const price of prices){
-  for(const floor of [price,price+1]){
-   const coverage=quoteCoverage(code,BigInt(floor)).find(x=>x.uf===uf);
+for(const [product,uf,unit,,,source,points] of [...SNAPSHOT[1],...SUPPLEMENTAL[1]]){
+ const code=({boi:"corte",cafe_robusta:"canephora",feijao_generico:"feijao"})[product]||product;
+ if(!["corte","leite","canephora","arroz","mandioca","soja","milho","trigo","cafe","cana","feijao","sorgo"].includes(code))continue;
+ const prices=points.map(([,price])=>Math.round(Number(price)*(unit==="BRL/kg"?100000:100)));
+ for(const [i,[day]] of points.entries()){
+  const quote=source==="conab_siagro"?[uf,day]:[uf,day,source];
+  assert.equal(weeklyPrice(code,quote),(prices[i]/100).toFixed(2));
+  for(const floor of [prices[i],prices[i]+1]){
+   const coverage=quoteCoverage(code,BigInt(floor),uf).find(x=>x.source===source);
    assert.equal(coverage.count,prices.length);
    assert.equal(coverage.covered,prices.filter(x=>x>=floor).length);
   }
  }
  pointsChecked+=prices.length;seriesChecked++;
 }
-assert.deepEqual([pointsChecked,seriesChecked],[400,14]);
-assert.equal(quoteCoverage("sorgo",0n).length,0);
+assert.deepEqual([pointsChecked,seriesChecked],[8808,187]);
+assert.equal(quoteCoverage("aveia",0n).length,0);
+assert.equal(weeklyPrice("mandioca",["AC","2026-06-01","conab_painel"]),"1285.00");
+assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
+const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
+assert.equal(regionalPlan[1],"demo");
+assert.equal(guidePlan(regionalPlan).sales,8424000n);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel\r\n$/);
+const legacyPlan=structuredClone(regionalPlan);
+legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro\r\n$/);
+for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
+ ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
+ assert.throws(()=>weeklyPrice("soja",quote));
+}
+for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
+ assert.throws(()=>weeklyPrice(product,[state,"2026-12-07","conab_painel"]));
+}
+regionalPlan[2][0][3]="140.41";
+assert.throws(()=>marginsCsv(regionalPlan));
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
 
 const {regionalYield}=ctx.module.exports;

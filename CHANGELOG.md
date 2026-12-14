@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Refresh 15 Conab price files via Painel Commodities, adding 151 weekly
+  observations and recording a Maranhão rice revision. Offer 8,808
+  producer prices across 12 guided activities with separate sources,
+  exact kg-to-tonne conversion and a Paraná soybean example.
+- Preserve the computed plan when a cost basis change is cancelled.
 - Compare activity margins and contributions to the lowest simulated
   cash balance. Export planned and simulated values as CSV.
 - Preserve results while browsing IBGE and Conab data. Compare yields

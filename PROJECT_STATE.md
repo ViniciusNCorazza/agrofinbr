@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-14 · preços no PR #24
+
+Sobre `bcb47bb` em `integration/farm-planning`, o Mercado passou a
+309.363 preços. A cobertura do [plano](docs/project.md#preço-da-semana)
+passou de nove para 12 atividades com cotações. A referência de preço
+sobrevive à reabertura e aparece no CSV. O ZIP contém cinco exemplos.
+Continuam sem histórico incorporado 29 categorias do Mercado.
+A validação com pessoas e as revisões de custos seguem pendentes.
+
 ## 2026-12-13 · margens e referências do PR #24
 
 Em `integration/farm-planning`, sobre `482c26b`, o [guia](docs/project.md#margem-por-atividade)

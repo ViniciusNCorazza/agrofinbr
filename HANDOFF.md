@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-14 · preços estaduais no plano
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `bcb47bb`, sete execuções aprovadas
+na retomada. Main `1795b80`. Ver `git log -1` e conferir os
+[checks do novo commit](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mantida 0.17.0. Sem publicação, merge ou mudança de regra permanente.
+
+1. R06 · antes de atualizar de novo, comparar revisões por chave e
+   preservar a reabertura de planos de edições anteriores. Conferir
+   [as séries retidas](docs/market.md#preços-semanais-de-dezembro-de-2026).
+2. R16 e R23 · aplicar com pessoas o [roteiro soja-pr](docs/usability.md).
+   Priorizar percepção da unidade, da fonte e da semana.
+3. R03 e R04 · continuam pendentes a memória de Londrina e a identidade
+   das planilhas de leite. A atualização dos preços não valida custos.
+
 ## 2026-12-13 · margens e referências regionais
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
