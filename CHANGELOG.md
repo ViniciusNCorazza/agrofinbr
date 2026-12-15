@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Read the verified December 14 Prohort daily CSV locally in Market.
+  Keep wholesale quotes separate from farm prices and preserve per-unit
+  prices in browser and Python exports. Correct the published price count.
+
 - Break down the peak cash reserve shortfall into the minimum additional
   amount at opening and each monthly close. Compare separate scenarios in
   the guided plan, print the schedule and export it without booking debt.

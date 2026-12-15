@@ -1,5 +1,26 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · atacado das Ceasas
+
+Árvore local sobre `691356c`, mesmo ambiente e adaptador de loopback
+descritos abaixo. Passaram 455 testes Python, 19 suítes Node de modelos
+e referências, 15 verificações de paridade, sincronização de interface
+e Comparar, estrutura, privacidade e histórico de produção sem rede.
+Integração Chromium nas 18 páginas em cinco larguras, teclado, contraste
+do corpo, 417 séries, 3.304 combinações do IBGE e dois geradores locais.
+
+- Com o [original autorizado](docs/market.md#atacado-nas-ceasas),
+  `PYTHONPATH=src python scripts/check_prohort.py precos_diarios_20261214_115639.csv`
+  compara os dados lidos de forma independente em Python com o modelo JS
+  e a reimportação nominal em Python. Passaram 48 produtos, 1.464 séries
+  e 15.818 observações. A execução padrão usa apenas casos sintéticos.
+- Playwright em 390 px percorreu todas as séries, incluindo 172 com um
+  ponto, e conferiu contagens, ausência de tendência indevida e bloqueios
+  de custo, transferência e relações de troca. Em 320, 360, 390, 768,
+  1280 e 1366 px, passaram foco por teclado, importação repetida, arquivo
+  alterado com seleção preservada, filtros, download nominal por unidade
+  e restauração. Sem envio do arquivo. Sem teste em aparelho físico.
+
 ## 2026-12-15 · quando reforçar o caixa
 
 Árvore local sobre `bc2de46`, mesmo ambiente e adaptador de loopback

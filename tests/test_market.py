@@ -3,7 +3,8 @@ import sys
 from types import SimpleNamespace, ModuleType
 from unittest.mock import patch
 from decimal import Decimal as D
-from agrofinbr import summarize_market, market_json, parse_market_json, fetch_cepea_market
+from agrofinbr import (summarize_market, market_json, parse_market_json,
+                       fetch_cepea_market, normalized_market_csv)
 
 
 def sample():
@@ -12,6 +13,17 @@ def sample():
 
 
 class MarketTests(unittest.TestCase):
+    def test_wholesale_units_stay_separate(self):
+        text = ("\ufeffproduct;market;unit;kind;frequency;source;date;price\r\n"
+                "couve_flor;Exemplo;BRL/un;wholesale;daily;local;2026-10-08;2,10\r\n"
+                "couve_flor;Exemplo;BRL/dz;wholesale;daily;local;2026-10-08;20\r\n")
+        day = "2026-10-08"
+        data = normalized_market_csv(text, as_of=day)
+        restored = parse_market_json(market_json(data, as_of=day), as_of=day)
+        rows = summarize_market(restored, as_of=day)
+        self.assertEqual([(s.unit, s.kind, s.latest) for s in rows],
+                         [("BRL/un", "wholesale", D("2.10")), ("BRL/dz", "wholesale", D("20"))])
+
     def test_reference_and_roundtrip(self):
         d=sample()
         r=summarize_market(d,as_of="2026-12-08")[0]

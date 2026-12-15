@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · Conab Prohort
+
+[Catálogo, norma 30.305, arquivos e hashes](docs/market.md#atacado-nas-ceasas).
+Leitura local do CSV diário de 2026-10-08 a 2026-12-14, com 15.818
+preços modais de atacado em 32 entrepostos. Nove categorias sem série
+incorporada têm essa alternativa. O aviso CC BY-ND 3.0 do portal não
+esclarece a redistribuição das transformações. Sem inclusão de valores
+ou arquivos da fonte na distribuição. Continuam 309.363 preços em 417
+séries incorporadas, após a revisão do Painel Commodities de 2026-12-14.
+
 ## 2026-12-14 · vacas ordenhadas e leite
 
 IBGE, PPM 94 e 74, Brasil e UFs de 1974 a 2025.
@@ -279,7 +289,7 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 | [ANP — série histórica](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos) | 12 arquivos validados individualmente e em conjunto (48314537768): 77.467 observações, 132 séries, 66 partições, 33 geografias. Conversor local; não integra contagem pública. | Validar conjunto, periodicidade, município, praça e R$/L, diesel genérico/S10, revenda/distribuição; verificar fundamento específico de reutilização antes de redistribuir dados transformados. [Decisões](docs/market-data-017.md), [conversor](scripts/convert_anp_diesel.py). |
 | [B3 UP2DATA](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/) | Contratos/importação local, sem feed público autorizado de ajustes históricos. | Obter acesso e termos específicos; preservar ticker, vencimento, moeda e unidade, distinguir preço físico de ajuste futuro; sem scraping ou credenciais no projeto. [Mercado](docs/market.md), [hedge](docs/hedge.md). |
 
-Cobertura estática total documentada: 309.212 observações em 417 séries, 34 das 63 opções; 29 categorias sem histórico. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
+Após a revisão de 2026-12-14, há 309.363 observações em 417 séries de 34 das 63 opções. Restam 29 categorias sem histórico incorporado. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
 
 ## Mamona — extensão local de 10/12
 

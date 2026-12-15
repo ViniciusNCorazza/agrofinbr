@@ -1,6 +1,31 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
 const {summarize,parse,freshness,windowed,SNAPSHOT,REPORTS,SUPPLEMENTAL,SUPPLEMENTAL_META,SLAUGHTER,cattleIndicators,ratioPoints,CATALOG}=ctx.module.exports;
+// Fictitious quotations, never shipped as a trusted Prohort edition.
+{
+ const header="municipio_ceasa;cod_ibge_municipio;uf_ceasa;dsc_ceasa;dsc_produto;sig_unidade_medida;data_preco;preco_diario";
+ const row="EXEMPLO-PR;9999999;PR;CENTRAL TESTE;CHUCHU;KG;2026/10/20 00:00:00.000;1,50";
+ const load=(...rows)=>ctx.module.exports.parseProhort("\uFEFF"+[header,...rows,""].join("\r\n"),"2026-12-14");
+ const groups=load(row,row.replace("/20 ","/19 ").replace("1,50","1"),row.replace("TESTE","SUL"),
+  row.replace("CHUCHU;KG","COUVE-FLOR;UND"),row.replace("CHUCHU;KG","OVO;DZ"),
+  ...["BATATA","MILHO VERDE","LARANJA PERA","MANDIOCA / AIPIM"].map(p=>row.replace("CHUCHU",p)));
+ const [s,single]=groups.get("chuchu");
+ assert.equal(s.observations,2);assert.equal(s.latest,1.5);assert.equal(single.change_pct,null);
+ assert.equal(s.prohort.ibge,"9999999");assert.equal(s.prohort.city,"EXEMPLO-PR");
+ assert.equal(s.kind,"wholesale");assert.equal(s.frequency,"daily");assert.equal(s.unit,"BRL/kg");
+ assert.equal(groups.get("ceasa:OVO")[0].unit,"BRL/dz");
+ assert.equal(groups.get("couve_flor")[0].unit,"BRL/un");
+ for(const p of ["BATATA","OVO","MILHO VERDE"])assert.equal(groups.get("ceasa:"+p)[0].product,"outro");
+ assert.ok(groups.has("laranja_generica")&&groups.has("mandioca")&&!groups.has("laranja_in_natura"));
+ const [again]=ctx.module.exports.parseCSV(ctx.module.exports.nominalSeriesCSV(s),"2026-12-14");
+ assert.equal(again.market,s.market);assert.equal(again.latest,s.latest);
+ assert.equal(again.prohort,undefined);assert.notEqual(again.key,s.key);
+ for(const bad of [row,row.replace("9999999","9999998"),row.replace("KG","DZ").replace("/20 ","/19 "),"invalid"])
+  assert.throws(()=>load(row,bad));
+ for(const [from,to] of [["KG","CX"],["-PR","-SC"],["1,50","0"],["1,50","1,504"],["10/20","02/30"],["10/20","12/15"]])
+  assert.throws(()=>load(row.replace(from,to)));
+ assert.ok(html.includes("309.363 observações em 417 séries"));
+}
 const data=summarize(SNAPSHOT,"2026-12-08"),boi=data.find(x=>x.product==="boi");
 assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,30);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,5);assert.equal(data.length,19);
 assert.equal(data.reduce((sum,s)=>sum+s.observations,0),550);

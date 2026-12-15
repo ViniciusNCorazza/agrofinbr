@@ -81,7 +81,7 @@ CATALOG = {
     "outro": "Outro produto (série local)"
 }
 CEPEA_PRODUCTS = frozenset(["boi","bezerro","leite","milho","soja","soja_parana","cafe","cafe_robusta","algodao","arroz","trigo","acucar","acucar_refinado","etanol_hidratado","etanol_anidro","suino","frango_congelado","frango_resfriado","laranja_industria","laranja_in_natura"])
-UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb","USD/@","USD/sc50kg","cUSD/lb","USD/cabeca","USD/L","USD/kg","BRL/25kg","BRL/kg_renda","BRL/23kg","BRL/20kg","BRL/22kg","BRL/dz","BRL/28kg","BRL/30dz","BRL/50kg"])
+UNITS = frozenset(["BRL/@","BRL/15kg","BRL/sc60kg","BRL/sc50kg","BRL/kg","BRL/t","BRL/ton","BRL/L","BRL/cabeca","BRL/cx40.8kg","cBRL/lb","BRL/tATR","BRL/kgATR","BRL/m3","USD/sc60kg","USD/t","USD/lb","USD/@","USD/sc50kg","cUSD/lb","USD/cabeca","USD/L","USD/kg","BRL/25kg","BRL/kg_renda","BRL/23kg","BRL/20kg","BRL/22kg","BRL/dz","BRL/28kg","BRL/30dz","BRL/50kg","BRL/un"])
 FREQUENCIES = frozenset(("daily", "weekly", "monthly", "annual", "irregular"))
 KINDS = frozenset(("producer", "physical_indicator", "wholesale", "retail", "local", "future_settlement"))
 SOURCES = frozenset(("conab_siagro", "cepea", "ibge", "b3", "anp", "deral", "conab_painel", "local"))

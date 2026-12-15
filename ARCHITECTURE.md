@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · arquivo de atacado no Mercado
+
+`readProhort` verifica tamanho e SHA-256 sobre os bytes originais antes
+de validar todas as linhas. `parseProhort` agrupa o recorte por produto
+e entreposto. A tela só troca o conjunto após validar a edição inteira.
+A consulta usa um mapa em memória separado de `mergeSeries`, com chaves
+próprias e uma edição por vez. Os limites de importação geral permanecem.
+O CSV nominal usa `wholesale/daily/local` e preserva a unidade, inclusive
+`BRL/un` em Python e JavaScript. Uma reimportação não recupera o selo de
+verificação do original. [Contrato e limites](docs/market.md#atacado-nas-ceasas).
+
 ## 2026-12-15 · reforços para manter a reserva
 
 No guia, `liquidity` deriva `funding` em centavos para cada alternativa

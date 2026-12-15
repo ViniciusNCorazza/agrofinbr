@@ -1,5 +1,63 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Atacado nas Ceasas
+
+Para conferir o preço mais frequente do dia em um entreposto, abra
+[Chuchu](mercado.html#chuchu) e escolha **Consultar atacado nas Ceasas**.
+Confira os termos da Conab. Se tiver direito de uso, baixe o [CSV diário
+original](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/precos_diarios_20261214_115639.csv)
+e selecione-o na página, sem abrir e salvar em uma planilha. Também pode
+usar **Importar dados e atualizar o histórico local**. O navegador precisa
+de SHA-256 (Web Crypto). Com o arquivo em mãos, a leitura funciona sem rede.
+Troque produto e praça na mesma aba. Restaurar a amostra remove a consulta.
+
+O valor representa o atacado. Município, UF e código IBGE identificam o
+entreposto informado pela fonte. Não há origem do lote, frete nem valor
+líquido recebido pelo produtor. Por isso a série fica fora da comparação
+com o custo da fazenda, das relações de troca e do preenchimento do plano.
+O CSV nominal preserva produto original, Ceasa, UF e código no campo
+`market`. Ao reabrir o extrato, a origem é declarada pelo usuário.
+Só o arquivo diário integral pode receber a indicação de edição verificada.
+
+### Conferência de 2026-12-15
+
+O [catálogo](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/arquivos-de-dados) mudou em 2026-12-14.
+A [norma Conab 30.305](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-305_norma_captacao_divulgacao_dados_comercializacao_20_9_23.pdf),
+pp. 8–9, III, itens 2 e 3, define o preço modal diário e as unidades já
+convertidas pelo entreposto. O CSV contém 14.168 preços em R$/kg,
+1.012 em R$/unidade e 638 em R$/dúzia. As 15.818 observações são
+positivas, sem duplicidade por produto, entreposto e dia. Há 46 datas
+de 2026-10-08 a 2026-12-14, 48 produtos, 32 Ceasas, 15 UFs e
+1.464 séries. Em 172 séries há apenas um dia. Não interpolar nem
+interpretar o recorte como histórico completo.
+
+Nove das 29 categorias sem preços incorporados admitem consulta local
+em 284 séries com 3.084 pontos. Abacate, banana-nanica, beterraba,
+cebola, cenoura, chuchu, repolho e tomate estão em R$/kg. Couve-flor
+está em R$/unidade. Mandioca/aipim e laranja-pera entram nas categorias
+gerais, com o nome original. A variedade não indica o destino da laranja.
+Os outros 37 rótulos ficam separados na seleção e usam `outro` no CSV.
+Não atribuir calibre ao ovo, tipo à batata nem tratar milho verde como grão.
+
+O XLSX diário confirma todas as linhas, metadados e valores em centavos.
+Diferenças de representação decimal de até 3 × 10⁻¹⁵ no XML não alteram
+os valores em ponto flutuante. Usar o CSV original com vírgula decimal.
+Os dois arquivos mensais foram inspecionados só quanto à estrutura.
+Quantidades, origem e preço médio mensal seguem fora da série diária.
+O rodapé do portal indica CC BY-ND 3.0. Não há confirmação específica
+para redistribuir os dados transformados. Arquivos e cotações ficam
+fora do repositório e do ZIP. Reavaliar o histórico anterior indicado
+na p. 11 da norma e conferir os termos antes de ampliar a cobertura.
+
+| Documento consultado | SHA-256 |
+| --- | --- |
+| Catálogo | `856fa901d1f6c9970ac3a9b5ac782567233aacc08d074ee66ec9c6dd8a39308d` |
+| Norma 30.305 | `d85765574aa544f300a7ade34b2cb9ac4a4f5cb8d29a5c15e66ea7e20dce6865` |
+| CSV diário | `ed4713f73ecd323f9fdf1137a6dadef0df4f23e136d82c17d712adc1b9f415a2` |
+| [XLSX diário](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/precos_diarios_8_10_26_a_14_12_26.xlsx) | `f6657cbf11fbe49f3cafb88e02c16762469c55b71fde4cfbe61eb89d458b7171` |
+| [Setembro](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/Prohort_mensal_set_2026.xlsx) | `9180f441e4342520e07a32450ac30703459c04ea687e4e2a74e1450f18b6e8c6` |
+| [Outubro](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/prohort_mensal_out_2026.xlsx) | `a7f5abc0b13bdf89e8a2b4ecce6daa1beaeaaebaf13cad8d29ae4cab2206c4f9` |
+
 ## Do Mercado ao plano · 2026-12-14
 
 O atalho usa a última observação nominal da série semanal ao produtor
@@ -195,7 +253,7 @@ AAAA-MM-DD a partir de 1990 e não futura. Exemplo **fictício**, não cotação
 
 Campos de cada série: produto, praça, unidade, nível comercial, frequência,
 fonte, observações [data, preço]. Produtos: boi, bezerro, boi_magro, leite, milho, soja, soja_parana, cafe, cafe_robusta, algodao, arroz, trigo, feijao_preto, feijao_cores, mandioca, sorgo, cana, acucar, acucar_refinado, etanol_hidratado, etanol_anidro, suino, suino_integrado, frango_congelado, frango_resfriado, laranja_industria, laranja_in_natura, farelo_soja, diesel, outro.
-Unidades: BRL/@, BRL/15kg, BRL/sc60kg, BRL/sc50kg, BRL/kg, BRL/t, BRL/ton, BRL/L, BRL/cabeca, BRL/cx40.8kg, cBRL/lb, BRL/tATR, BRL/kgATR, USD/sc60kg, USD/t, USD/lb.
+Entre as unidades aceitas estão BRL/@, BRL/15kg, BRL/sc60kg, BRL/sc50kg, BRL/kg, BRL/un, BRL/dz, BRL/t, BRL/ton, BRL/L, BRL/cabeca, BRL/cx40.8kg, cBRL/lb, BRL/tATR, BRL/kgATR, USD/sc60kg, USD/t e USD/lb.
 Níveis: producer, physical_indicator, wholesale, retail, local, future_settlement.
 Frequências: daily, weekly, monthly, annual, irregular.
 Fontes: conab_siagro, cepea, ibge, b3, anp, local. Metadados importados são

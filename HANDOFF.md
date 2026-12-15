@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · consulta às Ceasas
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+rascunho, `integration/farm-planning`, main `1795b80`. Base `691356c`
+com sete execuções aprovadas, inclusive [Chromium](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49531793908).
+Confira `git log -1` e os [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de versão ou regras permanentes.
+
+1. R16/R23 · priorizar o [roteiro em celular físico](docs/usability.md)
+   com usuários, inclusive a diferença entre falta total e novo reforço.
+2. R06 · [Prohort](docs/market.md#atacado-nas-ceasas) conferido até
+   2026-12-14. Para outra edição, preservar o original, comparar o
+   período comum e auditar cobertura e condições antes de aceitá-la.
+   Ver [teste independente](TESTS.md). Continuam pendentes farelo de
+   soja e a destinação da laranja. Não repetir a consulta ao mesmo arquivo.
+
 ## 2026-12-15 · reforços de caixa
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

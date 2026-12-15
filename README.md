@@ -92,6 +92,11 @@ python -m pip install .
 
 [Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.363 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.403 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
+Para consultar o [atacado nas Ceasas](docs/market.md#atacado-nas-ceasas)
+na versão em desenvolvimento, escolha o CSV diário original do Prohort
+de 14/12/2026 no Mercado. O navegador verifica a edição localmente.
+Os preços de atacado ficam separados do valor recebido na fazenda.
+
 ## Hedge agropecuário e comercialização
 
 Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra de insumos, comparação de futuro e opção, gráfico de resultado, prêmio-limite e estresse de liquidez. [Simulador](https://viniciusncorazza.github.io/agrofinbr/hedge.html) · [Metodologia, especificações e pesquisa de aplicativos](docs/hedge.md). Não executa ordens, não fornece cotações nem recomenda operações.

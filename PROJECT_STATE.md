@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · preços das Ceasas no PR #24
+
+Sobre `691356c` em `integration/farm-planning`, o [Mercado](docs/market.md#atacado-nas-ceasas)
+abre uma edição diária verificada do Prohort, sem conversor externo.
+48 produtos em 15 UFs. O preço de atacado não alimenta o planejamento.
+A base incorporada continua cobrindo 34 de 63 categorias. A leitura local
+depende do CSV exato e de Web Crypto. Versão 0.17.0 sem alteração.
+
 ## 2026-12-15 · reserva no PR #24
 
 Sobre `bc2de46` em `integration/farm-planning`, o plano calcula

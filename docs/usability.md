@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## Quanto vale no atacado? · 2026-12-15
+
+Com o [CSV autorizado](market.md#atacado-nas-ceasas) disponível,
+abra [Chuchu](mercado.html#chuchu), escolha **Consultar atacado nas Ceasas**
+e selecione o arquivo original. Até `691356c` era preciso converter o
+arquivo e dividi-lo antes de consultar todo o recorte. Agora basta uma
+seleção para as 32 praças de chuchu e os outros produtos, sem digitar
+preços. Em celular e computador, peça para trocar de praça e explicar
+qual foi a data da observação e por que o produtor pode receber outro
+valor. A aplicação não transfere esse preço para o plano.
+
 ## O dinheiro precisa entrar todo de uma vez? · 2026-12-15
 
 Em [soja e leite](projeto.html#exemplo-integrado), peça para explicar

@@ -1105,6 +1105,10 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('meta').textContent.includes('Simulado ES')"),"imported producer price selected");
     assert.equal(await evalJS("document.getElementById('product').value"),"boi");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/301,00/);
+    await putMarketFile("market-file","alterado.csv","municipio_ceasa;formato_incompleto");
+    await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('Prohort')"),"unrecognized Prohort edition");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/301,00/);
+    assert.equal(await evalJS("document.getElementById('ceasa-products')===null"),true);
     await evalJS("document.getElementById('reset').click();true");
     console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
