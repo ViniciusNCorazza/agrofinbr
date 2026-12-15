@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · metas do plano e conferência do IPCA
+
+Reuso de [PAM 1612 e 1613](docs/regional.md) em 2016–2025, sem nova
+coleta agrícola. Na primeira comparação, 12 culturas em 28 territórios,
+2.310 médias calculáveis e 1.050 pares ausentes. A meta é do orçamento.
+Na verificação [DERAL e SIDRA](TESTS.md), os 389 índices mensais do
+IPCA coincidiram com o Mercado. Sem revisão de valores ou licenças.
+
 ## 2026-12-15 · DERAL mensal no navegador
 
 [Fontes, diferenças, edições e hashes](docs/deral-pr.md). Leitura local de

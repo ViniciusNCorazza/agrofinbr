@@ -1,5 +1,13 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · metas e histórico regional
+
+`yieldCoverage` usa os centésimos de `regionalYield` e as metas de
+`marginComparison`. Mantém dez posições, inclusive ausências. A região em
+consulta é transitória. `yieldCsv` revalida a cópia e a chave territorial.
+O resumo curto, o fluxo V2 e as cópias V1–V10 permanecem iguais.
+[Método](docs/project.md#em-quantos-anos-a-região-atingiu-a-meta-de-rendimento).
+
 ## 2026-12-15 · DERAL mensal verificado
 
 `readDeralFiles` valida tamanho e SHA-256 antes de extrair os intervalos

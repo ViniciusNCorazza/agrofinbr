@@ -1,5 +1,21 @@
 # Revisão orientada à decisão do usuário
 
+## A meta de rendimento é usual na região? · 2026-12-15
+
+Abra o [exemplo de soja e leite](projeto.html#exemplo-integrado) e expanda
+**Preço mínimo, produtividade e referências**. A meta de 59,83 sc de 60 kg/ha
+foi atingida no Paraná em 2017, 2020, 2023 e 2025. Abra **Rendimento**
+e confira a meta de 66,48 sc/ha no cenário, atingida em zero dos dez anos.
+Troque para Paraíba. Só 2022 tem rendimento calculável. Confira o CSV,
+volte ao Paraná e confirme que a produtividade continua 60,76 sc/ha.
+
+Em `d1db36d` era preciso comparar manualmente até dez anos, um a um.
+Agora uma expansão mostra a contagem prevista, sem redigitar a meta,
+inserir novos dados ou transferir arquivos. A tela inicial do resultado
+manteve 1.415 px de altura a 390 px e 953 px a 1280 px. [Ensaio técnico](../TESTS.md).
+Com participantes, observar se distinguem a média regional da produtividade
+própria e se evitam associar os anos às semanas de preços.
+
 ## Comparar preços no Paraná · 2026-12-15
 
 Com os [XLS originais autorizados](market.md#planilhas-do-paraná),

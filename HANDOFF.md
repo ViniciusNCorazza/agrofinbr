@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · metas regionais no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+`integration/farm-planning` sobre `d1db36d`, main `1795b80`. Dez PRs
+conferidos, #16–23 nas pontas e bases da pilha abaixo. #5 separado
+(`f22305d`, base informada `34b2332`). Na base, quatro checks do PR e três
+do push passaram. [SIDRA recusou o IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49538696543)
+no push. [Reprodução local](TESTS.md). Confira `git log -1` e os
+[checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+PR em rascunho e versão 0.17.0 mantidos, sem merge ou publicação.
+
+1. R14 · [reproduzir a consulta](docs/usability.md). Para laranja, conferir
+   PAM 2733, unidade de venda em t e `laranja_generica` no Mercado, sem
+   atribuir variedade, embalagem ou destinação. Preservar a edição anterior
+   com [guide_versions.py](ARCHITECTURE.md).
+2. R16 · testar com pessoas em celular físico. Regras permanentes mantidas.
+
 ## 2026-12-15 · 26 categorias com consulta local no PR #24
 
 `integration/farm-planning`, base `3b290b4`, sete execuções aprovadas,

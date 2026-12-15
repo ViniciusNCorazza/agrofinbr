@@ -391,6 +391,28 @@ assert.throws(()=>marginsCsv(regionalPlan));
 console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?String(v):v));
 
 const {regionalYield,minimumOutput,dairyHistory}=ctx.module.exports;
+const {yieldCoverage,yieldCsv}=ctx.module.exports;
+const pamPr=yieldCoverage("soja","41",5983n,6648n);
+assert.deepEqual([pamPr.base,pamPr.scenario,pamPr.count],[4,0,10]);
+assert.deepEqual(Array.from(pamPr.years.filter(([,v])=>v>=5983n),x=>x[0]),["2017","2020","2023","2025"]);
+assert.equal(yieldCoverage("cafe","32",3000n).base,1);
+assert.equal(yieldCoverage("canephora","32",3000n).base,8);
+assert.equal(yieldCoverage("soja","28",0n).count,0);
+const pamCsv=yieldCsv(combinedGuide,"soja","41").trimEnd().split("\r\n");
+assert.equal(pamCsv.length,11);
+assert.match(pamCsv[10],/^demo;soja;IBGE PAM;\d{4}-\d{2}-\d{2};41;Paraná;2025;140,40;126,36;84000,00;10,00;soja_sc60;60,76;59,83;sim;66,48;nao$/);
+const pamGaps=yieldCsv(combinedGuide,"soja","25").trimEnd().split("\r\n");
+assert.equal(pamGaps.filter(x=>x.endsWith(";soja_sc60;;59,83;;66,48;")).length,9);
+assert.ok(pamGaps[7].endsWith(";2022;140,40;126,36;84000,00;10,00;soja_sc60;25,23;59,83;nao;66,48;nao"));
+const pamNoPrice=structuredClone(combinedGuide);
+pamNoPrice[3][0]="100.00";
+assert.ok(yieldCsv(pamNoPrice,"soja","41").includes(";2025;140,40;0,00;84000,00;10,00;soja_sc60;60,76;59,83;sim;;\r\n"));
+const pamNoShock=structuredClone(combinedGuide);
+pamNoShock[3]=[];
+assert.ok(yieldCsv(pamNoShock,"soja","41").includes(";2025;140,40;;84000,00;10,00;soja_sc60;60,76;59,83;sim;;\r\n"));
+for(const [code,place] of [["leite","41"],["soja","28"],["soja","=1"],["milho","41"],["soja","41;"]])
+ assert.throws(()=>yieldCsv(combinedGuide,code,place));
+assert.throws(()=>yieldCsv(regionalPlan,"soja","41")); // mismatched price above
 assert.equal(dairyHistory("31").at(-1).liters,"3398.31");
 assert.equal(dairyHistory("31").length,52);
 assert.equal(dairyHistory("99").length,0);

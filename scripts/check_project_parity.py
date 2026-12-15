@@ -6,7 +6,7 @@ import io
 import json
 import math
 import subprocess
-from check_production_history import embedded
+from check_production_history import GUIDED, embedded
 from agrofinbr.economics import economic_budget
 from agrofinbr import analyze_project, activity_impacts, reconcile
 
@@ -661,8 +661,61 @@ for case in changes:
     check_months(**case)
 print(f"Contract cancellations: {sum(len(c['history']) for c in changes)} month-end checks agreed.")
 
+# Independently rebuild the PAM window from the dashboard's harvested hectares
+# and tonnes. Keep missing years in place and round once, in the selling unit.
+production = embedded("painel", "PRODUCTION")
+kg_per_unit = {"arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000}
+pam = {}
+for code, product in GUIDED.items():
+    assert len(production[product]) == 28
+    for place, (areas, tonnes) in production[product].items():
+        years = []
+        for year, area, tons in zip(range(2016, 2026), areas[-10:], tonnes[-10:], strict=True):
+            value = None
+            if type(area) is int and area > 0 and type(tons) is int and tons > 0:
+                per_ha = D(tons) * 1000 / (D(area) * kg_per_unit.get(code, 60))
+                value = int(rounded(per_ha) * 100)
+            years.append([str(year), value])
+        pam[code, place] = years
+
+# Batch the cutoffs in one Node process. At each distinct observation test
+# equality in the base case and one hundredth above it in the scenario.
+queries = [[code, place, sorted({0} | {v for _, v in years if v is not None})]
+           for (code, place), years in pam.items()]
+coverage_script = r"""
+const fs = require("node:fs"), vm = require("node:vm");
+const page = fs.readFileSync("docs/projeto.html", "utf8"), ctx = {module: {exports: {}}};
+vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1], ctx);
+const {yieldCoverage} = ctx.module.exports;
+const rows = JSON.parse(fs.readFileSync(0, "utf8")).map(([code, place, targets]) => {
+    const first = yieldCoverage(code, place, 0n);
+    const impossible = yieldCoverage(code, place, 0n, null);
+    const counts = targets.map(target => {
+        const r = yieldCoverage(code, place, BigInt(target), BigInt(target) + 1n);
+        return [r.count, r.base, r.scenario];
+    });
+    return [first, impossible.scenario, counts];
+});
+console.log(JSON.stringify(rows, (_, v) => typeof v === "bigint" ? String(v) : v));
+"""
+checks = json.loads(subprocess.check_output(
+    ["node", "-e", coverage_script], cwd=root, input=json.dumps(queries), text=True, timeout=30))
+observations = 0
+for (code, place, targets), (first, impossible, counts) in zip(queries, checks, strict=True):
+    years = pam[code, place]
+    values = [v for _, v in years if v is not None]
+    observations += len(values)
+    assert first["years"] == [[y, None if v is None else str(v)] for y, v in years], (code, place)
+    assert first["count"] == first["base"] == len(values), (code, place)
+    assert first["scenario"] is None and impossible is None, (code, place)
+    for target, result in zip(targets, counts, strict=True):
+        expected = [len(values), sum(v >= target for v in values), sum(v > target for v in values)]
+        assert result == expected, (code, place, target, result, expected)
+print(f"PAM yield coverage: {len(pam)} series, {observations} observations and "
+      f"{10 * len(pam) - observations} gaps checked at each distinct threshold.")
+
 # Rebuild IBGE PPM yields from raw state series using Decimal.
-milk = embedded("painel", "PRODUCTION")["2682"]
+milk = production["2682"]
 cattle = embedded("projeto", "DAIRY")
 derived = json.loads(next(x.removeprefix("PPM values: ") for x in p.stdout.splitlines()
                           if x.startswith("PPM values: ")))

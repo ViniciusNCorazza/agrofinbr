@@ -1,5 +1,33 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · metas de rendimento
+
+Árvore sobre `d1db36d`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+Passaram 456 testes em `PYTHONPATH=src python -m unittest discover -s tests`,
+19 suítes Node, os 15 `scripts/check_*_parity.py`, estrutura, privacidade,
+sincronização, histórico de produção e benchmark do fluxo do navegador.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` reconstituiu
+  a janela do Painel com Decimal, verificou 336 séries, 2.310 rendimentos,
+  1.050 lacunas, igualdade e um centésimo acima. A suíte Node conferiu
+  espécies de café, preço simulado zero, CSV e entradas inválidas.
+- O navegador local direto excedeu o tempo para inicializar o depurador.
+  Este Chromium bloqueia `file://`. Com adaptador temporário de loopback
+  passaram `check_browser_smoke.py` e `test_browser_csv_integration.cjs`,
+  18 páginas, cinco larguras, foco, navegação, contraste do corpo, 417
+  séries, 3.304 combinações do IBGE, troca de UF, CSV e ambos os geradores.
+  Playwright adicional em seis larguras de 320 a 1366 px, teclado e
+  invalidação. Doze PDFs A4 dos seis exemplos, resumos de uma página e
+  dados anuais na impressão completa. [Roteiro](docs/usability.md).
+- Na base, [execução 49538696543](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49538696543)
+  parou em HTTP 403 no SIDRA após ler o DERAL. Localmente,
+  `PYTHONPATH=src python scripts/inspect_deral_history.py` leu 12.345
+  observações em 38 séries e os 389 meses do IPCA de jul/1994 a nov/2026.
+  Os índices coincidem com `PUBLIC_IPCA`. Após timeout do renderizador
+  direto, a repetição com o gerador real e Playwright em loopback passou
+  também na abertura do HTML. O resultado local não altera a falha remota.
+  Sem teste em celular físico ou com participantes.
+
 ## 2026-12-15 · três XLS do Paraná
 
 Base `3b290b4`. Mesmo ambiente e loopback abaixo. Passaram 456 testes

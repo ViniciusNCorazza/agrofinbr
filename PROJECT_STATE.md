@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · metas regionais no PR #24
+
+Sobre `d1db36d` em `integration/farm-planning`, o [plano](docs/project.md)
+compara previsão e cenário com o rendimento anual da PAM entre 2016 e
+2025. São 218 séries completas, 32 parciais e 86 sem rendimento positivo
+calculável. Comparação, impressão e CSV não modificam as referências salvas.
+A recusa do SIDRA no push de origem e a conferência local estão em [TESTS](TESTS.md).
+
 ## 2026-12-15 · leitura local do DERAL
 
 Em `integration/farm-planning`, base `3b290b4`, o [Mercado](docs/market.md#planilhas-do-paraná)

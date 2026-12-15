@@ -1,5 +1,31 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Em quantos anos a região atingiu a meta de rendimento?
+
+No resultado, abra **Preço mínimo, produtividade e referências**. A linha
+**Rendimento** mostra quantas vezes a média anual da região atingiu a
+produtividade de equilíbrio prevista. Abra a linha para comparar o cenário,
+trocar a região ou conferir os anos. O guia começa pelo local da PAM aplicada.
+Sem essa origem, usa o local consultado, a UF do preço, a UF dos custos
+ou o Brasil, nessa ordem. A consulta fica fora do plano salvo.
+
+A [PAM do IBGE](regional.md) fornece área colhida e produção. Calculamos
+o rendimento com os dois valores positivos, na unidade de venda por hectare,
+arredondado ao centésimo mais próximo, com empate para cima. Arroz usa
+saca de 50 kg. Confira a unidade em cada cultura. Um ano conta se o valor
+aplicável no guia igualar ou superar a [meta](#equilíbrio-e-retorno).
+O denominador inclui só os anos comparáveis de 2016 a 2025. Sem nenhum,
+o guia avisa e não gera CSV. Com preço simulado zero e gasto positivo
+não há meta possível. A redução de produção do cenário não é aplicada
+à média regional. Uma média anual pode reunir mais de uma safra.
+
+**Baixar rendimentos em CSV** guarda dez linhas com local, ano, edição,
+área e gastos do plano, preços, rendimentos e comparação com cada meta.
+Célula vazia indica ausência ou inaplicabilidade. Um preço simulado zero
+fica explícito. A impressão completa inclui a região em consulta.
+Mantenha separadas as semanas de preço e os anos de rendimento. As duas
+contagens não medem a frequência de lucro, nem preveem a próxima safra.
+
 ## Da região ao caixa · 2026-12-14
 
 Em [Mercado](mercado.html), escolha um preço semanal ao produtor

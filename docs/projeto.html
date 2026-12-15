@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OJkQRIzU5A6xNK9n8TFj+bD/AOFCktBp/yB1ZX/Ug4U=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fDCXnrM0paixYl81gME5VmDeFs70QSpdZ+ljYTiCMys=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -169,6 +169,9 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 #g-offer-summary .g-alert{color:#813912;font-weight:600}
 #g-offer-dates .g-line{font-variant-numeric:tabular-nums}
 #g-result .g-month{padding:4px 10px;border-bottom:1px solid #d7e3dc}
+#guiado .g-yields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px 16px;margin:8px 0;font-variant-numeric:tabular-nums}
+#guiado .g-yields p{margin:0;border-top:1px solid #dbe7de;padding:6px 0;break-inside:avoid}
+#guiado .g-yields strong{display:block}
 #guiado .g-month p{margin:2px 0 10px}
 #guiado .g-period{padding:8px 0;font-size:.95rem;line-height:1.45}
 #guiado :is(input,select)[aria-invalid=true]{border:2px solid #a84121}
@@ -1979,6 +1982,10 @@ if(typeof document!=="undefined"){
    }
    g(code+"-origin").textContent=referenceText(code,ref);
   }
+  function addPlaces(select){
+   for(const k of Object.keys(PLACES).sort((a,b)=>PLACES[a].localeCompare(PLACES[b],"pt-BR")))
+    select.add(new Option(PLACES[k],k));
+  }
   function referencePicker(box,code){
    const fold=el("details"),line=el("div",undefined,"g-grid"),origin=noteLine("");
    origin.id="g-"+code+"-origin";
@@ -1989,8 +1996,7 @@ if(typeof document!=="undefined"){
    const place=select("place","Local da referência"),year=select("year","Ano");
    for(const select of [place,year])select.oninput=e=>e.stopPropagation();
    place.add(new Option("Escolha o local",""));
-   for(const k of Object.keys(PLACES).sort((a,b)=>PLACES[a].localeCompare(PLACES[b],"pt-BR")))
-    place.add(new Option(PLACES[k],k));
+   addPlaces(place);
    const info=noteLine("");info.setAttribute("role","status");
    const input=box.querySelector("#g-"+code+"-yield"),together=el("div");
    together.id="g-"+code+"-regional";
@@ -2603,6 +2609,54 @@ if(typeof document!=="undefined"){
    }
    target.append(noteLine("A margem usa os gastos informados. Confira em cada atividade o percentual sobre vendas e o valor por ha, animal ou litro previsto. A previsão não inclui faturas nem vendas de estoques anteriores."),csv);
   }
+  function showYieldCoverage(area,a,report,m,stressed){
+   const code=m.code;
+   if(!Object.hasOwn(YIELDS,code))return;
+   const box=el("details"),title=el("summary"),label=el("label","Comparar o rendimento de"),choice=el("select");
+   const output=el("div"),detail=el("details"),list=el("div",undefined,"g-yields");
+   const unit=types[code][3]+"/ha",base=m.base.yieldNeeded,scenario=m.scenario.yieldNeeded;
+   label.htmlFor=choice.id="g-"+code+"-yield-place";
+   label.className="no-paper";label.append(choice);
+   output.setAttribute("role","status");
+   addPlaces(choice);
+   const state=a[7]?.[0]||report?.sheets[0].uf;
+   choice.value=a[6]?.[0]||g(code+"-place").value||Object.keys(ibgeStates).find(k=>ibgeStates[k]===state)||"1";
+   const csv=button("Baixar rendimentos em CSV",()=>{
+    if(snapshot)download("agrofinbr-rendimentos-"+code+".csv",yieldCsv(snapshot,code,choice.value),"text/csv");
+   });
+   csv.id="g-"+code+"-yield-csv";
+   detail.append(el("summary","Conferir ano a ano"),list);
+   choice.onchange=()=>{
+    const place=choice.value,history=yieldCoverage(code,place,base,stressed?scenario:undefined);
+    const {count,years}=history,location=PLACES[place];
+    const period=count+(count===1?" ano com dados":" anos com dados");
+    title.textContent="Rendimento · "+location+" · "+(count?"meta prevista atingida em "+history.base+" de "+period:"sem dados comparáveis");
+    output.replaceChildren();list.replaceChildren();
+    detail.hidden=csv.hidden=!count;
+    const gaps=years.filter(([,v])=>v===null).map(([y])=>y);
+    if(!count){
+     output.append(noteLine(location+" · sem rendimento positivo calculável de 2016 a 2025. Escolha outro local."));
+     return;
+    }
+    const line=(name,goal,hits)=>el("p",name+" · "+(goal===null?"sem equilíbrio com preço zero e gastos positivos.":
+     textCents(goal,",")+" "+unit+" · meta atingida em "+hits+" de "+period+"."));
+    output.append(line("Previsão",base,history.base));
+    if(stressed)output.append(line("Cenário",scenario,history.scenario));
+    if(gaps.length)output.append(noteLine("Sem rendimento comparável em "+gaps.join(", ")+". Esses anos ficam fora da contagem."));
+    for(const [year,v] of years.slice().reverse()){
+     const row=el("p");
+     row.append(el("strong",year+" · "+(v===null?"Sem dado comparável":textCents(v,",")+" "+unit)));
+     if(v!==null){
+      const status=goal=>goal===null?"sem equilíbrio":v>=goal?"atingiu":"abaixo";
+      row.append("Previsão · "+status(base)+(stressed?" / Cenário · "+status(scenario):""));
+     }
+     list.append(row);
+    }
+   };
+   choice.onchange();
+   box.append(title,label,output,noteLine("IBGE · PAM · 2016 a 2025. Compara a média anual da região com a produtividade de equilíbrio ao preço de cada cenário. Os preços da época podem ter sido outros. A contagem não estima a chance de lucro na fazenda."),detail,csv);
+   area.append(box);
+  }
   function showCoverage(area,item,a,report){
    const states=[a[6]&&ibgeStates[a[6][0]],a[7]?.[0],report?.sheets[0].uf].filter(Boolean);
    if(new Set(states).size>1)area.append(el("p","Referências de estados diferentes ("+
@@ -2914,6 +2968,7 @@ if(typeof document!=="undefined"){
     if(stressed&&!item.feed&&acts.length===1)area.append(el("p","Margem simulada de "+cent(m.scenario.margin)+". "+
      (v.floor===null?"Sem preço mínimo com volume zero.":"Preço mínimo de "+cent(v.floor)+" por "+unit+".")));
     area.append(premise);
+    showYieldCoverage(area,a,report,m,stressed);
     showCoverage(area,item,a,report);
    }
    if(acts.length)showMargins(r,comparison,stressed);
@@ -3778,6 +3833,37 @@ function regionalYield(code,place,year){
  const d=BigInt(area[i])*BigInt(kgPerUnit(code));
  return textCents((BigInt(tonnes[i])*100000n+d/2n)/d);
 }
+// Compare exactly the same hundredths a user can apply to the plan.
+// Neither the volume shock nor a historical price is applied to the PAM.
+function yieldCoverage(code,place,base,scenario){
+ const {YIELDS,PLACES}=referenceData();
+ check(typeof code==="string"&&Object.hasOwn(YIELDS,code)&&typeof place==="string"&&Object.hasOwn(PLACES,place),
+  "Escolha uma lavoura e um local da PAM.");
+ const years=Array.from({length:10},(_,i)=>{
+  const year=String(2016+i),value=regionalYield(code,place,year);
+  return [year,value===null?null:cents(value)];
+ });
+ const values=years.map(([,v])=>v).filter(v=>v!==null);
+ const hits=goal=>goal==null?null:values.filter(v=>v>=goal).length;
+ return {years,count:values.length,base:hits(base),scenario:hits(scenario)};
+}
+function yieldCsv(data,code,place){
+ const r=guidePlan(data),m=marginComparison(r).rows.find(row=>row.code===code);
+ check(m,"Escolha uma atividade do plano.");
+ const stressed=data[3].some(x=>cents(x)),base=m.base.yieldNeeded,scenario=m.scenario.yieldNeeded;
+ const {years,count}=yieldCoverage(code,place,base,scenario);
+ check(count,"Sem rendimento comparável para exportar.");
+ const {PLACES,EDITIONS}=referenceData(),item=r.items.find(x=>x.code===code);
+ const rows=[["origem","atividade","fonte","edicao_guia","codigo_ibge","local","ano","preco_previsto_brl","preco_simulado_brl","gastos_brl","area_ha","unidade_por_ha","rendimento","meta_prevista","atingiu_prevista","meta_simulada","atingiu_simulada"]];
+ const decimal=n=>n===null?"":textCents(n,",");
+ for(const [year,v] of years){
+  const hit=goal=>v===null||goal===null?"":v>=goal?"sim":"nao";
+  rows.push([data[1],code,"IBGE PAM",EDITIONS[0],place,PLACES[place],year,decimal(item.price),
+   stressed?decimal(item.scenario.price):"",decimal(item.cost),decimal(item.size),guideUnits[code],decimal(v),decimal(base),hit(base),
+   stressed?decimal(scenario):"",stressed?hit(scenario):""]);
+ }
+ return "\uFEFF"+rows.map(row=>row.join(";")).join("\r\n")+"\r\n";
+}
 // The month of review is closed. No unpaid instalment is treated as cash.
 function instalmentBook(offset,last){
  const paid=Array(12).fill(0n),schedule=Array(12).fill(0n),lines=[];
@@ -4552,7 +4638,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={paymentWindows,paymentCsv,paymentOptions,minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={yieldCoverage,yieldCsv,paymentWindows,paymentCsv,paymentOptions,minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

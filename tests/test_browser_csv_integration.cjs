@@ -1962,6 +1962,27 @@ async function main() {
     assert.equal(offerCsv.trimEnd().split("\r\n").length,21);
     assert.ok(offerCsv.includes(";1345,84;4037,52;sim\r\n"));
     await openGuideSection("g-activities");
+    const yieldView=state=>evalJS(`(()=>{
+      const choice=document.getElementById("g-soja-yield-place"),fold=choice.closest("details");
+      fold.open=true;
+      if(${JSON.stringify(state)}){choice.value=${JSON.stringify(state)};choice.dispatchEvent(new Event("change",{bubbles:true}));}
+      return [choice.value,fold.innerText,fold.querySelector("button").hidden];
+    })()`);
+    const pamFirst=await yieldView("");
+    assert.equal(pamFirst[0],"41");
+    assert.match(pamFirst[1],/Paraná.*4 de 10.*59,83.*66,48.*0 de 10/s);
+    assert.equal((await yieldView("28"))[2],true);
+    assert.match((await yieldView("25"))[1],/0 de 1 ano com dados.*2016.*2025/s);
+    await evalJS("document.getElementById('g-soja-yield-csv').click();true");
+    const yieldFile=await waitFor(async()=>{
+      try{return await fs.readFile(path.join(downloads,"agrofinbr-rendimentos-soja.csv"),"utf8");}catch{return null;}
+    },"PAM yield comparison");
+    assert.equal(yieldFile.trimEnd().split("\r\n").length,11);
+    assert.ok(yieldFile.includes(";25;Paraíba;2022;140,40;126,36;84000,00;10,00;soja_sc60;25,23;59,83;nao;66,48;nao"));
+    assert.match((await yieldView("51"))[1],/Mato Grosso.*2 de 10/s);
+    assert.equal(await evalJS("document.getElementById('g-soja-place').value"),"41");
+    assert.equal(await evalJS("document.getElementById('g-soja-yield').value"),"60,76");
+    assert.deepEqual(await yieldView("41"),pamFirst);
     await openGuideSection("g-months");
     assert.equal(await evalJS("document.querySelectorAll('#g-cash .g-month').length"),12);
     assert.ok(await evalJS(`(()=>{

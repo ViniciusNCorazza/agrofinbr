@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare break-even yields with annual IBGE PAM regional averages for
+  2016–2025. Keep missing years visible, separate scenario thresholds,
+  print the details and export the selected region without editing the plan.
+
 - Open three verified Paraná DERAL workbooks locally in Market. Keep
   producer and wholesale series separate, report missing months and
   reconcile overlapping prices for soybean meal and two egg grades.
