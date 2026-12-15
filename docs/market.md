@@ -1,5 +1,33 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Planilhas do Paraná
+
+Consulte [farelo de soja](mercado.html#farelo_soja) e clique em
+**Consultar preços do Paraná**, ou abra **Preços mensais do Paraná · DERAL**.
+Confira as [condições da fonte](https://www.agricultura.pr.gov.br/deral/precos).
+Se tiver direito de uso, abra em conjunto ou separadamente os originais
+sem editar. O navegador confere cada edição por SHA-256 e só aplica o
+lote se todos passarem. Se o fornecedor substituir o arquivo, será
+necessário analisar a nova edição antes de habilitá-la.
+
+- [Recebidos](https://www.agricultura.pr.gov.br/system/files/publico/Precos/pmrp.xls)
+  cobre 25 produtos, inclusive laranja para indústria por 40,8 kg
+  e pera de mesa por 20 kg. Preço à vista livre de impostos.
+- [Atacado](https://www.agricultura.pr.gov.br/system/files/publico/Precos/pmva.xls)
+  cobre seis produtos, com ICMS do Paraná. São 13 competências de
+  2025-11 a 2026-11 em ambas as planilhas. O fim do mês identifica
+  a média. Veja os meses sem preço em **Histórico observado**.
+- [Histórico](https://www.agricultura.pr.gov.br/system/files/publico/Precos/sh95atacado.xls)
+  amplia o atacado de farelo 48% e ovos tipos 2 e 3 até 1995-01.
+  Os seis pontos em comum são contados uma vez. O farelo por tonelada
+  não representa o custo da dieta ou o preço entregue na fazenda.
+
+Use o filtro **DERAL** e selecione o nível comercial. Para o produtor,
+compare o custo na mesma unidade. O CSV nominal conserva a precisão dos
+preços. Reimportar o CSV apenas declara a origem. **Remover apenas os
+XLS do DERAL** preserva as demais importações. Sem inclusão desses preços
+no site ou no ZIP e sem alteração dos planos salvos.
+
 ## Atacado nas Ceasas
 
 Para conferir o preço mais frequente do dia em um entreposto, abra

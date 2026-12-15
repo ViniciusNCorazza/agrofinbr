@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Open three verified Paraná DERAL workbooks locally in Market. Keep
+  producer and wholesale series separate, report missing months and
+  reconcile overlapping prices for soybean meal and two egg grades.
+  Preserve the 40.8 kg mass unit independently of packaging.
+
 - Compare purchase dates and fixed monthly payments against the entire
   remaining cash calendar. Report earlier shortfalls separately, retain
   the individual scenarios and export the alternatives as CSV.

@@ -1,5 +1,26 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · três XLS do Paraná
+
+Base `3b290b4`. Mesmo ambiente e loopback abaixo. Passaram 456 testes
+Python, 19 suítes Node, 15 verificadores de paridade, os dois geradores
+offline, estrutura, sincronização, privacidade e histórico de produção.
+Integração nas 18 páginas em cinco larguras, teclado e contraste do corpo.
+
+- [Comparação dos originais](docs/deral-pr.md) com xlrd 2.0.1 e o modelo
+  JS. Os 1.493 pontos coincidiram nas datas, valores, níveis, unidades e
+  CSV nominal relido no Python. Verificados seis pontos em comum e
+  vinte ausências. Casos sintéticos incluem RK, MULRK, NUMBER, marcador,
+  corte, fragmentação, conflito, massa e caixa e hash incorreto com
+  tamanho igual. Repetida a conferência Prohort de 15.818 pontos.
+- Playwright em 390 px percorreu todas as 31 séries com os arquivos reais.
+  A restauração geral ficava em outra seção. Após incluir remoção
+  independente, repetidas abertura, rejeição atômica, ordem inversa,
+  leitura duplicada, fonte, filtros, comparação por nível, CSV nominal
+  em modo real, remoção e restauração em seis larguras de 320 a 1366 px.
+  A CI comum usa dados sintéticos para este leitor. Não há teste em
+  aparelho físico.
+
 ## 2026-12-15 · parcelas no orçamento
 
 Base `ccd43c2`, mesmo ambiente e loopback abaixo. Passaram 455 testes

@@ -1,5 +1,45 @@
 # Preços mensais do Paraná · fontes primárias e conferência
 
+## Leitura local de 2026-12-15
+
+[Como usar](market.md#planilhas-do-paraná). Recorte dirigido às opções do
+catálogo sem preço incorporado. Os três arquivos indicados abaixo cobrem
+26 dessas opções. Ficam fora diesel, açúcar refinado e a opção genérica
+para dados próprios. As outras mercadorias das planilhas não foram
+incorporadas por semelhança. As séries de produtor de `sh95recebido.xls`
+permanecem em seu conversor próprio, sem união automática.
+
+| Arquivo | Nível | Séries | Observações válidas | Lacunas marcadas |
+| --- | --- | ---: | ---: | ---: |
+| pmrp.xls | produtor | 25 | 305 | 20 |
+| pmva.xls | atacado | 6 | 78 | 0 |
+| sh95atacado.xls | atacado | 3 | 1.116 | 0 |
+| Conjunto após conciliação | separados por nível | 31 | 1.493 | 20 |
+
+Em `pmrp.xls`, as lacunas são de amendoim (1), centeio (7), batata lisa
+(2), cebola (6) e fumo estufa (4). O histórico soma as abas de ovos
+`OVO GRANDE - TIPO 2` e `OVO MÉDIO - TIPO 3` à de farelo. C9:N39 trazem
+372 valores em cada aba. Mesma classificação e unidade das linhas 40,
+41 e 17 de `pmva.xls`, respectivamente. As seis sobreposições em
+2025-11 e 2025-12 são idênticas. Três séries de 383 meses cada.
+
+O leitor BIFF8 é restrito aos arquivos verificados integralmente. Os
+intervalos em bytes e linhas do Excel ficam em `DERAL_XLS` no Mercado.
+A aba de ovo grande atravessa dois trechos do fluxo Workbook. O leitor
+reúne os trechos antes de ler NUMBER, RK e MULRK. Somente o índice 10
+de LABELSST da edição recebida corresponde ao traço de ausência nas
+células de interesse. Registro faltante é erro. Não executar fórmulas,
+objetos, vínculos ou macros. Nova edição requer nova conferência dos
+setores, registros, textos, meses, variedades, níveis e períodos comuns.
+
+Com xlrd 2.x e Node com suporte a File, use o [verificador independente](../scripts/check_deral_xls.py)
+sobre cópias locais autorizadas. O script reconstrói as datas pelos
+cabeçalhos, compara todos os pontos e relê os CSVs nominais.
+
+```bash
+PYTHONPATH=src python scripts/check_deral_xls.py sh95atacado.xls pmva.xls pmrp.xls
+```
+
 ## 2026-12-15 · Farelo de soja no atacado do Paraná
 
 [SEAB/DERAL](https://www.agricultura.pr.gov.br/deral/precos). Nos arquivos

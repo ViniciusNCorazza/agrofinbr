@@ -78,6 +78,11 @@ Os dois XLS oficiais do [CEPEA/ESALQ — café](https://cepea.org.br/br/indicado
 
 ### Cobertura das 29 opções sem histórico público
 
+Atualização de 2026-12-15. Além do levantamento histórico abaixo,
+os [XLS do DERAL](deral-pr.md) permitem consulta direta local em
+26 das 29 opções, incluindo farelo de soja e as duas laranjas por
+destino. Sem autorização específica para incluir os preços na base.
+
 | Categoria | Evidência e decisão |
 |---|---|
 | Boi magro | DERAL PR: 372 preços, R$/cabeça. |

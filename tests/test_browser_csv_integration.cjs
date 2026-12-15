@@ -1109,7 +1109,11 @@ async function main() {
     await waitFor(()=>evalJS("!document.getElementById('reset').disabled&&document.getElementById('status').textContent.includes('Prohort')"),"unrecognized Prohort edition");
     assert.match(await evalJS("document.getElementById('quote').textContent"),/301,00/);
     assert.equal(await evalJS("document.getElementById('ceasa-products')===null"),true);
+    await putMarketFile("deral-files","pmrp.xls","0".repeat(115712));
+    await waitFor(()=>evalJS("!document.getElementById('deral-files').disabled&&document.getElementById('deral-status').textContent.includes('difere')"),"reject matching XLS length with altered bytes");
+    assert.match(await evalJS("document.getElementById('quote').textContent"),/301,00/);
     await evalJS("document.getElementById('reset').click();true");
+    assert.equal(await evalJS("document.getElementById('deral-status').textContent"),"");
     console.log("Chromium market imports: deferred read, mutual exclusion, reset guard, rejected input preservation and valid synthetic B3 curve.");
     // Serve only the published market page and allowlisted static price archives.
     const archiveIndex=JSON.parse(await fs.readFile(path.join(__dirname,"../docs/market-data/index.json"),"utf8"));

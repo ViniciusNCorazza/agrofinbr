@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · leitura local do DERAL
+
+Em `integration/farm-planning`, base `3b290b4`, o [Mercado](docs/market.md#planilhas-do-paraná)
+abre até três planilhas verificadas por seleção. 1.493 pontos únicos nas
+31 séries do recorte. O arquivo primário prevalece sobre o intermediário.
+Permanecem 29 categorias sem série incorporada, das quais 26 cobertas
+localmente por esses originais. Os preços não alteram planos anteriores.
+
 ## 2026-12-15 · compra à vista ou parcelada
 
 Em `integration/farm-planning`, base `ccd43c2`, [primeira data e limite

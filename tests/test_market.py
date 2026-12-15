@@ -24,6 +24,16 @@ class MarketTests(unittest.TestCase):
         self.assertEqual([(s.unit, s.kind, s.latest) for s in rows],
                          [("BRL/un", "wholesale", D("2.10")), ("BRL/dz", "wholesale", D("20"))])
 
+    def test_orange_mass_does_not_imply_package(self):
+        text = ("product;market;unit;kind;frequency;source;date;price\n"
+                "laranja_industria;PR;BRL/40.8kg;producer;monthly;deral;2026-11-30;90,1234\n"
+                "laranja_industria;PR;BRL/cx40.8kg;producer;monthly;local;2026-11-30;92\n")
+        day = "2026-12-15"
+        data = normalized_market_csv(text, as_of=day)
+        rows = summarize_market(data, as_of=day)
+        self.assertEqual([(s.unit, s.latest) for s in rows],
+                         [("BRL/40.8kg", D("90.1234")), ("BRL/cx40.8kg", D("92"))])
+
     def test_reference_and_roundtrip(self):
         d=sample()
         r=summarize_market(d,as_of="2026-12-08")[0]

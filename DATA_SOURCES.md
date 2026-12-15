@@ -1,5 +1,14 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · DERAL mensal no navegador
+
+[Fontes, diferenças, edições e hashes](docs/deral-pr.md). Leitura local de
+três arquivos para 26 opções sem preço incorporado. 25 séries recebidas
+e seis no atacado, sem envio ou inclusão na base distribuída. O histórico
+de atacado verificado inclui farelo de soja e ovos tipos 2 e 3. Preservar
+os 20 marcadores de ausência. Não estender o uso a novas edições sem
+conferência. Não há permissão específica confirmada de redistribuição.
+
 ## 2026-12-15 · pesquisa de farelo e laranjas
 
 O [levantamento DERAL](docs/deral-pr.md) identifica duas séries ao

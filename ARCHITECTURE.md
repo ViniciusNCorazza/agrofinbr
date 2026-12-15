@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · DERAL mensal verificado
+
+`readDeralFiles` valida tamanho e SHA-256 antes de extrair os intervalos
+BIFF8 revisados. `combineDeral` reúne só chaves idênticas, rejeita preços
+divergentes na mesma data e preserva os nomes das edições. A troca do
+conjunto em memória é posterior à validação do lote. O prefixo de chave
+separa os originais dos CSVs declarados. Meses usam o último dia da
+competência. A unidade `BRL/40.8kg` fica distinta de `BRL/cx40.8kg` em
+Python e JavaScript. [Notas de manutenção](docs/deral-pr.md).
+
 ## 2026-12-15 · compras no plano guiado
 
 `paymentWindows` calcula em centavos o limite por pagamento para cada

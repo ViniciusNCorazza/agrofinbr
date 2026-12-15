@@ -93,6 +93,38 @@ console.log("Supplemental parity: "+JSON.stringify([SUPPLEMENTAL,extra.map(s=>Ob
 const {cropProgress}=ctx.module.exports;
 assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
 assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;2023-07-31;45\n","2026-12-08")[0].unit,"BRL/25kg");
+{
+ // Synthetic BIFF records. Production can reach the decoder only after
+ // the entire file has matched a reviewed SHA-256.
+ const {deralCells,combineDeral}=ctx.module.exports;
+ const record=(type,bytes)=>{
+  const out=Buffer.alloc(bytes+4);out.writeUInt16LE(type);out.writeUInt16LE(bytes,2);return out;
+ };
+ const bof=record(0x809,16),eof=record(10,0);
+ const num=record(0x203,14);num.writeDoubleLE(12.3456,10);
+ const single=record(0x27e,10);single.writeUInt16LE(1,6);single.writeUInt32LE(1234*4+3,10);
+ const multi=record(0xbd,18);multi.writeUInt16LE(2,6);multi.writeUInt16LE(3,20);
+ const dbl=Buffer.alloc(8);dbl.writeDoubleLE(625);
+ multi.writeUInt32LE(dbl.readUInt32LE(4),10);
+ multi.writeUInt32LE(dbl.readUInt32LE(4)+1,16);
+ const dash=record(0xfd,10);dash.writeUInt16LE(4,6);dash.writeUInt32LE(10,10);
+ const data=Uint8Array.from(Buffer.concat([bof,num,single,multi,dash,eof]));
+ const cells=deralCells(data.buffer,[[0,data.length]]);
+ assert.deepEqual([...cells.values()],[12.3456,12.34,625,6.25,null]);
+ const split=Uint8Array.from([...data.slice(0,32),0,0,...data.slice(32)]);
+ assert.deepEqual([...deralCells(split.buffer,[[0,32],[34,split.length]])],[...cells]);
+ assert.throws(()=>deralCells(data.buffer,[[0,data.length-1]]));
+ assert.throws(()=>deralCells(data.buffer,[[0,38],[20,data.length]]));
+ const sample=(price,file)=>{
+  const [s]=parseCSV(header+"laranja_industria;PR;BRL/40.8kg;producer;monthly;deral;2026-11-30;"+price+"\n","2026-12-15");
+  return {...s,deralFiles:[file]};
+ };
+ const original=[sample("100.1234","first")];
+ const [joined]=combineDeral(original,[sample("100,1234","second")],"2026-12-15");
+ assert.equal(joined.observations,1);assert.equal(joined.latest,100.1234);
+ assert.deepEqual([...joined.deralFiles],["first","second"]);
+ assert.throws(()=>combineDeral(original,[sample("100.1235","second")],"2026-12-15"));
+}
 
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
 const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,389);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-11");

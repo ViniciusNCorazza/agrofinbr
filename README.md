@@ -100,6 +100,9 @@ Para consultar o [atacado nas Ceasas](docs/market.md#atacado-nas-ceasas)
 na versão em desenvolvimento, escolha o CSV diário original do Prohort
 de 14/12/2026 no Mercado. O navegador verifica a edição localmente.
 Os preços de atacado ficam separados do valor recebido na fazenda.
+Para [farelo de soja, laranjas, ovos e outros produtos do Paraná](docs/market.md#planilhas-do-paraná),
+o Mercado também lê três XLS do DERAL diretamente no navegador.
+As edições verificadas ficam fora da distribuição.
 
 ## Hedge agropecuário e comercialização
 

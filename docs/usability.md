@@ -1,5 +1,15 @@
 # Revisão orientada à decisão do usuário
 
+## Comparar preços no Paraná · 2026-12-15
+
+Com os [XLS originais autorizados](market.md#planilhas-do-paraná),
+abra [farelo](mercado.html#farelo_soja) e escolha os três arquivos
+de uma vez. Antes era necessário preparar dados normalizados para
+consultar essas edições. Agora o navegador reconhece a fonte, o nível
+e a unidade. Em ovos grandes, alterne produtor e atacado. Em centeio,
+identifique os meses sem preço. Remova só os XLS e confira que as
+demais fontes continuam disponíveis.
+
 ## Quando posso começar uma compra? · 2026-12-15
 
 Em [soja e leite](projeto.html#exemplo-integrado), abra a comparação

@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · 26 categorias com consulta local no PR #24
+
+`integration/farm-planning`, base `3b290b4`, sete execuções aprovadas,
+inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49537637227).
+Main `1795b80`, versão 0.17.0 e rascunho preservados. Confira `git log -1`
+e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+1. R14 · usar a meta calculada no plano com os rendimentos da PAM de
+   2016 a 2025. Tratar anos ausentes e unidade por cultura separadamente.
+2. R06 · [verificador e condições dos XLS](docs/deral-pr.md). Para
+   atualização, comparar os originais e revisar o mapa de células antes
+   de alterar qualquer hash. A divergência DERAL/Ipeadata permanece.
+   Das 29 lacunas, ficam fora deste leitor diesel, açúcar refinado e
+   a chave reservada a arquivos próprios. Ver R05 para diesel.
+
 ## 2026-12-15 · compra e reserva
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
