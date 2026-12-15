@@ -1886,6 +1886,7 @@ async function main() {
     for(const [id,val] of [["size","10"],["yield","60"],["cost","8400"]])await editField("#g-soja-"+id,val);
     await evalJS("document.getElementById('g-run').click();true");
     assert.match(await evalJS("document.getElementById('g-each').textContent"),/5 de 54 semanas/);
+    assert.ok(await evalJS("document.getElementById('g-resources').hidden&&!document.getElementById('g-funding-csv')"));
     await evalJS("window.confirm=()=>false;true");
     assert.equal(await choosePrice("soja","basis","total"),"unit");
     assert.equal(await evalJS("document.getElementById('g-soja-cost').value"),"8400");
@@ -1925,6 +1926,18 @@ async function main() {
     assert.match(cards[0],/Margem prevista.*81[.]707,04.*7[.]500,00.*nov\/2026.*Nenhum fechamento negativo/s);
     assert.match(cards[1],/Margem simulada.*-R\$ 1[.]462,48.*37[.]000,00.*nov\/2026.*out\/2026/s);
     assert.equal(await evalJS("document.activeElement.id"),"g-answer");
+    await openGuideSection("g-resources");
+    const stages=await evalJS("Array.from(document.querySelectorAll('#g-funding .g-stage'),x=>x.innerText)");
+    assert.equal(stages.length,4);
+    assert.match(stages[0],/out\/2026.*2[.]200,00/s);
+    assert.match(stages[1],/nov\/2026.*5[.]300,00.*7[.]500,00/s);
+    assert.match(stages[3],/nov\/2026.*11[.]200,00.*37[.]000,00/s);
+    await evalJS("document.getElementById('g-funding-csv').click();true");
+    const reserveCsv=await waitFor(async()=>{
+      try{return await fs.readFile(path.join(downloads,"agrofinbr-reserva.csv"),"utf8");}catch{return null;}
+    },"reserve schedule download");
+    assert.equal(reserveCsv.trimEnd().split("\r\n").length,27);
+    assert.ok(reserveCsv.includes("simulado;;2026-11;-27000,00;10000,00;37000,00;11200,00;37000,00;10000,00;12000,00;"));
     await openGuideSection("g-activities");
     await openGuideSection("g-months");
     assert.equal(await evalJS("document.querySelectorAll('#g-cash .g-month').length"),12);
@@ -1942,7 +1955,10 @@ async function main() {
       window.dispatchEvent(new Event("afterprint"));
       return ready&&open().length===before.length&&before.every(d=>d.open);
     })()`));
-    console.log("Guide summary, scenario shortcut, disclosure and print restoration passed.");
+    await evalJS("window.print=()=>{};document.getElementById('g-short').click();true");
+    assert.match(await evalJS("document.getElementById('g-brief').textContent"),/7[.]500,00.*primeira falta de R\$ 2[.]200,00.*37[.]000,00.*25[.]800,00/s);
+    await evalJS("window.dispatchEvent(new Event('afterprint'));true");
+    console.log("Guide summary, reserve schedule, CSV, scenario shortcut, disclosure and print restoration passed.");
     console.log("Regional price and yield confirmation, milk productivity, integrated demo and transfer passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.

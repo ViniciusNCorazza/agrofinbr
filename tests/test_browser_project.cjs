@@ -249,9 +249,31 @@ for(const mutate of [p=>p[3][2]="0.00",p=>p[3][2]="-1.00",p=>p[3][2]="100.01",p=
  p=>p[2][3].length=6,p=>{p[2][2][8][0]=["4750.00","","","",""];}]){
  const data=structuredClone(guides[24].data);mutate(data);assert.throws(()=>guidePlan(data));
 }
-const {marginsCsv,marginComparison,quoteCoverage}=ctx.module.exports;
+const {marginsCsv,marginComparison,quoteCoverage,fundingCsv}=ctx.module.exports;
 const combinedGuide=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/integrado.json"),"utf8"));
 guides.push({data:combinedGuide,result:guidePlan(combinedGuide)});
+// October already contributes to the November maximum. A later recovery
+// must neither withdraw the money nor count the same deficit twice.
+const combinedResult=guides.at(-1).result;
+assert.deepEqual([...combinedResult.base.funding],[0n,0n,0n,0n,220000n,530000n,...Array(7).fill(0n)]);
+assert.deepEqual([...combinedResult.stress.funding],[0n,0n,0n,0n,2580000n,1120000n,...Array(7).fill(0n)]);
+const openingGap=structuredClone(combinedGuide);
+openingGap[4][1]="9999.99";
+guides.push({data:openingGap,result:guidePlan(openingGap)});
+assert.equal(guides.at(-1).result.base.funding[0],1n);
+const exportedFunding=fundingCsv(combinedGuide);
+assert.ok(exportedFunding.startsWith("\uFEFForigem;inicio;cenario;corte_faturas;momento;"));
+assert.equal(exportedFunding.trimEnd().split("\r\n").length,27);
+assert.ok(exportedFunding.includes("demo;2026-07;previsto;;2026-11;2500,00;10000,00;7500,00;5300,00;7500,00;10000,00;12000,00;0,00;0,00;0,00;0,00\r\n"));
+assert.ok(exportedFunding.includes("demo;2026-07;simulado;;2026-12;-26200,00;10000,00;36200,00;0,00;37000,00;10800,00;12000,00;0,00;10,00;5,00;20,00\r\n"));
+const flat=structuredClone(combinedGuide);
+flat[3]=[];flat[2].length=1;flat[4]=["2026-07","100.00","100.01",[["soja","2027-05","2027-05"]],[],[],[]];
+assert.deepEqual([...guidePlan(flat).base.funding],[1n,...Array(12).fill(0n)]);
+assert.equal(fundingCsv(flat).trimEnd().split("\r\n").length,14);
+flat[4][2]="100.00";
+assert.ok(guidePlan(flat).base.funding.every(n=>n===0n));
+flat[4]=[];
+assert.throws(()=>fundingCsv(flat),/calendário/);
 for(const entry of guides){
  entry.comparison=marginComparison(entry.result);
  entry.csv=marginsCsv(entry.data);
@@ -378,6 +400,9 @@ invoiced[0]="agrofinbr-guide-v2";
 invoiced.push("2027-04");
 invoiced[5]=[["soja","1800.00","1400.00",[],bills]];
 const firstReview=guidePlan(invoiced),ledger=firstReview.tracking[0].ledger;
+const billedFunding=fundingCsv(invoiced).trimEnd().split("\r\n");
+assert.equal(billedFunding.length,40);
+assert.equal(billedFunding.filter(row=>row.includes(";com_faturas;2027-04;")).length,13);
 assert.equal(ledger.due,6500000n);
 assert.equal(ledger.overdue,2500000n);
 assert.equal(ledger.future,4000000n);

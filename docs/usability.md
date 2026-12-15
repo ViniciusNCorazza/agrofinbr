@@ -1,5 +1,22 @@
 # Revisão orientada à decisão do usuário
 
+## O dinheiro precisa entrar todo de uma vez? · 2026-12-15
+
+Em [soja e leite](projeto.html#exemplo-integrado), peça para explicar
+quanto faltaria em outubro e quanto seria necessário **a mais** em
+novembro. Use **Quando reforçar o caixa?** e compare com o CSV.
+
+| Alternativa fictícia | out/2026 | Novo reforço em nov/2026 | Acumulado |
+| --- | ---: | ---: | ---: |
+| Previsão | R$ 2.200 | R$ 5.300 | R$ 7.500 |
+| Simulação | R$ 25.800 | R$ 11.200 | R$ 37.000 |
+
+Até `bc2de46`, era preciso consultar os saldos mensais e fazer as
+subtrações. Agora uma abertura mostra as quatro entradas, sem redigitar
+valores. A impressão curta traz a primeira falta e a maior. A completa
+mostra os reforços. Observe se a pessoa soma duas faltas mensais em vez
+de usar apenas os valores adicionais. [Premissas](project.md#quando-reforçar-o-caixa).
+
 ## Margem e reserva na primeira tela · 2026-12-15
 
 Abra [soja e leite](projeto.html#exemplo-integrado). Peça que a pessoa
@@ -10,16 +27,17 @@ a maior falta em novembro, R$ 37.000. Confira as premissas antes de
 interpretar os valores. Use **Simular mudanças** para ajustar a queda de
 preço. Verifique se editar retira o resultado até o novo cálculo.
 
-Altura inicial do resultado em pixels CSS, de `7accff2` para esta revisão.
+Altura inicial do resultado em pixels CSS, de `7accff2` para `bc2de46`
+e, por último, com a primeira falta e a seção de reforços.
 Mesma janela de 855 px de altura no Chromium, após o cálculo, sem abrir
 detalhes. A medida é de `#g-result`, excluindo o formulário.
 
 | Largura | Soja e leite | Testar exemplo |
 | --- | ---: | ---: |
-| 320 | 4.697 → 1.430 | 5.927 → 2.237 |
-| 390 | 4.245 → 1.257 | 5.383 → 1.971 |
-| 768 | 3.219 → 877 | 4.000 → 1.321 |
-| 1.366 | 2.960 → 815 | 3.696 → 1.191 |
+| 320 | 4.697 → 1.430 → 1.577 | 5.927 → 2.237 → 2.302 |
+| 390 | 4.245 → 1.257 → 1.362 | 5.383 → 1.971 → 2.035 |
+| 768 | 3.219 → 877 → 962 | 4.000 → 1.321 → 1.386 |
+| 1.366 | 2.960 → 815 → 900 | 3.696 → 1.191 → 1.255 |
 
 O atalho integrado segue com um acionamento e sem digitação. A 390 px
 o detalhe da simulação começava a 2.398 px do topo do resultado. Agora

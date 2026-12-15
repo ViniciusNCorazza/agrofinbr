@@ -83,6 +83,40 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    ambiente privado. Nada fica salvo automaticamente. Para comparar
    cenários, altere os valores, gere o relatório e reabra a primeira cópia.
 
+### Quando reforçar o caixa?
+
+Com o calendário preenchido, o resultado indica a primeira falta para
+a reserva e a maior falta do período. Abra **Quando reforçar o caixa?**
+para ver apenas as datas que exigem dinheiro novo. O valor é adicional
+ao caixa inicial, vendas e crédito já previstos. Cada reforço fica na
+fazenda até o fim do plano. Não há juros, amortização ou retirada desses
+reforços. A análise não altera o orçamento, os contratos ou o projeto
+de caixa transferido. Confira vencimentos e recebimentos dentro do mês.
+
+No [exemplo de soja e leite](projeto.html#exemplo-integrado), a reserva
+é de R$ 10 mil. Em outubro sobram R$ 7.800 na previsão. Um reforço de
+R$ 2.200 completa a reserva. Em novembro o saldo sem reforços é R$ 2.500
+após o bloqueio da garantia. Como R$ 2.200 já entraram, faltam mais
+R$ 5.300. O acumulado chega a R$ 7.500. A recuperação em dezembro não
+gera saque nem novo reforço.
+
+Na abertura e em cada fechamento, calcule a diferença positiva entre
+a reserva e o saldo disponível original. O reforço novo é a parte que
+excede o total já acrescentado. Portanto, a soma dos reforços é igual
+à maior falta, mesmo com saldos repetidos, recuperações ou uma abertura
+insuficiente. O cálculo usa centavos e desconta a garantia ainda bloqueada
+uma única vez. Uma falta para a reserva pode ocorrer com saldo positivo.
+
+O CSV traz 13 linhas por alternativa. Compare `previsto`, `simulado`
+(quando há variações) e `com_faturas` (quando houver conferência).
+Cada uma parte da mesma abertura. A simulação não incide sobre faturas.
+`saldo_disponivel_brl` já inclui o pagamento da parcela e o efeito da
+garantia. `falta_sem_reforcos_brl` mede a distância à reserva naquela
+data. Some somente `reforco_adicional_brl`, dentro de uma alternativa.
+`saldo_com_reforcos_brl` soma ao saldo disponível o reforço acumulado.
+Valores anteriores ou iguais ao corte das faturas são comparações
+retrospectivas. O CSV não é um arquivo de lançamento de crédito.
+
 ### Simular alta da alimentação
 
 No corte ou leite, escolha **Somar meus gastos** e preencha **Alimentação**

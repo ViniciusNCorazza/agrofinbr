@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · reserva no PR #24
+
+Sobre `bc2de46` em `integration/farm-planning`, o plano calcula
+[quando e quanto acrescentar ao caixa](docs/project.md#quando-reforçar-o-caixa).
+Abertura e doze fechamentos por alternativa, com CSV e impressão. Recursos
+extras permanecem disponíveis até o fim da simulação. Uma linha de crédito
+real exige inserir custos, liberação e pagamentos. Sem mudança de fontes
+ou versão. [Roteiro e medições](docs/usability.md).
+
 ## 2026-12-15 · resultado do plano no PR #24
 
 Em `integration/farm-planning` sobre `7accff2`, o [guia](docs/usability.md)

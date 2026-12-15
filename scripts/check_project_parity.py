@@ -128,6 +128,18 @@ def distribute(amount, n):
     return [D(base + (index < extra)) / 100 for index in range(n)]
 
 
+def check_funding(cash, reserve, balances):
+    """Funding retained through each date must cover exactly the worst gap so far."""
+    assert len(cash["funding"]) == len(balances) == 13
+    retained = D(0)
+    for i, cents in enumerate(cash["funding"]):
+        assert isinstance(cents, str) and cents.isascii() and cents.isdigit()
+        retained += D(cents) / 100
+        required = max(D(0), D(reserve) - min(balances[:i+1]))
+        assert retained == required, (i, retained, required)
+    assert retained == D(cash["gap"]) / 100
+
+
 def guided_oracle(plan, result, comparison, exported):
     _, _, activities, drops, calendar, records = plan
     start, opening, reserve, dates, loan, investment, bond = calendar
@@ -231,13 +243,16 @@ def guided_oracle(plan, result, comparison, exported):
             if back:
                 flows[months.index(back)] += D(refund)
         balance = low = D(opening)
+        balances = [balance]
         trough = -1
         for j, change in enumerate(flows):
             balance += change
+            balances.append(balance)
             if balance < low:
                 low, trough = balance, j
             assert D(result[variant]["balances"][j])/100 == balance
         assert D(result[variant]["gap"])/100 == max(0, D(reserve)-low)
+        check_funding(result[variant], reserve, balances)
     assert comparison["trough"] == trough
     for i, row in enumerate(comparison["rows"]):
         delta = [a-b for a, b in zip(by_variant["base"][i], by_variant["stress"][i])]
@@ -266,7 +281,7 @@ guided = json.loads(next(line.removeprefix("Guided cases: ")
                          for line in p.stdout.splitlines() if line.startswith("Guided cases: ")))
 for case in guided:
     guided_oracle(case["data"], case["result"], case["comparison"], case["csv"])
-print(f"Guided plan: {len(guided)} cases agreed with independent Decimal margins, CSV, cash, collateral, inventory and receipts.")
+print(f"Guided plan: {len(guided)} cases agreed with independent Decimal margins, CSV, cash, funding, collateral, inventory and receipts.")
 
 
 def check_contracts(record, report):
@@ -344,6 +359,7 @@ def check_invoices(data, result):
             assert new.months[i].receipts == actual[when]
             receipts[i] += actual[when] - old.months[i].receipts
     minimum = balance = D(data[4][1])
+    balances = [balance]
     bond = data[4][6]
     for i, row in enumerate(base.base.rows):
         balance += row.net_cash_flow - row.receipts + receipts[i]
@@ -354,8 +370,10 @@ def check_invoices(data, result):
             if bond[3] and dates[i] >= bond[3]:
                 free += D(bond[2])
         minimum = min(minimum, free)
+        balances.append(free)
         assert free == D(result["invoiceCash"]["balances"][i])/100
     assert D(result["invoiceCash"]["gap"])/100 == max(0, D(data[4][2])-minimum)
+    check_funding(result["invoiceCash"], data[4][2], balances)
 
 
 invoice_cases = json.loads(next(line.removeprefix("Invoice cases: ")
@@ -410,12 +428,15 @@ def yearly_oracle(case):
         flows["2028-02"] += D("50000")
     period = analyze_project(result["invoiceProject"]).periods[0]
     balance = minimum = D(current[4][1])
+    balances = [balance]
     for i, row in enumerate(period.base.rows):
         assert flows[dates[i]] == row.receipts
         balance += flows[dates[i]] - (D("10000") if dates[i] == "2027-12" else 0)
         minimum = min(minimum, balance)
+        balances.append(balance)
         assert row.closing_cash == balance == D(result["invoiceCash"]["balances"][i])/100
     assert D(result["invoiceCash"]["gap"])/100 == max(0, D(current[4][2])-minimum)
+    check_funding(result["invoiceCash"], current[4][2], balances)
 
 
 yearly_cases = json.loads(next(line.removeprefix("Yearly cases: ")
@@ -485,11 +506,14 @@ def check_delivery_carry(source, data, result):
     assert (D(result["sales"])-D(result["cost"]))/100 == D("40000")
     flows["2028-02"] += D("50000")
     balance = D(data[4][1])
+    balances = [balance]
     period = analyze_project(result["invoiceProject"]).periods[0]
     for i, row in enumerate(period.base.rows):
         assert row.receipts == flows[dates[i]]
         balance += flows[dates[i]] - (D("10000") if dates[i] == "2027-12" else 0)
+        balances.append(balance)
         assert row.closing_cash == balance == D(result["invoiceCash"]["balances"][i])/100
+    check_funding(result["invoiceCash"], data[4][2], balances)
 
 
 physical_cases = json.loads(next(line.removeprefix("Carried deliveries: ")

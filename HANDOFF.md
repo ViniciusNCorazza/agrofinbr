@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · reforços de caixa
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, main `1795b80`. Partida `bc2de46`, sete
+execuções aprovadas, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49531102963).
+Confira `git log -1` e os [checks da nova ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão 0.17.0 e PR em rascunho. Sem alteração de regras ou fontes.
+
+1. R23/R16 · gere o [ZIP](README.md#comece-pela-sua-fazenda) e aplique o
+   [roteiro de reforços](docs/usability.md) em celular físico. No exemplo
+   de soja e leite, confira o aumento de outubro para novembro. Os saldos
+   do JSON devem continuar sem reforços. [Ensaios](TESTS.md).
+2. R06 · conferir no [Prohort](docs/market-data-017.md) unidade, nível
+   comercial, identidade de laranja de mesa e condições dos CSVs. Manter
+   fontes locais separadas e sem presumir permissão de distribuição.
+
 ## 2026-12-15 · leitura do resultado em celular
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho

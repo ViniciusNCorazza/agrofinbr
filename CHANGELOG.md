@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Break down the peak cash reserve shortfall into the minimum additional
+  amount at opening and each monthly close. Compare separate scenarios in
+  the guided plan, print the schedule and export it without booking debt.
+
 - Show planned and simulated margins alongside reserve shortfalls and
   their timing in the guided farm plan. Keep invoice cash separate and
   restore the selected sections after printing the complete result.

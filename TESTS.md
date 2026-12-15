@@ -1,5 +1,30 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · quando reforçar o caixa
+
+Árvore local sobre `bc2de46`, mesmo ambiente e adaptador de loopback
+descritos abaixo. Passaram 454 testes Python, 19 suítes Node, os 15
+verificadores de paridade, sincronização de interface e Comparar,
+estrutura, privacidade e `check_production_history.py` sem rede.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` comparou as 13
+  datas de 50 planos na previsão e na simulação, além das conferências
+  com faturas, viradas, contratos e entregas anteriores. Mínimos sobre
+  saldos reconstruídos em Decimal, incluindo uma abertura um centavo
+  abaixo da reserva. `node tests/test_browser_project.cjs` verificou
+  saldo repetido, recuperação, igualdade com a reserva, calendário
+  ausente, garantia, colunas, datas e alternativas do CSV.
+- Integração Chromium com as 18 páginas em cinco larguras, foco,
+  contraste do corpo, atalhos, dois geradores offline, 417 séries e
+  3.304 combinações regionais. No [exemplo](docs/usability.md), quatro
+  reforços em duas alternativas e CSV de 26 linhas de dados. O relatório
+  distingue R$ 11.200 adicionais do total simulado de R$ 37.000.
+- Em seis larguras, repetidos teclado, edição, impressão nativa e
+  restauração. Gerados os 12 PDFs dos seis planos, resumos de uma página
+  em A4. O resultado integrado cresceu 105 px a 390 px em relação a
+  `bc2de46` e permaneceu 2.883 px menor que em `7accff2`. Sem validação
+  com pessoas, datas diárias ou custos de um crédito adicional.
+
 ## 2026-12-15 · resumo e impressão do guia
 
 Árvore local sobre `7accff2`, Linux, Python 3.12.14, Node 24.22.3,

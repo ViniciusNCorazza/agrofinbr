@@ -21,6 +21,10 @@ Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador
 Seis planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
 Abra [soja e leite no Paraná](docs/projeto.html#exemplo-integrado) para comparar
 margens, simular uma quebra de produção e identificar a falta para a reserva.
+Em **Quando reforçar o caixa?**, veja o valor adicional de cada mês.
+No exemplo, R$ 2.200 em outubro e mais R$ 5.300 em novembro mantêm
+a reserva de R$ 10 mil. O [cálculo](docs/project.md#quando-reforçar-o-caixa)
+considera os recursos já previstos e não lança um novo empréstimo.
 O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
 Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
 O guia permite consultar 8.808 preços em 12 atividades e guardar a origem

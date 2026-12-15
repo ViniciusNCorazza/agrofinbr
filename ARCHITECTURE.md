@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · reforços para manter a reserva
+
+No guia, `liquidity` deriva `funding` em centavos para cada alternativa
+de caixa. O vetor começa na abertura e segue os 12 saldos já líquidos da
+garantia. A cada data o total acumulado equivale à maior diferença positiva
+entre reserva e saldo até então. A conferência em Decimal refaz os fluxos
+e compara os mínimos de cada trecho. [Método e CSV](docs/project.md#quando-reforçar-o-caixa).
+
+A tela e as impressões usam o resultado em memória. `fundingCsv` revalida
+a cópia antes de exportar. Os reforços não entram no JSON, no fluxo V2
+ou na dívida. O contrato das cópias V1–V10 permanece o mesmo.
+
 ## 2026-12-14 · edições das referências no guia
 
 O fragmento do Mercado identifica apenas um ponto público. O guia
