@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Show planned and simulated margins alongside reserve shortfalls and
+  their timing in the guided farm plan. Keep invoice cash separate and
+  restore the selected sections after printing the complete result.
+
 - Connect producer prices, regional yields, local cost comparisons and
   the farm plan. Show break-even output, margin relative to costs,
   qualifying historical dates and a printable cash summary. Preserve

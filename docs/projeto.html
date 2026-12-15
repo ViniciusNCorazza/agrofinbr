@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QFgrL0vX7gantcYAdkkK7YAWymQsb15wj3axwJ1Rjiw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Tm0EfQRDKW39sJ7fDdjJT/xGjv06WomUu2mNdfUqOmI=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -145,8 +145,21 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 .g-metrics>div{background:#edf4ec;padding:14px;border-radius:12px;overflow-wrap:anywhere}
 .g-metrics strong{display:block;font-size:1.24rem;margin-top:3px}
 #guiado .g-alert{background:#fff0d9;color:#733308}
-#g-summary{border-left:4px solid #388265;padding:8px 13px;font-weight:650}
-#g-summary.g-alert{border-left-color:#b96719}
+#g-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px;margin:10px 0;font-variant-numeric:tabular-nums}
+#g-summary article{background:#f0f6ef;border-radius:12px;overflow-wrap:anywhere;padding:12px 14px}
+#g-summary article.g-simulated{background:#eff4fa}
+#g-summary article.g-invoiced{background:#f5f3ed}
+#guiado #g-summary h3{font-size:.96rem;margin:0}
+#guiado #g-summary p{margin:4px 0 0;line-height:1.36;font-size:.94rem}
+#g-summary strong{display:block;font-size:1.35rem}
+#g-summary .g-loss{color:#922f15}
+#g-summary>.g-alert{grid-column:1/-1}
+#g-summary .g-amount{display:inline-block;max-width:100%}
+#guiado #g-summary .g-alert,#g-income>.g-alert{border-left:3px solid #b96719;padding:5px 9px;margin-top:8px;font-weight:650}
+#guiado #g-result>.g-fold{border-top:1px solid #c8d9d0;padding:3px 0}
+#guiado #g-result>.g-fold>summary{line-height:1.35;padding:12px 2px}
+#g-result>.g-fold .g-line:first-child{border:0;padding-top:0;margin-top:0}
+#guiado #g-answer{scroll-margin-top:16px}
 #g-result .g-month{padding:4px 10px;border-bottom:1px solid #d7e3dc}
 #guiado .g-month p{margin:2px 0 10px}
 #guiado .g-period{padding:8px 0;font-size:.95rem;line-height:1.45}
@@ -212,7 +225,7 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 @media print{
  #guiado #g-result p,#guiado #g-result summary,#guiado #g-result details{padding:1px 0;margin:2px 0;font-size:9.5pt}
  #guiado #g-result #g-method p{font-size:9pt}
- #guiado #g-each:not(:empty)~#g-inventory:not(:empty){break-before:page}
+ #guiado #g-activities:not([hidden])~#g-inventory:has(.g-line){break-before:page}
  #guiado #g-inventory:has(#g-bill-report) .g-line{break-inside:auto}
  #guiado #g-inventory details{break-inside:avoid}
  #guiado #g-inventory>.g-line:has(#g-bill-report){break-inside:avoid}
@@ -224,10 +237,12 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
  #guiado #g-result #g-inventory summary.g-alert{padding:2px 4px}
  #guiado #g-inventory .g-metrics>div{padding:4px 7px}
  #guiado #g-inventory details p{margin:0}
- #guiado #g-example:not([hidden])~#g-result #g-each:not(:empty)~#g-inventory:has(#g-bill-report)::before,
+ #guiado #g-example:not([hidden])~#g-result #g-activities:not([hidden])~#g-inventory:has(#g-bill-report)::before,
  #guiado #g-example:not([hidden])~#g-result #g-cash:has(.g-forecast)::before{content:"AgroFinBR · exemplo fictício";font-weight:700}
  #guiado #g-cash .g-month p{margin:0}
  #guiado #g-each summary{display:none}
+ #guiado #g-result>.g-fold>summary{display:none}
+ #guiado #g-summary article{break-inside:avoid}
  #guiado #g-example{display:none}
  #guiado #g-answer::before{content:"AgroFinBR · "}
 }
@@ -489,23 +504,25 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p id="g-msg" role="status" tabindex="-1"></p>
 <div id="g-result" hidden>
 <h2 id="g-answer" tabindex="-1">Resultado da fazenda</h2>
-<div id="g-summary"></div>
-<button type="button" id="g-short" class="secondary no-paper">Resumo para imprimir ou salvar em PDF</button>
-<div id="g-brief" hidden></div>
 <div id="g-income"></div>
-<div id="g-compare"></div>
-<div id="g-each"></div>
-<div id="g-sensitivity"></div>
+<div class="g-actions no-paper">
+<button type="button" id="g-edit">Ajustar valores</button>
+<button type="button" id="g-simulate" class="secondary">Simular mudanças</button>
+<button type="button" id="g-short" class="secondary">Imprimir resumo / PDF</button>
+</div>
+<div id="g-brief" hidden></div>
+<details class="g-fold" id="g-activity-margins"><summary>Margem por atividade e CSV</summary><div id="g-compare"></div></details>
+<details class="g-fold" id="g-activities"><summary>Preço mínimo, produtividade e referências</summary><div id="g-each"></div></details>
+<details class="g-fold" id="g-changes"><summary>Como a simulação afeta o plano</summary><div id="g-sensitivity"></div></details>
+<details class="g-fold" id="g-months"><summary>Caixa mês a mês</summary><div id="g-cash"></div></details>
 <div id="g-inventory"></div>
-<div id="g-cash"></div>
 <details id="g-method"><summary>Como interpretar o resultado</summary>
 <p>A margem é a venda estimada menos os gastos informados. Inclua todos os custos relevantes. O preço de equilíbrio cobre esses gastos, arredondado para cima ao centavo. A margem não inclui os movimentos financeiros do calendário.</p>
 <p>O caixa usa vendas previstas, custos, empréstimo, parcelas e investimento nas datas escolhidas. A garantia reduz o saldo disponível enquanto estiver bloqueada. A reserva é verificada na abertura e no fim de cada mês. Não avaliamos os dias entre fechamentos. Não há previsão de aprovação de crédito.</p>
 <p>No caixa com faturas, as vendas faturadas do período substituem a previsão da atividade. As parcelas trazidas e as novas entregas do estoque anterior entram à parte pelos pagamentos e saldos a vencer. Um compromisso sem entrega não gera cobrança.</p>
 </details>
 <div class="g-actions no-paper">
-<button type="button" id="g-print">Imprimir ou salvar em PDF</button>
-<button type="button" class="secondary" id="g-edit">Ajustar valores</button></div>
+<button type="button" id="g-print" class="secondary">Imprimir resultado completo / PDF</button></div>
 <details class="no-paper" id="g-advanced"><summary>Levar o plano para outras análises</summary>
 <p id="g-copy-note"></p>
 <label id="g-sale-choice" for="g-sell" hidden>Qual venda abrir na conciliação?<select id="g-sell"></select></label>
@@ -2624,22 +2641,62 @@ if(typeof document!=="undefined"){
    if(ref)compare("pam",ref,yieldText,regionalYield(code,...ref),"produtividade","Rendimento",types[code][3]+"/ha");
    if(quote)compare(quote[2]??"conab_siagro",quote,price,weeklyPrice(code,quote,true),"preço","Preço","R$/"+types[code][3]);
   }
+  function showOverview(r,acts,calendar,changes){
+   const income=g("income"),summary=el("div");
+   summary.id="g-summary";
+   const opening=r.base&&cents(calendar[1]);
+   if(r.base)income.append(noteLine(pretty(ym(0))+" a "+pretty(ym(11))+" · reserva de "+cent(cents(calendar[2]))));
+   income.append(summary);
+   function scenario(title,cash,sales,cost,style){
+    const box=el("article",undefined,style);
+    box.append(el("h3",title));
+    if(sales!==undefined){
+     const margin=sales-cost;
+     const amounts=el("p");
+     amounts.append(el("span","Vendas "+cent(sales),"g-amount")," · ",el("span","gastos "+cent(cost),"g-amount"));
+     box.append(el("strong",cent(margin),margin<0n?"g-loss":""),amounts);
+     if(!cash)box.append(el("p",margin<0n?"Faltam "+cent(-margin)+" para cobrir os gastos.":
+      margin?"Sobram "+cent(margin)+" após os gastos informados.":"A venda cobre exatamente os gastos."));
+    }else box.append(el("p","Saldo final de "+cent(cash.closing)+"."));
+    if(cash){
+     const when=cash.minimum===opening?"na abertura":"em "+pretty(ym(cash.balances.indexOf(cash.minimum)));
+     const first=cash.balances.findIndex(x=>x<0n);
+     box.append(cash.gap?el("p","Faltam até "+cent(cash.gap)+" para a reserva "+when+".","g-alert"):
+      el("p","Reserva mantida na abertura e nos 12 meses."));
+     if(cash.gap)box.append(el("p",first<0?"Nenhum fechamento negativo.":"Primeiro saldo negativo em "+pretty(ym(first))+"."));
+    }
+    summary.append(box);
+   }
+   if(r.invoiceCash)scenario("Caixa com faturas",r.invoiceCash,undefined,undefined,"g-invoiced");
+   if(acts.length){
+    scenario("Margem prevista",r.base,r.sales,r.cost);
+    if(changes)scenario("Margem simulada",r.stress,r.lower,r.cost+(r.feedExtra??0n),"g-simulated");
+   }
+   if(changes)income.append(noteLine("Simulação sobre a previsão · "+changes+"."));
+   if(r.invoiceCash)income.append(noteLine("O caixa com faturas usa recebimentos e parcelas a vencer. Os gastos continuam previstos."));
+   if(acts.length)income.append(noteLine("A margem desconta os gastos informados. Confira impostos e remuneração do trabalho antes de interpretar como lucro."));
+   if(!r.base)income.append(button("Ver quando pode faltar dinheiro",()=>{
+    g("timed").click();g("start").focus();g("calendar").scrollIntoView({block:"start"});
+   }));
+  }
   function display(r,data){
    const [,,acts,drops,calendar]=data;
    for(const id of ["income","compare","each","inventory","sensitivity","cash"])g(id).replaceChildren();
-   const timed=!!r.base,margin=r.sales-r.cost;
+   const timed=!!r.base;
+   const changes=["Preço −","Produção −","Alimentação +"].flatMap((name,i)=>
+    drops[i]&&cents(drops[i])?[name+quantity(cents(drops[i]))+"%"]:[]).join(" · ");
+   const stressed=!!changes&&!!acts.length;
+   g("activity-margins").hidden=acts.length<2;
+   g("activities").hidden=g("simulate").hidden=!acts.length;
+   g("activities").querySelector("summary").textContent="Preço mínimo, produtividade e referências"+(acts.length===1?" · CSV":"");
+   g("months").hidden=!timed;
+   g("changes").hidden=!stressed;
+   for(const fold of g("result").querySelectorAll(".g-fold"))fold.open=false;
    if(timed&&calendar[6].length){
     const noLock=analyze(r.project)[0].base;
     g("copy-note").dataset.lock=" Sem a garantia, a falta para a reserva no projeto detalhado é de "+micro(noLock.reserveGap)+".";
    }else g("copy-note").dataset.lock="";
-   const focusCash=r.invoiceCash||r.base;
-   const first=timed?focusCash.balances.findIndex(x=>x<0n):-1;
-   g("summary").className=timed?focusCash.gap?"g-alert":"":margin<0n?"g-alert":"";
-   g("summary").textContent=timed?(
-    (r.invoiceCash?"Caixa com faturas · saldo final de "+cent(focusCash.closing)+". ":"")+
-    (first<0?"Nenhum fechamento negativo.":"Primeiro mês negativo em "+pretty(ym(first))+". ")+
-    (focusCash.gap?" Para manter a reserva, faltam até "+cent(focusCash.gap)+".":" A reserva é mantida nos 12 meses.")):
-    (margin<0n?"Faltam "+cent(-margin)+" para cobrir os gastos.":margin?"Sobram "+cent(margin)+" após os gastos informados.":"A venda cobre exatamente os gastos.");
+   showOverview(r,acts,calendar,stressed?changes:"");
    if(r.stock){
     const warnings=[];
     for(const item of r.stock){
@@ -2651,19 +2708,13 @@ if(typeof document!=="undefined"){
      }else if(item.shortage)warnings.push(name+" · "+(item.shortage===100n?"falta ":"faltam ")+quantity(item.shortage)+" "+unit+".");
     }
     if(warnings.length){
-     g("summary").classList.add("g-alert");
-     g("summary").textContent=warnings.join(" ")+" "+g("summary").textContent;
+     g("summary").prepend(el("p",warnings.join(" "),"g-alert"));
     }
     showStock(r);
    }
-   if(acts.length)metrics(g("income"),[["Vendas previstas",cent(r.sales)],["Gastos de produção",cent(r.cost)],["Margem prevista",cent(margin),margin<0n]]);
-   if(!timed)g("income").append(button("Ver quando pode faltar dinheiro",()=>{
-    g("timed").click();g("start").focus();g("calendar").scrollIntoView({block:"start"});
-   }));
-   if(acts.length)g("income").append(noteLine("Margem sobre os custos informados. Confira despesas, impostos e remuneração do trabalho antes de interpretar como lucro."));
    if(timed){
     const {closing,minimum,balances,held,debt}=r.base;
-    const area=panel(g("income"),(r.invoiceCash?"Previsão sem faturas · ":"Caixa disponível · ")+pretty(ym(0))+" a "+pretty(ym(11)));
+    const area=panel(g("cash"),(r.invoiceCash?"Previsão sem faturas · ":"Caixa disponível · ")+pretty(ym(0))+" a "+pretty(ym(11)));
     const tight=balances.indexOf(minimum),needs=balances.map((v,i)=>v<0n?pretty(ym(i)):"").filter(Boolean);
     area.append(el("p","Menor saldo de "+cent(minimum)+(minimum===cents(calendar[1])?" na abertura":" em "+pretty(ym(tight)))+". Saldo final de "+cent(closing)+"."));
     if(needs.length)area.append(el("p","Meses no vermelho · "+needs.join(", ")+"."));
@@ -2671,7 +2722,8 @@ if(typeof document!=="undefined"){
      const borrowing=cents(calendar[4][0]),due=debt.reduce((sum,v)=>sum+v,0n);
      area.append(el("p","Crédito recebido "+cent(borrowing)+" · total a pagar "+cent(due)+" · diferença "+cent(due-borrowing)+". Confira juros e tarifas na proposta."));
      const risk=balances.map((v,i)=>debt[i]&&v<0n?pretty(ym(i)):"").filter(Boolean);
-     area.append(el("p",risk.length?"Há parcelas em meses com saldo negativo · "+risk.join(", ")+".":"Os meses com parcelas terminam sem saldo negativo. Confira o dia de cada vencimento."));
+     if(risk.length)g("income").append(el("p","Há parcelas em meses com saldo previsto negativo · "+risk.join(", ")+".","g-alert"));
+     else area.append(el("p","Os meses com parcelas terminam sem saldo negativo. Confira o dia de cada vencimento."));
     }
     const timeline=panel(g("cash"),r.invoiceCash?"Mês a mês · previsão original sem faturas":"Mês a mês");
     if(r.invoiceCash)timeline.classList.add("g-forecast");
@@ -2689,7 +2741,6 @@ if(typeof document!=="undefined"){
     }
     timeline.append(noteLine("Caixa inicial "+cent(cents(calendar[1]))+" · reserva "+cent(cents(calendar[2]))+". Valores mensais iguais distribuem os centavos restantes nos primeiros meses."));
    }
-   const stressed=drops.some(x=>cents(x));
    const comparison=marginComparison(r);
    for(const [i,item] of r.items.entries()){
     const [name,,,unit,basis]=types[item.code],a=acts[i];
@@ -2747,10 +2798,9 @@ if(typeof document!=="undefined"){
     showCoverage(area,item,a,report);
    }
    if(acts.length)showMargins(r,comparison,stressed);
-   if(acts.length&&stressed){
-    const changes=["Preço −","Produção −","Alimentação +"].flatMap((name,i)=>
-     drops[i]&&cents(drops[i])?[name+quantity(cents(drops[i]))+"%"]:[]);
-    const area=panel(g("sensitivity"),changes.join(" · "));
+   g("activities").open=acts.length===1||!!g("each").querySelector(".g-alert");
+   if(stressed){
+    const area=panel(g("sensitivity"),changes);
     const extra=r.feedExtra??0n;
     area.append(el("p","Margem de "+cent(r.lower-r.cost-extra)+" · redução de "+cent(r.sales-r.lower)+" nas vendas."+
      (r.feedExtra!==undefined?" Gasto adicional com alimentação de "+cent(extra)+".":"")));
@@ -2837,7 +2887,9 @@ if(typeof document!=="undefined"){
     const stock=button("Testar estoque e perdas",()=>demoInvoices("stock"));
     stock.id="g-demo-stock";stock.classList.add("no-paper");
     const actions=el("div",undefined,"g-actions no-paper");
-    tryBills.id="g-demo-bills";actions.append(tryBills,deal,stock);g("inventory").append(actions);
+    const examples=el("details",undefined,"no-paper");
+    tryBills.id="g-demo-bills";actions.append(tryBills,deal,stock);
+    examples.append(el("summary","Outros exemplos de vendas e estoque"),actions);g("inventory").append(examples);
    }
    g("advanced").hidden=!timed||!acts.length;
    const sales=timed?r.items.filter(item=>Object.hasOwn(saleUnits,guideUnits[item.code])&&item.income.filter(Boolean).length===1&&calendar[3].find(row=>row[0]===item.code)[1]!=="all"):[];
@@ -2919,6 +2971,9 @@ if(typeof document!=="undefined"){
   g("demo").onclick=()=>load(demo);
   g("clear").onclick=()=>{if(confirm("Apagar o plano guiado desta página?")){clear();g("pick-soja").focus();}};
   g("edit").onclick=()=>g(selected().length?selected()[0]+"-size":"opening").focus();
+  g("simulate").onclick=()=>{
+   g("risk").open=true;g("pricefall").focus();g("risk").scrollIntoView({block:"start"});
+  };
   // Build the printable summary on demand from the validated snapshot.
   function printBrief(){
    if(!snapshot||!calculated)return;
@@ -2995,12 +3050,17 @@ if(typeof document!=="undefined"){
    window.print();
   }
   g("short").onclick=printBrief;
-  g("print").onclick=()=>{
-   if(!snapshot)return;
-   const opened=[...g("result").querySelectorAll("details:not([open]):not(.no-paper)")];
+  function prepareFullPrint(){
+   if(!snapshot||document.body.classList.contains("g-paper"))return;
+   const opened=[...g("result").querySelectorAll("details:not([open]):not(.no-paper):not([hidden])")];
    opened.forEach(d=>d.open=true);document.body.classList.add("g-paper");
    window.addEventListener("afterprint",()=>{document.body.classList.remove("g-paper");opened.forEach(d=>d.open=false);},{once:true});
-   window.print();
+  }
+  window.addEventListener("beforeprint",()=>{
+   if(document.querySelector('.task-choices button[value="Plano guiado"][aria-pressed=true]'))prepareFullPrint();
+  });
+  g("print").onclick=()=>{
+   if(snapshot){prepareFullPrint();window.print();}
   };
   for(const [id,target] of [["report","relatorio"],["trial","simular"],["sale","conciliar"]])g(id).onclick=()=>send(target);
   g("download").onclick=()=>{if(calculated?.project)download("agrofinbr-projeto-guiado.json",JSON.stringify(calculated.project)+"\n","application/json");};

@@ -1,6 +1,6 @@
 # Roadmap operacional — AgroFinBR
 
-Revisão: 2026-12-14 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md); este arquivo é a fila operacional única de prioridades. Estados: pendente, em revisão, implementado (branch), concluído (integrado e verificado), bloqueado (dependência externa). Prioridade P0 = integridade/continuidade; P1 = núcleo e dados; P2 = evolução.
+Revisão de 2026-12-15 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md). Este arquivo é a fila operacional única de prioridades. Estados possíveis incluem pendente, em revisão, implementado (branch), concluído (integrado e verificado) e bloqueado (dependência externa). P0 indica integridade e continuidade, P1 núcleo e dados e P2 evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Revisão: 2026-12-14 UTC. A estratégia, critérios de qualidade e evolução hi
 | R13 | P1 | Entregue no candidato #24 | [Atividade datada](docs/project.md) com origem declarada, BRL e bloqueio por mês. CSV preservado. Confirmar em campo com R16. |
 | R14 | P1 | PAM com 79 categorias na branch | Reconciliar safras e praças antes de sugerir preços ou custos regionais. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
-| R16 | P1 | Interface e jornada de safra em revisão no #24 | [Repetir tarefas](docs/usability.md) com os nove perfis em celular físico, teclado e leitor de tela. Registrar dificuldades, conclusão, correções e revalidação, com consentimento e sem dados privados. |
+| R16 | P1 | Resumo do plano e detalhes por assunto no #24 | [Repetir tarefas](docs/usability.md) em celular físico, teclado e leitor de tela. Verificar se os nove perfis encontram as margens, a reserva e o CSV. Registrar dificuldades e revalidação com consentimento e sem dados privados. |
 | R17 | P1 | Cenário mensal em revisão no #24 | [Vendas e repasses](docs/project.md) por atividade/mês e futuros vendidos CCM/BGI com ajustes anteriores. Conferir liquidação residual, caixa sem hedge e duplicidade ao reabrir. |
 | R18 | P1 | [Plano guiado em revisão no #24](docs/project.md) | Estoque livre e comprometido, entregas e recebimentos parciais por atividade, realizado acumulado, garantia e devolução. Validar o roteiro da demonstração. |
 | R20 | P0 | [Correção na branch](docs/auditoria-2026-12-12.md) | Preservar empate decimal em faixas fixas e comparar limites de precisão em faixas aleatórias. |
@@ -41,7 +41,7 @@ as janelas anuais do BCB. A ampliação PAM não preenche lacunas de cotações.
   final do PR, resolver falhas reproduzíveis e obter autorização para
   integração e publicação. A avaliação local não exige lançamento.
 - **Importantes na evolução** · R16 com pessoas, teclado e leitor de tela
-  em dispositivos reais. Reduzir a rolagem dos resultados e ampliar os
+  em dispositivos reais. Validar a redução da rolagem e ampliar os
   testes de revisão histórica conforme chegarem edições reais.
 - **Opcionais** · cruzar diesel, fertilizantes e juros separadamente por
   sistema após conciliar quantidades, unidade, região, período e moeda.

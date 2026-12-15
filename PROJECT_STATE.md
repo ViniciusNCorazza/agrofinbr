@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · resultado do plano no PR #24
+
+Em `integration/farm-planning` sobre `7accff2`, o [guia](docs/usability.md)
+mostra no início a previsão, a simulação e, quando houver, o caixa com
+faturas. A impressão completa inclui os detalhes recolhidos. Mantidos
+os cálculos, as cópias V1–V10 e o acesso à análise detalhada. A avaliação
+com usuários em celulares físicos segue pendente.
+
 ## 2026-12-14 · avaliação integrada no PR #24
 
 Em `integration/farm-planning`, sobre `936f475`, a [demonstração](docs/usability.md)

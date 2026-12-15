@@ -1,5 +1,29 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · resumo e impressão do guia
+
+Árvore local sobre `7accff2`, Linux, Python 3.12.14, Node 24.22.3,
+Chromium 156. [Medições e roteiro](docs/usability.md).
+
+- Na primeira revisão da interface passaram 454 testes com
+  `PYTHONPATH=src python -m unittest discover -s tests`, 19 suítes Node
+  de modelos e referências e 15 verificadores `scripts/check_*_parity.py`,
+  incluindo 49 planos com conferência independente. Sem mudança de motor.
+- Após ajustar a impressão nativa e os atalhos, repetida a integração
+  de `tests/test_browser_csv_integration.cjs`. A inicialização local direta
+  excedeu o tempo e a segunda tentativa encontrou bloqueio administrativo
+  de `file://`. Adaptador temporário para servir apenas o HTML de teste
+  em loopback. Abertura de arquivos, cálculos, downloads, V1–V10, 417
+  séries, 3.304 pares regionais, 18 páginas em cinco larguras, teclado,
+  contraste do corpo e os dois geradores offline passaram. Conferir
+  `file://` nos [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+- Playwright com respostas locais em 320, 360, 390, 768, 1280 e 1366 px.
+  Conferidos os dois cenários na primeira tela do exemplo integrado,
+  Enter e Espaço nas seções, invalidação ao editar e PDF pelo navegador
+  com restauração das seções. Para os seis exemplos, verificados também
+  os dois botões de impressão, texto e identificação fictícia em 12 PDFs
+  A4, cada resumo com uma página. Sem teste com usuários ou impressora física.
+
 ## 2026-12-14 · da série regional à reserva de caixa
 
 Árvore local sobre `936f475` do [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).

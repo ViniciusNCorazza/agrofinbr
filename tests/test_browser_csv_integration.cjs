@@ -1459,15 +1459,28 @@ async function main() {
     await openPage("projeto.html");
     assert.ok(await evalJS("!!document.getElementById('guiado').getClientRects().length&&!document.querySelector('.task-choices').getClientRects().length"));
     await evalJS("document.getElementById('g-demo').click();true");
+    const openGuideSection=async id=>{
+      assert.ok(await evalJS(`(()=>{
+        const d=document.getElementById(${JSON.stringify(id)}),s=d.querySelector("summary");
+        if(!s.getClientRects().length||d.open)return false;
+        s.click();
+        return d.open&&d.lastElementChild.getClientRects().length>0;
+      })()`),id+" must expand from a visible summary");
+    };
     assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
     assert.match(await evalJS("document.getElementById('g-inventory').innerText"),/28[.]000,00/);
+    await openGuideSection("g-changes");
     assert.match(await evalJS("document.getElementById('g-sensitivity').innerText"),/77[.]750,00/);
+    assert.ok(await evalJS("document.getElementById('g-simulate').click();document.activeElement.id==='g-pricefall'&&!document.getElementById('g-result').hidden"));
     await editField("#g-feedrise","20");
     assert.ok(await evalJS("document.getElementById('g-result').hidden"));
-    const feedScenario=await evalJS("document.getElementById('g-run').click();document.getElementById('g-sensitivity').innerText");
+    await evalJS("document.getElementById('g-run').click();true");
+    await openGuideSection("g-changes");
+    const feedScenario=await evalJS("document.getElementById('g-sensitivity').innerText");
     for(const expected of ["45.780,00","24.000,00","2,32 por L","91.000,00","fev/2027","50.780,00"])assert.ok(feedScenario.includes(expected),expected);
     assert.match(await evalJS("document.getElementById('g-summary').innerText"),/56[.]000,00/);
     assert.equal(await evalJS("document.querySelectorAll('#g-sensitivity details p').length"),12);
+    await openGuideSection("g-activity-margins");
     assert.equal(await evalJS("document.querySelectorAll('#g-compare .g-series').length"),3);
     assert.equal(await evalJS("document.querySelectorAll('#g-compare .g-track').length"),6);
     assert.match(await evalJS("document.getElementById('g-compare').innerText"),/Leite tem a maior redução de margem .*67[.]500,00/);
@@ -1503,6 +1516,7 @@ async function main() {
     await chooseTask("Abrir ou salvar");
     await projectFile("#project-file",guidedPath,"open-project");
     assert.match(await evalJS("document.getElementById('g-income').innerText"),/162[.]000,00/);
+    await openGuideSection("g-changes");
     assert.equal(await evalJS("document.getElementById('g-sensitivity').innerText"),feedScenario);
     await evalJS("window.confirm=()=>true;document.querySelector('#g-advanced summary').click();document.getElementById('g-sale').click();true");
     assert.equal(await evalJS("document.getElementById('rc-qty').value"),"1800.00");
@@ -1510,9 +1524,15 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('rc-receipt').value"),"2027-03");
     assert.ok(await evalJS("!!document.getElementById('conciliar').getClientRects().length"));
     console.log("Guided farm: stock, cash, collateral, price stress, saved copy and direct sales transfer passed.");
+    const demoRecords=async kind=>{
+      await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.querySelector('#g-inventory .no-paper>summary').click();true");
+      const button="document.getElementById('g-demo-"+kind+"')";
+      assert.ok(await evalJS(button+".getClientRects().length"));
+      await evalJS(button+".click();true");
+    };
     // Synthetic opening receivable + two invoices in the same activity/month.
     await openPage("projeto.html");
-    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-bills').click();true");
+    await demoRecords("bills");
     const invoiceText=()=>evalJS("document.getElementById('g-inventory').innerText");
     for(const expected of ["65.000,00","25.000,00","40.000,00","64.000,00","Quitada","Vencida"])
       assert.ok((await invoiceText()).includes(expected),expected);
@@ -1543,7 +1563,7 @@ async function main() {
     console.log("Invoice ageing, partial payment, payment allocation, replacement cash and V2 reloading passed.");
     // A previous-year instalment cannot become a new delivery or cash at opening.
     await openPage("projeto.html");
-    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-bills').click();true");
+    await demoRecords("bills");
     assert.equal(await evalJS("!!document.getElementById('g-next-year')"),false);
     await editField("#g-soja-bills .g-parts>.g-line:nth-child(2) input[type=month]","2027-08");
     await editField("#g-cutoff","2027-06");
@@ -1574,7 +1594,7 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#g-old-parts .g-payments input').length"),1);
     console.log("Annual rollover: cutoff, outstanding principal, prepayment, new cash and guide V3 passed.");
     await openPage("projeto.html");
-    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-contract').click();true");
+    await demoRecords("contract");
     await editField("#g-soja-sold","0");
     const totalSold=()=>evalJS("document.querySelector('#g-soja-sum-sold').click();document.querySelector('#g-soja-sold').value");
     assert.equal(await totalSold(),"1400");
@@ -1591,10 +1611,10 @@ async function main() {
     // Cross-check the fixed-price contract without adding its nominal
     // amount to the invoice cash flows a second time.
     await openPage("projeto.html");
-    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-contract').click();true");
+    await demoRecords("contract");
     for(const expected of ["Contrato 17","100 sc de 60 kg","132.000,00","58.000,00","74.000,00","89.000,00","88.000,00"])
       assert.ok((await invoiceText()).includes(expected),expected);
-    assert.match(await evalJS("document.getElementById('g-summary').innerText"),/Caixa com faturas.*88[.]000,00/);
+    assert.match(await evalJS("document.querySelector('#g-summary .g-invoiced').innerText"),/Caixa com faturas.*88[.]000,00/s);
     const lastDelivery="#g-soja-bills>.g-event:nth-child(4) input[id$=delivery]";
     const calculateGuide=()=>evalJS("document.getElementById('g-run').click();document.getElementById('g-msg').innerText");
     await editField(lastDelivery,"1");
@@ -1654,9 +1674,9 @@ async function main() {
     console.log("V5 physical only, duplicate delivery, open invoice, reloading and overdue cash passed.");
     // A single count covers both soybean contracts. Missing input is not zero.
     await openPage("projeto.html");
-    await evalJS("window.confirm=()=>true;document.getElementById('g-demo').click();document.getElementById('g-demo-stock').click();true");
+    await demoRecords("stock");
     const stockText=()=>evalJS("document.getElementById('g-stock-check').innerText");
-    const stockSummary=()=>evalJS("document.getElementById('g-summary').innerText");
+    const stockSummary=()=>evalJS("document.getElementById('g-summary').innerText.replaceAll('\\n',' ')");
     assert.equal(await evalJS("document.querySelectorAll('#g-prior-soja-opening').length"),1);
     for(const part of ["2 contratos","70 sc de 60 kg","90 sc de 60 kg","20 sc de 60 kg"])
       assert.ok((await stockText()).includes(part),part);
@@ -1900,6 +1920,29 @@ async function main() {
     assert.match(await evalJS("document.getElementById('g-income').textContent"),/81.707,04/);
     assert.match(await evalJS("document.getElementById('g-summary').textContent"),/7.500,00/);
     assert.match(await evalJS("document.getElementById('g-answer').textContent"),/exemplo fictício/);
+    const cards=await evalJS("Array.from(document.querySelectorAll('#g-summary article'),a=>a.innerText)");
+    assert.equal(cards.length,2);
+    assert.match(cards[0],/Margem prevista.*81[.]707,04.*7[.]500,00.*nov\/2026.*Nenhum fechamento negativo/s);
+    assert.match(cards[1],/Margem simulada.*-R\$ 1[.]462,48.*37[.]000,00.*nov\/2026.*out\/2026/s);
+    assert.equal(await evalJS("document.activeElement.id"),"g-answer");
+    await openGuideSection("g-activities");
+    await openGuideSection("g-months");
+    assert.equal(await evalJS("document.querySelectorAll('#g-cash .g-month').length"),12);
+    assert.ok(await evalJS(`(()=>{
+      const open=()=>Array.from(document.querySelectorAll('#g-result details[open]'));
+      const before=open();
+      window.print=()=>{};
+      window.dispatchEvent(new Event("beforeprint"));
+      if(!document.getElementById('g-changes').open)return false;
+      window.dispatchEvent(new Event("afterprint"));
+      if(open().length!==before.length||!before.every(d=>d.open))return false;
+      document.getElementById('g-print').click();
+      window.dispatchEvent(new Event("beforeprint"));
+      const ready=['#g-compare','#g-sensitivity','#g-each','#g-cash .g-month p'].every(q=>document.querySelector(q).getClientRects().length);
+      window.dispatchEvent(new Event("afterprint"));
+      return ready&&open().length===before.length&&before.every(d=>d.open);
+    })()`));
+    console.log("Guide summary, scenario shortcut, disclosure and print restoration passed.");
     console.log("Regional price and yield confirmation, milk productivity, integrated demo and transfer passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.

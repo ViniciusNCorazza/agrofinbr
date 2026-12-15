@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · leitura do resultado em celular
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho
+em `integration/farm-planning`, main `1795b80`. Na retomada não havia
+checkout local. Ponta `7accff2` com oito execuções verdes, sem commits
+posteriores nas branches públicas. Pontas e bases de #16–23 conferidas
+com a pilha abaixo. #5 continua separado, base informada `34b2332`.
+Confira `git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+da entrega. Sem alteração de modelo, fontes, regras permanentes ou versão.
+
+1. R16/R24 · [reproduzir](docs/usability.md) o resumo, a troca de cenário
+   e as duas impressões. [Ensaios técnicos](TESTS.md) sem participantes.
+2. R23 · detalhar quando começa e quanto cresce a necessidade de recursos
+   até o pico. Contar a abertura e descontar garantias bloqueadas. Manter
+   a previsão, a simulação e as faturas separadas. Preservar as cópias.
+3. R03/R04/R06 · mantidos os limites documentais e de licenciamento. As
+   referências locais permanecem fora da distribuição.
+
 ## 2026-12-14 · avaliação integrada da fazenda
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

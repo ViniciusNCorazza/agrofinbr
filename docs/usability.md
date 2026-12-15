@@ -1,5 +1,34 @@
 # Revisão orientada à decisão do usuário
 
+## Margem e reserva na primeira tela · 2026-12-15
+
+Abra [soja e leite](projeto.html#exemplo-integrado). Peça que a pessoa
+aponte a margem, quando o caixa fica negativo e quanto falta para manter
+a reserva. Na previsão, faltam R$ 7.500 em novembro, apesar do saldo
+positivo. Na simulação, o primeiro saldo negativo ocorre em outubro e
+a maior falta em novembro, R$ 37.000. Confira as premissas antes de
+interpretar os valores. Use **Simular mudanças** para ajustar a queda de
+preço. Verifique se editar retira o resultado até o novo cálculo.
+
+Altura inicial do resultado em pixels CSS, de `7accff2` para esta revisão.
+Mesma janela de 855 px de altura no Chromium, após o cálculo, sem abrir
+detalhes. A medida é de `#g-result`, excluindo o formulário.
+
+| Largura | Soja e leite | Testar exemplo |
+| --- | ---: | ---: |
+| 320 | 4.697 → 1.430 | 5.927 → 2.237 |
+| 390 | 4.245 → 1.257 | 5.383 → 1.971 |
+| 768 | 3.219 → 877 | 4.000 → 1.321 |
+| 1.366 | 2.960 → 815 | 3.696 → 1.191 |
+
+O atalho integrado segue com um acionamento e sem digitação. A 390 px
+o detalhe da simulação começava a 2.398 px do topo do resultado. Agora
+as duas margens e faltas aparecem na primeira tela. A comparação por
+atividade e o CSV de várias atividades exigem uma abertura adicional.
+Para uma só atividade, o preço mínimo continua aberto. Teste os títulos
+com teclado e observe se a pessoa encontra cada detalhe. Sem avaliação
+com participantes até aqui.
+
 ## Teste guiado de soja e leite · 2026-12-14
 
 Descompacte a pasta inteira. Em **ABRIR.html**, escolha **Testar soja e leite**.
@@ -9,10 +38,12 @@ abaixo até ela terminar. Anote ações, hesitações, erros e ajuda necessária
 
 1. Confira as vendas e os gastos. Qual atividade deixa mais dinheiro
    depois dos gastos? A reserva fica coberta em novembro?
-2. Veja a soja e abra a comparação por semanas. Quais semanas cobrem
+2. Abra **Preço mínimo, produtividade e referências** e consulte as
+   semanas da soja. Quais semanas cobrem
    o custo por saca? Confira a fonte e o ano do rendimento.
 3. Abra o resumo, escolha **Salvar como PDF** se o navegador oferecer
-   essa opção e baixe as margens em CSV. Confira qual atividade perde
+   essa opção e baixe o CSV em **Margem por atividade e CSV**.
+   Confira qual atividade perde
    mais margem com as quedas de preço e volume e a alta da alimentação.
 4. Troque o preço da soja por um valor próprio, recalcule e salve a
    cópia. Reabra e confira se o preço editado ficou sem atribuição à Conab.
