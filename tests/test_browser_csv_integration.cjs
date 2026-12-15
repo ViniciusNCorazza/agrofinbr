@@ -400,6 +400,21 @@ async function main() {
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
     console.log("Farm itemization, local cost comparison, invalid reference preservation passed.");
 
+    for(const code of ["canola","girassol","mamona"]){
+      const fixture=structuredClone(refData);
+      fixture.audit.source=code;
+      for(const row of fixture.sheets){row.source_group=code;row.crop_description=[code.toUpperCase()];}
+      const source=path.join(dir,code+"-synthetic.json");
+      await fs.writeFile(source,JSON.stringify(fixture));
+      await evalJS("document.querySelector('#g-pick-"+code+"').click();true");
+      const prefix="g-"+code+"-";
+      assert.equal(await evalJS("document.getElementById('"+prefix+"week')===null"),true);
+      await putReferenceFile(prefix+"report",source);
+      await waitFor(()=>evalJS("document.getElementById('"+prefix+"ref').length===2"),"crop match "+code);
+      await putReferenceFile(prefix+"report",refLocalPath);
+      await waitFor(()=>evalJS("document.getElementById('"+prefix+"compare-cost').textContent.includes('preservado')"),"wrong crop ignored "+code);
+      assert.equal(await evalJS("document.getElementById('"+prefix+"ref').length"),0);
+    }
     }
 
 
@@ -1836,6 +1851,11 @@ async function main() {
     await filterHistory("place","1");await filterHistory("product","83384");
     assert.match(await evalJS("document.querySelector('#h-note').textContent"),/incluiu.*2025/);
     assert.equal(await evalJS("document.querySelector('#h-year').options.length"),1);
+    for(const [id,code,place] of [["83384","canola","43"],["2707","mamona","29"],["109179","girassol","51"],["2733","laranja","41"]]){
+      await filterHistory("product",id);await filterHistory("place",place);await filterHistory("year","2025");
+      assert.equal(await evalJS("document.querySelector('#h-plan').hash"),"#pam-"+code+"-"+place+"-2025");
+    }
+    await filterHistory("product","83384");await filterHistory("place","1");
     await editField("#h-kg","3000");await editField("#h-ha","1,5");
     const compareFarm=()=>evalJS("document.querySelector('#h-form').requestSubmit();document.querySelector('#h-result').textContent");
     assert.match(await compareFarm(),/2[.]000 kg.ha.*349,02 kg.ha/);
@@ -1908,6 +1928,34 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
     console.log("Weekly producer prices: source separation and cost coverage passed.");
+    await openPage("mercado.html");
+    const citrus=await evalJS(`(()=>{
+      const p=document.querySelector("#product"),s=document.querySelector("#series"),link=document.querySelector("#plan-price");
+      p.value="laranja_generica";p.dispatchEvent(new Event("change"));
+      return Array.from(s.options,o=>{
+        s.value=o.value;s.dispatchEvent(new Event("change"));
+        return [o.textContent.slice(0,2),link.hash];
+      });
+    })()`);
+    assert.equal(citrus.length,10);
+    for(const [state,hash] of citrus)assert.equal(hash,"#preco-laranja-"+state+"-conab_painel-2026-12-07");
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+citrus.find(([state])=>state==="PR")[1]);
+    assert.match(await evalJS("document.querySelector('#g-pam').textContent"),/490,00 por t.*0,490 por kg.*Destino não informado/);
+    assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.querySelector('#g-laranja-price').value"),"490,00");
+    assert.equal(await evalJS("document.querySelector('#g-laranja-place').value"),"41");
+    assert.equal(await evalJS("document.querySelector('#g-laranja a').hash"),"#laranja_generica");
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-laranja-regional button').click();true");
+    assert.equal(await evalJS("document.querySelector('#g-laranja-yield').value"),"33,75");
+    await choosePrice("laranja","basis","unit");
+    await editField("#g-laranja-size","10");await editField("#g-laranja-cost","15000");
+    await calculateGuide();
+    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/444,45.*15[.]375,00.*30,62.*8 de 10.*46 de 54 semanas/);
+    await choosePrice("laranja","uf","RS");
+    assert.equal(await evalJS("document.querySelector('#g-laranja-week').length"),32);
+    assert.equal(await evalJS("document.querySelector('#g-laranja-price').value"),"490,00");
+    await editField("#g-laranja-price","450");
+    assert.ok(await evalJS("document.querySelector('#g-result').hidden&&!document.querySelector('#g-laranja-source').textContent"));
+    console.log("Orange producer price links, conversion, plan and missing weeks passed.");
     await openPage("projeto.html");
     await evalJS("document.getElementById('g-pick-soja').click();true");
     await choosePrice("soja","place","41");
@@ -2037,7 +2085,10 @@ async function main() {
           const [target,fragment]=href.split("#");
           const content=await fs.readFile(path.join(__dirname,"../docs",target||name),"utf8");
           if(fragment?.startsWith("ref=")){assert.ok(["safra.html","pecuaria.html","hedge.html"].includes(target));assert.equal(JSON.parse(decodeURIComponent(fragment.slice(4))).length,8);assert.ok(content.includes('id="market-reference"'));}else if(fragment?.startsWith("pam-")){
-            assert.equal(target,"projeto.html");assert.match(fragment,/^pam-(soja|milho|cafe|canephora)-[0-9]{1,2}-[0-9]{4}$/);
+            assert.equal(target,"projeto.html");assert.match(fragment,/^pam-[a-z]+-[0-9]{1,2}-[0-9]{4}$/);
+            const context={module:{exports:{}}};
+            require("node:vm").runInNewContext(content.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+            assert.ok(Number(context.module.exports.regionalYield(...fragment.split("-").slice(1)))>0);
             assert.ok(content.includes('id="g-pam"'));
           }else if(fragment?.startsWith("preco-")){
             assert.equal(name,"mercado.html");

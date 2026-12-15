@@ -1,5 +1,25 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · quatro culturas na segunda edição do guia
+
+Reuso dos [agregados do IBGE](docs/regional.md) coletados em 2026-12-13,
+Brasil e UFs. PAM 1613, laranja 2733, 672 rendimentos de 2002 a 2025.
+PAM 1612, girassol 109179, 205 de 2005 a 2025, mamona 2707, 609 de
+1974 a 2025 e canola 83384, cinco em 2025. Períodos com lacunas.
+[Unidades e aplicação](docs/project.md#laranja-canola-girassol-e-mamona).
+
+Os 512 preços da [Conab via Painel Commodities](https://painelcommodities.com.br/dados/conab-laranja.csv)
+já integram o Mercado. CSV de 2026-12-14, SHA-256
+`13cf0cf719be72fba588b0255048fa19bb1fb7958b3285f4318f9447e8d7fd23`.
+[UFs e semanas](docs/market.md#do-mercado-ao-plano--2026-12-14). Uso
+informativo não comercial com atribuição a ambos. Edição do guia
+`fd5e95f87d6229748d56000115b1fdc793d7c404b6d24a5d7dec6fd7c530d0c8`.
+Nenhum ponto adicional no Mercado, nenhuma nova licença.
+
+Releitura local de três [planilhas de custos da Conab](docs/conab-costs-audit.md#oleaginosas-no-plano-guiado).
+As 39 abas aceitas já constam da matriz de 1.095. Planilhas, relatórios
+e valores dessas referências permanecem fora do repositório e do ZIP.
+
 ## 2026-12-15 · metas do plano e conferência do IPCA
 
 Reuso de [PAM 1612 e 1613](docs/regional.md) em 2016–2025, sem nova

@@ -1,5 +1,35 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · segunda edição do plano
+
+Árvore sobre `fd7c485`, mesmo ambiente e comandos da etapa abaixo.
+A primeira rodada detectou o mapeamento antigo em Comparar. Após
+`python scripts/sync_interface.py --write` e
+`node scripts/sync_study_browser.cjs --write`, passaram 457 testes Python,
+19 suítes Node, 15 paridades, estrutura, sincronização, privacidade,
+histórico de produção, benchmark e os dois geradores offline.
+
+- [Edição das referências](ARCHITECTURE.md). Comparação integral com a
+  anterior e cálculo independente em Decimal das 2.003 inclusões. Zero
+  remoções e revisões. Repetir a geração das duas séries de vetores
+  conservou o HTML. Paridade com 52 planos, 8.112 combinações de pagamentos
+  e 2.746 rendimentos em dez anos, com 1.734 lacunas. Node conferiu
+  todos os 9.320 preços e os respectivos limiares.
+- `normalize_conab_costs.py`, `check_conab_tonne_report.py` e leitor de
+  Custos com os três [originais](docs/conab-costs-audit.md#oleaginosas-no-plano-guiado),
+  xlrd 2.0.1 e openpyxl 3.1.5. Reabertura das 39 abas aceitas no modelo,
+  156 cruzamentos de cultura incompatível recusados e 14 de mamona
+  em sacas de 50 kg fora das opções. Arquivos locais fora da CI comum.
+- Integração Chromium com loopback, 18 páginas em cinco larguras, foco,
+  contraste do corpo, navegação, 417 séries, 3.304 pares regionais, quatro
+  atalhos PAM e dez de laranja geral. O gerador DERAL/IPCA passou também
+  com as fontes reais, 12.345 pontos e 389 índices idênticos aos do Mercado.
+- Playwright em 320, 360, 390, 768, 1280 e 1366 px. Confirmados entrada por
+  teclado, seleção, gravação e reabertura das quatro culturas. Em 390 px
+  conferidas as 39 abas na tela sem alterar a margem. Verificados 14 PDFs
+  dos sete exemplos, resumos de uma página. Sem aparelhos físicos ou
+  avaliação com participantes. [Valores para conferir](docs/usability.md).
+
 ## 2026-12-15 · metas de rendimento
 
 Árvore sobre `d1db36d`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.

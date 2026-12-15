@@ -1,5 +1,23 @@
 # Custos de produção Conab — auditoria de fontes (0.18)
 
+## Oleaginosas no plano guiado
+
+Releitura de 2026-12-15 dos [arquivos agrícolas da Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas).
+Usar `scripts/normalize_conab_costs.py` com os códigos abaixo e autorização
+de uso local. As abas aceitas conferem os custos por hectare e por saca de
+60 kg. Conferir as condições do sistema, mês e safra antes da comparação.
+
+| Fonte e período aceito | UF | Aceitas | Em revisão | Índices | SHA-256 do original |
+| --- | --- | ---: | ---: | ---: | --- |
+| canola, mar/2016 a nov/2023 | RS | 9 | 7 | 1 | `306b3cbd6d9de51cea1ca519f7f6f31b30becfeca900372ae7e1a68a64102f92` |
+| girassol, mar/2014 a mar/2024 | MT e RS | 21 | 4 | 1 | `df674cef53cab82685662bcde8c93f927e3e9d94ed9c93971054454cfdde0ff1` |
+| mamona, mar/2017 a mar/2025 | BA | 9 | 17 | 1 | `9d2958e0761c3ae0cb6f37d4ffcb4cce3fc3ddedb6762f81fb5921cfa4738ba5` |
+
+Na mamona, 14 abas de 50 kg e três sem sistema identificado ficam
+retidas. Na canola, a primeira observação da PAM é de 2025. A série de
+custos aceita termina antes. A correspondência de cultura não resolve
+diferenças de período ou tecnologia.
+
 ## Fonte primária
 
 [Custos de produção](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/),

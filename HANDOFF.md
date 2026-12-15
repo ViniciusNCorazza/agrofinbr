@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · sete planos para avaliar
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `fd7c485`, main `1795b80`. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49611235668).
+Use `git log -1` e [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para a nova revisão. Sem alteração de regras, versão, merge ou publicação.
+
+1. R24/R16 · gere o [ZIP](README.md#comece-pela-sua-fazenda) em nome novo.
+   Teste [laranja-pr](docs/usability.md) e a consulta de canola com um
+   único ano. A observação em aparelho físico continua pendente.
+2. R14/R22 · [quatro culturas](docs/project.md) incluídas. A próxima
+   atualização precisa preservar as duas edições. Conferir o aviso
+   quando a safra e o mês de referência do custo diferirem do ano da
+   PAM. Não preencher preço ausente. Custos locais fora do pacote.
+   [Evidências](TESTS.md).
+
 ## 2026-12-15 · metas regionais no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
 
 `integration/farm-planning` sobre `d1db36d`, main `1795b80`. Dez PRs

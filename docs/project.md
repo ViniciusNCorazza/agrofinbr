@@ -1,5 +1,25 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Laranja, canola, girassol e mamona
+
+Em **Outras culturas**, selecione a lavoura. Abra a consulta do IBGE ou
+venha do [Painel](painel.html#historico). Antes de aplicar, confira local,
+ano, unidade de venda e período dos gastos. O plano usa a produção vendável.
+
+- **Laranja** usa toneladas de fruta por hectare em produção. O preço
+  semanal [ao produtor](mercado.html#laranja_generica) passa de R$/kg
+  para R$/t. Por exemplo, R$ 0,485/kg equivale a R$ 485,00/t. A série
+  não informa se a laranja é de mesa ou para indústria. Não use o peso
+  de uma caixa por suposição. Inclua os custos do ciclo do pomar.
+- **Canola, girassol em grão e mamona em baga** usam sacas de 60 kg.
+  Informe o preço nessa unidade. Para comparar [custos](#como-conferir-os-gastos),
+  abra um relatório local. Na mamona, as abas de sacas de 50 kg seguem
+  de fora. Na canola, apenas 2025 tem rendimento na PAM e as referências
+  de custos são anteriores. Um ano não caracteriza tendência.
+- Confira as origens dos dados na cópia e no CSV de margens. O formato
+  do plano foi preservado. Versões antigas sem essas culturas não abrem
+  arquivos que as utilizem.
+
 ## Em quantos anos a região atingiu a meta de rendimento?
 
 No resultado, abra **Preço mínimo, produtividade e referências**. A linha
@@ -85,7 +105,7 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
 **Começar de novo**. A identificação do exemplo permanece após edições.
 
 1. Escolha até dez atividades. No arroz em casca use sc de 50 kg/ha.
-   Use t/ha na mandioca e cana. Nas demais lavouras use sc de 60 kg/ha.
+   Use t/ha em mandioca, cana e laranja. Nas demais lavouras use sc de 60 kg/ha.
    Para a pecuária informe arrobas de carcaça por animal vendido em corte e litros
    totais no leite. Informe preço de venda e custo total ou por unidade
    de escala. Confira o período, os itens de custo e a unidade.
@@ -216,8 +236,8 @@ a reserva financeira nem o cronograma de recebimentos.
 Em **Comparar custos com a Conab**, abra um relatório agrícola JSON
 normalizado ou a referência individual salva em [Custos](custos.html).
 Escolha uma aba e confirme o sistema. Há suporte a soja, milho (arquivos
-de primeira e segunda safra distintos), trigo, aveia, cevada, sorgo e
-cafés arábica e conilon em produção. Verifique sistema, região, safra,
+de primeira e segunda safra distintos), trigo, aveia, cevada, sorgo,
+canola, girassol, mamona e cafés arábica e conilon em produção. Verifique sistema, região, safra,
 produtividade e mês. Compare a receita prevista por ha separadamente
 com o custo variável, operacional e total por ha. Cada camada já contém
 a anterior. Valores nominais de épocas diferentes não medem eficiência.
@@ -243,19 +263,20 @@ colheita, beneficiamento e formação apropriados ao período. A conciliação a
 
 Abra **Consultar preço da Conab**. Escolha o estado, a fonte quando
 houver duas e a semana. Confira a origem e a unidade antes de aplicar.
-O guia traz 8.808 observações semanais ao produtor, divididas entre
-187 séries. A abrangência varia por produto e estado.
+O guia traz 9.320 observações semanais ao produtor, divididas entre
+197 séries. A abrangência varia por produto e estado.
 
 - **Siagro** usa o fim da semana. São 400 preços de fevereiro a outubro
   de 2026 para soja, milho, trigo, arroz, mandioca, dois cafés, boi e leite.
-- **Conab via Painel Commodities** usa o início da semana. São 8.408
+- **Conab via Painel Commodities** usa o início da semana. São 8.920
   preços de dezembro de 2025 a dezembro de 2026 para soja, milho, trigo,
   arroz, sorgo granífero, feijão sem classe ou cor especificada, cana,
-  raiz de mandioca, boi gordo e leite. Não transfira um preço genérico
+  raiz de mandioca, laranja sem destino informado, boi gordo e leite. Não transfira um preço genérico
   para uma variedade específica sem conferir a compatibilidade.
-  Para cana e mandioca, R$/kg × 1.000 resulta em R$/t. O guia preserva
+  Para cana, mandioca e laranja, R$/kg × 1.000 resulta em R$/t. O guia preserva
   os milésimos do preço por kg antes da conversão. Por exemplo, R$ 1,285/kg
-  equivale a R$ 1.285,00/t. Não há cotação integrada para aveia ou cevada.
+  equivale a R$ 1.285,00/t. Informe seu preço para aveia, cevada,
+  canola, girassol e mamona.
 
 A Conab é a fonte primária das duas séries. A mesma semana pode aparecer
 nas duas. Confira cada frequência separadamente. Veja as
@@ -270,7 +291,7 @@ inclui no sétimo campo a referência PAM ou nulo. O oitavo campo guarda
 Commodities. A leitura exige igualdade de preço, fonte, produto, UF e
 data com uma edição verificada. Leitores anteriores podem rejeitar a nova origem.
 O CSV identifica a fonte em `conab_fonte` e a data em `conab_semana`.
-As oito lavouras em **Outras culturas** usam calendário, custos, vendas,
+As doze lavouras em **Outras culturas** usam calendário, custos, vendas,
 contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
 
 Quando há mais de uma UF, selecione o estado antes da semana. Ao

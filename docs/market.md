@@ -97,6 +97,13 @@ indicadores de outro nível comercial. Consulte [como comparar o preço
 com os gastos](project.md#preço-da-semana). A lista de datas e preços
 que cobrem o gasto só é montada quando solicitada.
 
+No caso da [laranja](mercado.html#laranja_generica), o atalho usa apenas
+a série geral da Conab via Painel Commodities. São 512 preços em dez UFs
+de 2025-12-01 a 2026-12-07. Há 54 semanas em AL, DF, MG, PR, SE e SP,
+53 na BA, 52 no PA, 51 em GO e 32 no RS. As semanas ausentes permanecem
+vazias. As séries por destino do DERAL e o atacado das Ceasas não entram
+na conta. [Conversão em toneladas](project.md#laranja-canola-girassol-e-mamona).
+
 O recorte contém 417 séries, 309.363 pontos e 34 de 63 categorias com
 preços. As 29 restantes não ganham cotações por associação com outro
 produto. A ampliação desta rodada está na [PPM](livestock.md), separada

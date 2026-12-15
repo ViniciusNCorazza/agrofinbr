@@ -292,6 +292,29 @@ assert.equal(atLimit.trimEnd().split("\r\n").length,21);
 assert.ok(atLimit.includes("demo;simulado;;2027-03;2027-05;3;10000,00;1345,84;2027-06;37000,00;0,00;1345,84;4037,52;sim\r\n"));
 assert.ok(paymentCsv(combinedGuide,3,"1345.85").includes(";1345,85;4037,55;nao\r\n"));
 assert.equal(paymentCsv(combinedGuide,12,"").trimEnd().split("\r\n").length,3);
+const oranges=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/laranja-pr.json"),"utf8"));
+const orangePlan=guidePlan(oranges);
+guides.push({data:oranges,result:orangePlan});
+assert.deepEqual([orangePlan.sales,orangePlan.cost,orangePlan.items[0].floor,orangePlan.base.gap],
+ [16537500n,15000000n,44445n,1000000n]);
+assert.equal(marginComparison(orangePlan).rows[0].base.yieldNeeded,3062n);
+assert.match(marginsCsv(oranges),/;laranja;laranja_t;ha;10,00;previsto;.*;337,50;490,00;165375,00;150000,00;15375,00;/);
+const oilseeds=["agrofinbr-guide-v1","demo",[
+ ["mamona","10.00","14.67","120.00","1350.00","unit",["29","2025"]],
+ ["canola","5.00","27.56","110.50","12000.00","total",["43","2025"]],
+ ["girassol","20.00","30.08","99.00","2500.00","unit",["51","2025"]]
+],["11.25","5.00"],["2026-07","80000.00","10000.00",[
+ ["mamona","2027-02","2026-08"],["canola","2026-11","2026-08"],["girassol","2027-05","2026-12"]
+],[],[],[]],[]];
+guides.push({data:oilseeds,result:guidePlan(oilseeds)});
+for(const [code] of oilseeds[2]){
+ assert.ok(marginsCsv(oilseeds).includes(";"+code+";"+code+"_sc60;ha;"));
+ assert.equal(quoteCoverage(code,0n).length,0);
+}
+for(const change of [a=>a[0]="laranja_industria",a=>a[0]="laranja_in_natura",a=>a[3]="0.49",
+ a=>a[2]="33.76",a=>a[7][2]="local",a=>a[7].pop()]){
+ const draft=structuredClone(oranges);change(draft[2][0]);assert.throws(()=>guidePlan(draft));
+}
 for(const entry of guides){
  entry.windows={base:[],stress:[]};
  for(let count=1;count<=12;count++){
@@ -329,8 +352,8 @@ const {weeklyPrice}=ctx.module.exports;
 const {SNAPSHOT,SUPPLEMENTAL}=marketCtx.module.exports;
 let pointsChecked=0,seriesChecked=0;
 for(const [product,uf,unit,,,source,points] of [...SNAPSHOT[1],...SUPPLEMENTAL[1]]){
- const code=({boi:"corte",cafe_robusta:"canephora",feijao_generico:"feijao"})[product]||product;
- if(!["corte","leite","canephora","arroz","mandioca","soja","milho","trigo","cafe","cana","feijao","sorgo"].includes(code))continue;
+ const code=({boi:"corte",cafe_robusta:"canephora",feijao_generico:"feijao",laranja_generica:"laranja"})[product]||product;
+ if(!["corte","leite","canephora","arroz","mandioca","soja","milho","trigo","cafe","cana","feijao","sorgo","laranja"].includes(code))continue;
  const prices=points.map(([,price])=>Math.round(Number(price)*(unit==="BRL/kg"?100000:100)));
  for(const [i,[day]] of points.entries()){
   const quote=source==="conab_siagro"?[uf,day]:[uf,day,source];
@@ -343,17 +366,20 @@ for(const [product,uf,unit,,,source,points] of [...SNAPSHOT[1],...SUPPLEMENTAL[1
  }
  pointsChecked+=prices.length;seriesChecked++;
 }
-assert.deepEqual([pointsChecked,seriesChecked],[8808,187]);
+assert.deepEqual([pointsChecked,seriesChecked],[9320,197]);
+assert.equal(weeklyPrice("laranja",["SE","2026-02-02","conab_painel"]),"485.00");
+assert.throws(()=>weeklyPrice("laranja",["RS","2026-02-02","conab_painel"]));
+assert.equal(quoteCoverage("laranja",44445n,"PR")[0].covered,46);
 assert.equal(quoteCoverage("aveia",0n).length,0);
 assert.equal(weeklyPrice("mandioca",["AC","2026-06-01","conab_painel"]),"1285.00");
 assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
 const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
 assert.equal(regionalPlan[1],"demo");
 assert.equal(guidePlan(regionalPlan).sales,8424000n);
-assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-14\r\n$/);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-15\r\n$/);
 const legacyPlan=structuredClone(regionalPlan);
 legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
-assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-14\r\n$/);
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-15\r\n$/);
 for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
  ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
  assert.throws(()=>weeklyPrice("soja",quote));
@@ -392,6 +418,11 @@ console.log("Guided cases:",JSON.stringify(guides,(_,v)=>typeof v==="bigint"?Str
 
 const {regionalYield,minimumOutput,dairyHistory}=ctx.module.exports;
 const {yieldCoverage,yieldCsv}=ctx.module.exports;
+assert.equal(yieldCoverage("laranja","41",3062n).base,8);
+assert.equal(yieldCoverage("canola","43",2756n).count,1);
+assert.equal(regionalYield("canola","43","2024"),null);
+assert.equal(regionalYield("mamona","51","2022"),null);
+assert.equal(regionalYield("girassol","51","2025"),"30.08");
 const pamPr=yieldCoverage("soja","41",5983n,6648n);
 assert.deepEqual([pamPr.base,pamPr.scenario,pamPr.count],[4,0,10]);
 assert.deepEqual(Array.from(pamPr.years.filter(([,v])=>v>=5983n),x=>x[0]),["2017","2020","2023","2025"]);
@@ -1090,7 +1121,7 @@ for(const change of [v=>v[8][0].pop(),v=>v[8][0][0]="1000.02",v=>v[8][0][2]="-15
  const draft=structuredClone(detailedRice);change(draft[2][0]);assert.throws(()=>guidePlan(draft));
 }
 
-for(const code of ["soja","milho","trigo","cafe","canephora","aveia","cevada","sorgo","arroz","feijao","mandioca","cana","leite","corte"]){
+for(const code of ["soja","milho","trigo","cafe","canephora","aveia","cevada","sorgo","arroz","feijao","mandioca","cana","leite","corte","laranja","mamona","girassol","canola"]){
  for(const basis of ["unit","total"]){
   const activity=[code,"20.00",code==="leite"?"":"12.00","4.00","2.50",basis];
   const data=["agrofinbr-guide-v1","own",[activity],[],[],[]];

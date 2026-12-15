@@ -1,5 +1,19 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · quatro culturas no PR #24
+
+Sobre `fd7c485` em `integration/farm-planning`, o [plano](docs/project.md)
+oferece 16 lavouras, boi e leite, até dez atividades por plano.
+São 11.773 rendimentos da PAM e 9.320 preços em 197 séries de 13 atividades.
+A janela 2016–2025 cobre 448 pares de cultura e local, 257 completos,
+45 parciais e 146 sem rendimento positivo calculável. Sem preencher
+lacunas. A [segunda edição](DATA_SOURCES.md) preserva a primeira.
+
+O exemplo **laranja-pr** é o sétimo do ZIP. A cotação geral não identifica
+destino. Canola, girassol e mamona dependem de preço próprio. Com as três,
+11 lavouras aceitam comparação de custos via relatório local da Conab.
+O Mercado segue com 309.363 pontos. [Validação](TESTS.md).
+
 ## 2026-12-15 · metas regionais no PR #24
 
 Sobre `d1db36d` em `integration/farm-planning`, o [plano](docs/project.md)

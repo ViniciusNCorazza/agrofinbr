@@ -58,7 +58,9 @@ com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
 o rendimento de referência. A relativa divide a diferença pela referência
 e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
 também limpa as entradas. Em **Rendimento**, o atalho de simulação para
-as 12 culturas compatíveis leva apenas cultura, local e ano públicos.
+as 16 culturas compatíveis leva apenas cultura, local e ano públicos.
+[No plano](project.md#laranja-canola-girassol-e-mamona), a laranja usa
+t/ha e as três oleaginosas adicionais usam sacas de 60 kg por hectare.
 
 Das 202.132 células, 87.523 são positivas e 151 contêm zero numérico.
 Preservamos os 66.894 sinais `-` e os 47.564 sinais `...` nos dados de

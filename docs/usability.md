@@ -1,5 +1,27 @@
 # Revisão orientada à decisão do usuário
 
+## A venda da laranja cobre os gastos? · 2026-12-15
+
+No pacote de avaliação, abra **laranja-pr**. São 10 ha e gastos de
+R$ 15 mil/ha fictícios. Confira Paraná, 33,75 t/ha na PAM de 2025 e
+R$ 490/t na semana iniciada em 07/12/2026. Veja se a pessoa distingue
+o preço por kg da cotação por tonelada e percebe a falta de informação
+sobre o destino da fruta.
+
+- Com 337,50 t e vendas de R$ 165.375, a margem prevista é R$ 15.375.
+  O pagamento de outubro deixa R$ 10 mil de saldo, metade da reserva.
+  A venda só entra em janeiro. Com quedas de 10% em preço e volume,
+  a margem passa para −R$ 16.046,25.
+- A meta de 30,62 t/ha foi atingida em oito dos dez anos. O preço mínimo
+  de R$ 444,45/t foi atingido em 46 de 54 semanas. Peça para explicar
+  por que as duas contagens não descrevem o mesmo período.
+- Em `fd7c485` as quatro lavouras adicionais não tinham formulário no
+  guia. Para a laranja, a consulta em kg e a média em kg/ha exigiam
+  conversões manuais. Agora uma confirmação conjunta no formulário
+  preenche preço e rendimento. Informe a área e o gasto, escolhendo
+  total ou por ha. Nenhum campo adicional fica exposto no início.
+  Nas oleaginosas digite também o preço. [Testes técnicos](../TESTS.md).
+
 ## A meta de rendimento é usual na região? · 2026-12-15
 
 Abra o [exemplo de soja e leite](projeto.html#exemplo-integrado) e expanda

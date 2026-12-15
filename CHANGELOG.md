@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add oranges, canola, sunflower seed and castor beans to the guided
+  plan. Carry 1,491 more regional yields and 512 weekly producer prices
+  into the guide, retaining the entire first edition. Support three
+  more local cost reports and an orange farm evaluation example.
+
 - Compare break-even yields with annual IBGE PAM regional averages for
   2016–2025. Keep missing years visible, separate scenario thresholds,
   print the details and export the selected region without editing the plan.

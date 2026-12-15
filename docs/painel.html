@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gybVA9OuCmlIazA78K/173KNbkltF6tFHflsPdTZyeU=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AWClWMMhU8D4kHOIuxtGjY8EaAnJ9WfTLjp6yEzKugw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -624,7 +624,8 @@ function historyPanel(get,el){
  function reference(){
   h("result").textContent="";
   const year=h("year").value,value=references.get(year);
-  const key={"2713":"soja","2711":"milho","31619":"cafe","31620":"canephora","2716":"trigo","2692":"arroz","2702":"feijao","2714":"sorgo","2708":"mandioca","2696":"cana","2693":"aveia","2699":"cevada"}[h("product").value];
+  const key={"2713":"soja","2711":"milho","31619":"cafe","31620":"canephora","2716":"trigo","2692":"arroz","2702":"feijao","2714":"sorgo","2708":"mandioca","2696":"cana","2693":"aveia","2699":"cevada",
+   "2733":"laranja","83384":"canola","109179":"girassol","2707":"mamona"}[h("product").value];
   const plan=h("plan");
   plan.hidden=!(key&&value&&args()[2]===2);
   if(plan.hidden)plan.removeAttribute("href");

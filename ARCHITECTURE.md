@@ -1,5 +1,22 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · sincronização de preços e rendimentos do guia
+
+Após rever as séries, preserve o HTML anterior e execute
+`PYTHONPATH=src python scripts/check_production_history.py --write-panel --write-yields`.
+As opções funcionam também isoladamente. `GUIDED` associa atividade e
+categoria da PAM. O gerador copia os vetores originais de área e produção,
+inclusive lacunas, e recalcula o CSP uma vez. O atalho do Painel passa
+apenas chaves conhecidas pelo guia. Para um recorte alterado, o comando
+interrompe a execução e exige [revisão da edição](#2026-12-14--edições-das-referências-no-guia).
+A edição de 2026-12-15 registra 2.003 inclusões reversíveis.
+
+O mapeamento de custos liga cada arquivo à cultura elegível. O guia
+guarda `laranja_t`, `canola_sc60`, `girassol_sc60` e `mamona_sc60`
+nos contratos e nas saídas de estoque. A conciliação separada de preços
+mantém as unidades anteriores. Atualize também Comparar após editar
+o modelo comum. [Unidades e hipóteses](docs/project.md).
+
 ## 2026-12-15 · metas e histórico regional
 
 `yieldCoverage` usa os centésimos de `regionalYield` e as metas de

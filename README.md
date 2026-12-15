@@ -12,13 +12,15 @@ Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o p
 
 Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
 fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
-oferece 12 lavouras, boi e leite. Selecione até dez atividades. Em **Outras culturas** há arroz, trigo, feijão, sorgo, mandioca, cana, aveia e cevada. Comece por vendas e gastos, depois confira
+oferece 16 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
+culturas** estão arroz, aveia, cana, canola, cevada, feijão, girassol, laranja,
+mamona, mandioca, sorgo e trigo. Comece por vendas e gastos, depois confira
 os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
-Seis planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
+Sete planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
 Abra [soja e leite no Paraná](docs/projeto.html#exemplo-integrado) para comparar
 margens, simular uma quebra de produção e identificar a falta para a reserva.
 Em **Quando reforçar o caixa?**, veja o valor adicional de cada mês.
@@ -31,8 +33,10 @@ pagamento](docs/project.md#quanto-cabe-pagar-por-mês) considera inclusive
 os meses posteriores à última parcela.
 O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
 Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
-O guia permite consultar 8.808 preços em 12 atividades e guardar a origem
-na cópia do plano e no CSV de margens.
+O guia permite consultar 9.320 preços em 13 atividades e guardar a origem
+na cópia do plano e no CSV de margens. Em **laranja-pr**, compare a
+[meta de rendimento](docs/project.md#em-quantos-anos-a-região-atingiu-a-meta-de-rendimento)
+com a PAM e confira os gastos de outubro antes do recebimento em janeiro.
 Em **fazenda**, teste uma alta de 20% na alimentação e veja em que mês
 a reserva fica mais comprometida. Em **Margem por atividade**, compare
 as perdas de soja, milho e leite e baixe os valores em CSV.

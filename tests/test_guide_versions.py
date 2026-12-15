@@ -20,6 +20,21 @@ def replace(html, name, value):
 
 
 class TestGuideVersions(unittest.TestCase):
+    def test_reviewed_yield_and_weekly_additions(self):
+        from scripts.check_production_history import guided_yields, panel_prices
+        page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
+        self.assertEqual(embedded(page, "YIELDS"), guided_yields())
+        self.assertEqual(embedded(page, "PANEL"), panel_prices())
+        # The first transition only adds points. Null removes them on rollback.
+        _, _, history = embedded(page, "EDITIONS")
+        previous, _, changes = history[-1]
+        self.assertEqual(previous, "2026-12-14")
+        self.assertEqual(len(changes), 2003)
+        self.assertTrue(all(v is None for v in changes.values()))
+        self.assertIn("laranja|conab_painel|SE|2026-02-02", changes)
+        self.assertNotIn("canola|pam|43|2024", changes)
+        self.assertIn("canola|pam|43|2025", changes)
+
     def test_review_and_preserve_editions(self):
         page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
         verify(page)

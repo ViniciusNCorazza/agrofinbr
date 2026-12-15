@@ -40,7 +40,7 @@ def observations(html):
                 if v:
                     put(product, "conab_painel", uf, day, int(v))
     for product, places in embedded(html, "YIELDS").items():
-        kg = {"arroz": 50, "mandioca": 1000, "cana": 1000}.get(product, 60)
+        kg = {"arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000}.get(product, 60)
         for region, vectors in places.items():
             area, tonnes = (s.split(",") for s in vectors)
             for i, (a, t) in enumerate(zip(area, tonnes, strict=True), 2026 - len(area)):

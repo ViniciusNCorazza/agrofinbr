@@ -22,7 +22,8 @@ TABLES = {
 }
 GUIDED = {"soja": "2713", "milho": "2711", "cafe": "31619", "canephora": "31620",
           "trigo": "2716", "arroz": "2692", "feijao": "2702", "sorgo": "2714",
-          "mandioca": "2708", "cana": "2696", "aveia": "2693", "cevada": "2699"}
+          "mandioca": "2708", "cana": "2696", "aveia": "2693", "cevada": "2699",
+          "laranja": "2733", "canola": "83384", "girassol": "109179", "mamona": "2707"}
 END = 2025
 
 
@@ -77,12 +78,12 @@ def collect(fetch):
     return data
 
 
-def embedded(page, name):
+def embedded(page, name, *, unpack=True):
     text = (DOCS / (page + ".html")).read_text()
     start = re.search(r"^ *const " + name + "=", text, re.M).end()
     data, _ = json.JSONDecoder().raw_decode(text, start)
 
-    if name in ("PRODUCTION", "YIELDS"):
+    if unpack and name in ("PRODUCTION", "YIELDS"):
         for places in data.values():
             for geo, row in places.items():
                 places[geo] = [[int(v) if v.isdigit() else v or "..." for v in vector.split(",")]
@@ -113,14 +114,14 @@ def panel_prices():
     from datetime import date
     from decimal import Decimal
 
-    units = {"boi": "15kg", "arroz": "sc50kg", "leite": "L", "cana": "kg", "mandioca": "kg",
+    units = {"boi": "15kg", "arroz": "sc50kg", "leite": "L", "cana": "kg", "mandioca": "kg", "laranja_generica": "kg",
              **dict.fromkeys(("soja", "milho", "trigo", "sorgo", "feijao_generico"), "sc60kg")}
     selected = {}
     dates = set()
     for product, state, unit, level, freq, source, points in embedded("mercado", "SUPPLEMENTAL")[1]:
         if product not in units:
             continue
-        code = {"boi": "corte", "feijao_generico": "feijao"}.get(product, product)
+        code = {"boi": "corte", "feijao_generico": "feijao", "laranja_generica": "laranja"}.get(product, product)
         if ((unit, level, freq, source) != ("BRL/" + units[product], "producer", "weekly", "conab_painel")
                 or (product, state) in {("milho", "MT"), ("arroz", "RS")} or not points
                 or state in selected.setdefault(code, {})):
@@ -138,8 +139,14 @@ def panel_prices():
                         for uf, prices in states.items()} for k, states in selected.items()}]
 
 
-def write_panel():
-    """Refresh only from reviewed Mercado data, then update the inline CSP."""
+def guided_yields():
+    """Copy the complete vectors, preserving the dashboard's original SIDRA markers."""
+    production = embedded("painel", "PRODUCTION", unpack=False)
+    return {key: production[code] for key, code in GUIDED.items()}
+
+
+def write_references(*, panel=False, yields=False):
+    """Stage reviewed reference vectors together before the edition check."""
     from base64 import b64encode
 
     path = DOCS / "projeto.html"
@@ -149,10 +156,16 @@ def write_panel():
         code = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
         return "sha256-" + b64encode(sha256(code.encode()).digest()).decode()
 
-    payload = json.dumps(panel_prices(), separators=(",", ":"))
-    updated, count = re.subn(r"^ const PANEL=.*?;$", " const PANEL=" + payload + ";", text, flags=re.M)
+    updated = text
+    for enabled, key, builder in ((panel, "PANEL", panel_prices), (yields, "YIELDS", guided_yields)):
+        if enabled:
+            payload = json.dumps(builder(), separators=(",", ":"))
+            updated, count = re.subn(r"^( *const " + key + r"=).*?;$",
+                                     lambda match: match[1] + payload + ";", updated, flags=re.M)
+            if count != 1:
+                raise ValueError(f"Check the guide template for {key} before updating")
     old = script_hash(text)
-    if count != 1 or text.count(old) != 1:
+    if text.count(old) != 1:
         raise ValueError("Check the guide template and CSP before updating")
     if text == updated:
         return False
@@ -254,8 +267,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true")
     parser.add_argument("--write-panel", action="store_true", help="Sync the reviewed weekly panel into the guide")
+    parser.add_argument("--write-yields", action="store_true", help="Sync reviewed PAM crops into the guide")
     args = parser.parse_args()
-    if args.write_panel and write_panel():
-        raise SystemExit("Panel staged locally. Review scripts/guide_versions.py PREVIOUS.html YYYY-MM-DD "
+    if (args.write_panel or args.write_yields) and write_references(panel=args.write_panel, yields=args.write_yields):
+        raise SystemExit("References staged locally. Review scripts/guide_versions.py PREVIOUS.html YYYY-MM-DD "
                          "before --write and rerun check_production_history.py.")
     check(args.online)
