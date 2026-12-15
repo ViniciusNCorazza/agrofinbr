@@ -395,10 +395,56 @@ async function main() {
     await evalJS("document.querySelector('#g-milho-compare-cost button').click();document.getElementById('g-run').click();true");
     assert.match(await evalJS("document.getElementById('g-each').textContent"),/test-2025.*Total .*6[.]000,00.*2[.]000,00/);
     assert.match(await evalJS("document.getElementById('g-summary').textContent"),/40[.]000,00/);
+    const setCostYear=year=>evalJS(`(()=>{
+      const choice=document.querySelector("#g-milho-cost-year");
+      choice.value="${year}";
+      for(const event of ["input","change"])choice.dispatchEvent(new Event(event,{bubbles:true}));
+      return [...document.querySelector("#g-milho-ref").options].map(x=>x.textContent.split(" · ").at(-1));
+    })()`);
+    assert.deepEqual(await setCostYear("2024"),["test-2024"]);
+    await evalJS("window.confirm=()=>false;document.querySelector('#g-milho-compare-cost button').click();true");
+    assert.ok(await evalJS("!document.querySelector('#g-result').hidden&&document.querySelector('#g-each').textContent.includes('test-2025')"));
+    await evalJS(`(()=>{
+      window.confirm=()=>true;
+      const place=document.querySelector("#g-milho-place");
+      place.value="28";place.dispatchEvent(new Event("change"));
+      place.closest("details").querySelector("button").click();
+      return true;
+    })()`);
+    const previewText=()=>evalJS("document.querySelector('#g-milho-compare-cost').textContent");
+    assert.match(await previewText(),/Anos diferentes .*03\/2024, PAM de 2025/);
+    assert.deepEqual(await setCostYear("2025"),["test-2025"]);
+    assert.doesNotMatch(await previewText(),/Anos diferentes/);
+    await setCostYear("2024");
+    await evalJS("document.querySelector('#g-milho-compare-cost button').click();document.querySelector('#g-run').click();true");
+    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/Anos diferentes .*03\/2024, PAM de 2025/);
+    await evalJS("document.querySelector('#g-milho-yield').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#g-run').click();true");
+    assert.doesNotMatch(await previewText(),/Anos diferentes/);
+    assert.doesNotMatch(await evalJS("document.querySelector('#g-each').textContent"),/Anos diferentes/);
+    const costCsv=await evalJS(`(()=>{
+      const reader=costReader(),row=reader.parseCostReport(${JSON.stringify(JSON.stringify(refData))},reader.costRefToday()).rows[0];
+      const plan=["agrofinbr-guide-v1","own",[
+       ["milho","10.00","100.00","80.00","4000.00","unit",null,null,[null,reader.portableCostReport(row)]],
+       ["soja","1.00","50.00","100.00","2000.00","unit"]],["5.00","0.00"],[],[]];
+      return marginsCsv(plan);
+    })()`);
+    const costLines=costCsv.trim().split("\r\n").map(line=>line.split(";"));
+    assert.deepEqual(costLines.map(line=>line.slice(-2)),[["custo_uf","custo_mes_referencia"],["SE","2024-03"],["SE","2024-03"],["",""],["",""]]);
+    assert.ok(costLines.every(line=>line.length===costLines[0].length));
+    assert.doesNotMatch(costCsv,/Carira|test-2024|Plantio direto/);
     await putReferenceFile("g-milho-report",badRefPath);
     await waitFor(()=>evalJS("document.getElementById('g-milho-compare-cost').textContent.includes('preservado')"),"invalid cost ignored");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
-    console.log("Farm itemization, local cost comparison, invalid reference preservation passed.");
+    assert.ok(await evalJS("document.querySelector('#g-milho-cost-year').parentElement.hidden&&document.querySelector('#g-milho-cost-year').length===0"));
+    const ambiguous=structuredClone(refData);
+    const [first,second]=ambiguous.sheets;
+    ambiguous.sheets[1]={...first,sheet:second.sheet,costs:second.costs};
+    await fs.writeFile(refLocalPath,JSON.stringify(ambiguous));
+    await putReferenceFile("g-milho-report",refLocalPath);
+    await waitFor(()=>evalJS("document.querySelector('#g-milho-ref').length===2"),"both matching identities kept");
+    assert.match(await previewText(),/2 abas com a mesma identificação/);
+    assert.ok(await evalJS("document.querySelector('#g-milho-cost-year').parentElement.hidden&&!document.querySelector('#g-result').hidden"));
+    console.log("Farm itemization, local cost period, matching identities, CSV and invalid reference preservation passed.");
 
     for(const code of ["canola","girassol","mamona"]){
       const fixture=structuredClone(refData);

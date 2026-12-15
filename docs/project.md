@@ -235,6 +235,19 @@ a reserva financeira nem o cronograma de recebimentos.
 
 Em **Comparar custos com a Conab**, abra um relatório agrícola JSON
 normalizado ou a referência individual salva em [Custos](custos.html).
+Se houver várias opções, filtre por estado e **Ano de referência do custo**.
+A lista usa o mês declarado na aba. Trocar o estado mostra todos os anos
+da nova seleção. O ano da safra continua visível na descrição original.
+
+Confira o aviso se houver abas com a mesma identificação. Os custos podem
+diferir. Verifique a planilha original antes de decidir. Filtrar ou cancelar
+a troca preserva a comparação anterior. Só a aba aplicada fica na cópia.
+Para conferir duplicidades de novo, abra o relatório completo.
+
+Se o ano do custo divergir do ano da PAM ou do preço aplicado, o guia
+exibe os períodos antes da escolha, no resultado e no resumo impresso.
+Mesmo quando os anos coincidem, confira a época de plantio e de venda.
+
 Escolha uma aba e confirme o sistema. Há suporte a soja, milho (arquivos
 de primeira e segunda safra distintos), trigo, aveia, cevada, sorgo,
 canola, girassol, mamona e cafés arábica e conilon em produção. Verifique sistema, região, safra,
@@ -328,7 +341,9 @@ diferença. Faturas e estoques anteriores ficam fora dessa simulação.
 **Baixar margens em CSV** inclui a previsão e, quando há variações, o
 cenário de cada atividade. A coluna de alimentação fica vazia em lavouras.
 As referências PAM e Conab identificam as premissas aplicadas à previsão,
-mesmo nas linhas de preços e volumes simulados. Confira o
+mesmo nas linhas de preços e volumes simulados. Quando há comparação local
+de custos, as duas últimas colunas indicam `custo_uf` e `custo_mes_referencia`
+(AAAA-MM). Ficam vazias para as demais atividades. Confira o
 [exemplo com três atividades](usability.md). Guarde o plano em JSON para
 retomar o trabalho. O CSV contém valores financeiros e requer cuidado ao compartilhar.
 

@@ -1,5 +1,24 @@
 # Revisão orientada à decisão do usuário
 
+## Como escolher o custo de um ano? · 2026-12-15
+
+Abra a [soja do Paraná em 2025](projeto.html#pam-soja-41-2025) e aplique
+o rendimento. Em **Comparar custos com a Conab**, abra o relatório local
+completo de [soja](conab-costs-audit.md#identificação-das-abas-de-soja).
+Sem relatório, a tela inicial mantém os mesmos campos e ações.
+
+1. Antes havia 74 abas para percorrer no PR. Uma seleção de ano reduz
+   a lista a cinco em 2022 e sete em 2010. Em 2025, verifique se a pessoa
+   percebe a divergência entre o nome da aba de Cascavel e o município.
+2. Volte a 2022 e confira o aviso de ano. Compare, recalcule e salve.
+   Os gastos e saldos mensais devem ficar iguais. Confira o aviso no
+   resumo e as datas separadas no CSV. Reabra a cópia e confira a aba.
+3. Troque de UF antes de aplicar outra referência. O ano volta a
+   **Todos os anos**. Cancelar uma substituição deve conservar o resultado.
+
+[Exercício técnico](../TESTS.md) em navegador. Ainda falta observar em
+campo se a diferença entre mês de referência e safra está clara.
+
 ## A venda da laranja cobre os gastos? · 2026-12-15
 
 No pacote de avaliação, abra **laranja-pr**. São 10 ha e gastos de

@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · comparação por período no PR #24
+
+Sobre `332761c` em `integration/farm-planning`, o [plano](docs/project.md#como-conferir-os-gastos)
+filtra as abas locais por UF e ano do custo. Avisa sobre identificações
+repetidas no arquivo e preserva os avisos de anos e estados diferentes
+na impressão. Só a referência escolhida viaja no JSON. O CSV de margens
+distingue custo e cotação. [Validação com soja](TESTS.md). A equivalência
+entre sistemas e safras ainda exige conferência na origem.
+
 ## 2026-12-15 · quatro culturas no PR #24
 
 Sobre `fd7c485` em `integration/farm-planning`, o [plano](docs/project.md)

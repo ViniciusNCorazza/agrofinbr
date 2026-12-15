@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · seleção local de custos no guia
+
+A seleção por UF e ano usa apenas abas aceitas para a atividade e a etapa,
+em ordem decrescente de `reference_month`. O ano vem desse campo validado.
+O texto de safra fica intacto. A identidade segue `normalize_conab_costs.py`
+com produto, município, UF, safra, mês, descrições, base de cálculo, tipo,
+etapa e produtividade original. Nome da aba e valores de custo ficam fora
+da chave. Coincidências geram aviso contextual no relatório completo.
+
+A busca e as contagens são transitórias. Só a referência individual validada
+entra no JSON de sempre. O guia recalcula avisos de período e UF com as
+origens aplicadas. O [CSV de margens](docs/project.md#margem-por-atividade)
+acrescenta UF e mês se houver custo de referência. Nenhum texto livre do
+relatório passa ao CSV. O custo local continua fora dos fluxos do plano.
+
 ## 2026-12-15 · sincronização de preços e rendimentos do guia
 
 Após rever as séries, preserve o HTML anterior e execute

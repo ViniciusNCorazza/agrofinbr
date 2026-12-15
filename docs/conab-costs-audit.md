@@ -1,5 +1,25 @@
 # Custos de produção Conab — auditoria de fontes (0.18)
 
+## Identificação das abas de soja
+
+Em 2026-12-15, nova leitura do [XLS de soja da Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/serie-historica-custos-soja-1997-a-2026.xls/@@download/file).
+SHA-256 `3b8f36e9e444464ddfe218431583ca54035b95b981659e12c4906f2bcbcb8477`.
+Com `scripts/normalize_conab_costs.py`, 516 abas, das quais 298 aceitas
+localmente em 13 UFs entre abr/1997 e mar/2026, 217 em revisão e um índice.
+Sem redistribuição do arquivo ou das séries de custos.
+
+No Paraná há 74 abas aceitas e 27 anos de referência. Dois pares requerem
+conferência na fonte, ainda que os custos por hectare e saca conciliem.
+
+- Maio de 2010. Campo Mourão com e sem prefixo OGM no nome da aba tem
+  a mesma identificação nos campos normalizados e valores diferentes.
+- Março de 2025. As abas de Cascavel e Guarapuava declaram Guarapuava.
+  Os valores e a identificação coincidem. Confirmar o município na fonte
+  antes de usar a referência de Cascavel.
+
+O [guia](project.md#como-conferir-os-gastos) preserva as quatro opções
+com aviso prévio. A contagem de abas não mede praças ou sistemas distintos.
+
 ## Oleaginosas no plano guiado
 
 Releitura de 2026-12-15 dos [arquivos agrícolas da Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas).

@@ -1,5 +1,31 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · custos por UF e ano
+
+Árvore sobre `332761c`, ambiente e comandos das etapas abaixo. Aprovados
+457 testes Python, 19 suítes Node, 15 paridades, estrutura, privacidade,
+sincronização, histórico de produção, benchmark e dois geradores locais.
+Chromium por loopback com 18 páginas, cinco larguras, navegação, foco,
+contraste básico e integração. Em `tests/test_browser_csv_integration.cjs`
+há casos sintéticos de troca cancelada, edição manual, arquivo inválido,
+duas abas de mesma identidade com custos diferentes e CSV com duas
+atividades em dois cenários.
+
+- [Relatório de soja](docs/conab-costs-audit.md#identificação-das-abas-de-soja)
+  em Playwright a 390 px. Conferidos nomes e contagens das 245 combinações
+  de UF e ano, incluindo seleções gerais. Foram 1.192 aparições de 298
+  abas. Alertas de identidade só nas quatro previstas e de período para
+  cada ano diferente de 2025 com a PAM do PR aplicada.
+- Em 320, 390 e 1366 px, filtros, seleção, teclado e reabertura de uma
+  única aba salva, 12 saldos, margem e reserva inalterados. Seis resumos
+  A4 de uma página com aviso de ano para 2022. Em 360 px, custo MT de
+  2022 e preço PR de 07/12/2026 distintos na tela, no resumo e no CSV
+  baixado. Editar o preço retirou a atribuição e o aviso de período.
+- Em seis larguras de 320 a 1366 px, quatro novas culturas, 39 abas
+  e 14 PDFs dos sete exemplos reconferidos. Altura do resultado integrado
+  igual à base, 1.415 px em 390 e 953 px em 1280. Sem pesquisa com pessoas.
+  [Roteiro](docs/usability.md). Relatórios originais apenas locais.
+
 ## 2026-12-15 · segunda edição do plano
 
 Árvore sobre `fd7c485`, mesmo ambiente e comandos da etapa abaixo.

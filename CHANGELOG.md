@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Filter local crop costs by state and reference year. Flag matching
+  sheet identities before selection and show year and state differences
+  in printed plans. Include the applied cost state and month in margin
+  exports when a plan uses a cost reference.
+
 - Add oranges, canola, sunflower seed and castor beans to the guided
   plan. Carry 1,491 more regional yields and 512 weekly producer prices
   into the guide, retaining the entire first edition. Support three

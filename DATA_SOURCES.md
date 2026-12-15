@@ -1,5 +1,12 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · custos locais de soja
+
+[Origem, hash e divergências](docs/conab-costs-audit.md#identificação-das-abas-de-soja)
+da releitura de 516 abas da Conab. Mesmo critério de normalização e uso
+local. O filtro usa o ano de referência declarado. A base pública e a
+edição de preços e rendimentos do guia permanecem iguais.
+
 ## 2026-12-15 · quatro culturas na segunda edição do guia
 
 Reuso dos [agregados do IBGE](docs/regional.md) coletados em 2026-12-13,

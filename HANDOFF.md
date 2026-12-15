@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · custos por período
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho.
+`integration/farm-planning` sobre `332761c`, main `1795b80`. Os oito
+checks da base passaram, incluindo [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49612870657)
+e [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49612887659).
+Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem merge, publicação ou alteração de regras e versão.
+
+1. R22 · [filtro e avisos implementados](TESTS.md). Para a [soja](docs/conab-costs-audit.md#identificação-das-abas-de-soja),
+   confirmar a identificação de Cascavel em 2025 e a diferença de manejo
+   em Campo Mourão em 2010 antes de tratar as abas como praças distintas.
+2. R24/R16 · gere o [ZIP de avaliação](README.md#comece-pela-sua-fazenda)
+   em nome novo. Confira os sete exemplos e o [roteiro em celular](docs/usability.md).
+   Para reproduzir os filtros, abra o relatório normalizado local à parte.
+
 ## 2026-12-15 · sete planos para avaliar
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
