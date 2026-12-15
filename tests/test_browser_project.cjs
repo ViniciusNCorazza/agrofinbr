@@ -274,7 +274,31 @@ flat[4][2]="100.00";
 assert.ok(guidePlan(flat).base.funding.every(n=>n===0n));
 flat[4]=[];
 assert.throws(()=>fundingCsv(flat),/calendário/);
+const {paymentOptions,paymentCsv}=ctx.module.exports;
+assert.throws(()=>paymentCsv(flat,1,""),/calendário/);
+for(const n of [0,1.5,13,NaN])assert.throws(()=>paymentCsv(combinedGuide,n,""));
+for(const raw of ["0","-1","100.001","0,1;"])assert.throws(()=>paymentCsv(combinedGuide,1,raw));
+const offers=paymentOptions(combinedResult,combinedGuide,3);
+assert.equal(offers.length,2);
+assert.equal(offers[0].windows[0].shortfall,750000n);
+assert.equal(offers[0].windows[0].binding,4);
+assert.equal(offers[0].windows[6].limit,590000n);
+assert.equal(offers[0].windows[8].before,750000n);
+assert.equal(offers[0].windows[8].limit,2906901n);
+assert.equal(offers[1].windows[8].limit,134584n);
+assert.equal(offers[1].windows[8].binding,11);
+const atLimit=paymentCsv(combinedGuide,3,"1345,84");
+assert.equal(atLimit.trimEnd().split("\r\n").length,21);
+assert.ok(atLimit.includes("demo;simulado;;2027-03;2027-05;3;10000,00;1345,84;2027-06;37000,00;0,00;1345,84;4037,52;sim\r\n"));
+assert.ok(paymentCsv(combinedGuide,3,"1345.85").includes(";1345,85;4037,55;nao\r\n"));
+assert.equal(paymentCsv(combinedGuide,12,"").trimEnd().split("\r\n").length,3);
 for(const entry of guides){
+ entry.windows={base:[],stress:[]};
+ for(let count=1;count<=12;count++){
+  const [base,stress]=paymentOptions(entry.result,entry.data,count);
+  entry.windows.base.push(base.windows);
+  entry.windows.stress.push((stress||base).windows);
+ }
  entry.comparison=marginComparison(entry.result);
  entry.csv=marginsCsv(entry.data);
 }
@@ -403,6 +427,11 @@ const firstReview=guidePlan(invoiced),ledger=firstReview.tracking[0].ledger;
 const billedFunding=fundingCsv(invoiced).trimEnd().split("\r\n");
 assert.equal(billedFunding.length,40);
 assert.equal(billedFunding.filter(row=>row.includes(";com_faturas;2027-04;")).length,13);
+const remainingOffers=paymentCsv(invoiced,2,"1,00").trimEnd().split("\r\n").slice(1);
+assert.equal(remainingOffers.length,3);
+assert.ok(remainingOffers.every(row=>row.includes(";2027-04;2027-05;2027-06;2;")));
+assert.ok(remainingOffers[2].includes(";com_faturas;"));
+assert.throws(()=>paymentCsv(invoiced,3,"1"),/conferidos/);
 assert.equal(ledger.due,6500000n);
 assert.equal(ledger.overdue,2500000n);
 assert.equal(ledger.future,4000000n);

@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · compra à vista ou parcelada
+
+Em `integration/farm-planning`, base `ccd43c2`, [primeira data e limite
+por pagamento](docs/project.md#quanto-cabe-pagar-por-mês) na previsão, no
+cenário e nas faturas. Cada início é independente. Parcelas niveladas
+dentro do horizonte, sem inferência de taxa ou aprovação de crédito.
+
 ## 2026-12-15 · preços das Ceasas no PR #24
 
 Sobre `691356c` em `integration/farm-planning`, o [Mercado](docs/market.md#atacado-nas-ceasas)

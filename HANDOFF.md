@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · compra e reserva
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+rascunho na `integration/farm-planning`. Base `ccd43c2` com oito execuções
+verdes, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49533462155).
+Main `1795b80`. Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão e regras preservadas.
+
+1. R23/R16 · repetir o [teste dos três pagamentos](docs/usability.md)
+   em celular físico. Validação técnica em [TESTS](TESTS.md).
+2. R06 · [originais DERAL](docs/deral-pr.md) identificados. Conferir
+   leitura local e unidades, sem juntar o intermediário ao histórico.
+3. R14 · comparar o rendimento de equilíbrio do guia com 2016–2025 da
+   PAM, por UF e espécie. No integrado, meta 59,83 sc/ha, soja PR
+   alcança a meta em quatro dos dez anos. Não presumir preço simultâneo.
+
 ## 2026-12-15 · consulta às Ceasas
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em

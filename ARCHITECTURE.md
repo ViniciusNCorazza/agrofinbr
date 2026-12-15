@@ -1,5 +1,13 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · compras no plano guiado
+
+`paymentWindows` calcula em centavos o limite por pagamento para cada
+início possível. Considera os saldos livres originais até o último mês.
+`paymentOptions` separa os cenários e exclui meses já conferidos.
+`paymentCsv` revalida a cópia. A consulta é temporária, fora das cópias
+V1–V10 e dos fluxos transferidos. [Método](docs/project.md#quanto-cabe-pagar-por-mês).
+
 ## 2026-12-15 · arquivo de atacado no Mercado
 
 `readProhort` verifica tamanho e SHA-256 sobre os bytes originais antes

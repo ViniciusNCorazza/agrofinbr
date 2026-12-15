@@ -83,6 +83,38 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
    ambiente privado. Nada fica salvo automaticamente. Para comparar
    cenários, altere os valores, gere o relatório e reabra a primeira cópia.
 
+### Quanto cabe pagar por mês
+
+No resultado com calendário, abra **Cabe uma compra à vista ou parcelada?**.
+Selecione a quantidade de pagamentos iguais e, se souber, digite o valor
+de **cada** parcela já com juros e encargos. A primeira opção é o primeiro
+mês que comporta o valor. Sem valor informado, a busca aceita a partir
+de um centavo. Compare todos os inícios ou baixe a tabela em CSV.
+
+Cada data de início representa uma compra independente. O total pago
+até um fechamento é a parcela multiplicada pelo número de pagamentos
+já realizados. Esse total continua fora do caixa até o fim do plano.
+Divida a sobra acima da reserva em cada fechamento por esse número,
+arredonde para baixo em centavos e use o menor resultado. Em caso de
+empate, vale a primeira data que limita o pagamento. Se já faltar
+dinheiro no trecho, o teto é zero e o relatório identifica o maior
+déficit original. A falta anterior ao início, inclusive na abertura,
+aparece à parte. É preciso verificar como ela será coberta.
+
+No [exemplo integrado](projeto.html#exemplo-integrado), três pagamentos
+de março a maio de 2027 no cenário adverso são limitados pelo saldo
+de junho de R$ 14.037,52. Mantendo R$ 10.000, cabem R$ 1.345,84 por
+parcela. Com R$ 1.345,85 sobrariam R$ 9.999,97 em junho. Uma falta
+anterior de R$ 37.000 continua a exigir solução.
+
+Usamos o saldo disponível de cada alternativa, com parcelas do plano
+e garantias já descontadas. Não contamos reforços hipotéticos. Quando
+há faturas, os inícios em todas as alternativas precisam ser posteriores
+à conferência. A compra deve terminar dentro dos doze meses. Prazos
+intramensais, novas receitas, custos operacionais e condições de crédito
+da compra ficam fora deste teste. Os controles são temporários e voltam
+ao padrão ao recalcular. A consulta não modifica o plano salvo.
+
 ### Quando reforçar o caixa?
 
 Com o calendário preenchido, o resultado indica a primeira falta para

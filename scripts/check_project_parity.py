@@ -140,7 +140,44 @@ def check_funding(cash, reserve, balances):
     assert retained == D(cash["gap"]) / 100
 
 
-def guided_oracle(plan, result, comparison, exported):
+def check_payment_windows(windows, reserve, balances, flows):
+    """Replay a fixed monthly payment, then try one extra cent per instalment."""
+    assert len(windows) == len(flows) == 12
+    for count, choices in enumerate(windows, 1):
+        assert len(choices) == 13 - count
+        for first, choice in enumerate(choices):
+            last = first + count - 1
+            assert (choice["first"], choice["last"]) == (first, last)
+            # balances[0] is the opening, before any payment can be made.
+            prior = balances[:first+1]
+            later = balances[first+1:]
+            shortfall = max(D(0), reserve - min(later))
+            assert D(choice["before"]) / 100 == max(D(0), reserve - min(prior))
+            assert D(choice["shortfall"]) / 100 == shortfall
+            cents = choice["limit"]
+            assert isinstance(cents, str) and cents.isascii() and cents.isdigit()
+            payment = D(cents) / 100
+            if shortfall:
+                assert payment == 0
+                assert choice["binding"] == first + later.index(min(later))
+                continue
+
+            # Keep the paid money out of the ledger after the final instalment.
+            balance = higher = prior[-1]
+            breach = None
+            for month in range(first, 12):
+                balance += flows[month]
+                higher += flows[month]
+                if month <= last:
+                    balance -= payment
+                    higher -= payment + D("0.01")
+                assert balance >= reserve, (choice, month, balance, reserve)
+                if breach is None and higher < reserve:
+                    breach = month
+            assert breach is not None and breach == choice["binding"], (choice, breach)
+
+
+def guided_oracle(plan, result, comparison, exported, windows):
     _, _, activities, drops, calendar, records = plan
     start, opening, reserve, dates, loan, investment, bond = calendar
     year, month = map(int, start.split("-"))
@@ -253,6 +290,7 @@ def guided_oracle(plan, result, comparison, exported):
             assert D(result[variant]["balances"][j])/100 == balance
         assert D(result[variant]["gap"])/100 == max(0, D(reserve)-low)
         check_funding(result[variant], reserve, balances)
+        check_payment_windows(windows[variant], D(reserve), balances, flows)
     assert comparison["trough"] == trough
     for i, row in enumerate(comparison["rows"]):
         delta = [a-b for a, b in zip(by_variant["base"][i], by_variant["stress"][i])]
@@ -280,8 +318,9 @@ def guided_oracle(plan, result, comparison, exported):
 guided = json.loads(next(line.removeprefix("Guided cases: ")
                          for line in p.stdout.splitlines() if line.startswith("Guided cases: ")))
 for case in guided:
-    guided_oracle(case["data"], case["result"], case["comparison"], case["csv"])
+    guided_oracle(case["data"], case["result"], case["comparison"], case["csv"], case["windows"])
 print(f"Guided plan: {len(guided)} cases agreed with independent Decimal margins, CSV, cash, funding, collateral, inventory and receipts.")
+print(f"Payment limits: {len(guided) * 2 * sum(range(1, 13))} start and duration combinations checked across both scenarios.")
 
 
 def check_contracts(record, report):

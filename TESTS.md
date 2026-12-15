@@ -1,5 +1,23 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · parcelas no orçamento
+
+Base `ccd43c2`, mesmo ambiente e loopback abaixo. Passaram 455 testes
+Python, 19 suítes Node, 15 paridades, estrutura, sincronização, privacidade,
+histórico de produção e a integração nas 18 páginas em cinco larguras.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` conferiu 7.800
+  combinações de início, prazo e cenário em 50 planos. Decimal reaplica
+  o teto em cada mês e testa um centavo a mais. Para trechos já abaixo
+  da reserva confere teto zero e primeiro maior déficit. Teste Node
+  adicional para faturas e rejeição de prazos que passam do último mês.
+- Chromium conferiu entrada, correção de erro, CSV e impressão. Em seis
+  larguras, Playwright validou teclado e invalidação. Em 390 px a seção
+  recolhida levou o resultado integrado de 1.362 a 1.415 px, sem retirar
+  os dois cenários da primeira tela. Doze PDFs dos seis exemplos, resumos
+  de uma página. Repetido o teste de seis larguras após ampliar o campo
+  de valor no celular. Falta observação com usuários.
+
 ## 2026-12-15 · atacado das Ceasas
 
 Árvore local sobre `691356c`, mesmo ambiente e adaptador de loopback

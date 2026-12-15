@@ -1891,6 +1891,7 @@ async function main() {
     await evalJS("document.getElementById('g-run').click();true");
     assert.match(await evalJS("document.getElementById('g-each').textContent"),/5 de 54 semanas/);
     assert.ok(await evalJS("document.getElementById('g-resources').hidden&&!document.getElementById('g-funding-csv')"));
+    assert.ok(await evalJS("document.getElementById('g-offer').hidden"));
     await evalJS("window.confirm=()=>false;true");
     assert.equal(await choosePrice("soja","basis","total"),"unit");
     assert.equal(await evalJS("document.getElementById('g-soja-cost').value"),"8400");
@@ -1942,6 +1943,20 @@ async function main() {
     },"reserve schedule download");
     assert.equal(reserveCsv.trimEnd().split("\r\n").length,27);
     assert.ok(reserveCsv.includes("simulado;;2026-11;-27000,00;10000,00;37000,00;11200,00;37000,00;10000,00;12000,00;"));
+    await openGuideSection("g-offer");
+    const offer=(id,value,event="input")=>evalJS("(()=>{const e=document.getElementById('g-offer-"+id+"');e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('"+event+"',{bubbles:true}));return document.getElementById('g-offer-summary').innerText})()");
+    await offer("count","3","change");
+    assert.match(await offer("value","1345,84"),/Simulado.*mar\/2027 a mai\/2027.*1[.]345,84.*jun\/2027.*37[.]000,00/s);
+    assert.match(await offer("value","1345,85"),/Simulado.*supera o limite/s);
+    assert.equal(await offer("value","-1"),"");
+    assert.ok(await evalJS("document.getElementById('g-offer-csv').hidden&&document.getElementById('g-offer-value').getAttribute('aria-invalid')==='true'"));
+    await offer("value","1345,84");
+    await evalJS("document.getElementById('g-offer-csv').click();true");
+    const offerCsv=await waitFor(async()=>{
+      try{return await fs.readFile(path.join(downloads,"agrofinbr-compra.csv"),"utf8");}catch{return null;}
+    },"monthly payment comparison");
+    assert.equal(offerCsv.trimEnd().split("\r\n").length,21);
+    assert.ok(offerCsv.includes(";1345,84;4037,52;sim\r\n"));
     await openGuideSection("g-activities");
     await openGuideSection("g-months");
     assert.equal(await evalJS("document.querySelectorAll('#g-cash .g-month').length"),12);

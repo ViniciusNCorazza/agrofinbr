@@ -1,5 +1,17 @@
 # Revisão orientada à decisão do usuário
 
+## Quando posso começar uma compra? · 2026-12-15
+
+Em [soja e leite](projeto.html#exemplo-integrado), abra a comparação
+de compras e selecione três parcelas. Até `ccd43c2`, calcular o limite
+exigia acumular cada parcela e verificar manualmente até 12 fechamentos
+por alternativa. A seção já mostra a primeira data com folga. Com
+1.345,84 por mês (digite `1345,84`), a previsão admite início em janeiro
+de 2027 e a simulação em março. Suba um centavo e peça para explicar
+por que a simulação deixa de admitir a compra. Verifique se a pessoa
+percebe a falta anterior e distingue as datas alternativas em vez de
+somar seus limites. [Critério](project.md#quanto-cabe-pagar-por-mês).
+
 ## Quanto vale no atacado? · 2026-12-15
 
 Com o [CSV autorizado](market.md#atacado-nas-ceasas) disponível,

@@ -25,6 +25,10 @@ Em **Quando reforçar o caixa?**, veja o valor adicional de cada mês.
 No exemplo, R$ 2.200 em outubro e mais R$ 5.300 em novembro mantêm
 a reserva de R$ 10 mil. O [cálculo](docs/project.md#quando-reforçar-o-caixa)
 considera os recursos já previstos e não lança um novo empréstimo.
+Em **Cabe uma compra à vista ou parcelada?**, teste três parcelas de
+R$ 1.345,84 e compare quando poderiam começar. O [limite de cada
+pagamento](docs/project.md#quanto-cabe-pagar-por-mês) considera inclusive
+os meses posteriores à última parcela.
 O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
 Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
 O guia permite consultar 8.808 preços em 12 atividades e guardar a origem

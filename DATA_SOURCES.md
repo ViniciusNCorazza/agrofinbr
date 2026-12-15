@@ -1,5 +1,13 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-15 · pesquisa de farelo e laranjas
+
+O [levantamento DERAL](docs/deral-pr.md) identifica duas séries ao
+produtor por destino e uma de atacado por teor de proteína. Manter os
+originais privados, com conferência da edição e do direito de uso.
+Divergência no intermediário em maio de 2024. Sem inclusão de cotações.
+A simulação de compras usa apenas valores do próprio plano.
+
 ## 2026-12-15 · Conab Prohort
 
 [Catálogo, norma 30.305, arquivos e hashes](docs/market.md#atacado-nas-ceasas).

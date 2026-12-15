@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w85IkDCfSsO0Wt7tsCPLlLcaGyehlJ7Samy4WENpcWo=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OJkQRIzU5A6xNK9n8TFj+bD/AOFCktBp/yB1ZX/Ug4U=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -164,6 +164,10 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 #guiado #g-funding h4{margin:0 0 6px}
 #g-funding .g-stage{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:3px 20px;padding:8px 0;border-top:1px solid #dbe7de;overflow-wrap:anywhere}
 #g-funding .g-stage span{color:#485f55;font-size:.94rem}
+#g-offer-summary article{break-inside:avoid;border-left:3px solid #36775a;padding:4px 12px;margin:10px 0;background:#f1f6f2}
+#guiado #g-offer-summary :is(h4,p){margin:4px 0}
+#g-offer-summary .g-alert{color:#813912;font-weight:600}
+#g-offer-dates .g-line{font-variant-numeric:tabular-nums}
 #g-result .g-month{padding:4px 10px;border-bottom:1px solid #d7e3dc}
 #guiado .g-month p{margin:2px 0 10px}
 #guiado .g-period{padding:8px 0;font-size:.95rem;line-height:1.45}
@@ -189,7 +193,7 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
  #guiado .g-step summary{line-height:1.3}
  #guiado .g-grid select,#guiado .g-grid input{padding:10px 6px}
  #guiado .g-grid label:has(input[type=month]),#guiado .g-grid label:has(select){grid-column:span 2}
- #guiado .g-grid label:only-child{grid-column:span 2}
+ #guiado .g-grid label:only-child,#g-offer .g-grid label{grid-column:span 2}
  .g-metrics{grid-template-columns:1fr;gap:6px}
  #guiado .g-metrics div{padding:11px}
  #guiado .g-metrics strong{font-size:1.12rem}
@@ -517,6 +521,20 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <button type="button" id="g-short" class="secondary">Imprimir resumo / PDF</button>
 </div>
 <div id="g-brief" hidden></div>
+<details class="g-fold" id="g-offer" hidden>
+<summary>Cabe uma compra à vista ou parcelada?</summary>
+<div class="no-paper">
+<p>Compare datas sem alterar seu plano. Use o valor final de cada pagamento, já com encargos.</p>
+<div class="g-grid">
+<label for="g-offer-count">Pagamentos mensais iguais<select id="g-offer-count"></select></label>
+<label for="g-offer-value">Valor de cada pagamento (R$, opcional)<input id="g-offer-value" inputmode="decimal" maxlength="16" autocomplete="off" aria-describedby="g-offer-error"></label>
+</div>
+<p class="g-error" role="alert" id="g-offer-error"></p>
+</div>
+<div id="g-offer-summary" role="status" aria-atomic="true"></div>
+<details class="no-paper" id="g-offer-dates"><summary>Comparar todos os meses de início</summary><div id="g-offer-rows"></div></details>
+<button type="button" class="secondary" id="g-offer-csv">Baixar comparação em CSV</button>
+</details>
 <details class="g-fold" id="g-activity-margins"><summary>Margem por atividade e CSV</summary><div id="g-compare"></div></details>
 <details class="g-fold" id="g-activities"><summary>Preço mínimo, produtividade e referências</summary><div id="g-each"></div></details>
 <details class="g-fold" id="g-changes"><summary>Como a simulação afeta o plano</summary><div id="g-sensitivity"></div></details>
@@ -2678,6 +2696,66 @@ if(typeof document!=="undefined"){
    });
    csv.id="g-funding-csv";target.append(csv);
   }
+  function setupOffer(r,data){
+   const months=r.base?12-paymentStart(r,data[4][0]):0;
+   g("offer").hidden=!months;
+   g("offer-dates").open=false;
+   g("offer-count").replaceChildren();
+   for(let n=1;n<=months;n++)g("offer-count").add(new Option(n===1?"À vista":n+" parcelas",String(n)));
+   g("offer-value").value="";
+   updateOffer(r,data);
+  }
+  function updateOffer(r,data){
+   const out=g("offer-summary"),rows=g("offer-rows"),input=g("offer-value");
+   out.replaceChildren();rows.replaceChildren();
+   g("offer-error").textContent="";input.removeAttribute("aria-invalid");
+   g("offer-dates").hidden=g("offer-csv").hidden=true;
+   if(!r||g("offer").hidden)return;
+   const count=Number(value("offer-count")),raw=input.value.trim();
+   let price=null;
+   if(raw){
+    try{price=cents(raw,false);check(price>0n,"Informe um pagamento maior que zero.");}
+    catch(e){input.setAttribute("aria-invalid","true");g("offer-error").textContent=e.message;return;}
+   }
+   const when=i=>pretty(monthAt(data[4][0],i));
+   const period=w=>when(w.first)+(count===1?"":" a "+when(w.last));
+   const plan=paymentOptions(r,data,count);
+   out.append(el("h3",price===null?(count===1?"Quanto cabe pagar à vista?":"Quanto cabe por mês em "+count+" parcelas?"):
+    count===1?"Compra à vista de "+cent(price):count+" × "+cent(price)+" · total "+cent(price*BigInt(count))));
+   if(r.invoiceCash)out.append(noteLine("Só consideramos pagamentos após a conferência de "+pretty(r.cutoff)+"."));
+   for(const {label,windows} of plan){
+    const box=el("article"),first=windows.find(w=>w.limit>=(price??1n));
+    box.append(el("h4",label));
+    if(first){
+     box.append(el("strong","Primeira opção · "+period(first)),
+      el("p",(count===1?"Limite à vista":"Limite por parcela")+" de "+cent(first.limit)+". O fechamento de "+when(first.binding)+" define esse limite."));
+     if(first.before)box.append(el("p","Antes disso, já faltam até "+cent(first.before)+" para a reserva. Confira como cobrir essa falta.","g-alert"));
+    }else{
+     const last=windows.at(-1);
+     box.append(el("strong",last.shortfall?"Já falta dinheiro para a reserva em todas as opções.":last.limit?
+      "O pagamento supera o limite de todas as opções.":"Sem espaço para outro pagamento."));
+     if(last.limit)box.append(el("p","Maior limite por pagamento de "+cent(last.limit)+" em "+period(last)+"."));
+    }
+    out.append(box);
+   }
+   out.append(noteLine("O limite preserva a reserva desde o primeiro pagamento até "+when(11)+", sem contar reforços. Os limites são alternativas. Confira os vencimentos dentro do mês e depois do plano. A compra não é lançada."));
+   for(let i=0;i<plan[0].windows.length;i++){
+    const row=el("div",undefined,"g-line");
+    row.append(el("strong",period(plan[0].windows[i])));
+    for(const {label,windows} of plan){
+     const w=windows[i];
+     const size=w.shortfall?"já faltam "+cent(w.shortfall)+" em "+when(w.binding):
+      "até "+cent(w.limit)+(count===1?"":" por parcela")+(price===null?"":price<=w.limit?" · cabe":" · não cabe");
+     row.append(el("p",label+" · "+size+(w.before?" · falta anterior de até "+cent(w.before):"")));
+    }
+    rows.append(row);
+   }
+   g("offer-dates").hidden=g("offer-csv").hidden=false;
+  }
+  g("offer-count").onchange=g("offer-value").oninput=()=>updateOffer(calculated,snapshot);
+  g("offer-csv").onclick=()=>{
+   if(snapshot&&!g("offer-csv").hidden)download("agrofinbr-compra.csv",paymentCsv(snapshot,Number(value("offer-count")),value("offer-value").trim()),"text/csv");
+  };
   function showOverview(r,acts,calendar,changes){
    const income=g("income"),summary=el("div");
    summary.id="g-summary";
@@ -2737,6 +2815,7 @@ if(typeof document!=="undefined"){
    }else g("copy-note").dataset.lock="";
    showOverview(r,acts,calendar,stressed?changes:"");
    showFunding(r,stressed);
+   setupOffer(r,data);
    if(r.stock){
     const warnings=[];
     for(const item of r.stock){
@@ -4015,6 +4094,52 @@ function cashVariants(result,stressed){
  if(result.invoiceCash)cases.push({key:"com_faturas",label:"Com faturas",cash:result.invoiceCash});
  return cases;
 }
+// A payment reduces every later balance. At each close divide remaining
+// room by the number of payments already made, even after the last one.
+function paymentWindows(cash,opening,target,count){
+ check(Number.isInteger(count)&&count>=1&&count<=12,"Escolha de 1 a 12 pagamentos.");
+ let before=max(0n,target-opening);
+ const windows=[];
+ for(let first=0;first+count<=12;first++){
+  let limit=null,binding=first,shortfall=0n;
+  for(let i=first;i<12;i++){
+   const room=cash.balances[i]-target;
+   if(room<0n){
+    if(-room>shortfall){shortfall=-room;limit=0n;binding=i;}
+   }else{
+    const amount=room/BigInt(Math.min(i-first+1,count));
+    if(limit===null||amount<limit){limit=amount;binding=i;}
+   }
+  }
+  windows.push({first,last:first+count-1,limit,binding,before,shortfall});
+  before=max(before,target-cash.balances[first]);
+ }
+ return windows;
+}
+function paymentStart(r,start){
+ return r.invoiceCash?calendarIndex(r.cutoff)-calendarIndex(start)+1:0;
+}
+function paymentOptions(r,data,count){
+ check(r.base,"Defina o calendário para comparar pagamentos.");
+ const [start,opening,reserve]=data[4],skip=paymentStart(r,start);
+ check(count+skip<=12,"Os pagamentos devem terminar dentro do plano, após os meses conferidos.");
+ return cashVariants(r,data[3].some(x=>cents(x))).map(({key,label,cash})=>({
+  key,label,windows:paymentWindows(cash,cents(opening),cents(reserve),count).slice(skip)
+ }));
+}
+function paymentCsv(data,count,raw){
+ const r=guidePlan(data),options=paymentOptions(r,data,count);
+ const price=raw===""?null:cents(raw,false);
+ check(price===null||price>0n,"Informe um pagamento maior que zero.");
+ const [start,,reserve]=data[4],date=i=>monthAt(start,i),money=v=>textCents(v,",");
+ const rows=[["origem","cenario","conferido_ate","inicio","fim","pagamentos","reserva_brl","limite_por_pagamento_brl",
+  "mes_limitante","falta_anterior_brl","falta_desde_inicio_sem_compra_brl","pagamento_testado_brl","total_testado_brl","cabe_desde_inicio"]];
+ for(const {key,windows} of options)for(const w of windows){
+  rows.push([data[1],key,r.invoiceCash?r.cutoff:"",date(w.first),date(w.last),count,money(cents(reserve)),money(w.limit),
+   date(w.binding),money(w.before),money(w.shortfall),...(price===null?["","",""]:[money(price),money(price*BigInt(count)),price<=w.limit?"sim":"nao"])]);
+ }
+ return "\uFEFF"+rows.map(row=>row.join(";")).join("\r\n")+"\r\n";
+}
 function fundingCsv(data){
  const r=guidePlan(data);
  check(r.base,"Defina o calendário para calcular a reserva.");
@@ -4427,7 +4552,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={paymentWindows,paymentCsv,paymentOptions,minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare purchase dates and fixed monthly payments against the entire
+  remaining cash calendar. Report earlier shortfalls separately, retain
+  the individual scenarios and export the alternatives as CSV.
+
 - Read the verified December 14 Prohort daily CSV locally in Market.
   Keep wholesale quotes separate from farm prices and preserve per-unit
   prices in browser and Python exports. Correct the published price count.
