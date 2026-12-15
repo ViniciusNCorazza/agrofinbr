@@ -1,5 +1,29 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-15 · sete atalhos de avaliação
+
+Árvore sobre `5f3c058`. No ambiente abaixo passaram 459 testes Python,
+19 suítes Node, 15 paridades, estrutura, privacidade, sincronização,
+histórico de produção, benchmark e ambos os geradores. Chromium local
+com loopback, 18 páginas em cinco larguras, navegação, teclado, contraste
+básico e integração. Verificados os sete resultados diretos, quatro
+chaves inválidas e troca de fragmento sem perder a edição.
+
+- `tests/test_evaluation.py` monta e confere o ZIP, os caminhos locais
+  de HTML e Markdown, a correspondência de exemplos e os limites de
+  inclusão. 68 arquivos, com 18 páginas e a entrada, sete planos, 31
+  séries do CEPEA e seu índice, licença e documentos.
+- Playwright leu do ZIP a entrada, o guia e os sete JSON em 320, 360, 390,
+  768, 1280 e 1366 px. Os 42 atalhos por teclado levaram o foco ao
+  resultado fictício. O resumo e as receitas coincidiram com a abertura
+  por arquivo. As cópias baixadas conservaram os planos. Arroz e revenda
+  gravam como zeros explícitos as duas quedas sem valor na origem.
+- [Entrada](docs/usability.md#escolher-um-exemplo--2026-12-15) comparada
+  visualmente à base em 320, 390 e 1280 px, sem rolagem horizontal.
+  Tab nos 16 links e abertura do roteiro com Enter e Espaço. Sem avaliação
+  com participantes ou leitor de tela e sem teste local por `file://`
+  neste ambiente. O fluxo de CI usa arquivos locais diretamente.
+
 ## 2026-12-15 · custos por UF e ano
 
 Árvore sobre `332761c`, ambiente e comandos das etapas abaixo. Aprovados

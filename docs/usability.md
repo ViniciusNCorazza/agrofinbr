@@ -1,5 +1,19 @@
 # Revisão orientada à decisão do usuário
 
+## Escolher um exemplo · 2026-12-15
+
+Em **ABRIR.html**, peça para abrir [Laranja no Paraná](projeto.html#exemplo-laranja-pr).
+Observe se a pessoa encontra o resultado e identifica a fazenda fictícia.
+Em seguida, compare com **Começar meu plano**, **Abrir plano** e a seleção
+de `exemplos/laranja-pr.json`. Salve uma alteração e confira a origem da cópia.
+
+Em `5f3c058`, só soja e leite tinha atalho. Agora os sete exemplos abrem
+em uma ação, sem digitação ou escolha de arquivo. No Chromium a 390 × 850 px,
+os sete atalhos ficam visíveis e a altura da página inicial caiu de 2.798
+para 1.722 px. Em 1280 px, passou de 1.663 para 1.225 px. Em 320 × 850 px,
+role mais 15 px para ver todo o último exemplo. A navegação por teclado
+passa pelo roteiro antes das ferramentas. [Teste técnico](../TESTS.md).
+
 ## Como escolher o custo de um ano? · 2026-12-15
 
 Abra a [soja do Paraná em 2025](projeto.html#pam-soja-41-2025) e aplique

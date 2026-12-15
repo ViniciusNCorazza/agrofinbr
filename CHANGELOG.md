@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Open all seven farm examples directly from the offline start page.
+  Keep file import available, verify each embedded plan against its JSON
+  and distinguish repository-only documents from files in the ZIP.
+
 - Filter local crop costs by state and reference year. Flag matching
   sheet identities before selection and show year and state differences
   in printed plans. Include the applied cost state and month in margin

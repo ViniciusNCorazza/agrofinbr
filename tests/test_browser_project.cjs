@@ -251,6 +251,13 @@ for(const mutate of [p=>p[3][2]="0.00",p=>p[3][2]="-1.00",p=>p[3][2]="100.01",p=
 }
 const {marginsCsv,marginComparison,quoteCoverage,fundingCsv}=ctx.module.exports;
 const combinedGuide=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/integrado.json"),"utf8"));
+const examples=JSON.parse(script.match(/const guideExamples=(.*);/)[1]);
+assert.deepEqual(Object.keys(examples).sort(),["arroz","estoque","fazenda","integrado","laranja-pr","revenda","soja-pr"]);
+for(const [name,data] of Object.entries(examples)){
+ assert.equal(data[1],"demo");
+ assert.deepEqual(data,JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation",name+".json"),"utf8")));
+ guidePlan(data);
+}
 guides.push({data:combinedGuide,result:guidePlan(combinedGuide)});
 // October already contributes to the November maximum. A later recovery
 // must neither withdraw the money nor count the same deficit twice.
@@ -390,7 +397,7 @@ for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
 // Simulate a revised week and a discontinued PAM series in an isolated edition.
 {
  const saved=structuredClone(combinedGuide);
- assert.deepEqual(JSON.parse(script.match(/const integratedDemo=(.*);/)[1]),saved);
+ assert.deepEqual(examples.integrado,saved);
  const original=JSON.stringify(saved),next={module:{exports:{}}};
  vm.runInNewContext(script,next);
  vm.runInNewContext(`

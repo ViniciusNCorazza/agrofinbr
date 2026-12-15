@@ -1,5 +1,17 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Abrir um exemplo
+
+No ZIP, extraia a pasta inteira e abra **ABRIR.html**. Cada exemplo
+mostra o resultado imediatamente. Use **Roteiro dos sete exemplos** para
+conferir as premissas e localizar o arquivo correspondente. Os preços e
+rendimentos com fonte identificada são históricos. A fazenda é fictícia.
+A cópia salva depois de editar um exemplo continua marcada como exemplo.
+
+Para trabalhar com dados próprios escolha **Começar meu plano**.
+Para retomar uma cópia, use **Abrir plano** e confira antes de substituir
+o que está na tela. [Tarefas de avaliação](usability.md).
+
 ## Laranja, canola, girassol e mamona
 
 Em **Outras culturas**, selecione a lavoura. Abra a consulta do IBGE ou

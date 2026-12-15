@@ -2,12 +2,14 @@
 import argparse
 import base64
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
 PARTS = HERE / "interface"
 DOCS = HERE.parent / "docs"
+EXAMPLES = ("integrado", "soja-pr", "laranja-pr", "fazenda", "arroz", "revenda", "estoque")
 MENU = {
     "Propriedade": {"projeto": "Minha fazenda", "propriedade": "Resultado e patrimônio",
                     "comparar": "Comparar planos", "painel": "Painel e dados do IBGE"},
@@ -69,14 +71,36 @@ def shared_season(html):
     return html.replace(before, after, 1).replace(digest(before), digest(after))
 
 
-def shared_model(html, key):
+def guide_examples():
+    """Only the reviewed synthetic plans, never an uploaded report or arbitrary JSON."""
+    def check_tokens(value):
+        if isinstance(value, list):
+            for item in value:
+                check_tokens(item)
+        elif value is not None and not (isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.-]*", value)):
+            raise ValueError("Unexpected content in example plans.")
+
+    plans = {}
+    for name in EXAMPLES:
+        path = HERE / "evaluation" / (name + ".json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, list) or len(data) < 6 or data[1] != "demo":
+            raise ValueError(f"Expected an example plan in {name}.")
+        check_tokens(data)
+        plans[name] = data
+    return "const guideExamples=" + json.dumps(plans, separators=(",", ":")) + ";\n"
+
+
+def shared_model(html, key, source=None):
     """Replace one delimited block only inside the reviewed primary script."""
     tag = key.upper().replace("_", " ")
     before = re.search(r"<script>(.*?)</script>", html, re.S)[1]
     start, end = f"// BEGIN {tag}\n", f"// END {tag}"
     assert before.count(start) == before.count(end) == 1
     i = before.index(start) + len(start)
-    after = before[:i] + (PARTS / (key + ".js")).read_text() + before[before.index(end, i):]
+    if source is None:
+        source = (PARTS / (key + ".js")).read_text()
+    after = before[:i] + source + before[before.index(end, i):]
     assert html.count(digest(before)) == 1
     return html.replace(before, after, 1).replace(digest(before), digest(after))
 
@@ -96,6 +120,8 @@ def render(path):
         html = shared_model(html, "fixed_budget")
     if name == "safra":
         html = shared_season(html)
+    if name == "projeto":
+        html = shared_model(html, "guide_examples", guide_examples())
     scripts = list(re.finditer(r"<script>(.*?)</script>", html, re.S))
     assert len(scripts) == (1 if name == "atividades" else 2)
     helper = "\n" + (PARTS / "navigation.js").read_text()

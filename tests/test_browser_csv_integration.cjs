@@ -2098,6 +2098,27 @@ async function main() {
     await evalJS("window.dispatchEvent(new Event('afterprint'));true");
     console.log("Guide summary, reserve schedule, CSV, scenario shortcut, disclosure and print restoration passed.");
     console.log("Regional price and yield confirmation, milk productivity, integrated demo and transfer passed.");
+    const guideUrl=pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href;
+    const exampleResults={"soja-pr":"240,00","laranja-pr":"15.375,00",arroz:"37.435,81",fazenda:"162.000,00",revenda:"-R$ 35.000,00",estoque:"7.000,00"};
+    for(const [name,value] of Object.entries(exampleResults)){
+      await navigate("about:blank");
+      await navigate(guideUrl+"#exemplo-"+name);
+      const result=await evalJS("document.querySelector('#g-summary').textContent");
+      assert.ok(result.includes(value),name+" expected "+value);
+      assert.ok(await evalJS("document.activeElement.id==='g-answer'&&document.querySelector('#g-answer').textContent.includes('exemplo fictício')"));
+    }
+    for(const key of ["constructor","__proto__","integrado-extra","arroz?area=20"]){
+      await navigate("about:blank");
+      await navigate(guideUrl+"#exemplo-"+key);
+      assert.ok(await evalJS("document.querySelector('#g-result').hidden&&document.querySelector('#g-example').hidden"));
+    }
+    await evalJS("document.querySelector('#g-pick-arroz').click();true");
+    await editField("#g-arroz-size","23");
+    await evalJS("location.hash='#exemplo-integrado';true");
+    await evalJS("new Promise(resolve=>requestAnimationFrame(()=>resolve(true)))");
+    assert.equal(await evalJS("document.querySelector('#g-arroz-size').value"),"23");
+    assert.ok(await evalJS("document.querySelector('#g-example').hidden&&document.querySelector('#g-soja')===null"));
+    console.log("All seven direct examples, unrecognized keys and preservation of manual edits passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

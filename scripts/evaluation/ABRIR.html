@@ -1,39 +1,110 @@
 <!doctype html>
-<html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Minha fazenda · Avaliação do AgroFinBR</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#163e34;font:1rem/1.55 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:clamp(14px,4vw,48px)}
-header{background:#123f33;color:white;padding:clamp(20px,5vw,48px);border-radius:20px}header strong{color:#ffda88;letter-spacing:.05em}
-h1{font-size:clamp(1.8rem,5vw,3.4rem);line-height:1.1;margin:.65em 0 .4em;max-width:19ch;letter-spacing:-.03em}p{max-width:65ch}
-a{color:#135545;text-underline-offset:4px}header a{display:inline-block;color:#123f33;background:#ffda88;font-weight:700;padding:12px 18px;border-radius:9px;margin:6px 0}
-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(244px,100%),1fr));gap:12px;margin:18px 0 32px}nav a,details{background:white;padding:18px;border:1px solid #c5d7ca;border-radius:12px}
-nav a{text-decoration:none}nav a:hover,details[open]{border-color:#13694f}nav strong{display:block;font-size:1.15rem;text-decoration:underline}
-summary{font-weight:bold;cursor:pointer}li{margin:.8em 0}footer{font-size:.9rem;margin-top:30px}a:focus-visible,summary:focus-visible{outline:4px solid #d97919;outline-offset:3px}
-</style></head><body><main>
-<header><strong>AgroFinBR · Avaliação do PR #24</strong>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ee;color:#163e34;font:1rem/1.5 system-ui,sans-serif}
+main{max-width:1030px;margin:auto;padding:clamp(14px,4vw,44px)}
+header{background:#123f33;color:white;padding:clamp(20px,4vw,42px);border-radius:18px}
+.brand,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.brand{justify-content:space-between;font-size:.9rem;gap:8px}
+.brand strong{color:#ffda88;font-size:1.15rem;letter-spacing:.02em}
+h1,h2{line-height:1.12;letter-spacing:-.025em}
+h1{font-size:clamp(1.8rem,5vw,3.1rem);margin:.6em 0 .3em;max-width:22ch;text-wrap:balance}
+h2{font-size:clamp(1.35rem,3vw,1.65rem);margin:0 0 14px}
+p{margin:0 0 1em;max-width:66ch}
+a{color:#135545;text-underline-offset:4px}
+.actions a{padding:12px 16px;border-radius:9px;font-weight:700;color:white;border:1px solid #a3cbbd;text-decoration:none;text-align:center}
+.actions a:first-child{background:#ffda88;color:#123f33;border-color:#ffda88}
+.actions a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible{outline:3px solid #883e07;outline-offset:3px}
+header a:focus-visible{outline-color:#ffda88}
+nav{margin-top:clamp(24px,4vw,36px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.grid a,details{background:white;border:1px solid #c5d7ca;border-radius:12px}
+.grid a{display:grid;align-content:center;padding:14px 40px 14px 16px;position:relative;text-decoration:none;color:#445e51}
+.grid strong{color:#135545;font-size:1.075rem}
+.grid a::after{content:"→";position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:1.25rem;color:#13694f}
+.grid a:hover,.grid a:focus-visible,details[open]{border-color:#13694f}
+.grid a:hover strong,.grid a:focus-visible strong{text-decoration:underline}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:650;padding:14px 16px;border-radius:12px}
+details p,ul{margin:0 16px 16px}
+ul{padding-left:1.2em}
+li{margin:.7em 0;max-width:75ch}
+code{font-size:.95em;white-space:nowrap}
+footer{margin-top:28px;padding-top:20px;border-top:1px solid #c5d7ca;font-size:.925rem}
+footer p{max-width:85ch}
+footer a{white-space:nowrap}
+@media(max-width:560px){
+ header{padding-block:15px}
+ .actions a{flex:1 1 100%;padding-block:10px}
+ nav{margin-top:20px}
+ .grid a{padding-block:8px}
+ #exemplos{margin-bottom:10px}
+ .grid{gap:6px}
+}
+@media print{
+ body,header,.actions a,.actions a:first-child,.brand strong{background:white;color:#163e34}
+ main,header{padding:0}
+ .grid a,li,footer{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><strong>AgroFinBR</strong><span>Avaliação do PR #24</span></div>
 <h1>Quanto sobra na minha fazenda?</h1>
-<p>Veja como uma queda na venda da soja e do leite afeta a reserva da fazenda. O exemplo usa valores fictícios e referências históricas do Paraná.</p>
+<p>E se as vendas de soja e leite caírem? Teste a reserva num plano fictício com referências históricas do Paraná.</p>
+<div class="actions">
 <a href="docs/projeto.html#exemplo-integrado">Testar soja e leite →</a>
-<a href="docs/projeto.html#guiado">Começar meu plano</a></header>
+<a href="docs/projeto.html#guiado">Começar meu plano</a>
+</div>
+</header>
+<nav aria-labelledby="exemplos">
+<h2 id="exemplos">Mais exemplos fictícios</h2>
+<div class="grid">
+<a href="docs/projeto.html#exemplo-soja-pr"><strong>Soja no Paraná</strong>A saca cobre o custo?</a>
+<a href="docs/projeto.html#exemplo-laranja-pr"><strong>Laranja no Paraná</strong>Confira o caixa até a venda.</a>
+<a href="docs/projeto.html#exemplo-arroz"><strong>Arroz em casca</strong>Altere os gastos por hectare.</a>
+<a href="docs/projeto.html#exemplo-fazenda"><strong>Soja, milho e leite</strong>Compare as margens.</a>
+<a href="docs/projeto.html#exemplo-estoque"><strong>Estoque da safra anterior</strong>Confira perdas e entregas.</a>
+<a href="docs/projeto.html#exemplo-revenda"><strong>Revenda de soja</strong>Quantas sacas estão livres?</a>
+</div>
+</nav>
+<details>
+<summary>Roteiro dos sete exemplos</summary>
+<p>Os planos são fictícios. As referências indicadas do IBGE e da Conab são históricas. Se preferir usar os arquivos, escolha <b>Começar meu plano</b>, depois <b>Abrir plano</b> e selecione o arquivo na pasta <b>exemplos</b>.</p>
+<ul>
+<li><b>Soja e leite</b> · <code>integrado.json</code><br>Confira a margem de R$ 81.707,04 e abra “Quando reforçar o caixa?”. Com queda de 10% no preço, de 5% no volume e alta de 20% na alimentação, quanto precisa entrar em outubro e quanto a mais em novembro? Baixe as margens e compare com o PDF.</li>
+<li><b>Soja no Paraná</b> · <code>soja-pr.json</code><br>Em quantas semanas o preço cobriu o custo de R$ 140 por saca? Compare PR e MT e baixe as margens. Área, rendimento e gastos são fictícios. O preço do PR é da Conab via Painel Commodities na semana iniciada em 07/12/2026.</li>
+<li><b>Laranja no Paraná</b> · <code>laranja-pr.json</code><br>Confira como R$ 0,49/kg viram R$ 490 por tonelada e compare a meta com os rendimentos do Paraná. A venda de janeiro cobre os gastos, mas faltam R$ 10 mil para a reserva em outubro. O preço histórico não distingue mesa e indústria.</li>
+<li><b>Arroz em casca</b> · <code>arroz.json</code><br>Confira o custo de dez hectares, o preço por saca de 50 kg e a margem. Aumente sementes e mudas de R$ 1.000 para R$ 1.100 por hectare. Recalcule e confira se a margem cai R$ 1.000 no total.</li>
+<li><b>Soja, milho e leite</b> · <code>fazenda.json</code><br>Abra “E se a alimentação subir ou a venda cair?”. Mantenha as quedas do exemplo e teste uma alta de 20% na alimentação. Compare a reserva mês a mês, confira qual atividade perde mais margem e baixe o CSV.</li>
+<li><b>Estoque da safra anterior</b> · <code>estoque.json</code><br>Concilie perdas, entregas e cancelamentos da safra anterior.</li>
+<li><b>Revenda de soja</b> · <code>revenda.json</code><br>Confira as 130 sacas livres em outubro de 2026. Avance para novembro e veja a reserva de mais 100 sacas.</li>
+</ul>
+</details>
 <nav aria-label="Atalhos">
-<a href="docs/mercado.html"><strong>Consultar preços</strong>Compare o histórico com seu custo.</a>
-<a href="docs/painel.html#historico"><strong>Ver minha região</strong>Use um rendimento do IBGE no plano.</a>
-<a href="docs/pecuaria.html"><strong>Calcular corte ou leite</strong>Simule uma alta da alimentação.</a>
+<h2>Ferramentas</h2>
+<div class="grid">
+<a href="docs/mercado.html"><strong>Consultar preços</strong>O preço cobriu os gastos?</a>
+<a href="docs/painel.html#historico"><strong>Ver minha região</strong>Use o rendimento do IBGE.</a>
+<a href="docs/pecuaria.html"><strong>Calcular corte ou leite</strong>Simule o custo da alimentação.</a>
 <a href="docs/investimentos.html#credito-sazonal"><strong>Simular crédito</strong>Confira as parcelas na safra.</a>
 <a href="docs/hedge.html"><strong>Proteger o preço</strong>Compare cenários de venda.</a>
 <a href="docs/index.html"><strong>Todas as ferramentas</strong>Encontre custos, caixa e riscos.</a>
+</div>
 </nav>
-<details open><summary>Sete exemplos para experimentar</summary>
-<p>Em <a href="docs/projeto.html#guiado">Planejar minha fazenda</a>, escolha <b>Abrir plano</b> e selecione um arquivo da pasta <b>exemplos</b>. Os planos são fictícios. As referências indicadas do IBGE e da Conab são históricas.</p>
-<ul><li><b>Comece por integrado</b> · compare soja e leite no Paraná. Confira a margem de R$ 81.707,04 e abra “Quando reforçar o caixa?”. Quanto precisa entrar em outubro e quanto a mais em novembro se o preço cair 10%, o volume cair 5% e a alimentação subir 20%? Baixe as margens e compare o resultado com o PDF.</li>
-<li><b>soja-pr</b> · veja em quantas semanas o preço cobriu o custo de R$ 140 por saca. Compare PR e MT e baixe as margens. Área, rendimento e gastos são fictícios. O preço do PR é da Conab via Painel Commodities na semana iniciada em 07/12/2026.</li>
-<li><b>laranja-pr</b> · confira como R$ 0,49/kg viram R$ 490 por tonelada e compare a meta com os rendimentos do Paraná. A venda de janeiro cobre os gastos, mas a reserva fica R$ 10 mil abaixo do necessário em outubro. O preço histórico não distingue mesa e indústria.</li>
-<li><b>arroz</b> · confira o custo de dez hectares, o preço por saca de 50 kg e a margem. Nos gastos simulados, aumente sementes e mudas de R$ 1.000 para R$ 1.100 por hectare. Recalcule e confira se a margem cai R$ 1.000 no total.</li>
-<li><b>fazenda</b> · compare soja, milho e leite. Abra “E se a alimentação subir ou a venda cair?”. Mantenha as quedas do exemplo e teste uma alta de 20% na alimentação. Compare a reserva mês a mês. Confira qual atividade perde mais margem e baixe o CSV.</li>
-<li><b>revenda</b> · confira as 130 sacas livres em outubro de 2026. Avance para novembro e veja a reserva de mais 100 sacas.</li>
-<li><b>estoque</b> · concilie perdas, entregas e cancelamentos da safra anterior.</li></ul></details>
-<p>Salve uma cópia antes de sair. Os cálculos ficam no navegador. A abertura de arquivos locais depende do navegador. Os links para fontes externas exigem internet.</p>
-<footer>Avaliação não comercial · 0.17.0 · dados do CEPEA/ESALQ sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> convertidos para consulta local. Base de crédito do BCB sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Consulte DATA_SOURCES.md para atribuições e limites. Confira as premissas antes de decidir.</footer>
-</main></body></html>
+<footer>
+<p><b>Salve uma cópia antes de sair.</b> Os cálculos ficam no navegador. A abertura de arquivos locais depende do navegador. Os links para fontes externas exigem internet.</p>
+<p>Avaliação não comercial · 0.17.0 · dados do CEPEA/ESALQ sob <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> convertidos para consulta local. Base de crédito do BCB sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Consulte DATA_SOURCES.md para atribuições e limites. Confira as premissas antes de decidir.</p>
+</footer>
+</main>
+</body>
+</html>

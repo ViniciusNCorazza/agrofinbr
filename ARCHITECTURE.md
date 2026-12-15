@@ -1,5 +1,21 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-15 · exemplos diretos e pacote offline
+
+`scripts/sync_interface.py --write` sincroniza o bloco de exemplos do
+guia e a CSP. A lista de sete nomes vem de `EXAMPLES`. Cada JSON de
+`scripts/evaluation` precisa da marca `demo` e de listas de campos
+simples. Objetos, marcação HTML e planos próprios são recusados.
+O fragmento `#exemplo-<nome>` só resolve chaves próprias na abertura.
+O leitor normal valida o plano antes de mostrar o resultado. Trocar
+o fragmento durante a edição não carrega outro exemplo.
+
+[Gerador](scripts/build_evaluation.py) e [teste de pacote](tests/test_evaluation.py)
+conferem atalhos, exemplos, arquivos e documentação. Referências a
+arquivos exclusivos do repositório aparecem em texto no Markdown
+empacotado. Os destinos externos permanecem intactos. O ZIP inclui
+`SECURITY.md` junto de `PRIVACY.md`. Nenhuma coleta na abertura.
+
 ## 2026-12-15 · seleção local de custos no guia
 
 A seleção por UF e ano usa apenas abas aceitas para a atividade e a etapa,

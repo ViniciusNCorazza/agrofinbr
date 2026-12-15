@@ -20,7 +20,9 @@ dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).
 
 Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
-Sete planos de exemplo acompanham o [roteiro de avaliação](docs/usability.md).
+Escolha um dos sete exemplos para ver o resultado calculado. Para usar
+um arquivo da pasta **exemplos**, selecione **Começar meu plano** e depois
+**Abrir plano**. Os [roteiros](docs/usability.md) ajudam a conferir as contas.
 Abra [soja e leite no Paraná](docs/projeto.html#exemplo-integrado) para comparar
 margens, simular uma quebra de produção e identificar a falta para a reserva.
 Em **Quando reforçar o caixa?**, veja o valor adicional de cada mês.
@@ -32,18 +34,20 @@ R$ 1.345,84 e compare quando poderiam começar. O [limite de cada
 pagamento](docs/project.md#quanto-cabe-pagar-por-mês) considera inclusive
 os meses posteriores à última parcela.
 O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
-Em **soja-pr**, confira se a cotação semanal cobriu os gastos informados.
+Em [Soja no Paraná](docs/projeto.html#exemplo-soja-pr), confira se a cotação semanal cobriu os gastos informados.
 O guia permite consultar 9.320 preços em 13 atividades e guardar a origem
-na cópia do plano e no CSV de margens. Em **laranja-pr**, compare a
+na cópia do plano e no CSV de margens. Em [Laranja no Paraná](docs/projeto.html#exemplo-laranja-pr), compare a
 [meta de rendimento](docs/project.md#em-quantos-anos-a-região-atingiu-a-meta-de-rendimento)
 com a PAM e confira os gastos de outubro antes do recebimento em janeiro.
-Em **fazenda**, teste uma alta de 20% na alimentação e veja em que mês
+Em [Soja, milho e leite](docs/projeto.html#exemplo-fazenda), teste uma alta de 20% na alimentação e veja em que mês
 a reserva fica mais comprometida. Em **Margem por atividade**, compare
 as perdas de soja, milho e leite e baixe os valores em CSV.
 [Veja como funciona](docs/project.md#simular-alta-da-alimentação).
-Abra **arroz**, edite **Meus gastos** e recalcule. O plano soma os itens
+Abra [Arroz em casca](docs/projeto.html#exemplo-arroz), edite **Meus gastos** e recalcule. O plano soma os itens
 e indica quanto vender para cobri-los. É possível comparar [custos da
 Conab](docs/project.md#como-conferir-os-gastos) sem alterar o orçamento.
+Para conferir compromissos, compare [Revenda de soja](docs/projeto.html#exemplo-revenda)
+e [Estoque da safra anterior](docs/projeto.html#exemplo-estoque).
 O [conversor do Incaper](docs/market.md#boletins-do-espírito-santo)
 é opcional e fica no repositório. Os preços do Incaper ficam fora do ZIP.
 

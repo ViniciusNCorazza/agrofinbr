@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-15 · pacote de avaliação do PR #24
+
+Sobre `5f3c058` em `integration/farm-planning`, há [sete exemplos diretos](docs/project.md#abrir-um-exemplo)
+no ZIP, com alternativa por arquivo. O formulário próprio continua
+separado. A [verificação](TESTS.md) abrange inclusive a página de entrada,
+a correspondência dos JSON e as referências internas da documentação
+offline. Validação em dispositivos físicos e com pessoas ainda pendente.
+
 ## 2026-12-15 · comparação por período no PR #24
 
 Sobre `332761c` em `integration/farm-planning`, o [plano](docs/project.md#como-conferir-os-gastos)

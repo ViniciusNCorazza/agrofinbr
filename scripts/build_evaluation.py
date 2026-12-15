@@ -4,14 +4,44 @@ import base64
 from hashlib import sha256
 import json
 from pathlib import Path
+import posixpath
 import re
+from urllib.parse import urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from build_market_offline import ROOT, script_hash, template_contract
+if __package__:
+    from .build_market_offline import ROOT, script_hash, template_contract
+    from .sync_interface import EXAMPLES, guide_examples
+else:
+    from build_market_offline import ROOT, script_hash, template_contract
+    from sync_interface import EXAMPLES, guide_examples
 
 DOCS = ROOT / "docs"
 PAGES = ("atividades comparar continuidade custos decisoes hedge index investimentos liquidez "
          "maquinas mercado painel pecuaria planejamento projeto propriedade risco safra").split()
+DOCUMENTS = ("LICENSE", "DATA_SOURCES.md", "PRIVACY.md", "SECURITY.md", "docs/usability.md",
+             "docs/market.md", "docs/regional.md", "docs/credit.md", "docs/project.md", "docs/livestock.md")
+
+
+def offline_document(name, included):
+    """Keep local links usable and identify repository-only references without bundling source code."""
+    original = (ROOT / name).read_bytes()
+    if not name.endswith(".md"):
+        return original
+
+    def reference(match):
+        label, href = match.groups()
+        url = urlsplit(href)
+        if url.scheme or url.netloc or not url.path:
+            return match[0]
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(name), url.path))
+        if target in included:
+            return match[0]
+        if target.startswith("../") or target.startswith("/") or not (ROOT / target).is_file():
+            raise ValueError(f"Unknown document link in {name}: {href}")
+        return f"{label} (no repositório, `{target}`)"
+
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", reference, original.decode()).encode()
 
 
 def market_bundle():
@@ -40,12 +70,18 @@ def market_bundle():
 
 
 def build(output):
-    html, files = market_bundle()
     assets = ROOT / "scripts" / "evaluation"
+    start = (assets / "ABRIR.html").read_text(encoding="utf-8")
+    links = re.findall(r'href="docs/projeto.html#exemplo-([^"]+)"', start)
+    if sorted(links) != sorted(EXAMPLES) or (DOCS / "projeto.html").read_text(encoding="utf-8").count(guide_examples()) != 1:
+        raise ValueError("Check example links and run python scripts/sync_interface.py --write.")
+    html, files = market_bundle()
+    included = {*DOCUMENTS, "ABRIR.html", *("docs/" + page + ".html" for page in PAGES),
+                *("docs/" + key for key in files), *("exemplos/" + name + ".json" for name in EXAMPLES)}
+    documents = {name: offline_document(name, included) for name in DOCUMENTS}
     with ZipFile(output, "x", compression=ZIP_DEFLATED, compresslevel=9) as bundle:
-        for name in ("LICENSE", "DATA_SOURCES.md", "PRIVACY.md", "docs/usability.md", "docs/market.md",
-                     "docs/regional.md", "docs/credit.md", "docs/project.md", "docs/livestock.md"):
-            bundle.write(ROOT / name, name)
+        for name, data in documents.items():
+            bundle.writestr(name, data)
         for page in PAGES:
             name = "docs/" + page + ".html"
             if page == "mercado":
@@ -55,7 +91,7 @@ def build(output):
         for path, data in files.items():
             bundle.writestr("docs/" + path, data)
         bundle.write(assets / "ABRIR.html", "ABRIR.html")
-        for name in ("integrado", "soja-pr", "laranja-pr", "fazenda", "arroz", "revenda", "estoque"):
+        for name in EXAMPLES:
             bundle.write(assets / (name + ".json"), "exemplos/" + name + ".json")
 
 

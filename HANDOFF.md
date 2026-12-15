@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-15 · sete exemplos em uma ação
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `5f3c058`, main `1795b80`. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49614296508).
+Identifique a ponta com `git log -1` e confira os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Regras permanentes e versão 0.17.0 mantidas. Sem merge ou publicação.
+
+1. R24 · `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip`
+   em nome disponível. Extraia e abra **ABRIR.html**. [Sete atalhos e
+   importação validados](TESTS.md). Para mudar os exemplos, use os JSON
+   revisados e `python scripts/sync_interface.py --write`.
+2. R16 · [roteiro](docs/usability.md) com usuários em aparelho físico,
+   inclusive exemplo editado e plano próprio. R22 · seguem pendentes os
+   [dois pares de abas locais](docs/conab-costs-audit.md#identificação-das-abas-de-soja).
+   R14 · preservar as duas edições e a distinção de unidade e destino.
+
 ## 2026-12-15 · custos por período
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho.
