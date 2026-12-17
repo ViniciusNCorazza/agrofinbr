@@ -1,6 +1,8 @@
 """Rebuild a dated, independent farm cash scenario from original activity rows."""
 from dataclasses import dataclass
 from decimal import Decimal as D, ROUND_HALF_UP, localcontext
+import csv
+from io import StringIO
 import json
 
 from .budget_io import FIELDS, budget_csv
@@ -29,6 +31,28 @@ FUTURES = {"milho_sc60": "CCM", "boi_arroba": "BGI"}
 
 
 @dataclass(frozen=True)
+class ExposureEvent:
+    """One receipt or futures cash movement. Only physical receipts carry volume.
+
+    For a free-price receipt, covered and uncovered partition its volume.
+    The settlement month is the assumed cash date, not an exchange expiry.
+    """
+    month: str
+    kind: str
+    activity: str
+    lot: str
+    unit: str
+    amount: D
+    volume: D | None = None
+    covered: D | None = None
+    uncovered: D | None = None
+    contract: str | None = None
+    contracts: int | None = None
+    receipt: str | None = None
+    settlement: str | None = None
+
+
+@dataclass(frozen=True)
 class Reconciliation:
     start: str
     original: LiquidityReport
@@ -40,6 +64,9 @@ class Reconciliation:
     adjustments: tuple[D, ...]
     internal: tuple[D, ...]
     removed_sales: tuple[D, ...]
+    events: tuple[ExposureEvent, ...]
+    gains: tuple[D, ...]
+    losses: tuple[D, ...]
 
 
 def _positive(value):
@@ -82,11 +109,15 @@ def reconcile(data):
 
     def payment(qty, price, date, column):
         if qty:
-            column[index(date)] += (qty * _positive(price)).quantize(D("0.01"), rounding=ROUND_HALF_UP)
+            amount = (qty * _positive(price)).quantize(D("0.01"), rounding=ROUND_HALF_UP)
+            column[index(date)] += amount
+            return amount
         elif price != "" or date != "":
             raise ValueError("Unused price and date must be empty.")
 
-    def post(i, amount):
+    def post(i, event):
+        amount = event.amount
+        events.append(event)
         adjustments[i] += amount
         gains[i] += max(amount, D(0))
         losses[i] += max(-amount, D(0))
@@ -94,6 +125,7 @@ def reconcile(data):
     fixed, spot, adjustments, internal, removed, gains, losses = (
         [D("0.00")]*12 for _ in range(7))
     sources, lots, settlements = set(), set(), set()
+    events = []
     buyers = {}
     with localcontext() as ctx:
         ctx.prec = 40
@@ -124,8 +156,12 @@ def reconcile(data):
                 raise ValueError("Committed volume exceeds physical volume.")
             free = total - booked
             removed[i] += source
-            payment(booked, price, date, fixed)
-            payment(free, market, receipt, spot)
+            fixed_amount = payment(booked, price, date, fixed)
+            free_amount = payment(free, market, receipt, spot)
+            if booked:
+                events.append(ExposureEvent(date, "fixado", code, lot, unit, fixed_amount, volume=booked))
+            covered = D("0.00")
+            contract = settlement = None
             if _arr(future):
                 count, entry, exit_price, fee, settlement, prior = _arr(future, 6)
                 j = index(settlement)
@@ -134,7 +170,7 @@ def reconcile(data):
                     raise ValueError("Unsupported or repeated futures settlement.")
                 settlements.add((contract, j))
                 n = int(_pattern(count, r"[1-9][0-9]{0,8}"))
-                covered = n * CONTRACT_UNITS[contract]
+                covered = D(n * CONTRACT_UNITS[contract])
                 if covered > free:
                     raise ValueError("Futures exceed unpriced physical volume.")
                 net = covered * (_positive(entry) - _positive(exit_price)) - n * _money(fee)
@@ -147,9 +183,15 @@ def reconcile(data):
                     if not previous < k < j or not 0 < D(value).copy_abs() <= D("1e12"):
                         raise ValueError("Require ordered nonzero adjustments before settlement.")
                     previous = k
-                    post(k, D(value))
+                    post(k, ExposureEvent(when, "ajuste", code, lot, unit, D(value),
+                                          contract=contract, receipt=receipt))
                     net -= D(value)
-                post(j, net)
+                post(j, ExposureEvent(settlement, "liquidacao", code, lot, unit, net,
+                                      contract=contract, contracts=n, receipt=receipt))
+            if free:
+                events.append(ExposureEvent(receipt, "livre", code, lot, unit, free_amount, volume=free,
+                                            covered=covered, uncovered=free-covered,
+                                            contract=contract, settlement=settlement))
         rows, physical = [], []
         for i, m in enumerate(period.base.rows):
             values = [getattr(m, field) for field in FIELDS]
@@ -160,8 +202,48 @@ def reconcile(data):
         budget_csv(rows)
         result = cash_liquidity(rows, period.base.opening_cash, period.base.minimum_reserve)
         unhedged = cash_liquidity(physical, period.base.opening_cash, period.base.minimum_reserve)
+        events.sort(key=lambda e: (e.month, e.lot, e.kind))
         return Reconciliation(start, period.base, result, unhedged, tuple(entries), tuple(fixed),
-                              tuple(spot), tuple(adjustments), tuple(internal), tuple(removed))
+                              tuple(spot), tuple(adjustments), tuple(internal), tuple(removed),
+                              tuple(events), tuple(gains), tuple(losses))
+
+
+def exposure_csv(scenario: Reconciliation) -> str:
+    """Export physical and derivative events with twelve reconciled closings.
+
+    This audit trail is distinct from the cash budget accepted by Liquidity.
+    """
+    output = StringIO(newline="")
+    output.write("\ufeff")
+    writer = csv.writer(output, delimiter=";", lineterminator="\r\n")
+    writer.writerow(("mes", "evento", "atividade", "lote", "unidade", "volume_fisico",
+                     "com_futuro", "sem_futuro", "contrato", "contratos_liquidados",
+                     "mes_recebimento_livre", "mes_liquidacao", "valor_brl",
+                     "saldo_sem_futuros_brl", "saldo_com_futuros_brl", "falta_reserva_brl"))
+
+    def decimal(value):
+        if value is None:
+            return None
+        return format(value or D(0), ".2f").replace(".", ",")
+
+    offset = _index(scenario.start) - 1
+    events = iter(scenario.events)
+    event = next(events, None)
+    for i, (physical, hedged) in enumerate(zip(scenario.without_futures.rows,
+                                               scenario.reconciled.rows, strict=True)):
+        year, month = divmod(offset+i, 12)
+        date = f"{year:04d}-{month+1:02d}"
+        while event and event.month == date:
+            writer.writerow((event.month, event.kind, event.activity, event.lot, event.unit,
+                             decimal(event.volume), decimal(event.covered), decimal(event.uncovered),
+                             event.contract, event.contracts, event.receipt, event.settlement,
+                             decimal(event.amount), None, None, None))
+            event = next(events, None)
+        writer.writerow((date, "fechamento", *([None]*11), decimal(physical.closing_cash),
+                         decimal(hedged.closing_cash), decimal(hedged.reserve_shortfall)))
+    if event:
+        raise ValueError("Event outside worksheet or out of order.")
+    return output.getvalue()
 
 
 def parse_reconciliation(text):

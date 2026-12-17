@@ -9,7 +9,7 @@ import subprocess
 from check_production_history import GUIDED, embedded
 from agrofinbr.economics import economic_budget
 from agrofinbr.reconciliation import UNITS
-from agrofinbr import analyze_project, activity_impacts, reconcile
+from agrofinbr import analyze_project, activity_impacts, reconcile, exposure_csv
 
 root=Path(__file__).resolve().parents[1]
 p=subprocess.run(["node",str(root/"tests/test_browser_project.cjs")],cwd=root,
@@ -109,12 +109,17 @@ assert {line[4] for case in ledgers for line in case["plan"][3] if line[0] == "s
 for case in ledgers:
     browser = case["result"]
     ledger = reconcile(case["plan"])
+    assert exposure_csv(ledger) == case["exposure"], case["plan"][3]
+    assert tuple(D(v)/100 for v in browser["gains"]) == ledger.gains
+    assert tuple(D(v)/100 for v in browser["losses"]) == ledger.losses
     for key, column in (("removed", ledger.removed_sales), ("internal", ledger.internal),
                         ("adjustments", ledger.adjustments), ("fixed", ledger.fixed), ("spot", ledger.spot)):
         assert tuple(D(v)/100 for v in browser[key]) == column
     for i, row in enumerate(ledger.reconciled.rows):
         assert tuple(D(v)/100 for v in browser["rows"][i]) == tuple(getattr(row, k) for k in fields)
         equal(browser["trial"]["months"][i]["close"], row.closing_cash)
+        equal(browser["without"]["months"][i]["close"], ledger.without_futures.rows[i].closing_cash)
+        assert row.closing_cash - ledger.without_futures.rows[i].closing_cash == sum(ledger.adjustments[:i+1])
     equal(browser["trial"]["reserveGap"], ledger.reconciled.maximum_reserve_shortfall)
     equal(browser["without"]["reserveGap"], ledger.without_futures.maximum_reserve_shortfall)
     equal(browser["without"]["closing"], ledger.without_futures.closing_cash)

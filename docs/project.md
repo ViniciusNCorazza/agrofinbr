@@ -940,6 +940,42 @@ diária, entrega física ou cálculo intramensal. Nunca inclua na base ajustes
 já simulados. O programa não identifica o mesmo negócio com códigos ou
 datas diferentes. Não consolide exercícios sobrepostos.
 
+### Calendário de vendas e ajustes
+
+Em **Conciliar vendas**, inclua o lote e abra **Quando entram as vendas e
+quando pago os ajustes?**. Não é preciso informar novos dados. Confira
+o mês de cada pagamento e o recebimento físico associado. O calendário
+mostra apenas os lotes conciliados e os ajustes simulados. O saldo de
+cada fechamento inclui também o restante do orçamento e as dívidas.
+
+Com futuros, o destaque identifica o mês em que eles mais aumentam a
+falta para a reserva. Para cada fechamento, calcule quanto falta nos dois
+cenários com as mesmas vendas. Compare a falta com futuros à falta sem
+eles. Aparece o maior acréscimo positivo, usando o primeiro mês em caso de
+empate. Não some esses valores mensais. Um pagamento hoje pode afetar
+também o saldo dos meses seguintes. A falta máxima do período, exibida
+nos cartões, inclui a abertura e pode ocorrer em outro mês.
+
+No exemplo acima, em novembro o saldo passa de R$ 3.000 a −R$ 57.000.
+Faltam R$ 58.000 para a reserva. A liquidação de dezembro devolve R$ 14.600.
+O efeito acumulado dos futuros fica em −R$ 45.400. Os 20 contratos CCM
+referem-se às mesmas 9.000 sacas livres, sem outra venda de milho.
+
+**Baixar vendas, ajustes e saldos** gera um extrato em CSV com ponto e
+vírgula e vírgula decimal. São doze fechamentos e uma linha por evento.
+As linhas do mesmo mês estão em ordem de lote e tipo, sem ordem diária.
+
+- `fixado` e `livre` mostram volume e receita no mês de recebimento.
+  Só na parcela livre, `com_futuro` e `sem_futuro` dividem o volume
+  físico. Não some sacas com arrobas nem some essas parcelas ao total.
+- `ajuste` e `liquidacao` têm valor em reais com sinal. Um pagamento
+  aparece negativo. A liquidação registra o número de contratos uma vez,
+  mesmo se o resultado residual for zero. A data é a liquidação simulada.
+  O arquivo não informa a abertura ou o vencimento oficial da posição.
+- `fechamento` traz os dois saldos e a falta para a reserva com futuros.
+  Repasses internos são retirados dos dois lados e não aparecem como venda.
+  O extrato não substitui o CSV de caixa usado em Liquidez.
+
 ### Formato da conciliação e automação
 
 JSON local de até 256 KiB, com listas e textos. Formato
@@ -966,11 +1002,15 @@ produto/mês no cenário. Cada linha é uma das listas abaixo.
 Com esta revisão instalada, a API fornece `reconcile(data)` e
 `parse_reconciliation(text)`. O relatório inclui a base, o cenário físico
 sem os futuros, o cenário conciliado e colunas mensais de conferência.
-As saídas são recalculadas a partir das instruções do arquivo.
+As saídas são recalculadas a partir das instruções do arquivo. Acesse
+`events` para os movimentos por lote e `gains` e `losses` para entradas e
+saídas mensais de futuros em valores não negativos. Use
+`agrofinbr.exposure_csv(relatorio)` para o extrato.
 
 ```bash
 agrofinbr reconcile conciliacao.json > indicadores.json
 agrofinbr reconcile conciliacao.json --csv > caixa.csv
+agrofinbr reconcile conciliacao.json --exposure-csv > vendas-ajustes.csv
 ```
 
 ## Safra, leite e reserva da fazenda

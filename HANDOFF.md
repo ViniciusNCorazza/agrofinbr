@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · vendas e liquidação por mês
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `0b15b64`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50068382148).
+Consulte `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada. Sem alteração de fontes nesta entrega, regras ou versão.
+
+- R15 · [calendário](docs/project.md#calendário-de-vendas-e-ajustes).
+  Rode `PYTHONPATH=src python scripts/check_project_parity.py`. Inclui
+  exposição com e sem contratos e paridade de CSV. [Evidências](TESTS.md).
+- R21 · avaliar as séries monetárias das tabelas 74 e 3940, variável 215.
+  Distinguir kg, mil litros, mil dúzias e milheiros. Verificar os zeros
+  na unidade publicada antes de dividir ou exibir valores por unidade.
+
 ## 2026-12-17 · volta do plano ao Painel recuperada
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

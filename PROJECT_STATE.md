@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · ajustes e falta para a reserva no PR #24
+
+Sobre `0b15b64`, [calendário](docs/project.md#calendário-de-vendas-e-ajustes)
+por lote com saldos da fazenda, ajustes brutos e aumento mensal da falta
+para a reserva. Disponível na conciliação, Python e CLI. Mesmo cenário
+V1, sem inferência de posição aberta, margem ou ordem intramensal.
+
 ## 2026-12-17 · plano e Painel nos dois sentidos
 
 Sobre `1adc77a`, as 67 lavouras têm [ficha por ano](docs/regional.md#conferir-a-referência-do-plano).

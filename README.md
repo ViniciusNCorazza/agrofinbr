@@ -128,7 +128,9 @@ Simule proteção de produtividade e preço, custo alimentar de uma dieta inform
 Em [Conciliar vendas](docs/projeto.html#conciliar), aproveite as previsões das
 69 atividades do plano e separe parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
 futuros vendidos de milho ou boi. Registre ajustes anteriores à liquidação e
-elimine repasses entre atividades. [Exemplo e limites](docs/project.md).
+elimine repasses entre atividades. Confira o [calendário de vendas e
+ajustes](docs/project.md#calendário-de-vendas-e-ajustes) para localizar
+o mês em que os futuros mais aumentam a falta para a reserva.
 
 [Combine safra e leite](docs/project.md) usando calendários em reais com os
 12 meses identificados. Confira o impacto na reserva antes de confirmar.

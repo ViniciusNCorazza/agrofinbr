@@ -154,7 +154,7 @@ console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bi
 }
 
 // Original monthly receipts are the only sources available to the ledger.
-const {reconcile}=ctx.module.exports;
+const {reconcile,exposureCsv,exposureMonths}=ctx.module.exports;
 const reconciliationCases=[];
 const reconciliationUnits=vm.runInNewContext("Object.keys(saleUnits)",ctx);
 console.log("Reconciliation units:",JSON.stringify(reconciliationUnits));
@@ -173,7 +173,7 @@ for(const unit of reconciliationUnits){
   assert.equal(result.rows[0][1],9750000n);
   assert.equal(result.removed[5],90000000n);
   assert.ok(ctx.module.exports.openPlan(JSON.stringify(plan)).entries);
-  reconciliationCases.push({plan,result});
+  reconciliationCases.push({plan,result,exposure:exposureCsv(result)});
   for(const invalid of [[...plan[3],sale],[transfer,transfer],[["internal","leite_1","2026-01","leite_1","1.00"]],
       [["internal","leite_1","2026-01","safra_1","10000.01"]]]){
    assert.throws(()=>reconcile([...plan.slice(0,3),invalid]));
@@ -187,6 +187,42 @@ for(const unit of reconciliationUnits){
     assert.throws(()=>reconcile([...plan.slice(0,3),[[...sale.slice(0,-1),bad]]]));
   }
  }
+}
+{
+ // Both contracts settle in March. A zero net adjustment can hide a cash outflow.
+ const activity=(code,i)=>{
+  const months=Array.from({length:12},()=>Array(6).fill("0.00"));
+  months[i][0]="100000.00";
+  return [code,"activity",months,""];
+ };
+ const base=[p[0],[["2026-01","3000.00","1000.00","0.00","0.00",[activity("graos",3),activity("corte",4)]]],[]];
+ const sales=[
+  ["sale","graos","2026-04","milho","milho_sc60","1000.50","100.00","65.00","2026-02","60.00","2026-05",
+   ["2","68.00","70.00","10.00","2026-03",[["2026-01","-5000.00"]]]],
+  ["sale","corte","2026-05","boi","boi_arroba","500.00","100.00","250.00","2026-02","200.00","2026-03",
+   ["1","280.00","265.00","10.00","2026-03",[["2026-01","5000.00"]]]]
+ ];
+ const scenario=()=>{
+  const plan=["agrofinbr-reconciliation-v1",base,"2026-01",JSON.parse(JSON.stringify(sales))];
+  const result=reconcile(plan),exposure=exposureCsv(result);
+  reconciliationCases.push({plan,result,exposure});
+  return exposureMonths(result);
+ };
+ const months=scenario();
+ assert.equal(months[0].received,500000n);assert.equal(months[0].paid,500000n);
+ assert.equal(months[0].cumulative,0n);assert.equal(months[0].extra,0n);
+ assert.equal(months[2].received,318000n);assert.equal(months[2].paid,6000n);
+ assert.equal(months[2].events.find(e=>e.kind==="livre").uncovered,7000n);
+ assert.equal(months[4].events[0].uncovered,50n);
+ assert.equal(months[4].close,17165000n);assert.equal(months[4].physical,16853000n);
+ sales[1][11][5][0][0]="2026-02";
+ const later=scenario();
+ assert.equal(later[0].extra,300000n);assert.equal(later[0].close,-200000n);
+ assert.equal(later[11].close,months[11].close);
+ sales[0][11][5][0][1]="-1820.00";
+ const settled=scenario();
+ assert.equal(settled[2].events.find(e=>e.lot==="milho").amount,0n);
+ assert.equal(settled[11].close,months[11].close);
 }
 console.log("Reconciliations:",JSON.stringify(reconciliationCases,(_,v)=>typeof v==="bigint"?String(v):v));
 

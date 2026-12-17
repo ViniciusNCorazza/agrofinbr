@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · saldos com e sem futuros
+
+Sobre `0b15b64`, mesmo ambiente da ficha anual. Passaram 471 testes Python,
+19 suítes Node, 15 paridades, histórico, privacidade, sincronização,
+benchmark, geradores offline e regressão em Chromium por loopback nas 18
+páginas, cinco larguras, foco, navegação e contraste básico.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` comparou 353
+  cenários, 70 unidades, 12 saldos nos dois cenários, entradas, saídas,
+  efeito acumulado e extratos CSV. `tests/test_reconciliation.py` cobre
+  CLI, ordem, centavos, precisão reduzida e liquidação com resíduo zero.
+- Ajustes opostos de R$ 5.000 em janeiro dão zero líquido. Mover a entrada
+  para fevereiro causa falta de R$ 3.000 sem mudar os R$ 171.650 finais.
+  Teste adicional com 192 linhas, 540 eventos e 12 fechamentos gerou os
+  mesmos 40.496 bytes nos dois modelos.
+- Chromium a 320, 390 e 1.280 px, 12 downloads iguais à CLI, navegação
+  por teclado, troca de base, cópia anterior e restauração após impressão.
+  A4 com doze meses e duas liquidações. Acrescentada ressalva de que o
+  vínculo do lote não comprova posição aberta. Sem validação em aparelhos.
+- ZIP da base `0b15b64` criado isoladamente, 68 entradas, 19 páginas a
+  cinco larguras, 42 ciclos de abertura e recarga de sete exemplos e
+  doze percursos PAM, sem requisição externa ou erro de JavaScript.
+
 ## 2026-12-17 · ficha anual e retomada
 
 Árvore sobre `1adc77a`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.

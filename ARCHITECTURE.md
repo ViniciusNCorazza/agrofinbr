@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · eventos da conciliação
+
+V1 preservado. `reconcile` registra eventos por lote enquanto calcula
+as mesmas parcelas físicas e ajustes. Um pagamento de ajuste é negativo
+no evento e positivo na coluna de saídas. Fechamento com futuros menos
+fechamento sem eles coincide com a soma acumulada dos ajustes. A ordem
+por mês, lote e tipo é determinística. A liquidação residual permanece
+mesmo a zero. A única subdivisão de volume é a da parcela livre.
+`exposure_csv` e `exposureCsv` separam movimentos e saldos de fim de
+mês. O CSV de orçamento e a leitura dos arquivos anteriores não mudam.
+
 ## 2026-12-17 · caminho de volta ao Painel
 
 As duas páginas leem `#pam-<atividade>-<território>-<ano>` na abertura.

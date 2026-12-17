@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Trace physical receipts, covered volumes and signed futures payments
+  by lot. Compare monthly balances with and without futures, highlight
+  the largest extra reserve shortfall and export a separate audit CSV.
+
 - Open the same IBGE crop, territory and year from the plan or its saved
   assumptions. Show the underlying annual totals and explicit gaps without
   placing private inputs in the link.

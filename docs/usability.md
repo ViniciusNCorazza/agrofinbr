@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## Em qual mês preciso de mais caixa para os ajustes? · 2026-12-17
+
+Em `0b15b64`, identificar o aperto adicional exigia recalcular sem futuros
+e combinar linhas de lote e totais mensais. Agora o destaque indica o mês
+com o maior aumento da falta. Uma abertura mostra as entradas e saídas
+separadas mesmo quando o efeito líquido é zero. Sem dados adicionais.
+Com o [exemplo do milho](project.md#calendário-de-vendas-e-ajustes),
+localize novembro, abra o detalhe e confira o recebimento residual em
+dezembro. Confirme que o total vendido continua em 15 mil sacas.
+Verificar com usuários se distinguem aumento da falta e perda total.
+
 ## Conferir a média usada no plano · 2026-12-17
 
 Em `1adc77a`, para verificar os agregados de uma cultura no Painel era

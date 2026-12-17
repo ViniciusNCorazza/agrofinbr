@@ -1,6 +1,7 @@
 """Synthetic contract, hedge and cash oracles, independent of the browser."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+from dataclasses import FrozenInstanceError
 from decimal import Decimal as D, localcontext
 from io import StringIO
 import json
@@ -8,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from agrofinbr import parse_budget_csv, parse_reconciliation, reconcile
+from agrofinbr import ExposureEvent, exposure_csv, parse_budget_csv, parse_reconciliation, reconcile
 from agrofinbr.cli import main
 from agrofinbr.hedge import hedge_scenario
 from agrofinbr.reconciliation import FUTURES, UNITS
@@ -35,6 +36,97 @@ def example():
 
 
 class ReconciliationTests(unittest.TestCase):
+    def test_simultaneous_receipts_and_payments_use_their_own_months(self):
+        def activity(code, month):
+            rows = [["0.00"]*6 for _ in range(12)]
+            rows[month-1][0] = "100000.00"
+            return [code, "activity", rows, ""]
+
+        # Two distinct units, one common settlement month. Submit in reverse
+        # lot order to verify deterministic calendar ordering, including ties.
+        base = ["agrofinbr-project-v2", [["2026-01", "3000.00", "1000.00", "0.00", "0.00",
+                                         [activity("crop", 4), activity("cattle", 5)]]], []]
+        corn = ["sale", "crop", "2026-04", "lot_a", "milho_sc60", "1000.50", "100.00",
+                "65.00", "2026-02", "60.00", "2026-05",
+                ["2", "68.00", "70.00", "10.00", "2026-03", [["2026-01", "-5000.00"]]]]
+        beef = ["sale", "cattle", "2026-05", "lot_b", "boi_arroba", "500.00", "100.00",
+                "250.00", "2026-02", "200.00", "2026-03",
+                ["1", "280.00", "265.00", "10.00", "2026-03", [["2026-01", "5000.00"]]]]
+        plan = ["agrofinbr-reconciliation-v1", base, "2026-01", [beef, corn]]
+        with localcontext() as ctx:
+            ctx.prec = 4
+            r = reconcile(plan)
+            export = exposure_csv(r)
+        self.assertEqual(r.gains[:3], (5000, 0, 3180))
+        self.assertEqual(r.losses[:3], (5000, 0, 60))
+        self.assertEqual(r.adjustments[:3], (0, 0, 3120))
+        self.assertEqual([m.closing_cash for m in r.reconciled.rows],
+                         [3000, 34500, 117620, 117620] + [171650]*8)
+        self.assertEqual(r.without_futures.closing_cash, 168530)
+        self.assertEqual(r.reconciled.maximum_reserve_shortfall, 0)
+        for i, row in enumerate(r.reconciled.rows):
+            self.assertEqual(row.closing_cash - r.without_futures.rows[i].closing_cash,
+                             sum(r.adjustments[:i+1]))
+        self.assertEqual([e.kind for e in r.events],
+                         ["ajuste", "ajuste", "fixado", "fixado", "liquidacao", "liquidacao", "livre", "livre"])
+        self.assertEqual([(e.contract, e.amount, e.contracts, e.receipt) for e in r.events[4:6]],
+                         [("CCM", 3180, 2, "2026-05"), ("BGI", -60, 1, "2026-03")])
+        self.assertEqual(r.events[-1], ExposureEvent("2026-05", "livre", "crop", "lot_a", "milho_sc60",
+                                                    D(54030), D("900.50"), D(900), D("0.50"),
+                                                    "CCM", settlement="2026-03"))
+        self.assertEqual((r.events[6].volume, r.events[6].covered, r.events[6].uncovered), (400, 330, 70))
+        with self.assertRaises(FrozenInstanceError):
+            r.events[0].amount = D(0)
+        plan[3].reverse()
+        self.assertEqual(exposure_csv(reconcile(plan)), export)
+        # Same terminal result. A later BGI inflow leaves a January shortfall.
+        beef[-1][-1][0][0] = "2026-02"
+        shifted = reconcile(plan)
+        self.assertEqual(shifted.reconciled.rows[0].closing_cash, -2000)
+        self.assertEqual(shifted.reconciled.maximum_reserve_shortfall, 3000)
+        self.assertEqual(shifted.reconciled.closing_cash, r.reconciled.closing_cash)
+        self.assertEqual(exposure_csv(r), export)
+
+    def test_exposure_csv_is_a_dated_audit_trail(self):
+        report = reconcile(example())
+        content = exposure_csv(report)
+        self.assertTrue(content.startswith("\ufeffmes;evento;atividade;lote;unidade;volume_fisico;"
+                                          "com_futuro;sem_futuro;contrato;contratos_liquidados;"
+                                          "mes_recebimento_livre;mes_liquidacao;valor_brl;"
+                                          "saldo_sem_futuros_brl;saldo_com_futuros_brl;falta_reserva_brl\r\n"))
+        self.assertEqual(content, "\r\n".join(content.splitlines())+"\r\n")
+        rows = content.splitlines()[1:]
+        self.assertTrue(all(len(row.split(";")) == 16 for row in rows))
+        self.assertEqual(rows[4:9], [
+            "2026-11;ajuste;crop;lot;milho_sc60;;;;CCM;;2026-12;;-60000,00;;;",
+            "2026-11;fechamento;;;;;;;;;;;;3000,00;-57000,00;58000,00",
+            "2026-12;liquidacao;crop;lot;milho_sc60;;;;CCM;20;2026-12;;14600,00;;;",
+            "2026-12;livre;crop;lot;milho_sc60;9000,00;9000,00;0,00;CCM;;;2026-12;540000,00;;;",
+            "2026-12;fechamento;;;;;;;;;;;;573000,00;527600,00;0,00",
+        ])
+        self.assertEqual(rows[9], "2027-01;fixado;crop;lot;milho_sc60;6000,00;;;;;;;408000,00;;;")
+        self.assertEqual(rows[-1], "2027-06;fechamento;;;;;;;;;;;;769000,00;723600,00;0,00")
+        self.assertEqual(len(rows), 16)
+        self.assertNotIn("silage", content)
+
+    def test_zero_settlement_and_unprotected_receipts_remain_explicit(self):
+        data = example()
+        sale = data[3][0]
+        sale[-1][-1][0][1] = "-45400.00"
+        report = reconcile(data)
+        self.assertIn("2026-12;liquidacao;crop;lot;milho_sc60;;;;CCM;20;2026-12;;0,00;;;",
+                      exposure_csv(report))
+        sale[-1] = []
+        report = reconcile(data)
+        self.assertIn("2026-12;livre;crop;lot;milho_sc60;9000,00;0,00;9000,00;;;;;540000,00;;;",
+                      exposure_csv(report))
+        sale[6], sale[9], sale[10] = sale[5], "", ""
+        self.assertEqual([e.kind for e in reconcile(data).events], ["fixado"])
+        data[3].pop(0)
+        report = reconcile(data)
+        self.assertEqual(report.events, ())
+        self.assertEqual(exposure_csv(report).count(";fechamento;"), 12)
+
     def test_physical_units_preserved_without_conversion(self):
         self.assertEqual(len(set(UNITS)), 70)
         self.assertEqual(FUTURES, {"milho_sc60": "CCM", "boi_arroba": "BGI"})
@@ -158,3 +250,12 @@ class ReconciliationTests(unittest.TestCase):
             rows = parse_budget_csv(stream.getvalue())
             self.assertEqual(rows[4].operating_costs, 100000 + 50000 + 60000)
             self.assertEqual(rows[5].receipts, 634600)
+            with redirect_stdout(StringIO()) as stream:
+                self.assertEqual(main(["reconcile", str(path), "--exposure-csv"]), 0)
+            self.assertEqual(stream.getvalue(), exposure_csv(reconcile(example())))
+            with redirect_stdout(StringIO()) as stream:
+                self.assertEqual(main(["reconcile", str(path)]), 0)
+            self.assertEqual(json.loads(stream.getvalue())["events"][0]["amount"], "-60000.00")
+            with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exit_code:
+                main(["reconcile", str(path), "--csv", "--exposure-csv"])
+            self.assertEqual(exit_code.exception.code, 2)
