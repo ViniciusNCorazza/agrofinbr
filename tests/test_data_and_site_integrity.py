@@ -27,6 +27,31 @@ def _extract_js_json(html: str, name: str):
 
 @unittest.skipUnless((ROOT / ".git").exists(), "Requires a repository checkout")
 class DataAndSiteIntegrityTests(unittest.TestCase):
+    def test_ibge_production_snapshot_and_missing_values(self):
+        from scripts.check_production_history import check, normalize
+        check(False)
+        rows = [{"NC": "Nível"}, *[
+            {"NC": "1", "D1C": "1", "D2C": "105", "D3C": str(y),
+             "D4C": c, "MN": "Cabeças", "V": "0" if y == 1974 else "-"}
+            for y in range(1974, 2026)
+            for c in "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()]]
+        self.assertEqual(normalize(rows, 3939, 1)["2670"]["1"][0][:2], [0, "-"])
+        for bad in (rows[:-1], rows+[rows[1]], rows[:-1]+[dict(rows[-1], MN="Toneladas")],
+                    rows[:-1]+[dict(rows[-1], V="NaN")], rows[:-1]+[dict(rows[-1], D1C="31")]):
+            with self.assertRaises(ValueError):
+                normalize(bad, 3939, 1)
+
+    def test_standalone_pages_share_navigation_styles_and_season_models(self):
+        from scripts.sync_interface import MENU, render
+
+        pages = sorted(DOCS.glob("*.html"))
+        expected = {"index"} | {k for group in MENU.values() for k in group if "#" not in k}
+        self.assertEqual({p.stem for p in pages}, expected)
+        for page in pages:
+            with self.subTest(page=page.name):
+                self.assertTrue(render(page) == page.read_text(encoding="utf-8"),
+                                "Run python scripts/sync_interface.py --write")
+
     def test_market_archives_raw_sha256_and_observations(self):
         idx = json.loads((DOCS / "market-data" / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(idx["schema"], "agrofinbr-cepea-archive-v1")
@@ -79,9 +104,15 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
 
         self.assertEqual(len(catalog), 63)
         self.assertEqual(ipca[0], "agrofinbr-ipca-v1")
-        self.assertEqual(len(ipca[1]), 388)
+        self.assertEqual(len(ipca[1]), 389)
         self.assertEqual(ipca[1][0][0], "1994-07")
-        self.assertEqual(ipca[1][-1][0], "2026-10")
+        self.assertEqual(ipca[1][-1], ["2026-11", "7734.33"])
+        for i, (month, _) in enumerate(ipca[1]):
+            year, offset = divmod(1994 * 12 + 6 + i, 12)
+            self.assertEqual(month, f"{year}-{offset+1:02d}")
+        payload = json.dumps(ipca, separators=(",", ":")).encode()
+        self.assertEqual(hashlib.sha256(payload).hexdigest(),
+                         "32cd364e83f248e671acbc2812513f7fd75c4067b1f2e648da2823211d911305")
         self.assertEqual(slaughter[0], "agrofinbr-slaughter-v1")
         self.assertEqual(len(slaughter[1]), 118)
         self.assertEqual(slaughter[1][0][0], "1997-Q1")
@@ -99,7 +130,7 @@ class DataAndSiteIntegrityTests(unittest.TestCase):
             all_series.extend(json.loads((DOCS / entry["file"]).read_text(encoding="utf-8"))[1])
 
         self.assertEqual(len(all_series), 417)
-        self.assertEqual(sum(len(row[6]) for row in all_series), 309212)
+        self.assertEqual(sum(len(row[6]) for row in all_series), 309363)
         unique_keys = Counter(tuple(row[:6]) for row in all_series)
         self.assertEqual(len(unique_keys), 417)
         covered_products = {row[0] for row in all_series}

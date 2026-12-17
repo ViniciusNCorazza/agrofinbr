@@ -1,5 +1,226 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Planilhas do Paraná
+
+Consulte [farelo de soja](mercado.html#farelo_soja) e clique em
+**Consultar preços do Paraná**, ou abra **Preços mensais do Paraná · DERAL**.
+Confira as [condições da fonte](https://www.agricultura.pr.gov.br/deral/precos).
+Se tiver direito de uso, abra em conjunto ou separadamente os originais
+sem editar. O navegador confere cada edição por SHA-256 e só aplica o
+lote se todos passarem. Se o fornecedor substituir o arquivo, será
+necessário analisar a nova edição antes de habilitá-la.
+
+- [Recebidos](https://www.agricultura.pr.gov.br/system/files/publico/Precos/pmrp.xls)
+  cobre 25 produtos, inclusive laranja para indústria por 40,8 kg
+  e pera de mesa por 20 kg. Preço à vista livre de impostos.
+- [Atacado](https://www.agricultura.pr.gov.br/system/files/publico/Precos/pmva.xls)
+  cobre seis produtos, com ICMS do Paraná. São 13 competências de
+  2025-11 a 2026-11 em ambas as planilhas. O fim do mês identifica
+  a média. Veja os meses sem preço em **Histórico observado**.
+- [Histórico](https://www.agricultura.pr.gov.br/system/files/publico/Precos/sh95atacado.xls)
+  amplia o atacado de farelo 48% e ovos tipos 2 e 3 até 1995-01.
+  Os seis pontos em comum são contados uma vez. O farelo por tonelada
+  não representa o custo da dieta ou o preço entregue na fazenda.
+
+Use o filtro **DERAL** e selecione o nível comercial. Para o produtor,
+compare o custo na mesma unidade. O CSV nominal conserva a precisão dos
+preços. Reimportar o CSV apenas declara a origem. **Remover apenas os
+XLS do DERAL** preserva as demais importações. Sem inclusão desses preços
+no site ou no ZIP e sem alteração dos planos salvos.
+
+## Atacado nas Ceasas
+
+Para conferir o preço mais frequente do dia em um entreposto, abra
+[Chuchu](mercado.html#chuchu) e escolha **Consultar atacado nas Ceasas**.
+Confira os termos da Conab. Se tiver direito de uso, baixe o [CSV diário
+original](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/precos_diarios_20261214_115639.csv)
+e selecione-o na página, sem abrir e salvar em uma planilha. Também pode
+usar **Importar dados e atualizar o histórico local**. O navegador precisa
+de SHA-256 (Web Crypto). Com o arquivo em mãos, a leitura funciona sem rede.
+Troque produto e praça na mesma aba. Restaurar a amostra remove a consulta.
+
+O valor representa o atacado. Município, UF e código IBGE identificam o
+entreposto informado pela fonte. Não há origem do lote, frete nem valor
+líquido recebido pelo produtor. Por isso a série fica fora da comparação
+com o custo da fazenda, das relações de troca e do preenchimento do plano.
+O CSV nominal preserva produto original, Ceasa, UF e código no campo
+`market`. Ao reabrir o extrato, a origem é declarada pelo usuário.
+Só o arquivo diário integral pode receber a indicação de edição verificada.
+
+### Conferência de 2026-12-15
+
+O [catálogo](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/arquivos-de-dados) mudou em 2026-12-14.
+A [norma Conab 30.305](https://www.gov.br/conab/pt-br/acesso-a-informacao/institucional/atos-normativos/normas-da-organizacao/operacoes/30-305_norma_captacao_divulgacao_dados_comercializacao_20_9_23.pdf),
+pp. 8–9, III, itens 2 e 3, define o preço modal diário e as unidades já
+convertidas pelo entreposto. O CSV contém 14.168 preços em R$/kg,
+1.012 em R$/unidade e 638 em R$/dúzia. As 15.818 observações são
+positivas, sem duplicidade por produto, entreposto e dia. Há 46 datas
+de 2026-10-08 a 2026-12-14, 48 produtos, 32 Ceasas, 15 UFs e
+1.464 séries. Em 172 séries há apenas um dia. Não interpolar nem
+interpretar o recorte como histórico completo.
+
+Nove das 29 categorias sem preços incorporados admitem consulta local
+em 284 séries com 3.084 pontos. Abacate, banana-nanica, beterraba,
+cebola, cenoura, chuchu, repolho e tomate estão em R$/kg. Couve-flor
+está em R$/unidade. Mandioca/aipim e laranja-pera entram nas categorias
+gerais, com o nome original. A variedade não indica o destino da laranja.
+Os outros 37 rótulos ficam separados na seleção e usam `outro` no CSV.
+Não atribuir calibre ao ovo, tipo à batata nem tratar milho verde como grão.
+
+O XLSX diário confirma todas as linhas, metadados e valores em centavos.
+Diferenças de representação decimal de até 3 × 10⁻¹⁵ no XML não alteram
+os valores em ponto flutuante. Usar o CSV original com vírgula decimal.
+Os dois arquivos mensais foram inspecionados só quanto à estrutura.
+Quantidades, origem e preço médio mensal seguem fora da série diária.
+O rodapé do portal indica CC BY-ND 3.0. Não há confirmação específica
+para redistribuir os dados transformados. Arquivos e cotações ficam
+fora do repositório e do ZIP. Reavaliar o histórico anterior indicado
+na p. 11 da norma e conferir os termos antes de ampliar a cobertura.
+
+| Documento consultado | SHA-256 |
+| --- | --- |
+| Catálogo | `856fa901d1f6c9970ac3a9b5ac782567233aacc08d074ee66ec9c6dd8a39308d` |
+| Norma 30.305 | `d85765574aa544f300a7ade34b2cb9ac4a4f5cb8d29a5c15e66ea7e20dce6865` |
+| CSV diário | `ed4713f73ecd323f9fdf1137a6dadef0df4f23e136d82c17d712adc1b9f415a2` |
+| [XLSX diário](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/precos_diarios_8_10_26_a_14_12_26.xlsx) | `f6657cbf11fbe49f3cafb88e02c16762469c55b71fde4cfbe61eb89d458b7171` |
+| [Setembro](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/Prohort_mensal_set_2026.xlsx) | `9180f441e4342520e07a32450ac30703459c04ea687e4e2a74e1450f18b6e8c6` |
+| [Outubro](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/prohort_mensal_out_2026.xlsx) | `a7f5abc0b13bdf89e8a2b4ecce6daa1beaeaaebaf13cad8d29ae4cab2206c4f9` |
+
+## Do Mercado ao plano · 2026-12-14
+
+O atalho usa a última observação nominal da série semanal ao produtor
+selecionada, inclusive quando a consulta está em termos reais. A data
+fica explícita. O plano resolve localmente a chave pública de produto,
+UF, fonte e data. Para outras semanas, use o seletor do plano. A ação
+não transfere valores de importações, preços de atacado, futuros ou
+indicadores de outro nível comercial. Consulte [como comparar o preço
+com os gastos](project.md#preço-da-semana). A lista de datas e preços
+que cobrem o gasto só é montada quando solicitada.
+
+No caso da [laranja](mercado.html#laranja_generica), o atalho usa apenas
+a série geral da Conab via Painel Commodities. São 512 preços em dez UFs
+de 2025-12-01 a 2026-12-07. Há 54 semanas em AL, DF, MG, PR, SE e SP,
+53 na BA, 52 no PA, 51 em GO e 32 no RS. As semanas ausentes permanecem
+vazias. As séries por destino do DERAL e o atacado das Ceasas não entram
+na conta. [Conversão em toneladas](project.md#laranja-canola-girassol-e-mamona).
+
+O recorte contém 417 séries, 309.363 pontos e 34 de 63 categorias com
+preços. As 29 restantes não ganham cotações por associação com outro
+produto. A ampliação desta rodada está na [PPM](livestock.md), separada
+das cotações. Permanecem os limites de uso e redistribuição das fontes.
+
+## Preços semanais de dezembro de 2026
+
+Na releitura de 2026-12-17 (UTC), 14 dos 15 arquivos da Conab via
+[Painel Commodities](https://painelcommodities.com.br/dados/) tinham
+o mesmo SHA-256 de 14/12. O [CSV de milho](https://painelcommodities.com.br/dados/conab-milho.csv)
+mudou apenas em Minas Gerais, na semana iniciada em 07/12/2026.
+O preço ao produtor passou de R$ 57,00 para R$ 58,20 por saca de 60 kg.
+O intermediário não informou o motivo. A diferença de R$ 1,20 é uma
+revisão do preço da mesma semana. A última semana disponível segue
+sendo 07/12, com lacunas por produto e estado.
+
+Para conferir a revisão, `scripts/review_market_sources.py` compara as
+observações por produto, UF, unidade, nível, frequência, fonte e data.
+O arquivo de milho tem 1.232 linhas de preços, 1.178 aceitas. SHA-256
+`48c4d8287e6117d0c25eead11786980074d19662490149b6a52dfd0b5b7dd51f`.
+A troca isolada de `MG;2026-12-07;58,2` pela linha anterior
+`MG;2026-12-07;57` reproduziu o SHA-256 registrado em `e6e9fbd`,
+`1e16ce97fdb6e24e72f44e2b7521f0c6e1ebc4119cbb59d1a04e5a54c6992f82`.
+Sem inclusões, remoções ou mudanças nas 108 retenções dos 15 arquivos.
+
+Em 2026-12-14 foram conferidos os 15 CSVs do
+[Painel Commodities](https://painelcommodities.com.br/dados/) já usados
+pelo Mercado. A origem primária é a Conab. Os 9.961 registros incluem
+9.853 observações aceitas e 108 retidas. O total do Mercado chegou a
+309.363 preços em 417 séries. São 151 observações adicionais, das quais
+131 na semana iniciada em 07/12 e 20 em novembro. A cobertura continua
+em 34 das 63 opções. Consulte os hashes por arquivo em
+**Cobertura e arquivos das séries** no [Mercado](mercado.html).
+
+O preço do arroz no Maranhão para 30/11/2026 passou de R$ 84,50 para
+R$ 85,75 por saca de 50 kg no arquivo do intermediário. Mantivemos o
+valor da nova edição após conferir a identidade do registro. A fonte
+não informa a causa. O código e os dados anteriores estão em `bcb47bb`.
+Os preços de milho MT e arroz RS via Painel continuam em revisão por
+divergência com os boletins. Cada série retida tem 54 pontos. Ovos
+continuam fora dessa fonte por unidade pendente.
+
+No [plano](project.md#preço-da-semana) há apenas produtos compatíveis.
+Não agregue boletim e intermediário em uma mesma frequência. Não use a
+proporção histórica como probabilidade de cobrir o custo na próxima safra.
+
+## Boletins do Espírito Santo
+
+Se tiver autorização para uso local, obtenha um ou mais PDFs originais
+do [Sispreço do Incaper](https://incaper.es.gov.br/sispreco) pelos links
+no [manifesto](../scripts/incaper_sources.json). Guarde-os em uma pasta
+privada. Para gerar o arquivo use Python 3.10+ e o utilitário opcional
+`pdftotext` (Poppler) no terminal, a partir da raiz do repositório.
+Substitua os caminhos pelos seus. O arquivo de saída precisa ser novo.
+
+```sh
+PYTHONPATH=src python scripts/import_incaper.py ~/boletins ~/precos-es.json --confirm-local-use
+```
+
+Escolha o produto em [Mercado](mercado.html#chuchu) e importe o JSON.
+Confira a série e informe o custo na mesma unidade para ver em quantos
+meses o preço o cobriu. Na importação a seleção segue a mesma série,
+depois o mesmo produto e por último o primeiro produto recebido. Os
+filtros de mercado e nível voltam a exibir todas as opções. A coluna
+**Mensal** é a média publicada ao produtor no ES. O último dia do mês
+identifica o período. Não indica uma transação nessa data. O Incaper
+acompanha municípios de produção expressiva e pode revisar os dados.
+
+O conversor trabalha sem rede. Confere SHA-256 antes da extração,
+ano, mês, cabeçalho, produto, unidade, seis posições e número de linhas
+mapeadas. Usa centavos nominais publicados sem refazer a média das
+semanas. Um asterisco na média não cria ponto. Duplicatas e arquivos
+desconhecidos são contados e ignorados. Arquivos revisados pela fonte
+exigem nova conferência. Não reúna por média culturas, tipos de café,
+ovos de tamanhos diferentes ou mandioca de mesa e industrial.
+Veja [escopo e lacunas](../DATA_SOURCES.md). Mantenha os arquivos privados.
+
+## O preço cobriu meu custo?
+
+Para produtor, indicador físico ou série local à vista em reais, informe
+o custo da unidade vendável na mesma base do gráfico. A diferença é a
+última cotação válida da janela menos o custo. A frequência conta preços
+maiores ou iguais ao custo entre as observações disponíveis. Não há
+interpolação, ponderação por volume ou reconstrução do custo histórico.
+No modo real, expresse o custo em poder de compra do mês indicado. Mudar
+de série ou base limpa a hipótese. O CSV continua nominal e integral.
+
+A demonstração empacota os 31 arquivos normalizados do CEPEA/ESALQ na
+página local e verifica os bytes com SHA-256 por produto. O navegador
+precisa oferecer Web Crypto. A página comum mantém a carga sob demanda
+na própria origem. Os históricos locais do DERAL e diesel ficam de fora.
+
+## Conferência de 2026-12-12
+
+[Resultados por fonte e limites da atualização](auditoria-2026-12-12.md).
+Os 389 meses do IPCA foram reconferidos no IBGE. O acesso ao SGS falhou
+na nova tentativa. A comparação com o BCB abaixo é da coleta de 11/12.
+O novo [histórico de produção física](regional.md) não amplia o acervo de
+preços de Mercado. Os eixos se ajustam à largura sem alterar observações.
+
+## IPCA de novembro de 2026
+
+Coleta de 2026-12-11. [IBGE/SIDRA 1737](https://apisidra.ibge.gov.br/values/t/1737/n1/all/v/2266/p/all), Brasil (NC 1), variável 2266, número-índice (MC 30), dezembro de 1993 = 100. Dos 564 meses retornados, os 389 desde julho de 1994 conferem com a [API de agregados do mesmo produtor](https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/2266?localidades=N1%5Ball%5D). Os 388 anteriores permaneceram iguais. As variações calculadas por `100 × (índice atual / anterior − 1)`, arredondadas para duas casas, coincidem de janeiro a novembro com a [série SGS 433 do BCB](https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/2026&dataFinal=11/12/2026). O BCB divulga o índice do IBGE. Esta comparação verifica a transformação, sem constituir outra pesquisa de preços.
+
+No exemplo do boi, a cotação nominal de 02/10 permanece em R$ 329,33 por arroba. Na tabela de preços reais, `329,33 × 7.734,33 / 7.706,59` resulta em R$ 330,52 de novembro. Meses sem índice ficam de fora. A API oficial precisa informar os códigos de unidade e nível. Extratos locais reduzidos continuam aceitos se omitirem essas colunas integralmente.
+
+SHA-256 dos arquivos brutos, sem redistribuir as respostas de conferência.
+
+| Consulta | SHA-256 |
+| --- | --- |
+| SIDRA 1737 | `e16c5d12c55a51cf5a0335626d88bbc0557b5b98c39a03e9291edb2b6495aade` |
+| Agregados | `ff8f5afe3b3a8dfb3b08c845a4aa42782156ca1ea092920446e1cfaeafc82b20` |
+| BCB SGS 433 | `9e5ce6d0c3831eb4191d6a0d79828ee1b1936b18c7f23bf5b9cd67163a295623` |
+| [SIDRA 1092](https://apisidra.ibge.gov.br/values/t/1092/n1/all/v/284/p/all/c12716/115236/c18/992,56,111735/c12529/118225), 118 trimestres de abate até 2026-Q2 idênticos à base | `faa852a27415a44873251880cb875cbbfbf15ab1f46824eeb10d96b6a8b8015e` |
+
+## Escopo do painel
+
 A página mercado.html separa produto, praça, unidade, nível comercial,
 fonte e frequência. Não é feed em tempo real e não faz consultas automáticas.
 O recorte público ampliado inclui 19 séries, com 550 observações semanais
@@ -85,7 +306,7 @@ AAAA-MM-DD a partir de 1990 e não futura. Exemplo **fictício**, não cotação
 
 Campos de cada série: produto, praça, unidade, nível comercial, frequência,
 fonte, observações [data, preço]. Produtos: boi, bezerro, boi_magro, leite, milho, soja, soja_parana, cafe, cafe_robusta, algodao, arroz, trigo, feijao_preto, feijao_cores, mandioca, sorgo, cana, acucar, acucar_refinado, etanol_hidratado, etanol_anidro, suino, suino_integrado, frango_congelado, frango_resfriado, laranja_industria, laranja_in_natura, farelo_soja, diesel, outro.
-Unidades: BRL/@, BRL/15kg, BRL/sc60kg, BRL/sc50kg, BRL/kg, BRL/t, BRL/ton, BRL/L, BRL/cabeca, BRL/cx40.8kg, cBRL/lb, BRL/tATR, BRL/kgATR, USD/sc60kg, USD/t, USD/lb.
+Entre as unidades aceitas estão BRL/@, BRL/15kg, BRL/sc60kg, BRL/sc50kg, BRL/kg, BRL/un, BRL/dz, BRL/t, BRL/ton, BRL/L, BRL/cabeca, BRL/cx40.8kg, cBRL/lb, BRL/tATR, BRL/kgATR, USD/sc60kg, USD/t e USD/lb.
 Níveis: producer, physical_indicator, wholesale, retail, local, future_settlement.
 Frequências: daily, weekly, monthly, annual, irregular.
 Fontes: conab_siagro, cepea, ibge, b3, anp, local. Metadados importados são
@@ -143,6 +364,12 @@ Conab é a referência física prioritária (consulta desde 2014, janela de quat
 A conversão recusa mudança de rótulo/unidade e preserva datas e lacunas. Não presume que todo produto tem 31 anos. Não redistribuímos o arquivo original. A data de uma média mensal DERAL é o fim do mês. Preço zero/ausente não é observado. Dados de terceiros não integram licença MIT.
 
 Importação incremental local via CSV normalizado sem aspas, UTF-8, separador ponto e vírgula, cabeçalho exato product;market;unit;kind;frequency;source;date;price. Decimal com ponto ou vírgula. Rejeita conflitos na mesma data/série; os arquivos não saem do navegador. Pode converter com market-import-csv. Até 400 séries e 60 mil observações no conjunto do navegador; 30 mil por arquivo. Divida por atividade se necessário.
+
+### Selecionar o nível comercial e baixar os preços
+
+Em Mercado, combine o produto e a origem ou tipo de mercado com o **nível comercial**. Por exemplo, frango resfriado, CEPEA e atacado retorna as praças e unidades disponíveis para essa combinação. A lista de séries usa o nível declarado no campo `kind`. O catálogo de todos os produtos conserva sua busca própria. Quando a combinação está vazia, a página informa a ausência de cotação e desabilita o download.
+
+**Baixar série nominal (CSV)** salva todas as observações carregadas da série selecionada em ordem de data, inclusive as anteriores ao intervalo do gráfico e as que ficam de fora da correção pelo IPCA. O arquivo usa UTF-8 com BOM, separador ponto e vírgula e o cabeçalho do importador acima. Cada linha identifica produto, praça ou contrato, unidade, nível comercial, frequência e fonte. A precisão do preço original é preservada até as seis casas aceitas pelo modelo. No site, confira a mensagem de cobertura do histórico CEPEA. Em um arquivo offline, a cobertura depende dos dados incorporados e importados. Os limites do importador e as condições de uso de cada fonte se aplicam.
 
 ### B3
 
@@ -210,7 +437,7 @@ Transfira a observação nominal selecionada em fragmento local da URL. A origem
 
 O teste com a planilha histórica oficial de preços recebidos do DERAL, em 08/12/2026 ([execução 48187177142](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48187177142)), conferiu 38 abas totais, das quais 37 apresentavam o leiaute mensal. Todas as 37 foram mapeadas, em 38 séries independentes, contendo 12.345 observações positivas numéricas do arquivo, entre 1995 e 2025. A batata lisa tem duas unidades: 50 kg até junho/2023 e 25 kg desde julho/2023; não se convertem preços nem se unem séries. Café beneficiado sem espécie declarada permanece distinto de arábica e conilon; café em coco mantém a unidade kg/renda, sem conversão. Ovos do DERAL são separados por tamanho, em 30 dúzias, sem confundir com a unidade em revisão da fonte intermediária. Algumas séries são descontinuadas ou têm lacunas. O arquivo é de uso local, não faz parte da base pública ou da distribuição do pacote. A fonte continua [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos).
 
-O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorpora esse índice, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
+O índice oficial do IPCA (IBGE/SIDRA 1737, variável 2266, Brasil, número-índice) foi obtido no mesmo teste: 388 meses consecutivos de 1994-07 a 2026-10. O painel incorporava esse recorte em 08/12, sem exigir importação, e permite atualização explícita por arquivo local. A cotação em destaque permanece nominal. A análise real omite observações sem índice mensal (por exemplo, novembro/2026 neste recorte). A opção Restaurar dados e IPCA iniciais repõe o índice original. Não representa um índice de inflação dos custos do agro.
 
 O progresso nacional observado de soja, milho 1ª safra, arroz, feijão 1ª safra e trigo vem da primeira página do [Monitoramento Semanal das Condições das Lavouras de 07/12/2026](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/progresso-de-safra/acompanhamento-das-lavouras-30-11-a-06-12-26/monitoramento-das-condicoes-das-lavouras). Soja 92,0%, milho 1ª safra 72,8%, arroz 84,1%, feijão 1ª safra 63,4% de semeadura; trigo 98,4% de colheita. Não inferir progresso estadual ou por variedade desses percentuais nacionais.
 
@@ -248,6 +475,12 @@ a nova referência em uma tarefa posterior do navegador, inclusive se
 popstate for síncrono. Uma referência diferente ou incompatível exige
 nova confirmação; nenhum
 outro campo é preenchido por esse mecanismo.
+
+### Referências de arroz na Safra
+
+As duas séries CEPEA/IRGA-RS de arroz em casca distinguem no nome da praça a proporção de grãos inteiros. Esse percentual identifica a série e acompanha a referência até a Safra. A conversão usa as massas da unidade de origem e da unidade escolhida na calculadora. Por exemplo, R$ 81,02 por 50 kg correspondem a R$ 97,224 por saca de 60 kg ou R$ 1,6204 por kg. A prévia apresenta o valor exato que será preenchido e sua unidade antes da confirmação. O link “Voltar ao mercado” reabre o produto da referência válida. [Indicador de 58%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=91) e [média de 59% a 62%](https://cepea.org.br/br/indicador/series/arroz.aspx?id=126).
+
+Na consulta de Mercado, as séries em dólar e as séries identificadas como a prazo continuam disponíveis para análise. O atalho de preço físico para a calculadora exige unidade em reais compatível e exclui as condições expressas “a prazo” e “prazo N dias”. A calculadora aplica a mesma verificação quando uma referência é aberta por link direto.
 
 Referências técnicas: [OWASP — Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),
 [MDN — Blob.text](https://developer.mozilla.org/en-US/docs/Web/API/Blob/text)

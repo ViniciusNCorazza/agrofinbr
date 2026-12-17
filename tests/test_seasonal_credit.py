@@ -30,6 +30,17 @@ class SeasonalTests(unittest.TestCase):
         self.assertEqual(b.payments[-1].amortization,120000)
         self.assertLess(b.total_interest,a.total_interest)
 
+    def test_exact_half_cent_reaches_cash_schedule_and_report(self):
+        loan = seasonal_credit("100.04", 10, 12, 12, 12)
+        self.assertEqual(loan.payments[7].payment, D("12.505"))
+        dated = agrofinbr.seasonal_schedule_csv(loan, "2026-07", include_disbursement=True)
+        self.assertIn("2034-06,12.51,0.00", dated)
+        self.assertIn("R$ 12,51", seasonal_credit_report_html(loan))
+        half_year = seasonal_credit("100.10", "10.25", 6, 6, 1)
+        budget = agrofinbr.credit_cash_budget(half_year, release_month=1, include_disbursement=True)
+        self.assertEqual(budget.debt_service_in_horizon, D("105.11"))
+        self.assertEqual(half_year.payments[0].payment, D("105.105"))
+
     def test_zero_rate_and_regular_schedule(self):
         r=seasonal_credit(123,0,6,3,7)
         self.assertEqual(r.total_paid,123)

@@ -24,3 +24,9 @@ assert.equal(modules[3][1][0][1],"5000");
 assert.throws(()=>encodeModules("2026-13",null,successionExample));
 assert.throws(()=>encodeModules("2026-01",null,null));
 console.log("Continuity reference: "+JSON.stringify({s,p,tiny,modules},(_,v)=>typeof v==="bigint"?v.toString():v));
+
+const item=(code,price)=>({code,common_shock_weight:0,assumptions:{quantity:[1,1,1],price:[price,price,price],
+ variable_cost:[0,0,0],fixed_cost:[0,0,0],price_quantity_coupling:0}});
+const tie=portfolio({activities:[item("A",.1),item("B",.2)],shared_cost:[.3,.3,.3],samples:100,seed:42,target_result:0});
+assert.equal(tie.summary.fraction_zero,1);assert.equal(tie.fraction_below_target,0);
+assert.equal(tie.summary.sample_stddev,0);

@@ -1,80 +1,755 @@
 # Handoff — retomar o desenvolvimento
 
-## Retomada de 2026-12-11
+## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year --html`)
 
-[PR #15 em draft](https://github.com/ViniciusNCorazza/agrofinbr/pull/15), branch `review/decision-cli-integrity`, destino `main` verificado em `74c6a52`. O primeiro commit sobre essa base é o ciclo 33 original (`da019b1`). O commit `2a67258` acrescenta a hipótese de cobertura ao seguro e corrige a exibição monetária. O [PR #14](https://github.com/ViniciusNCorazza/agrofinbr/pull/14) foi integrado em 10/12. O [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) segue em draft, cabeça `f22305d`, destino main, com conflitos indicados pelo GitHub.
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na
+`integration/farm-planning`, retomado sobre `f6588f8`. Main `1795b80`, versão
+`0.17.0`, sem merge, alteração de fontes ou publicação. Recupere o SHA real
+desta entrega com `git log -1` e confira os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
 
-1. Execute `git fetch origin`, `git status -sb` e `git log --oneline origin/main..HEAD`. Confira o HEAD com `gh api repos/ViniciusNCorazza/agrofinbr/pulls/15 --jq .head.sha` e os checks na aba Checks do PR.
-2. Reproduza as evidências em [TESTS.md](TESTS.md). A [integração](docs/integration.md) mostra o mesmo seguro com e sem evento coberto. O pacote continua em 0.17.0.
-3. Para R03, os logs da matriz de 13 fontes já foram recuperados e confrontados com nova execução nas planilhas oficiais. As identidades dos subtotais já foram conferidas. Para identificar o denominador por rubrica, localizar a memória de cálculo dos painéis das quatro abas indicadas na [auditoria Conab](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11). Para R01, compare os dois commits do PR #5 com main antes de transportar qualquer trecho.
+- **Entregue**: `rural_credit_report_html` em `src/agrofinbr/reporting.py`
+  (exportado em `__init__.py`), flags `--html` e `--title` em
+  `agrofinbr credit-year` (`src/agrofinbr/cli.py`), documentação em
+  [credit.md](docs/credit.md) e testes em `tests/test_credit.py`.
+- **Reprodução local (Windows, Python 3.13.7)**:
+  `PYTHONPATH=src python -m unittest discover -s tests`,
+  `PYTHONUTF8=0 python scripts/sync_interface.py` e
+  `python scripts/check_privacy.py`. Detalhes e limites em [TESTS.md](TESTS.md).
+- **Próximas prioridades**:
+  1. Confirmar 4/4 workflows verdes no GitHub Actions para o novo `HEAD`.
+  2. R16 — validação com usuários reais em celular físico, teclado e leitor de tela.
+  3. Aguardar evidências documentais externas de R03/R04 (Londrina 2004 e planilhas
+     de leite Conab) antes de qualquer decisão de integração.
 
-Os registros abaixo documentam rodadas anteriores.
+## 2026-12-17 · relatório HTML de conciliação e scripts UTF-8
 
-## 2026-12-10 — energia em Unaí e cabeçalhos ambíguos
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na
+`integration/farm-planning`, retomado sobre `83da2f7`. Main `1795b80`, versão
+`0.17.0`, sem merge, alteração de fontes ou publicação. Recupere o SHA real
+desta entrega com `git log -1` e confira os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
 
-Branch do PR #14, base desta rodada `fd3d707`. Executar `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json` com xlrd. O relatório local distingue a conciliação com unidades declaradas do teste sob hipótese de B anual. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas). Próximo passo: procurar demonstrativo com unidade e período expressos para as 15 abas, começando por Passo Fundo. Para Morada Nova faltam também litros anuais ou rateio independente. Permanecem separadas as seis abas com unidades declaradas sem rubrica positiva de referência e a investigação de Patos de Minas. Conferir o CI do SHA corrente.
+- **Entregue**: `reconciliation_report_html` em `src/agrofinbr/reporting.py`
+  (exportado em `__init__.py`), subcomando `agrofinbr reconcile --html [--title]`
+  em `cli.py`, correção de `include_warn=True` em `price_protection_report_html`,
+  documentação em [project.md](docs/project.md) e correção de leitura/escrita
+  UTF-8/LF em `scripts/sync_interface.py` e `scripts/check_production_history.py`
+  para execução sob Windows (`PYTHONUTF8=0`).
+- **Reprodução local (Windows, Python 3.13.7)**:
+  `PYTHONPATH=src python -m unittest discover -s tests`,
+  `PYTHONUTF8=0 python scripts/sync_interface.py`,
+  `PYTHONUTF8=0 PYTHONPATH=src python scripts/check_production_history.py` e
+  `python scripts/check_privacy.py`. Detalhes e limites (sem `node` local;
+  suítes `.cjs` e Chromium via Actions) em [TESTS.md](TESTS.md).
+- **Próximas prioridades**:
+  1. Confirmar 4/4 workflows verdes no GitHub Actions para o novo `HEAD`.
+  2. R16 — validação com usuários reais em celular físico, teclado e leitor de tela.
+  3. Avaliar relatório HTML para crédito rural (`rural_credit_report_html`) e
+     aguardar evidências externas de R03/R04 (Londrina e leite Conab).
 
-## 2026-12-10 — Patos de Minas e abas estaduais
+## 2026-12-17 · compatibilidade da conciliação
 
-Branch do PR #14, base desta rodada `d9cb065`, destino main. Reproduzir com `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json`. Patos 2025 conserva o status de revisão. O material de ordenha e as demais 24 rubricas positivas têm uma única razão observada. Para distinguir volume e rateio, procurar o demonstrativo primário de março de 2025 com litros anuais ou percentual de atribuição ao leite identificável independentemente. O arquivo consolidado do Portal de Informações não tem leite. Ver a [auditoria de Patos de Minas](docs/conab-costs-audit.md#patos-de-minas-em-2025). Próximo grupo: investigar o tratamento de energia nas seis abas sinalizadas em Unaí e a base das 15 abas de unidade ambígua. Confirmar o CI do HEAD e preservar o PR #5.
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `fe115bc`. Sete execuções aprovadas nessa base,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50072482101).
+Pilha preservada. Main `1795b80`, versão 0.17.0. Sem merge, publicação
+ou mudança de fontes e regras. Confirme `git log -1`, o remoto e os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
 
-## 2026-12-10 — Orizona e reconciliação estadual
+- R15 · resumo com dez argumentos preservado. Para exportar, recalcule
+  as entradas originais. Teste com `PYTHONPATH=src python -m unittest
+  discover -s tests -p test_reconciliation.py`. [Evidências](TESTS.md).
+- R24 · o [ZIP](docs/usability.md#conferir-o-pacote-de-avaliação) de
+  `fe115bc` permanece idêntico. Abaixo, sequência de entregas após a
+  interrupção. R16 segue com validação de uso por pessoas. R21 requer
+  evidência de comparabilidade para séries antigas de frutas e café.
 
-PR #14 em draft para main, branch `audit/2026-12-10-numeric-boundaries`, base desta rodada `e3d0e36`. As 12 edições estão no [inventário e método](docs/conab-costs-audit.md#reconciliacao-do-leite). Rodar `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output novo.json` com xlrd. O relatório conserva as coordenadas e distingue empreendimento e conciliação numérica. Para prosseguir, localizar a memória primária do painel de Patos de Minas de março de 2025 e confrontar o volume anual com o diário. Examinar o tratamento do transporte nas abas sinalizadas e o manejo por município antes da integração financeira. O PR #5 continua separado.
+## 2026-12-17 · conferência do ZIP e retomada
 
-## Rodada de 2026-12-10 — leitor diagnóstico de leite
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `2c25dd6` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50071779949).
+Consulte `git log -1` e [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mesma pilha e main `1795b80`. Fontes e regras preservadas. Versão 0.17.0,
+sem merge ou publicação.
 
-Branch `audit/2026-12-10-numeric-boundaries` do PR #14 (draft), base de trabalho `0d65183`, destino main `8505bce`. Oito execuções verdes na base. PR #5 (draft, `f22305d`, destino main) divergiu. A simulação com `git merge-tree --write-tree 0d65183 f22305d` apontou nove arquivos em conflito. A validação simétrica B3 tem teste em tests/test_market_history.py. Revisar isoladamente filtro de nível comercial e exportação nominal, conforme R01. A integração do #14 depende da decisão do mantenedor.
+- R24 · [ZIP reproduzível](docs/usability.md#conferir-o-pacote-de-avaliação)
+  a partir desta árvore. Hash e ambiente em [TESTS](TESTS.md). Para
+  conferir sem extrair, rode
+  `PYTHONPATH=src python scripts/build_evaluation.py --verify avaliacao.zip`.
+- Retomada após `1adc77a` · `0b15b64` ficha PAM recuperada, `0781a1b`
+  calendário de exposição, `734107e` atalhos sem perda do rascunho,
+  `56a48be` valores da PPM, `2c25dd6` litros por vaca. Não recoletar
+  as oito respostas da variável 215 para conferir os dados locais.
+- R16 · observar se os usuários distinguem um exemplo, um dado da região
+  e um plano próprio. R21 · conferir a comparabilidade das unidades de
+  frutas e café antes de estender os períodos. Regressão de referência
+  em `tests/test_browser_dashboard.cjs`.
 
-Para retomar o leite, execute `python scripts/inspect_conab_dairy.py ARQUIVO.xls --output revisao.json` com xlrd e uma planilha estadual oficial. Começar pela aba Orizona-GO-2014 e pelo índice de Goiás. Verificar documentalmente o rateio dos custos da atividade para o leite, os dias de produção e o vínculo entre município, sistema e período antes de habilitar qualquer importação. Cobertura, hashes e limitações na [auditoria](docs/conab-costs-audit.md#leite-estadual). Evidências desta rodada em [TESTS.md](TESTS.md).
+## 2026-12-17 · leite, da referência à fazenda
 
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho,
+`integration/farm-planning` sobre `56a48be`, sete verificações aprovadas
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50070865060).
+Confirme `git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada, main `1795b80`. Mesmas regras e versão. Sem publicação.
 
-## Ponto mais recente — ampliação Conab (10/12)
+- R21 · [produção por vaca](docs/livestock.md#comparar-a-produção-da-fazenda-com-a-região).
+  Rode `node tests/test_browser_dashboard.cjs` e
+  `PYTHONPATH=src python scripts/check_production_history.py`.
+  [Evidências](TESTS.md). O CSV público não inclui a comparação privada.
+- R16 · gerar o ZIP de avaliação em um destino novo com
+  `python scripts/build_evaluation.py` e conferir sete exemplos, referências
+  e comparação do leite. Pendentes testes com pessoas, teclado físico
+  e leitor de tela. R21 continua com os limites de unidade de frutas e café.
 
-O primeiro CI de `5f546e3` ([unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535073580), Python 3.12: 371 testes, uma falha; [normalização](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48535062655) interrompida no teste sintético anterior à leitura real) detectou expectativa antiga `other_cost_unit` para `CUSTO / 50 kg`. A classificação diagnóstica intencional agora é `sc50kg`; ajustada a expectativa e acrescentada variante `R$/50 KG`, mantendo assertions de status review, motivo unverified_cost_columns, coordenada e ausência de costs. Nenhum critério de aceitação mudou. CI do commit corretivo pendente.
+## 2026-12-17 · valor anual da produção animal
 
-HEAD anterior `247c5d89f8e2b7610499b71e035bd0c70ce6ccef` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984389) (368 testes no log Python 3.13), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984239), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984183) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48533984305) success; três workflows push também success. Evidência exclusiva desse SHA. Main em `8505bce`, PR #14 draft; mesma branch `audit/2026-12-10-numeric-boundaries`. Mamona: arquivo oficial auditado com 27 abas, 12 ocorrências de cabeçalho de 60 kg, 14 de 50 kg. Suporte 60 kg no normalizador, leitor Python, três páginas e matriz de 13 fontes; 50 kg e ambiguidades em review. CSP atualizado com hash prévio verificado. Não há novos dados publicados. Checkout integral local não realizado; CI novo pendente. Próxima ação: conferir workflows de normalização dos 13 arquivos, comparar hashes, disposições e contagens de mamona com a inspeção anterior, checar paridade e regressão do site completo. Não fazer merge/publicação automática. Depois tratar unidade nativa 50 kg e pecuária com contrato específico, e as 622 revisões anteriores. Veja [auditoria](docs/conab-costs-audit.md). AGENTS.md sem mudança de regras.
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `734107e` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50070012081).
+Confira `git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mesma pilha e main `1795b80`. Sem mudança de regras, versão ou publicação.
 
-## Continuidade da integração financiamento-projeto (10/12)
+- R21 · [PPM 74 e 3940](docs/regional.md#valor-da-produção-animal-e-da-aquicultura).
+  Rode `PYTHONPATH=src python scripts/check_production_history.py`
+  e `node tests/test_browser_dashboard.cjs`. [Evidências](TESTS.md).
+- A consulta de leite do plano depende de escolher uma UF do preço.
+  Oferecer o Brasil, preservar o ano válido e conferir litros por vaca
+  no Painel com os dados da tabela 94 já verificados. Nenhuma conversão
+  automática em litros vendidos ou preço. Revalidar o ZIP final.
 
-HEAD anterior `2aa4c61b7895e766068840f245e6d62eda884ef1` (PR #14): [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819763) (363 testes no log Python 3.13, quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819884) (107 campos de safra, 18 páginas, 90 cenários de viewport, 417 séries e gerador offline sintético), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819814) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48532819758) success; três workflows push também success. Evidência exclusiva desse SHA. Main em `8505bce`, PR #14 em draft, mesma branch `audit/2026-12-10-numeric-boundaries`. Novo exportador datado SAC/Price, CLI `dated-financing`, seleção explícita na página Investimentos e regressões de exportação/importação no projeto. Corrigida perda de precisão no antigo serializador sazonal; reprodução isolada com Decimal prec=6 (1000000000.12 acumulado como 1.00000E+9). Checkout via git ls-remote falhou por DNS. Testes da nova etapa ainda não executados localmente, CI pendente; consultar HEAD e Actions antes de integrar. Não fazer merge/publicação automática. Próximos R03/R04 (Conab), R05/R06 (mercado/licenças), R08/R09 (usabilidade). DATA_SOURCES.md e AGENTS.md revisados sem mudança de fonte/regra.
+## 2026-12-17 · proteger a edição do lote
 
-## Integração safra-caixa (10/12)
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `0781a1b` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50069259030).
+Pilha, main `1795b80`, fontes, regras e versão preservadas. Confirme
+`git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
 
-PR #14, HEAD anterior `cefef69e6ef760be89d0d8941f9a45826f2ce216`: [unitários](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655489) (360 testes no log Python 3.13; quatro versões aprovadas), [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655349) (18 páginas, 90 viewports, 417 séries, 83 campos de paridade de safra), [pacote](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655390) e [privacidade](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48531655424) success. Também passaram os três workflows push. Evidência exclusiva desse SHA, não do novo commit. Main permanece em `8505bce`, PR #14 aberto e draft; alterações desta rodada na mesma branch `audit/2026-12-10-numeric-boundaries`. Corrigidos perda de centavos sob precisão baixa, precisão de participações acima de seis casas e soma arredondada na interface. Testes adicionados de conservação, oráculo racional, paridade e fluxo real Chromium; CSP do script atualizado após conferência do hash anterior. Novo CI pendente. DNS de github.com indisponível para checkout local (git ls-remote falhou), cálculos isolados reproduzidos em Python/Node. Próxima ação: conferir HEAD e CI do PR #14, incluindo navegador, sem merge/publicação automática; depois avançar em R03–R09. DATA_SOURCES.md revisado sem mudanças de fontes/dados/licenças; AGENTS.md sem mudança de regra.
+- R17 · [reprodução por teclado](docs/usability.md) e [regressão](TESTS.md)
+  da perda de edição ao consultar Proteção.
+- R21 · variável 215 das tabelas 74 e 3940. Verificar o pareamento
+  com os volumes, inclusive codorna em TO em 2025, antes de dividir.
+  Preservar escala de mil dúzias e mil litros, kg e milheiros.
 
-## Auditoria anterior de 10/12
+## 2026-12-17 · vendas e liquidação por mês
 
-Base real `8505bcea3cc8958e2980cb8cac5631d3289564b7`; branch `audit/2026-12-10-numeric-boundaries`. CI e Pages da base confirmados, navegador/fontes do commit `ba43f14` confirmados; os quatro arquivos Markdown são a única diferença entre os dois SHAs. Revisão independente parcial, sem checkout local por DNS indisponível. Correções N01–N04 e seis testes de regressão no mesmo commit; consulte [auditoria](docs/auditoria-tecnica-2026-12-10.md) e [TESTS.md](TESTS.md). Próxima ação: conferir HEAD/PR e CI (inclusive navegador) do novo commit; se falhar, reproduzir e corrigir antes de integrar. Não fazer merge ou publicação sem autorização. Depois, R03–R09 e R12.
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `0b15b64`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50068382148).
+Consulte `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada. Sem alteração de fontes nesta entrega, regras ou versão.
 
-## Retomada em qualquer conversa/agente
+- R15 · [calendário](docs/project.md#calendário-de-vendas-e-ajustes).
+  Rode `PYTHONPATH=src python scripts/check_project_parity.py`. Inclui
+  exposição com e sem contratos e paridade de CSV. [Evidências](TESTS.md).
+- R21 · avaliar as séries monetárias das tabelas 74 e 3940, variável 215.
+  Distinguir kg, mil litros, mil dúzias e milheiros. Verificar os zeros
+  na unidade publicada antes de dividir ou exibir valores por unidade.
 
-1. Leia [AGENTS.md](AGENTS.md) e os demais documentos de continuidade ([estado](PROJECT_STATE.md), [roadmap](ROADMAP.md), [histórico](CHANGELOG.md), [testes](TESTS.md), [fontes](DATA_SOURCES.md)).
-2. Em checkout do repositório, execute os comandos abaixo. Se só houver acesso GitHub, consulte a branch, commits, PRs, conteúdo e Actions por esse acesso; declare que testes locais não foram realizados.
-3. Compare o resultado com o registro acima, confira [PR #11](https://github.com/ViniciusNCorazza/agrofinbr/pull/11) e [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5), preserve trabalho existente. Não faça merge automático; primeiro confira checks e autorização.
-4. Selecione o próximo item do roadmap, leia os arquivos de domínio, reproduza o problema e execute os testes antes/depois das mudanças. Registre resultados reais e atualize este handoff ao concluir.
+## 2026-12-17 · volta do plano ao Painel recuperada
 
-```bash
-git status --short --branch
-git branch --show-current
-git rev-parse HEAD
-git log -5 --oneline
-git fetch origin
-git branch -avv
-python -m pip install -e .
-python -m unittest discover -s tests -v
-python -m unittest discover -s tests -p 'test_continuity_docs.py' -v
-```
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `1adc77a`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49960170729).
+Rechecados #5 e #16–23, sem alteração de pontas ou bases da pilha abaixo.
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de fontes, regras permanentes ou versão. Sem merge ou publicação.
 
-Para a branch da auditoria, com Node disponível, rode também `python scripts/check_site_structure.py` e os comandos aplicáveis de [TESTS.md](TESTS.md). Não altere a árvore local com checkout/reset se houver mudanças não preservadas.
+- R14/R21 · [ficha anual](docs/regional.md#conferir-a-referência-do-plano)
+  recuperada após interrupção. Rode `node tests/test_browser_dashboard.cjs`.
+  [Testes](TESTS.md). Verificar o ZIP final com os sete exemplos.
+- R15 · cruzar o vencimento dos futuros com recebimentos e caixa mensal
+  na conciliação. Não confundir volume protegido com venda adicional.
 
-## Histórico de retomada em 2026-12-10
+## 2026-12-17 · poder de compra na PAM
 
-1. **Ciclo 33 — CLI de decisão e `price_protection_report_html` (`feature/decision-cli-and-protection-html`, sobre `main` `74c6a52`, `R07`):** adicionado `price_protection_report_html` em [reporting.py](src/agrofinbr/reporting.py) (exportado em [\_\_init\_\_.py](src/agrofinbr/__init__.py)) e adicionados os subcomandos CLI `insurance`, `price-protection` e `feed-budget` em [cli.py](src/agrofinbr/cli.py) com saída JSON e flags `--html`/`--title`, cobertos em [test_decision.py](tests/test_decision.py) (incluindo subprocesso `PYTHONUTF8=0`) e [docs/integration.md](docs/integration.md). **Próximo passo:** confirmar CI desta branch no [GitHub Actions](https://github.com/ViniciusNCorazza/agrofinbr/actions) e, mediante autorização do mantenedor, integrar na `main`; para `R11` (incremento `0.18.0` em `pyproject.toml` e publicação PyPI via OIDC), aguardar autorização explícita.
-2. **Ciclo 32 integrado na `main` (`6dad4bd` + `74c6a52`):** `insurance_report_html`, `feed_budget_report_html`, documentação ao vivo de `discover_cepea_prices.py` (`citros` sem links anônimos, `acucar` já integrado) e **404/404** testes Python aprovados. [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) permanece preservado.
-2. **Ciclo 29 + correção de `Animal-dias` integrados na `main` (`c9e9656`):** cenário didático preenchido e limpeza rápida em [projeto.html](docs/projeto.html), além da correção de `Animal-dias` acima de 99 animais vendidos em [pecuaria.html](docs/pecuaria.html).
-3. **Próximas prioridades estratégicas:** (1) `R03/R04` — inspeção autenticada dos logs do Actions (`48544614852`) para quarentenas de reconciliação/produtividade/mamona 50 kg/leite; (2) `R05/R06` — licenciamento municipal diesel ANP e cobertura das 29 categorias sem série histórica; (3) `R09` — revisão metodológica independente por domínio e piloto voluntário; (4) `R11` — decisão de release quando autorizado pelo mantenedor. [PR #5](https://github.com/ViniciusNCorazza/agrofinbr/pull/5) permanece preservado.
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `a524011`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49959602377).
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada, sem merge, publicação, alteração de versão ou regras.
 
+- R21 · [comparação da soja](docs/regional.md#comparar-anos-em-reais-de-2025).
+  Confira `PYTHONPATH=src python scripts/check_production_history.py` e
+  `node tests/test_browser_dashboard.cjs`. [Evidências](TESTS.md).
+- R14/R21 · voltar do plano à cultura e ao território públicos no Painel,
+  sem transportar valores da propriedade. Testar as 67 culturas, URLs
+  antigas e marcador monetário ausente.
+
+## 2026-12-17 · PAM em reais no Painel
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `40bbc8b`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49958950521).
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha inalterada. Sem merge, publicação ou mudança de versão e regras.
+
+- R21 · [dados e limites](docs/regional.md#valor-da-produção-no-painel).
+  Rode `PYTHONPATH=src python scripts/check_production_history.py` e
+  `node tests/test_browser_dashboard.cjs`. [Testes](TESTS.md).
+- Próximo passo · avaliar o IPCA nacional já verificado no Mercado para
+  corrigir por anos completos. Preservar valores originais e marcadores,
+  documentar período de referência e testar a troca de base no CSV.
+
+## 2026-12-17 · conversão por embalagem
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `be06418`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49958348091).
+Confira `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada. Sem alteração de fontes, regras permanentes ou versão.
+
+- R14 · [exemplo das caixas](docs/project.md#converter-preço-por-caixa-ou-saca),
+  [testes](TESTS.md) e `PYTHONPATH=src python scripts/check_project_parity.py`.
+- R21 · ampliar o Painel com o valor da produção da PAM, variável 215 em
+  mil reais. Conferir 18 consultas nas tabelas 1612 e 1613. Separar
+  razões anuais de preços de venda e impedir atribuição automática.
+
+## 2026-12-17 · conciliação em sequência
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `f7ab1b3`, main `1795b80`. Oito execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49957616514).
+Confira `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha abaixo sem nova integração. Sem mudança de fontes, regras ou versão.
+
+- R17 · reproduza a [fazenda com duas vendas](docs/usability.md) e execute
+  `PYTHONPATH=src python scripts/check_project_parity.py`. [Evidências](TESTS.md).
+- R14 · conferir preço recebido por caixa ou saca contra a unidade do
+  plano. Mostrar o efeito do arredondamento na receita antes de aplicar.
+
+## 2026-12-17 · 67 lavouras e milho de MG
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `e6e9fbd`, main `1795b80`. Conferidos
+#5 e #16–23, mesmas pontas e bases da pilha abaixo. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49615456206).
+Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem merge, publicação ou mudança de versão e regras permanentes.
+
+1. R14/R06 · [terceira edição](DATA_SOURCES.md) e [testes](TESTS.md).
+   Use `PYTHONPATH=src python scripts/check_production_history.py`.
+   Em MG, teste a confirmação do preço revisado. Preserve as três edições.
+2. R17 · estender a transferência de vendas físicas às demais unidades,
+   preservando a primeira conciliação ao inserir a segunda. Separar vendas
+   com mês único das distribuídas pelos 12 meses. Manter futuros restritos
+   a milho em grão e boi gordo.
+
+## 2026-12-15 · sete exemplos em uma ação
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `5f3c058`, main `1795b80`. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49614296508).
+Identifique a ponta com `git log -1` e confira os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Regras permanentes e versão 0.17.0 mantidas. Sem merge ou publicação.
+
+1. R24 · `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip`
+   em nome disponível. Extraia e abra **ABRIR.html**. [Sete atalhos e
+   importação validados](TESTS.md). Para mudar os exemplos, use os JSON
+   revisados e `python scripts/sync_interface.py --write`.
+2. R16 · [roteiro](docs/usability.md) com usuários em aparelho físico,
+   inclusive exemplo editado e plano próprio. R22 · seguem pendentes os
+   [dois pares de abas locais](docs/conab-costs-audit.md#identificação-das-abas-de-soja).
+   R14 · preservar as duas edições e a distinção de unidade e destino.
+
+## 2026-12-15 · custos por período
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho.
+`integration/farm-planning` sobre `332761c`, main `1795b80`. Os oito
+checks da base passaram, incluindo [DERAL/IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49612870657)
+e [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49612887659).
+Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem merge, publicação ou alteração de regras e versão.
+
+1. R22 · [filtro e avisos implementados](TESTS.md). Para a [soja](docs/conab-costs-audit.md#identificação-das-abas-de-soja),
+   confirmar a identificação de Cascavel em 2025 e a diferença de manejo
+   em Campo Mourão em 2010 antes de tratar as abas como praças distintas.
+2. R24/R16 · gere o [ZIP de avaliação](README.md#comece-pela-sua-fazenda)
+   em nome novo. Confira os sete exemplos e o [roteiro em celular](docs/usability.md).
+   Para reproduzir os filtros, abra o relatório normalizado local à parte.
+
+## 2026-12-15 · sete planos para avaliar
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `fd7c485`, main `1795b80`. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49611235668).
+Use `git log -1` e [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para a nova revisão. Sem alteração de regras, versão, merge ou publicação.
+
+1. R24/R16 · gere o [ZIP](README.md#comece-pela-sua-fazenda) em nome novo.
+   Teste [laranja-pr](docs/usability.md) e a consulta de canola com um
+   único ano. A observação em aparelho físico continua pendente.
+2. R14/R22 · [quatro culturas](docs/project.md) incluídas. A próxima
+   atualização precisa preservar as duas edições. Conferir o aviso
+   quando a safra e o mês de referência do custo diferirem do ano da
+   PAM. Não preencher preço ausente. Custos locais fora do pacote.
+   [Evidências](TESTS.md).
+
+## 2026-12-15 · metas regionais no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+`integration/farm-planning` sobre `d1db36d`, main `1795b80`. Dez PRs
+conferidos, #16–23 nas pontas e bases da pilha abaixo. #5 separado
+(`f22305d`, base informada `34b2332`). Na base, quatro checks do PR e três
+do push passaram. [SIDRA recusou o IPCA](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49538696543)
+no push. [Reprodução local](TESTS.md). Confira `git log -1` e os
+[checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+PR em rascunho e versão 0.17.0 mantidos, sem merge ou publicação.
+
+1. R14 · [reproduzir a consulta](docs/usability.md). Para laranja, conferir
+   PAM 2733, unidade de venda em t e `laranja_generica` no Mercado, sem
+   atribuir variedade, embalagem ou destinação. Preservar a edição anterior
+   com [guide_versions.py](ARCHITECTURE.md).
+2. R16 · testar com pessoas em celular físico. Regras permanentes mantidas.
+
+## 2026-12-15 · 26 categorias com consulta local no PR #24
+
+`integration/farm-planning`, base `3b290b4`, sete execuções aprovadas,
+inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49537637227).
+Main `1795b80`, versão 0.17.0 e rascunho preservados. Confira `git log -1`
+e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+1. R14 · usar a meta calculada no plano com os rendimentos da PAM de
+   2016 a 2025. Tratar anos ausentes e unidade por cultura separadamente.
+2. R06 · [verificador e condições dos XLS](docs/deral-pr.md). Para
+   atualização, comparar os originais e revisar o mapa de células antes
+   de alterar qualquer hash. A divergência DERAL/Ipeadata permanece.
+   Das 29 lacunas, ficam fora deste leitor diesel, açúcar refinado e
+   a chave reservada a arquivos próprios. Ver R05 para diesel.
+
+## 2026-12-15 · compra e reserva
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+rascunho na `integration/farm-planning`. Base `ccd43c2` com oito execuções
+verdes, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49533462155).
+Main `1795b80`. Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão e regras preservadas.
+
+1. R23/R16 · repetir o [teste dos três pagamentos](docs/usability.md)
+   em celular físico. Validação técnica em [TESTS](TESTS.md).
+2. R06 · [originais DERAL](docs/deral-pr.md) identificados. Conferir
+   leitura local e unidades, sem juntar o intermediário ao histórico.
+3. R14 · comparar o rendimento de equilíbrio do guia com 2016–2025 da
+   PAM, por UF e espécie. No integrado, meta 59,83 sc/ha, soja PR
+   alcança a meta em quatro dos dez anos. Não presumir preço simultâneo.
+
+## 2026-12-15 · consulta às Ceasas
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+rascunho, `integration/farm-planning`, main `1795b80`. Base `691356c`
+com sete execuções aprovadas, inclusive [Chromium](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49531793908).
+Confira `git log -1` e os [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de versão ou regras permanentes.
+
+1. R16/R23 · priorizar o [roteiro em celular físico](docs/usability.md)
+   com usuários, inclusive a diferença entre falta total e novo reforço.
+2. R06 · [Prohort](docs/market.md#atacado-nas-ceasas) conferido até
+   2026-12-14. Para outra edição, preservar o original, comparar o
+   período comum e auditar cobertura e condições antes de aceitá-la.
+   Ver [teste independente](TESTS.md). Continuam pendentes farelo de
+   soja e a destinação da laranja. Não repetir a consulta ao mesmo arquivo.
+
+## 2026-12-15 · reforços de caixa
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, main `1795b80`. Partida `bc2de46`, sete
+execuções aprovadas, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49531102963).
+Confira `git log -1` e os [checks da nova ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão 0.17.0 e PR em rascunho. Sem alteração de regras ou fontes.
+
+1. R23/R16 · gere o [ZIP](README.md#comece-pela-sua-fazenda) e aplique o
+   [roteiro de reforços](docs/usability.md) em celular físico. No exemplo
+   de soja e leite, confira o aumento de outubro para novembro. Os saldos
+   do JSON devem continuar sem reforços. [Ensaios](TESTS.md).
+2. R06 · conferir no [Prohort](docs/market-data-017.md) unidade, nível
+   comercial, identidade de laranja de mesa e condições dos CSVs. Manter
+   fontes locais separadas e sem presumir permissão de distribuição.
+
+## 2026-12-15 · leitura do resultado em celular
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho
+em `integration/farm-planning`, main `1795b80`. Na retomada não havia
+checkout local. Ponta `7accff2` com oito execuções verdes, sem commits
+posteriores nas branches públicas. Pontas e bases de #16–23 conferidas
+com a pilha abaixo. #5 continua separado, base informada `34b2332`.
+Confira `git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+da entrega. Sem alteração de modelo, fontes, regras permanentes ou versão.
+
+1. R16/R24 · [reproduzir](docs/usability.md) o resumo, a troca de cenário
+   e as duas impressões. [Ensaios técnicos](TESTS.md) sem participantes.
+2. R23 · detalhar quando começa e quanto cresce a necessidade de recursos
+   até o pico. Contar a abertura e descontar garantias bloqueadas. Manter
+   a previsão, a simulação e as faturas separadas. Preservar as cópias.
+3. R03/R04/R06 · mantidos os limites documentais e de licenciamento. As
+   referências locais permanecem fora da distribuição.
+
+## 2026-12-14 · avaliação integrada da fazenda
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`. Partida `936f475`, main `1795b80`.
+Recupere o SHA desta entrega com `git log -1` e confira os
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para o mesmo SHA. Evidência local em [TESTS.md](TESTS.md).
+Sem merge, publicação ou mudança de 0.17.0 e das regras permanentes.
+
+1. R24 e R16 · gere um ZIP novo com
+   `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip`.
+   Extraia, abra **ABRIR.html** e aplique o [roteiro](docs/usability.md)
+   com pessoas e em celular físico. Confira fontes, reserva e impressão.
+2. R06 · na próxima revisão de dados, preserve o HTML anterior e siga
+   [as etapas de versionamento](ARCHITECTURE.md). O novo verificador
+   bloqueia mudanças sem histórico. As revisões de teste foram simuladas.
+3. R03 e R04 · aguardar memória das linhas 42 e 47 de Londrina e
+   identificação das abas de leite. Não promover custos retidos.
+
+## 2026-12-14 · preços estaduais no plano
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `bcb47bb`, sete execuções aprovadas
+na retomada. Main `1795b80`. Ver `git log -1` e conferir os
+[checks do novo commit](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mantida 0.17.0. Sem publicação, merge ou mudança de regra permanente.
+
+1. R06 · antes de atualizar de novo, comparar revisões por chave e
+   preservar a reabertura de planos de edições anteriores. Conferir
+   [as séries retidas](docs/market.md#preços-semanais-de-dezembro-de-2026).
+2. R16 e R23 · aplicar com pessoas o [roteiro soja-pr](docs/usability.md).
+   Priorizar percepção da unidade, da fonte e da semana.
+3. R03 e R04 · continuam pendentes a memória de Londrina e a identidade
+   das planilhas de leite. A atualização dos preços não valida custos.
+
+## 2026-12-13 · margens e referências regionais
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, base verificada `482c26b` com sete execuções
+verdes, main `1795b80`. Pontas de #16–23 inalteradas na retomada. #5
+segue separado. Recuperar a revisão com `git log -1` e conferir os
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mantida 0.17.0, sem merge, publicação ou nova regra permanente.
+
+1. R23 e R16 · usar **fazenda** e o [roteiro](docs/usability.md) para
+   testar com pessoas a interpretação do gráfico e do CSV, o teclado
+   e o leitor de tela. A comparação não inclui lançamentos realizados.
+2. R03, R04 e R06 · continuam os bloqueios documentais de Londrina,
+   dos custos de leite e das permissões estaduais descritos abaixo.
+   Antes de ampliar a cobertura, conferir praça, unidade e autorização.
+   A soma da matriz registrada segue em 639 abas em revisão, sem nova
+   normalização dos originais nesta etapa.
+
+## 2026-12-13 · alimentação e caixa
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `2e6a513`, main `1795b80`. Na
+retomada, nove execuções verdes e pontas e bases de #16–23 e #5
+inalteradas em relação à pilha registrada abaixo. #5 continua separado,
+base informada pela API `34b2332`. Consulte `git log -1` e os
+[checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de versão, publicação, merge ou regra permanente.
+
+1. R16 · testar a [comparação de saldos](docs/usability.md) com pessoas,
+   teclado e leitor de tela. Reproduzir com **fazenda** do ZIP.
+2. R04 · exigir esclarecimento da origem de Itapetininga e Cunha em 2024
+   e de Francisco Beltrão em 2023. [Evidências](docs/conab-costs-audit.md#leite-estadual).
+   Não usar custos leiteiros retidos nem inferir o município pelo índice.
+3. R03 e R06 · seguem pendentes a memória das linhas 42 e 47 de Londrina
+   e as permissões estaduais. Manter as restrições da etapa anterior.
+
+## 2026-12-13 · custos e séries estaduais
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `18c2c49`, main `1795b80`.
+Veja `git log -1` e [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Na retomada, oito execuções verdes na base. Conferidas as pontas
+de #16–23 na ordem de consolidação abaixo, sem alterações. #5 segue
+separado (`f22305d`, base informada pela API `34b2332`). Sem merge,
+publicação ou alteração da versão 0.17.0. Regras permanentes preservadas.
+
+1. Regerar o [ZIP](README.md#comece-pela-sua-fazenda) e observar a
+   tarefa do arroz e do milho com participantes. [Roteiro](docs/usability.md).
+2. R22/R06 · conferir revisões no Incaper com o manifesto e documentar
+   direitos de uso. Manter a exclusão dos períodos ambíguos e preservar
+   as cópias antigas do guia. SGS e SIDRA reconferidos em [TESTS](TESTS.md).
+3. R03/R04 · manter retenções de Londrina e do leite. Identificar a
+   memória das linhas 42 e 47 antes de reclassificar. Conferir a
+   equivalência do #5 antes de decisões de integração.
+
+## 2026-12-13 · avaliação integrada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning`, revisão sobre `cb2453b`, main `1795b80`.
+#16–23 incorporados à branch, #5 separado. Use `git log -1` e
+[checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para verificar a ponta. Sem merge ou publicação. [Limites](PROJECT_STATE.md).
+
+1. Gerar a [demonstração](README.md#comece-pela-sua-fazenda) em nome novo
+   e executar o [roteiro](docs/usability.md) com pessoas, aparelhos e
+   leitor de tela. Validar impressão e reabertura após edição.
+2. R22/R06 · conferir licenças estaduais e compatibilidade de custo
+   por sistema. Repetir `PYTHONPATH=src python scripts/check_production_history.py --online`
+   quando o SGS estiver disponível. [Evidências](TESTS.md).
+3. Manter R03/R04 retidas até obter a memória de cálculo. Revisar
+   equivalência do #5 e a estratégia de integração antes de qualquer
+   merge autorizado. Evitar nova extensão comercial sem evidência.
+
+## 2026-12-13 · cancelamento de volume
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `b2a750b`, main `1795b80`. Na retomada,
+dez PRs nas mesmas pontas e bases, #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [evidências](TESTS.md). Versão 0.17.0 sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a redução de 25 sc em agosto e voltar
+   a julho. Conferir V9 e os CSVs em `tests/test_browser_project.cjs`.
+2. R19 · estudar data da venda e da revenda antes de reconstruir saldos
+   de compromissos em meses anteriores à contratação. R16 depende de
+   pessoas e aparelhos. R14 e a memória de Londrina seguem pendentes.
+   AGENTS revisado, sem alteração de regras.
+
+## 2026-12-13 · comparações regionais e primeira entrega
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `d937cfe`, main `1795b80`. Dez PRs
+com as mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Use `git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão 0.17.0, sem merge nem publicação. Regras de AGENTS mantidas.
+
+1. [Reproduzir](docs/usability.md) cadastro e virada. Conferir [evidências](TESTS.md).
+2. R14 · revisar as unidades de melancia e melão por época. R19 · validar
+   com usuários a entrega sem fatura e o cancelamento parcial antes de
+   redefinir obrigações. R16 requer testes com pessoas e dispositivos.
+   Em Londrina, aguardar memória documental para as linhas 42 e 47.
+
+## 2026-12-13 · outras saídas do estoque reservado
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `ab0409d`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a diferença de duas sacas e revisar
+   [saídas no V8](docs/project.md#consumo-próprio-e-transferências).
+2. R19 · avaliar contratos sem primeira entrega em `reconcileContracts`,
+   `openDeliveries` e `previousDeliveries`. R16 requer pessoas e aparelhos.
+   Londrina segue sem memória de cálculo. AGENTS revisado, regras mantidas.
+
+## 2026-12-13 · contagem mensal
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `337a351`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) julho e agosto, restaurar o plano
+   [V7](docs/project.md#contagem-física-mensal) e conferir a diferença de
+   duas sacas. O histórico permite consultar meses com faturas posteriores.
+2. R19 · avaliar saídas para outros fins sem dupla baixa. R16 depende de
+   pessoas e aparelhos. Falta a memória de cálculo original de Londrina.
+   AGENTS revisado, regras mantidas.
+
+## 2026-12-13 · estoque de origem
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `0136d09`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) a falta de 20 sc com caixa positivo e
+   comparar a cobertura exata. [V6](docs/project.md#estoque-e-perdas)
+   permite uma abertura e perdas acumuladas por produto.
+2. R19 · investigar contagens por mês e perdas datadas sem dupla baixa.
+   R16 ainda requer pessoas e aparelhos. Falta a memória de cálculo de
+   Londrina. AGENTS revisado, regras mantidas.
+
+## 2026-12-13 · entregas na virada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `618cf8a`, main `1795b80`. Dez PRs nas
+mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir a virada](docs/usability.md) com faturas quitadas, entrega
+   parcial e vencimento. [V5](docs/project.md#entregas-entre-exercícios)
+   distingue compromisso de disponibilidade física.
+2. R19 · conferir disponibilidade real do estoque de origem e perdas antes
+   de prometer novas entregas. R16 requer pessoas e aparelhos. Londrina
+   segue sem memória de cálculo original. AGENTS revisado, regras mantidas.
+
+## 2026-12-13 · entregas de um contrato físico
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `a0414e2`, main `1795b80`. Dez PRs com
+as mesmas pontas e bases na retomada. #16–23 na integração, #5 separado.
+Consulte `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md). Versão 0.17.0, sem merge nem publicação.
+
+1. [Reproduzir](docs/usability.md) duas entregas, pagamento parcial e venda
+   avulsa. [Contrato V4](docs/project.md#entregas-por-contrato) preserva
+   as cópias anteriores. Identificadores são declarados.
+2. R19 · conferir obrigações físicas pendentes na troca de exercício sem
+   copiar estoque nem gerar cobrança. R16 depende de participantes e
+   aparelhos. Londrina continua sem memória de cálculo original.
+
+## 2026-12-13 · virada do exercício
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em
+`integration/farm-planning` sobre `040514d`, main `1795b80`. Na retomada,
+dez PRs com as pontas e bases anteriores. #16–23 integrados na branch,
+#5 separado. Para esta entrega use `git log -1`, [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [evidências locais](TESTS.md). Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) o fechamento de junho, antecipação em
+   julho e atraso em agosto. Guardar os dois exercícios. [Guia V3](docs/project.md#parcelas-entre-exercícios).
+2. Próximo R19 · conferir entregas parciais de um contrato sem repetir
+   faturamento. R16 requer participantes e aparelhos. Londrina segue
+   pendente da memória de cálculo original.
+
+## 2026-12-13 UTC · parcelas e caixa comparável
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `461d274`, main `1795b80`. Retomada com
+dez PRs nas mesmas pontas e bases registradas. #16–23 integrados na branch.
+#5 mantém histórico separado. Consulte `git log -1`, [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [testes](TESTS.md) para a entrega. AGENTS revisado sem mudança de regra.
+Versão 0.17.0, sem merge ou publicação.
+
+1. [Reproduzir](docs/usability.md) o saldo inicial, duas vendas no mesmo
+   mês e uma parcela antecipada. Confira em [Projeto](docs/project.md#vendas-por-fatura)
+   o tratamento de vencidos, garantias e a separação dos dois arquivos V2.
+2. Prosseguir com R19 pelo transporte de saldos entre anos. Não restaurar
+   vendas já liquidadas ou lançar a entrega física novamente. R16 requer
+   pessoas e aparelhos. Londrina ainda depende da memória original.
+
+## 2026-12-12 · auditoria do plano, produção regional e risco
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) · `integration/farm-planning`
+sobre `3176e02`, main `1795b80`. Dez PRs conferidos, mesmas pontas e bases da
+retomada. Verifique `git log -1` e [Actions](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para a revisão de entrega. Versão 0.17.0, sem merge ou publicação. AGENTS
+revisado, sem mudança de regra.
+
+1. [Reproduzir](docs/auditoria-2026-12-12.md) o empate decimal e o café
+   do [Painel](docs/painel.html#historico) ao plano. [Evidências](TESTS.md).
+2. Próximo passo em R19 é vincular um recebimento a uma fatura entre duas
+   vendas da mesma atividade e testar a liquidação parcial sem duplicação.
+   R16 exige pessoas e aparelhos. Londrina permanece em revisão documental.
+
+## 2026-12-12 · plano guiado no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Branch `integration/farm-planning` sobre `49a09b3`, main `1795b80`. Obtenha
+a entrega por `git log -1` e [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Dez PRs conferidos na retomada. #5 continua a única ponta remota fora da
+integração, com funcionalidade já coberta. #16–23 permanecem ancestrais.
+Versão 0.17.0 preservada. Sem merge ou publicação. Princípios atualizados
+em AGENTS.md a pedido do mantenedor.
+
+- Abra [Projeto](docs/projeto.html#guiado) e escolha Testar exemplo.
+  [Roteiro e medições](docs/usability.md) · [método](docs/project.md) ·
+  [testes](TESTS.md). Verifique os R$ 56 mil de necessidade de caixa e
+  os R$ 28 mil a receber. A previsão V2 não contém a garantia bloqueada.
+- R19 deve separar lotes e faturas sem alongar a primeira estimativa.
+  R16 depende de pessoas e aparelhos. A [ficha de Londrina](docs/conab-costs-audit.md#londrina-2004)
+  continua pendente de documento externo.
+
+## 2026-12-12 · conciliação de vendas no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Branch `integration/farm-planning` sobre `1f13d6c`, main `1795b80`. Veja
+`git log -1` e [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Os dez PRs foram conferidos antes da alteração. Sem mudanças em #5 e #16–23
+desde a última revisão. #5 é a única ponta remota não ancestral. Sem merge,
+publicação ou mudança de 0.17.0. AGENTS.md revisado, sem alteração de regra.
+
+- Reproduza o [exemplo de venda e liquidação](docs/project.md), confira
+  R$ 58 mil para manter a reserva no cenário antecipado, a reversão de
+  R$ 14.600 e a [paridade do CSV](TESTS.md).
+- R18 deve tratar recebimentos fracionados do mesmo lote e garantias.
+  R16 depende de testes com pessoas e aparelhos. A [ficha de Londrina](docs/conab-costs-audit.md#londrina-2004)
+  segue pendente. Não atribuir à Conab regra de arredondamento sem a fonte.
+
+## 2026-12-12 · atividades datadas e reserva no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Retomada sobre `d7b499e` em `integration/farm-planning`. Consulte `git log -1`
+e os [checks do PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+para o SHA entregue. Main conferida em `1795b80`. Nenhuma publicação,
+alteração de 0.17.0 ou integração em main. AGENTS.md revisado, sem nova regra.
+
+- As pontas #16–#23 da tabela histórica continuam ancestrais, sem mudanças.
+  A única branch remota fora da integração é #5 (`f22305d`, base main).
+  O GitHub indica conflito ali. O filtro e o CSV estão no #16, a atualização
+  das referências em main/#17 e o vínculo fonte B3/ajuste em
+  `market_history.validate_b3_row`. Não reaplicar as pilhas. #24 é o candidato único.
+- Reproduza [safra, crédito, leite e reserva](docs/project.md). Verifique o
+  limite no centavo, o calendário incompatível e a reabertura. Confira
+  [o café no Painel](docs/regional.md) e [as evidências](TESTS.md).
+- Próximo passo R17. Conciliar contratos e recebimentos sem duplicar volume
+  e distinguir lançamentos internos. R16 exige pessoas e dispositivos.
+  Londrina 2004 ainda requer a memória original das linhas 42 e 47.
+
+## Histórico de execução
+
+## 2026-12-12 · retomada dos testes no PR #24
+
+A interface está em `b30f8df`. O ajuste seguinte corrige o percurso do
+teste que media um gráfico ainda fechado. Recupere o SHA com `git log -1`
+e confira [o navegador no PR](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+e [a reprodução em HTTP](TESTS.md). A arquitetura, as fontes, o plano de
+entrega e o código da plataforma permanecem os mesmos nesta correção.
+
+## 2026-12-12 · experiência de uso no [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+
+Retomada na mesma branch `integration/farm-planning` sobre `64a212d`.
+Main verificada em `1795b80`. Use `git log -1` para identificar esta entrega
+e confira os checks nesse SHA. O PR continua rascunho. Sem merge, mudança de
+0.17.0 ou publicação. As instruções permanentes de simplicidade estão em
+[AGENTS](AGENTS.md). A tabela abaixo continua válida para a consolidação.
+
+1. Rode `python scripts/sync_interface.py` e siga a [comparação das 18 telas](docs/usability.md).
+2. Reproduza Safra → caixa → crédito → impressão e abra o JSON em Projeto.
+   Veja [TESTS](TESTS.md) para valores e condições. O JSON conserva fluxos,
+   não o formulário físico. Para múltiplos componentes, mantenha importação explícita.
+3. Priorize R16 em celular físico e leitor de tela e R13 para origem e datas
+   dos componentes. Continuam pendentes a memória de Londrina e a revisão externa.
+
+## 2026-12-11 · histórico da consolidação
+
+`integration/farm-planning` sobre `main` `1795b80` (#15). Último merge de
+consolidação `b5c5a26`. Recupere a revisão desta entrega com `git log -1`.
+Não houve merge em main, publicação ou mudança da versão 0.17.0.
+
+| PR | HEAD | Destino verificado | Incorporação |
+| --- | --- | --- | --- |
+| #19 | `442c14d` | main | recuperação de investimentos |
+| #21 | `81c15ab` | fix/investment-recovery | patrimônio e dívida |
+| #22 | `589dcb9` | feature/financed-investment-comparison | sazonal, ponta inicial |
+| #16 | `03c4233` | main | filtro e CSV |
+| #17 | `0b91ab4` | review/market-level-csv | referências, merge `ef99ef7` |
+| #18 | `8b6782c` | main | trigo, merge `9820196` |
+| #20 | `d0cac23` | main | IPCA, merge `c25d943` |
+| #23 | `05b26df` | main | BCB, merge `b5c5a26` |
+| #5 | `f22305d` | main | substituído funcionalmente, sem merge |
+
+O #5 é a única ponta remota não ancestral entre as nove examinadas.
+Os filtros e CSV estão no #16, a revalidação das referências em main e #17
+e o contrato B3 em `validate_b3_row`. Não reaplicar as pilhas sobre esta
+entrega. Os PRs anteriores foram preservados. Evidências históricas em
+[TESTS](TESTS.md) e [CHANGELOG](CHANGELOG.md), critérios em [ROADMAP](ROADMAP.md).
+
+1. Consulte `git status -sb`, `git fetch origin`, `git log -1` e
+   [PRs abertos](https://github.com/ViniciusNCorazza/agrofinbr/pulls).
+   Compare as pontas e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/actions)
+   do SHA final, em especial o navegador por arquivo local.
+2. Reproduza a [jornada da fazenda](docs/project.md) e a
+   [conferência PAM](docs/regional.md). Verifique o PDF e a abertura do JSON.
+3. Priorize origem e datas dos lançamentos importados. Mantenha Londrina
+   2004 em revisão até obter a memória das linhas 42 e 47. Faltam também
+   revisão externa, leitor de tela e aparelho físico. AGENTS.md foi revisado
+   sem mudança de regra permanente. Integração em main depende de autorização.
 
 ## Critério de encerramento de uma etapa
 

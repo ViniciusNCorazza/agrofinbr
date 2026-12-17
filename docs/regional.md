@@ -1,6 +1,349 @@
 # Indicadores regionais do IBGE
 
-A API `regional_benchmark` (0.9.0 em desenvolvimento) consulta dois anos
+## Histórico do leite por vaca ordenhada
+
+Em **Leite**, escolha **Litros por vaca no ano** ou use o atalho do
+[plano](projeto.html#guiado). A [comparação da fazenda](livestock.md#comparar-a-produção-da-fazenda-com-a-região)
+usa os dados das [tabelas 74 e 94](#ppm-de-leite--coleta-de-2026-12-14).
+O gráfico e o CSV cobrem Brasil e UFs em 1974–2025. Faltam TO em
+1974–1988, MS em 1974–1977 e RR em 1990 e 1993. Não preencher essas
+lacunas. A mudança percentual frente ao ano anterior só aparece com anos
+consecutivos. O CSV inclui a tabela de origem das contagens e as cabeças
+além do volume original em mil litros. O total financeiro na ficha do
+ano é nominal, disponível desde 1995.
+
+## Valor da produção animal e da aquicultura
+
+No [histórico do Painel](painel.html#historico), selecione **Leite**,
+**Brasil**, **Valor por litro (R$)**, últimos cinco anos e **Em reais de
+2025 (IPCA)**. O valor anual médio passa de R$ 2,42/L em 2021 a R$ 2,44/L
+em 2025. A alta real de 0,77% usa as razões antes do arredondamento.
+Escolha **Valor da produção** para ver o total em mil reais. Abra a tabela
+para conferir a quantidade e o total nominal ou baixe o recorte em CSV.
+
+A Pesquisa da Pecuária Municipal (PPM) do IBGE cobre seis produtos na
+[tabela 74](https://sidra.ibge.gov.br/tabela/74) e 23 categorias de
+aquicultura na [3940](https://sidra.ibge.gov.br/tabela/3940). As séries
+monetárias começam em 1995 e 2013, respectivamente, e terminam em 2025.
+A série física da 74 continua desde 1974. A tabela 3939 mede rebanhos.
+O efetivo em cabeças não entra no cálculo de valor da produção.
+
+| Brasil em 2025 | Total em mil R$ | Quantidade do IBGE | Média implícita |
+| --- | ---: | ---: | ---: |
+| Leite | 89.486.889 | 36.684.276 mil litros | R$ 2,44/L |
+| Ovos de galinha | 36.390.062 | 5.735.701 mil dúzias | R$ 6,34/dúzia |
+| Mel de abelha | 1.216.769 | 71.329.020 kg | R$ 17,06/kg |
+| Alevinos | 588.612 | 1.984.806 milheiros | R$ 296,56/milheiro |
+
+- Divida o total em mil reais por mil litros ou mil dúzias. Os fatores
+  de mil se cancelam. Para quilogramas e milheiros multiplique o
+  numerador por 1.000. Alevinos, larvas e pós-larvas de camarão e
+  sementes de moluscos mantêm o milheiro como unidade final.
+- Use a mesma categoria, local e ano nas duas variáveis. A correção de
+  poder de compra segue o [método anual](#comparar-anos-em-reais-de-2025).
+  Um único arredondamento, com meio centavo para cima. Na série da carpa
+  no Piauí em 2018, R$ 17 mil e 1.600 kg dão R$ 10,63/kg no ano ou
+  R$ 15,43/kg em reais de 2025.
+- Há 8.753 valores positivos, 23 zeros e 4.804 traços em 13.580 células.
+  O traço não entra na conta. Há 8.773 razões válidas, 21 delas zero na
+  escala publicada. Isso não comprova venda a preço zero. Ovos de codorna
+  no Tocantins em 2025 têm total de mil reais e zero mil dúzias. Lã em
+  PA e TO em 1996 tem dois zeros. Nesses três casos não há razão.
+- Preserve o Brasil publicado. Em 63 dos 84 pares de produto e ano com
+  todas as UFs numéricas, o Brasil difere da soma delas. As diferenças
+  vão de −3 a +4 mil reais. A média depende da composição da produção,
+  do tamanho e do tipo de produto. Não é cotação, receita recebida,
+  custo nem valor a lançar automaticamente na venda.
+
+### Coleta monetária da PPM em 2026-12-17
+
+Variável 215 em mil reais, classificação 80 na 74 e 654 na 3940.
+Reuso das quantidades do histórico físico, sem nova coleta de volumes.
+O verificador `scripts/check_production_history.py` confere localmente
+as chaves, dimensões, marcadores e SHA-256 dos vetores ordenados
+`e45288646dd918781ace67c236f0e00b2eaea0c5f53ae5bd3b2458ed452d1af0`.
+A opção `--online` também confronta os lotes com o SIDRA.
+
+| Consulta IBGE | UTC (2026-12-17) | Células | SHA-256 da resposta |
+| --- | --- | ---: | --- |
+| [Metadados 74](https://servicodados.ibge.gov.br/api/v3/agregados/74/metadados) | 13:54:32 | — | `495aaf13d9eeb7b1fcfe1d7887bd149409cf18fd02fd90bee327589c134021d3` |
+| [Metadados 3940](https://servicodados.ibge.gov.br/api/v3/agregados/3940/metadados) | 13:54:32 | — | `66cd11b90bbaa369fc6a7bc02c93bf9b2a3c829173537715eb46d83b80b5879b` |
+| [74 · Brasil · 6 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/215/p/1995-2025/c80/2682,2685,2686,2687,2683,2684) | 13:54:53 | 186 | `d421c8a3210c9eba48ea022e0578e2101e3db754f4e5974afed64915e39e6f13` |
+| [74 · UF · 6 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/215/p/1995-2025/c80/2682,2685,2686,2687,2683,2684) | 13:54:54 | 5022 | `b45f5434f6a18af9a4f50ef0090b8649c465b970fabdffea75792828a3ecacd5` |
+| [3940 · Brasil · 10 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 13:54:55 | 130 | `f1375564521b8efad1128346029c8d9062cb524ed26a7c22c894dae567740a7b` |
+| [3940 · Brasil · 10 categorias, lote 2](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 13:54:55 | 130 | `369c7ba8352f855bd6dc3d8cb6a64c203d51c2e36b18ef1b3d4306b59d97431d` |
+| [3940 · Brasil · 3 categorias, lote 3](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32888,32889,32890) | 13:54:55 | 39 | `d316bbd070551bcf2f8f35066f6e18378ee6619a9f838433ebb12cc6677ea01c` |
+| [3940 · UF · 10 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 13:54:55 | 3510 | `232b622cd9676021fe0bf7db53fa153a9ef0a24452da757fd1b1daa7930bdacc` |
+| [3940 · UF · 10 categorias, lote 2](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 13:54:55 | 3510 | `4a51b1f9659f7310d3d9832d69660dc2aff2265d217dc97ed319fea98a67dcf5` |
+| [3940 · UF · 3 categorias, lote 3](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32888,32889,32890) | 13:54:56 | 1053 | `cba585aad8972d4ffe9eddc6bd9b7481fccf204fcbaddf90b608800f80124cec` |
+
+## Conferir a referência do plano
+
+No [plano](projeto.html#guiado), abra uma lavoura e a consulta de
+rendimento do IBGE. Escolha o local e o ano. **Conferir no Painel** abre
+outra aba nesse recorte, com foco no ano. A mesma consulta aparece nas
+premissas do resultado quando a média regional foi aplicada. Para chegar
+pelo Painel, abra **Consultar um ano e comparar minha produtividade** em
+um indicador físico da lavoura. Escolha um ano com rendimento positivo.
+
+A [ficha da soja no Paraná em 2025](painel.html#pam-soja-41-2025)
+mostra o rendimento em kg/ha e os agregados anuais. O valor da produção,
+quando disponível, está em mil reais nominais, com razões em R$/ha e
+R$/t. Antes de 1995 nas temporárias, a ficha indica o início da série
+monetária. Nos demais anos, distingue marcadores e zero na escala publicada.
+
+O atalho **Simular média regional** abre o plano com a referência pública.
+Confira a produtividade e a unidade antes de aplicar. O trabalho anterior
+fica na aba original. Apenas o identificador da lavoura, o território e o
+ano vão no endereço. Preços, áreas e resultados da fazenda ficam de fora.
+
+## Comparar anos em reais de 2025
+
+No [Painel](painel.html#historico), escolha uma lavoura, um produto animal ou da
+aquicultura e um indicador monetário. Em **Poder de compra**, selecione **Em reais de 2025 (IPCA)**.
+O gráfico, a tabela e o CSV passam a usar o poder de compra médio de
+2025. A tabela e o CSV conservam o total original em mil reais do ano.
+A opção inicial é nominal. Voltar para área, produção ou rendimento
+restaura a opção inicial.
+
+Para a soja do Paraná, escolha valor por hectare e os últimos cinco anos.
+O indicador passa de R$ 10.985,21 em 2021 para R$ 7.282,14 em 2025,
+queda de 33,71% após a correção. Nos últimos dez anos, o ponto inicial
+é 2016, com R$ 5.444,24, e a variação é de +33,76%. A comparação é entre
+os dois anos indicados, sem interpolação. Observe os anos sem informação
+e a influência da escolha do período. A variação não é anualizada.
+
+### Cálculo e limites
+
+O AgroFinBR aplica a razão entre duas médias anuais do [número-índice
+nacional do IPCA](market.md#ipca-de-novembro-de-2026), de acordo com o
+apêndice do [Ipea, TD 2439, pp. 37–38](https://repositorio.ipea.gov.br/handle/11058/8934).
+Como cada média usa doze meses completos, os divisores se cancelam. Use
+o valor nominal multiplicado pela soma dos índices de 2025 e dividido
+pela soma do ano da observação. Para 1995, o fator é 87.610,10 dividido
+por 13.693,97. O resultado corrigido é uma estimativa do AgroFinBR.
+
+- Use os níveis mensais do índice. As taxas de inflação mensais não
+  entram na soma. Os 372 meses completos de janeiro de 1995 a dezembro
+  de 2025 excluem os anos parciais de 1994 e 2026.
+- Para as lavouras, multiplique o total em mil reais também por mil e
+  divida pela área ou tonelagem antes de arredondar ao centavo.
+  A variação percentual usa os extremos válidos do recorte sem
+  arredondamentos intermediários. Se o primeiro for zero ou houver
+  menos de dois, omite-se a porcentagem.
+- O IPCA nacional acompanha o consumo das famílias. Ele não mede a
+  inflação de insumos agrícolas. A [metodologia da PAM, pp. 23–24](https://biblioteca.ibge.gov.br/visualizacao/instrumentos_de_coleta/doc3557.pdf)
+  considera a concentração da colheita. A média anual não recompõe o
+  mês de cada venda ou recebimento da fazenda. O indicador continua
+  sem medir receita realizada, margem ou preço contratado.
+- O CSV com sufixo `-ipca-2025` acrescenta as somas dos doze índices
+  do ano observado e do ano de referência e o ano-base. Estão na mesma
+  linha do valor nominal original. Os campos calculados permanecem vazios
+  quando falta um dado necessário. O CSV nominal permanece disponível.
+
+## Valor da produção no Painel
+
+Em [Histórico](painel.html#historico), selecione uma lavoura, o Brasil
+ou uma UF e um dos três indicadores monetários. Confira os anos e os dados
+de origem na tabela. O CSV leva o valor publicado, a área, a quantidade
+produzida e o resultado do indicador. As opções de rendimento, produção
+e área mantêm o CSV físico anterior.
+
+Exemplo de soja no Paraná em 2025. O IBGE informa 42.532.361 mil reais,
+5.840.639 ha colhidos e 21.292.721 t. São R$ 7.282,14 por ha e R$ 1.997,51
+por tonelada. O valor implícito anual não é uma cotação. O plano aceita
+o rendimento pelo atalho em kg/ha e exige uma escolha separada de preço.
+
+- A variável 215 da PAM usa mil reais nominais. As razões multiplicam
+  por 1.000 e dividem pela área colhida em ha ou pela produção em t do
+  mesmo ano, categoria e território. Há um arredondamento ao centavo,
+  com empates para cima. A linha é interrompida quando falta um valor.
+  Confira a inflação antes de comparar anos. A série não mede margem.
+- Temporárias em 1995–2025, primeiro ano civil completo do real em
+  diante. Permanentes em 2002–2025, em linha com o recorte físico.
+  Para anos anteriores, o histórico monetário não foi consultado.
+  Café total e espécies ficam separados. Preserve cada agregado publicado.
+- Nas 61.124 células de 79 categorias por 28 locais, há 23.153 positivos,
+  23 zeros, 23.332 traços e 14.616 reticências. Por indicador, 23.169
+  razões têm denominador positivo, incluindo 16 zeros. Um zero na escala
+  de mil reais não comprova venda por preço zero. Para algodão herbáceo
+  no Amazonas, 1 ha e 1 t em ambos os anos, o valor de 2005 é um traço
+  e o de 2006 é zero. Para sorgo no RN em 1998, os três zeros não geram
+  razão. Nenhuma imputação.
+- Na conferência independente, das 213 combinações de produto e ano com
+  Brasil e todas as UFs numéricos, 156 tiveram diferença na soma das UFs,
+  de −3 a +15 mil reais ao subtrair a soma estadual do valor nacional. Em 30 de 117 trios de
+  café, a soma das espécies diferiu em mil reais do total. Pequenos
+  denominadores e valores extremos pedem consulta à fonte. Em MG, o
+  registro de fumo em 2003 combina 1.037 t com apenas mil reais. O
+  painel preserva o registro. Não usar essa razão como preço contratado.
+
+### Coleta monetária de 2026-12-17
+
+IBGE, SIDRA, PAM 1612 e 1613. Área e quantidade da coleta de 13/12,
+valor nominal de 17/12. As revisões podem ocorrer em momentos diferentes.
+Vetor compacto com início por tabela, ordem anual crescente e campo
+vazio para o marcador `...`. SHA-256 canônico
+`0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4`.
+Verifique com `PYTHONPATH=src python scripts/check_production_history.py`.
+A opção `--online` compara os dados incorporados com os agregados públicos.
+
+| Consulta SIDRA da variável 215 | Células | SHA-256 dos bytes recebidos |
+| --- | ---: | --- |
+| [1 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 310 | `c41db108c916d080778469725295bc485ae8500e766d614180f729fb7fd6b527` |
+| [2 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 310 | `1a44cb676d6648f386c2512aafc1a4d050ce6250337b4301b6e7ed6b64197986` |
+| [3 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 310 | `77313b43983bd5b27be20a251ab2cea4056d978a4e6878558518318a2d5716d5` |
+| [4 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 310 | `646bda3e865aab7750615a597e0b8555e01968d7e23156741506edb2daad227f` |
+| [5 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/109180) | 31 | `f492ef48eac64bc92fd81165d0bc99b3ae2fecd6d4ce9135ac073530ec74888d` |
+| [6 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 8370 | `b3fe6a75fe7e9023c07c3b78940aeeac145dd532e90129ebb8e76788ad588f36` |
+| [7 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 8370 | `eeed3ff4608327b0885f6005c140dbb812b5840bfe4e40ffc72bddeb75a7a559` |
+| [8 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 8370 | `900359907646426c55db47c6f9da18c3e32e2aeba288a96837d1faacc2fe560c` |
+| [9 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 8370 | `ab58107a45940de31ddf1ceea02c0665cb697b3f011d3c7a1329aea4dfc55017` |
+| [10 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/109180) | 837 | `d58b70da5e94960cba979d2e3654dd59f5090f813ed062249b4479a359acb758` |
+| [11 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 240 | `cd5543dc0589051925b3c53494f60f18ae86addde53cb4e1554cc4d9bec6ac99` |
+| [12 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 240 | `36e672ede37783606d5efc02bacfc820922d92ea47430aa398517b7a3bd447ae` |
+| [13 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 240 | `5ed3c73784fe57f8b634e2b96f5ce5a3db24dad283bb3f1778d19913438a58f6` |
+| [14 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 192 | `6bca5e521143e6f7cd48546c991d8380e734e3a9dcfd05c878c5c1709a36c734` |
+| [15 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 6480 | `c210f96878373bcb76b9983e8944b8320a563a22fa21b72d1f1a4b26a61c50ec` |
+| [16 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 6480 | `4727a99066ee7a361a66237477635e8281c5756714cca8e6e0274d820ba6de41` |
+| [17 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 6480 | `8b30baf1822c7eb2d8fc3da6214b33423fba5af5dce4bc3b34a2bcfc28da37db` |
+| [18 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 5184 | `277794979d442c68c53217bb1f44df32a466223bc09c19a6db0a6ff1107908ac` |
+
+## Culturas do Painel no plano
+
+Em 2026-12-17, 67 das 79 categorias da PAM ganharam ou mantiveram o
+atalho de rendimento. Critério de inclusão nesta edição do guia · área
+colhida e produção nacional positivas em 2025, preservando os cafés por
+espécie. O café total e as 11 séries sem o par positivo em 2025 continuam
+disponíveis para consulta no Painel. Os 118 produtos do histórico regional
+permanecem disponíveis com o mesmo histórico físico.
+
+As [51 inclusões](../scripts/guide_crops.py) usam kg/ha e preço próprio
+em R$/kg. Incluem 21 temporárias e 30 permanentes. O cálculo usa toneladas
+produzidas × 1.000 ÷ hectares colhidos com arredondamento único ao centésimo.
+O CSV identifica a lavoura no código da unidade, por exemplo
+`algodao_caroco_kg` e `milho_verde_kg`. A identificação do produto segue
+o [catálogo do IBGE](https://sidra.ibge.gov.br/tabela/1612) e os nomes
+do Painel. Confira o tipo de produto antes de usar a média.
+
+## PPM de leite · coleta de 2026-12-14
+
+A consulta no planejamento combina a produção da [tabela 74](https://sidra.ibge.gov.br/tabela/74)
+com as vacas ordenhadas da [tabela 94](https://sidra.ibge.gov.br/tabela/94).
+IBGE, Brasil e 27 UFs, 1974–2025. A variável 107 está em cabeças e a
+106, categoria 2682, em mil litros. Em 1.456 pares possíveis há 1.435
+indicadores calculáveis e 21 ausências, armazenadas como campos vazios.
+Não interpolar. Veja o [método](livestock.md).
+
+| Resposta da API de agregados | SHA-256 dos bytes recebidos |
+| --- | --- |
+| [94 · vacas ordenhadas](https://servicodados.ibge.gov.br/api/v3/agregados/94/periodos/all/variaveis/107?localidades=N1%5Ball%5D%7CN3%5Ball%5D) | `4966ecec68fa174aaab2568eaf88c858e81231833fed3dd5c0a4643029a0b0f2` |
+| [74 · leite](https://servicodados.ibge.gov.br/api/v3/agregados/74/periodos/all/variaveis/106?localidades=N1%5Ball%5D%7CN3%5Ball%5D&classificacao=80%5B2682%5D) | `14eb4fa96a62471e8e3b3808d5ddace312216efde360bccd913aa5f52c2e466d` |
+
+O verificador de produção compara o leite com o Painel, confere o hash
+normalizado e, em modo online, confronta as vacas com o SIDRA em
+[nível nacional](https://apisidra.ibge.gov.br/values/t/94/n1/all/v/107/p/1974-2025)
+e [estadual](https://apisidra.ibge.gov.br/values/t/94/n3/all/v/107/p/1974-2025).
+São canais do mesmo produtor estatístico.
+
+## Histórico local no Painel · coleta de 2026-12-13
+
+Fonte dos agregados de produção física · IBGE, SIDRA, PAM e PPM. Brasil e
+27 UFs em 118 categorias. Os intervalos indicam o período consultado. A
+disponibilidade varia por produto, local e ano.
+
+- PAM 1612, 41 lavouras temporárias de 1974 a 2025. PAM 1613, 38
+  permanentes de 2002 a 2025, com café por espécie a partir de 2012 e
+  açaí a partir de 2015. Os códigos constam da tabela da API abaixo.
+  Consultamos área colhida (216, ha) e quantidade produzida (214, t).
+  O corte comum das permanentes evita encadear mudanças de unidade de
+  frutas e de apresentação do café. Ainda há períodos anteriores a revisar.
+- PPM 3939, variável 105, de 1974 a 2025, em cabeças. Bovinos, búfalos,
+  equinos, suínos totais e matrizes, caprinos, ovinos, galináceos totais,
+  galinhas e codornas. Não somar totais aos subgrupos.
+- PPM 74, variável 106, de 1974 a 2025. Leite em mil litros, ovos de
+  galinha e de codorna em mil dúzias, mel de abelha, casulos do bicho-da-seda
+  e lã em kg.
+- [PPM 3940](https://sidra.ibge.gov.br/tabela/3940), variável 4146,
+  classificação 654, 2013–2025. Foram incorporadas 23 categorias de
+  aquicultura, 20 em kg e três em milheiros (alevinos, larvas e pós-larvas
+  de camarão, sementes de moluscos). Excluídos 79366, agregado de peixes
+  com unidade ausente em parte do intervalo, e 32891 sem medida física.
+  São 4.994 números positivos e 3.378 traços em 8.372 células.
+
+Segundo a [PAM](https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9117-producao-agricola-municipal-culturas-temporarias-e-permanentes.html),
+14 categorias começaram em 2025 (83374 a 83387). Centeio, ervilha, juta,
+linho, rami, chá-da-índia, marmelo e tungue tiveram a série encerrada.
+Um ponto isolado não sustenta uma tendência. Não incluímos abacaxi e coco
+da baía em mil frutos, melancia e melão com mudanças históricas de unidade,
+agregados sem rendimento comparável ou as antigas séries de látex líquido
+e caju. Não confunda milho verde com milho em grão.
+
+Em **Consultar um ano e comparar minha produtividade**, escolha um ano do recorte
+com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
+o rendimento de referência. A relativa divide a diferença pela referência
+e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
+também limpa as entradas. Em **Rendimento**, o atalho de simulação para
+as 67 culturas compatíveis leva apenas cultura, local e ano públicos.
+[No plano](project.md#laranja-canola-girassol-e-mamona), a laranja usa
+t/ha e as três oleaginosas adicionais usam sacas de 60 kg por hectare.
+
+Das 202.132 células físicas, 87.523 são positivas e 151 contêm zero numérico.
+Preservamos os 66.894 sinais `-` e os 47.564 sinais `...` nos dados de
+origem do CSV. O traço pode indicar zero absoluto na convenção da fonte.
+Por cautela, o painel só calcula sobre números explícitos. Não interpola
+nem transforma símbolos em números. O CSV distingue os campos de origem
+do valor do indicador, que fica vazio quando não calculável.
+
+Com toneladas numéricas e área colhida positiva, kg/ha = t × 1.000 ÷ ha.
+O plano divide também pelo peso da saca (50 kg no arroz, 60 nas demais
+lavouras em sacas) ou por 1.000 para obter t/ha na cana, na mandioca e na laranja, sem arredondamento intermediário. Arredonda para o centésimo
+mais próximo, elevando empates, e pede confirmação. A média regional não
+prevê a produtividade da fazenda. O histórico local não contém preços de venda
+nem municípios. O valor anual da produção tem recorte próprio.
+
+[Política de dados e atribuição](../DATA_SOURCES.md). As consultas abaixo
+identificam o recorte de cada tabela. Apenas os agregados normalizados
+integram o Painel. Para repetir a comparação de todas as células e da cópia
+parcial do plano, rode `PYTHONPATH=src python scripts/check_production_history.py --online`.
+O SHA-256 do conjunto normalizado na serialização do verificador é
+`c45a44ed07c38d3721a600d7dde9b844c6f62f10fe086e709e09c6876092ddfb`.
+Uma revisão pelo IBGE exige examinar as diferenças antes de atualizar a base.
+
+| Consulta SIDRA | Células | SHA-256 da resposta na coleta |
+|---|---:|---|
+| [1 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/109180) | 104 | `c3f7f892ab25b80b7984ff57e21751a9d053646821fb511e28710a5ff9ba72e8` |
+| [2 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 1040 | `b09e85b073db15351e58142fd9466b97b53fa1990c3def6a7f242ab96a089432` |
+| [3 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 1040 | `883afbe4779e36190b57065393d4e4d8ab26cda449fb88c4196080669383399e` |
+| [4 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 1040 | `109f672a2830103101b636eac8a69697c5086f69dbafe06e7c56d4a529064260` |
+| [5 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214/p/1974-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 1040 | `156b67fd5184ef22ccd2ce42a5c08b733bb9968773ef6e22c79ba7083b781b09` |
+| [6 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/109180) | 2808 | `7ba7406825dcea3eddb25195a779b9cdd750f653ea2b3093d34ee05d601e07a8` |
+| [7 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 28080 | `0a3bafb02ae3ba1bb7d5fd6ac5fe5573dee05687684ec45cf5ffbe32ad15b14f` |
+| [8 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 28080 | `3a08253bdeaa0c2084d7e457c22726c9b98235b92b417defba15889d86bf20aa` |
+| [9 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 28080 | `f6beefac5e20163fed35e91db381fcbc4221903986355c3dcb4605d1ae49e73e` |
+| [10 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214/p/1974-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 28080 | `1c8a59388713a46be0ca68b4581eb30cb1ac72390dbe76e63009f59243adfbd4` |
+| [11 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 480 | `7b30a49646a122764d2739fd763bd0e2b5229c673e386a480833ae8ffa32cc92` |
+| [12 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 480 | `78e8c16a3179814e6b59b8da41f9762cc68efd98d9385d54364535eec366a32b` |
+| [13 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 480 | `9407edf0844d332957fcdb8c307c68e539e52d7fb2c5e049771aeeb198b2f11a` |
+| [14 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 384 | `de26cbe3174277067719a785664ff9d9b21ce79c4063a694ec0f01ed966acda4` |
+| [15 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 12960 | `df22beadae8fabca0fcb7d99cac6c1cca37b74c8a2591060d38d285e5a5f3285` |
+| [16 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 12960 | `0a5d7b073e8041626efaa9c19d0f0a946a3158231191547f941764173fd74093` |
+| [17 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 12960 | `71b307c751685892f1a6b3b9ad88965725ac3ed3c12c00c49c272889daf643ca` |
+| [18 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 10368 | `c43b1a1ff96f2e2a29a93d9923ff51e83cb5b5dccb808d28758cb497cb13ffcd` |
+| [19 · 3939 · Brasil](https://apisidra.ibge.gov.br/values/t/3939/n1/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | 520 | `93ed8288e31fcdda8be7649087332d0518c3b63703ec80043b4e891e1c32527c` |
+| [20 · 3939 · UF](https://apisidra.ibge.gov.br/values/t/3939/n3/all/v/105/p/1974-2025/c79/2670,2675,2672,32794,32795,2681,2677,32796,32793,2680) | 14040 | `be950647ffbb29df33091b13652c5b598eb42b2ade9eb87de477cc656b46630b` |
+| [21 · 74 · Brasil](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 312 | `59b1e5ca58782c83cf9b26738130a718ad4c27cab34ebaa872054b515dc9e991` |
+| [22 · 74 · UF](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/106/p/1974-2025/c80/2682,2685,2686,2687,2683,2684) | 8424 | `bed5f8aa9440e4888dfed2a12f82f3dd59580546b1c0f677b1409af72781fa37` |
+| [23 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 130 | `ceded8e7b03882007fee1f0f32d6c744d3cee5311ee4267a11a8cb4abdb476df` |
+| [24 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 130 | `40afbaff63d4f2157e5ac8445aff9cac157e4e8ad2b57c5e7ff2b905193ad468` |
+| [25 · 3940 · Brasil](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/4146/p/2013-2025/c654/32888,32889,32890) | 39 | `dd3e37c63dc6299e811f793d36f13c8ab2cfb7700b3f721b5f737546092a678a` |
+| [26 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 3510 | `6e560acdfd7e7a37832ca6a75f9f4b86d5662de89cc6a27e12eb8ff7b9ce9022` |
+| [27 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 3510 | `66e696fc8d832791b9c086869ccaabd6a1901711cad4e281bb5f68b6d9c1b5aa` |
+| [28 · 3940 · UF](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/4146/p/2013-2025/c654/32888,32889,32890) | 1053 | `525b283b94d384a42ae2ac74903109169345801447c274338d92e5927c0da149` |
+
+## API de dois anos e consulta municipal
+
+A API `regional_benchmark` consulta dois anos
 consecutivos para um produto e um território público. Não é cotação em
 tempo real nem avaliação de uma propriedade individual.
 
@@ -8,10 +351,88 @@ tempo real nem avaliação de uma propriedade individual.
 |---|---|---|---|
 | soybean | PAM / 1612 | 216, 214, 215 | c81/2713 |
 | corn | PAM / 1612 | 216, 214, 215 | c81/2711 |
+| wheat · trigo em grão | PAM / 1612 | 216, 214, 215 | c81/2716 |
+| rice · arroz em casca | PAM / 1612 | 216, 214, 215 | c81/2692 |
+| beans · feijão em grão | PAM / 1612 | 216, 214, 215 | c81/2702 |
+| sorghum · sorgo em grão | PAM / 1612 | 216, 214, 215 | c81/2714 |
+| cassava · mandioca | PAM / 1612 | 216, 214, 215 | c81/2708 |
+| sugarcane · cana-de-açúcar | PAM / 1612 | 216, 214, 215 | c81/2696 |
+| cotton · algodão herbáceo em caroço | PAM / 1612 | 216, 214, 215 | c81/2689 |
+| castor · mamona em baga | PAM / 1612 | 216, 214, 215 | c81/2707 |
+| coffee · café em grão total | PAM / 1613 | 216, 214, 215 | c82/2723 |
+| arabica · café arábica | PAM / 1613 | 216, 214, 215 | c82/31619 |
+| canephora · café canephora | PAM / 1613 | 216, 214, 215 | c82/31620 |
+| cocoa · cacau em amêndoa | PAM / 1613 | 216, 214, 215 | c82/2722 |
+| orange · laranja | PAM / 1613 | 216, 214, 215 | c82/2733 |
+| banana · banana em cacho | PAM / 1613 | 216, 214, 215 | c82/2720 |
+| grape · uva | PAM / 1613 | 216, 214, 215 | c82/2748 |
+| apple · maçã | PAM / 1613 | 216, 214, 215 | c82/2735 |
+| acai · açaí | PAM / 1613 | 216, 214, 215 | c82/45981 |
+| mango · manga | PAM / 1613 | 216, 214, 215 | c82/2737 |
+| lemon · limão | PAM / 1613 | 216, 214, 215 | c82/2734 |
+| papaya · mamão | PAM / 1613 | 216, 214, 215 | c82/2736 |
+| pumpkin · Abóbora | PAM / 1612 | 216, 214, 215 | c81/83374 |
+| hay_alfalfa · Alfafa fenada | PAM / 1612 | 216, 214, 215 | c81/40471 |
+| lettuce · Alface | PAM / 1612 | 216, 214, 215 | c81/83375 |
+| garlic · Alho | PAM / 1612 | 216, 214, 215 | c81/2690 |
+| peanut · Amendoim (em casca) | PAM / 1612 | 216, 214, 215 | c81/2691 |
+| oats · Aveia (em grão) | PAM / 1612 | 216, 214, 215 | c81/2693 |
+| sweet_potato · Batata-doce | PAM / 1612 | 216, 214, 215 | c81/2694 |
+| potato · Batata-inglesa | PAM / 1612 | 216, 214, 215 | c81/2695 |
+| forage_cane · Cana para forragem | PAM / 1612 | 216, 214, 215 | c81/40470 |
+| canola · Canola | PAM / 1612 | 216, 214, 215 | c81/83384 |
+| onion · Cebola | PAM / 1612 | 216, 214, 215 | c81/2697 |
+| carrot · Cenoura | PAM / 1612 | 216, 214, 215 | c81/83381 |
+| rye · Centeio (em grão) | PAM / 1612 | 216, 214, 215 | c81/2698 |
+| barley · Cevada (em grão) | PAM / 1612 | 216, 214, 215 | c81/2699 |
+| chayote · Chuchu | PAM / 1612 | 216, 214, 215 | c81/83379 |
+| pea · Ervilha (em grão) | PAM / 1612 | 216, 214, 215 | c81/2700 |
+| fava_bean · Fava (em grão) | PAM / 1612 | 216, 214, 215 | c81/2701 |
+| tobacco · Fumo (em folha) | PAM / 1612 | 216, 214, 215 | c81/2703 |
+| sesame · Gergelim | PAM / 1612 | 216, 214, 215 | c81/83383 |
+| sunflower · Girassol (em grão) | PAM / 1612 | 216, 214, 215 | c81/109179 |
+| yam · Inhame | PAM / 1612 | 216, 214, 215 | c81/83382 |
+| jute · Juta (fibra) | PAM / 1612 | 216, 214, 215 | c81/2704 |
+| linseed · Linho (semente) | PAM / 1612 | 216, 214, 215 | c81/2705 |
+| malva · Malva (fibra) | PAM / 1612 | 216, 214, 215 | c81/2706 |
+| green_corn · Milho verde | PAM / 1612 | 216, 214, 215 | c81/83377 |
+| strawberry · Morango | PAM / 1612 | 216, 214, 215 | c81/83378 |
+| bell_pepper · Pimentão | PAM / 1612 | 216, 214, 215 | c81/83376 |
+| ramie · Rami (fibra) | PAM / 1612 | 216, 214, 215 | c81/2712 |
+| cabbage · Repolho | PAM / 1612 | 216, 214, 215 | c81/83380 |
+| tomato · Tomate | PAM / 1612 | 216, 214, 215 | c81/2715 |
+| triticale · Triticale (em grão) | PAM / 1612 | 216, 214, 215 | c81/109180 |
+| avocado · Abacate | PAM / 1613 | 216, 214, 215 | c82/2717 |
+| tree_cotton · Algodão arbóreo (em caroço) | PAM / 1613 | 216, 214, 215 | c82/2718 |
+| acerola · Acerola | PAM / 1613 | 216, 214, 215 | c82/83385 |
+| olive · Azeitona | PAM / 1613 | 216, 214, 215 | c82/2719 |
+| rubber · Borracha (látex coagulado) | PAM / 1613 | 216, 214, 215 | c82/2721 |
+| persimmon · Caqui | PAM / 1613 | 216, 214, 215 | c82/2724 |
+| cashew_nut · Castanha de caju | PAM / 1613 | 216, 214, 215 | c82/2725 |
+| tea · Chá-da-índia (folha verde) | PAM / 1613 | 216, 214, 215 | c82/2726 |
+| cupuacu · Cupuaçu | PAM / 1613 | 216, 214, 215 | c82/83386 |
+| oil_palm · Dendê (cacho de coco) | PAM / 1613 | 216, 214, 215 | c82/2728 |
+| yerba_mate · Erva-mate (folha verde) | PAM / 1613 | 216, 214, 215 | c82/2729 |
+| fig · Figo | PAM / 1613 | 216, 214, 215 | c82/2730 |
+| guava · Goiaba | PAM / 1613 | 216, 214, 215 | c82/2731 |
+| soursop · Graviola | PAM / 1613 | 216, 214, 215 | c82/83387 |
+| guarana · Guaraná (semente) | PAM / 1613 | 216, 214, 215 | c82/2732 |
+| passion_fruit · Maracujá | PAM / 1613 | 216, 214, 215 | c82/2738 |
+| quince · Marmelo | PAM / 1613 | 216, 214, 215 | c82/2739 |
+| walnut · Noz (fruto seco) | PAM / 1613 | 216, 214, 215 | c82/2740 |
+| palm_heart · Palmito | PAM / 1613 | 216, 214, 215 | c82/90001 |
+| pear · Pera | PAM / 1613 | 216, 214, 215 | c82/2741 |
+| peach · Pêssego | PAM / 1613 | 216, 214, 215 | c82/2742 |
+| black_pepper · Pimenta-do-reino | PAM / 1613 | 216, 214, 215 | c82/2743 |
+| sisal · Sisal ou agave (fibra) | PAM / 1613 | 216, 214, 215 | c82/2744 |
+| tangerine · Tangerina | PAM / 1613 | 216, 214, 215 | c82/2745 |
+| tung · Tungue (fruto seco) | PAM / 1613 | 216, 214, 215 | c82/2746 |
+| annatto · Urucum (semente) | PAM / 1613 | 216, 214, 215 | c82/2747 |
 | cattle | PPM / 3939 | 105 | c79/2670 |
 | milk | PPM / 74 | 106, 215 | c80/2682 |
 
-Fontes oficiais: [PAM 1612](https://sidra.ibge.gov.br/tabela/1612),
+Fontes oficiais · [PAM 1612](https://sidra.ibge.gov.br/tabela/1612),
+[PAM 1613](https://sidra.ibge.gov.br/tabela/1613),
 [PPM 3939](https://sidra.ibge.gov.br/tabela/3939),
 [PPM 74](https://sidra.ibge.gov.br/tabela/74).
 Metadados de códigos também conferidos no catálogo público não oficial
@@ -33,14 +454,15 @@ agrofinbr regional cattle 1 2024
 ```
 
 Use código IBGE 1 (Brasil), UF (dois dígitos) ou município (sete dígitos).
-Ano explícito de 2001 em diante; a disponibilidade depende da publicação
+Para permanentes, informe ano final de 2013 em diante. Para as demais séries,
+de 2001 em diante. A disponibilidade depende da publicação
 do IBGE. O ano anterior é solicitado junto. O município pode não existir
 em ambos os períodos. Não há inferência de localidade pelo endereço, GPS
 ou dados pessoais.
 
 ## Unidades e cálculo
 
-- Soja/milho: área colhida em hectares, quantidade em toneladas, valor
+- Lavouras da PAM — área colhida em hectares, quantidade em toneladas, valor
   nominal da produção em mil reais convertido para reais (×1000).
   Rendimento derivado = toneladas × 1000 / hectares; valor implícito por
   tonelada = reais / toneladas; valor da produção por hectare = reais / hectares.
@@ -63,6 +485,55 @@ O cliente valida dimensões, unidades, duplicatas e completude. Se o IBGE
 alterar o formato ou faltar uma linha, gera erro em vez de preencher números
 artificialmente. As únicas informações enviadas são parâmetros públicos
 de consulta e dados técnicos normais de conexão. Nenhum orçamento é enviado.
+
+## Lavouras permanentes · conferência de 2026-12-12
+
+A [PAM 1613](https://sidra.ibge.gov.br/tabela/1613) distingue cultura e
+forma do produto. Conferimos os [metadados do IBGE](https://servicodados.ibge.gov.br/api/v3/agregados/1613/metadados)
+e as unidades da [consulta por UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2012-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736).
+O primeiro par aceito é 2012/2013, início da janela verificada em conjunto.
+A disponibilidade varia por produto. Em 13.608 células havia 4.506 hífens
+e 243 marcadores de três pontos. Nenhum deles foi somado como zero.
+
+Dois anos de dados regionais formam uma comparação. O [auditor](../scripts/check_regional_history.py)
+reproduziu 4.212 relatórios em 27 UFs, inclusive os incompletos por valores
+ausentes. SHA-256 bruto da consulta `b58537af7759fdd8732c24bc5a16d91692fce3adcb9b692e55cd32548a95b416`.
+SHA-256 do JSONL derivado `c7c5e4454257c7ea954b1ea0aa4e30a586a50bb08da8b6596ed7fca5ef627e63`.
+A verificação não abrange cada município. As respostas não ficam embutidas no site.
+
+**Não some café total e espécies.** Em 103 pares UF/ano com as três
+categorias numéricas, total menos arábica e canephora foi zero em hectares
+e toneladas. Em mil reais, a diferença foi zero em 77 casos, +1 em 14 e
+−1 em 12. Mantemos o total publicado e as espécies em consultas separadas.
+A diferença é da ordem de uma unidade publicada. A causa não foi inferida.
+
+```bash
+agrofinbr regional arabica 31 2025 > cafe.json
+```
+
+Abra o arquivo no [Painel](painel.html#regional-heading). Na consulta,
+1.534.674 t em 1.077.775 ha de MG em 2025 resultaram em 1.423,93 kg/ha.
+Uma colheita fictícia de 160.000 kg em 100 ha está 12,37% acima dessa
+razão. Isso não demonstra rentabilidade maior nem fixa preço de venda.
+
+## Conferência de 2026-12-11
+
+Execute `agrofinbr regional wheat 41 2025 > trigo.json` e importe no
+[Painel](painel.html#regional-heading). A referência estadual de trigo
+no Paraná foi de 3.249,04 kg/ha em 2025 na consulta. Um exemplo fictício
+de 330.000 kg em 100 ha resulta em 3.300 kg/ha, 1,57% acima dessa razão.
+Compare somente o mesmo produto, forma física e período. Algodão em caroço
+difere de pluma. O valor implícito anual não é insumo automático de venda.
+
+A [consulta completa por UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707)
+cobriu 2000–2025, dez culturas, 27 UFs e três variáveis. Resposta bruta
+SHA-256 `a6ff52727149d50a2c1094588fbdb92afd3296826c1d990d99d060ddc851e57a`.
+Foram 21.060 células, incluindo 5.130 hífens tratados como marcadores.
+Naquela coleta, o [auditor](../scripts/check_regional_history.py) consultou uma vez por tabela e reproduziu
+localmente as 6.750 combinações de anos consecutivos no Python e no leitor
+JavaScript. Não é uma auditoria de todos os municípios. O Painel preserva a
+amostra inicial de quatro produtos de MG em 2024. O acervo consultado não
+é incorporado ao site.
 
 ## Relatórios locais
 

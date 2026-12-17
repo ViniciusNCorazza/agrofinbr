@@ -1,5 +1,379 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · litros por vaca no Painel
+
+Reuso dos [agregados da PPM 74 e 94](docs/regional.md#ppm-de-leite--coleta-de-2026-12-14)
+já verificados em 2026-12-14. Mesmas condições de atribuição. O Painel
+reaproveita os volumes de leite e passa a incluir as contagens de vacas
+ordenhadas em 28 territórios. Nenhuma requisição adicional.
+
+## 2026-12-17 · valor da produção animal e da aquicultura
+
+IBGE, SIDRA, PPM 74 e 3940, variável 215 em mil reais nominais. Brasil
+e UFs, 5.208 registros em 1995–2025 e 8.372 em 2013–2025. Mesmas
+condições de atribuição dos agregados do IBGE. [Metadados, oito lotes,
+UTC e SHA-256](docs/regional.md#coleta-monetária-da-ppm-em-2026-12-17).
+Somente vetores de agregados e marcadores no Painel. Quantidades e IPCA
+reutilizados. [Unidades e limites](docs/regional.md#valor-da-produção-animal-e-da-aquicultura).
+Os totais e médias não alimentam cotações semanais.
+
+## 2026-12-17 · IPCA médio anual no Painel
+
+Reuso de 372 índices mensais da [série nacional do IBGE](docs/market.md#ipca-de-novembro-de-2026)
+já verificada no Mercado. Tabela 1737, variável 2266, de 1995 a 2025.
+O Painel contém 31 somas anuais e as compara aos índices do Mercado
+a cada verificação. Mesmas condições dos agregados do IBGE. Correção
+calculada localmente. [Método, fontes e limitações](docs/regional.md#cálculo-e-limites).
+
+Consultas metodológicas em 2026-12-17, sem redistribuir os documentos.
+SHA-256 do [Ipea TD 2439](https://repositorio.ipea.gov.br/handle/11058/8934)
+`60635775f4ce84cf7005998cac33728e94a5d2d3e8843d36ebf874034c874e25`
+e do [manual do IBGE](https://biblioteca.ibge.gov.br/visualizacao/instrumentos_de_coleta/doc3557.pdf)
+`e29f4a0add07f77f221c1a6522c496ffc709022057c824b942a99c015684dc2b`.
+
+## 2026-12-17 · valor da produção agrícola
+
+IBGE, SIDRA, [PAM 1612 e 1613, variável 215](docs/regional.md#coleta-monetária-de-2026-12-17).
+As 18 respostas identificadas por URL e SHA-256 cobrem 35.588 células
+em 1995–2025 e 25.536 em 2002–2025, em mil reais nominais. Mesmas
+condições de atribuição dos agregados de 12/12. Apenas vetores de valores
+e marcadores no Painel, sem microdados nem arquivos brutos. [Método e
+limites](docs/regional.md#valor-da-produção-no-painel). A série não
+integra os preços do Mercado nem os preços de venda do plano.
+
+## 2026-12-17 · terceira edição do plano
+
+Reuso da [PAM 1612 e 1613](docs/regional.md#culturas-do-painel-no-plano),
+coleta de 2026-12-13. São 18.062 rendimentos adicionais em kg/ha, 9.000
+de temporárias e 9.062 de permanentes. Entre as novas culturas, 13 só têm
+2025, com 195 pares válidos. Nenhuma interpolação. Permanecem disponíveis
+as chaves e conversões das 16 lavouras anteriores.
+
+Na [releitura de 15 arquivos da Conab via Painel Commodities](docs/market.md#preços-semanais-de-dezembro-de-2026)
+houve uma revisão e nenhuma inclusão de preço. Mesmos limites de uso
+informativo não comercial e atribuição. Edição do guia com 39.155
+observações e SHA-256 do mapa canônico
+`ff896d2f8d4c3780484fd3687e8af9e973fb1b3e94fad224453274952a53a247`.
+A conferência paralela do DERAL e dos 389 índices do IPCA coincidiu
+com a base local.
+
+## 2026-12-15 · custos locais de soja
+
+[Origem, hash e divergências](docs/conab-costs-audit.md#identificação-das-abas-de-soja)
+da releitura de 516 abas da Conab. Mesmo critério de normalização e uso
+local. O filtro usa o ano de referência declarado. A base pública e a
+edição de preços e rendimentos do guia permanecem iguais.
+
+## 2026-12-15 · quatro culturas na segunda edição do guia
+
+Reuso dos [agregados do IBGE](docs/regional.md) coletados em 2026-12-13,
+Brasil e UFs. PAM 1613, laranja 2733, 672 rendimentos de 2002 a 2025.
+PAM 1612, girassol 109179, 205 de 2005 a 2025, mamona 2707, 609 de
+1974 a 2025 e canola 83384, cinco em 2025. Períodos com lacunas.
+[Unidades e aplicação](docs/project.md#laranja-canola-girassol-e-mamona).
+
+Os 512 preços da [Conab via Painel Commodities](https://painelcommodities.com.br/dados/conab-laranja.csv)
+já integram o Mercado. CSV de 2026-12-14, SHA-256
+`13cf0cf719be72fba588b0255048fa19bb1fb7958b3285f4318f9447e8d7fd23`.
+[UFs e semanas](docs/market.md#do-mercado-ao-plano--2026-12-14). Uso
+informativo não comercial com atribuição a ambos. Edição do guia
+`fd5e95f87d6229748d56000115b1fdc793d7c404b6d24a5d7dec6fd7c530d0c8`.
+Nenhum ponto adicional no Mercado, nenhuma nova licença.
+
+Releitura local de três [planilhas de custos da Conab](docs/conab-costs-audit.md#oleaginosas-no-plano-guiado).
+As 39 abas aceitas já constam da matriz de 1.095. Planilhas, relatórios
+e valores dessas referências permanecem fora do repositório e do ZIP.
+
+## 2026-12-15 · metas do plano e conferência do IPCA
+
+Reuso de [PAM 1612 e 1613](docs/regional.md) em 2016–2025, sem nova
+coleta agrícola. Na primeira comparação, 12 culturas em 28 territórios,
+2.310 médias calculáveis e 1.050 pares ausentes. A meta é do orçamento.
+Na verificação [DERAL e SIDRA](TESTS.md), os 389 índices mensais do
+IPCA coincidiram com o Mercado. Sem revisão de valores ou licenças.
+
+## 2026-12-15 · DERAL mensal no navegador
+
+[Fontes, diferenças, edições e hashes](docs/deral-pr.md). Leitura local de
+três arquivos para 26 opções sem preço incorporado. 25 séries recebidas
+e seis no atacado, sem envio ou inclusão na base distribuída. O histórico
+de atacado verificado inclui farelo de soja e ovos tipos 2 e 3. Preservar
+os 20 marcadores de ausência. Não estender o uso a novas edições sem
+conferência. Não há permissão específica confirmada de redistribuição.
+
+## 2026-12-15 · pesquisa de farelo e laranjas
+
+O [levantamento DERAL](docs/deral-pr.md) identifica duas séries ao
+produtor por destino e uma de atacado por teor de proteína. Manter os
+originais privados, com conferência da edição e do direito de uso.
+Divergência no intermediário em maio de 2024. Sem inclusão de cotações.
+A simulação de compras usa apenas valores do próprio plano.
+
+## 2026-12-15 · Conab Prohort
+
+[Catálogo, norma 30.305, arquivos e hashes](docs/market.md#atacado-nas-ceasas).
+Leitura local do CSV diário de 2026-10-08 a 2026-12-14, com 15.818
+preços modais de atacado em 32 entrepostos. Nove categorias sem série
+incorporada têm essa alternativa. O aviso CC BY-ND 3.0 do portal não
+esclarece a redistribuição das transformações. Sem inclusão de valores
+ou arquivos da fonte na distribuição. Continuam 309.363 preços em 417
+séries incorporadas, após a revisão do Painel Commodities de 2026-12-14.
+
+## 2026-12-14 · vacas ordenhadas e leite
+
+IBGE, PPM 94 e 74, Brasil e UFs de 1974 a 2025.
+[Consultas, unidades, ausências e hashes](docs/regional.md).
+Os 1.435 resultados de [litros por vaca](docs/livestock.md) reutilizam
+o leite da PPM 74 já presente no Painel. Estatísticas públicas agregadas
+sob a [política do IBGE](https://www.ibge.gov.br/acesso-informacao/dados-abertos.html).
+Manter atribuição e acesso aos dados. Sem nova autorização comercial.
+Os 13 relatórios de custos continuam locais e fora da demonstração.
+
+## 2026-12-14 · nova edição do Painel Commodities
+
+Conab via [Painel Commodities](https://painelcommodities.com.br/dados/),
+uso informativo não comercial com atribuição dupla. [Método, períodos e
+restrições](docs/market.md#preços-semanais-de-dezembro-de-2026). Os 15 CSVs
+foram lidos integralmente e comparados com `bcb47bb`. Nenhum registro
+aceito anterior desapareceu. Uma revisão de arroz MA substituiu R$ 84,50
+por R$ 85,75 por saca em 30/11/2026. SHA-256 do CSV anterior
+`9d49c0654dfb0ad82314bbfa1c30428919324db1c03583d33e5e798e4378216d`,
+atual `a2d23cfb98ef04392f40cac54cb3713d48e41c663806f9870e5fa3ba1d272be5`.
+Os URLs e hashes dos 15 arquivos estão em `SUPPLEMENTAL_META` no Mercado.
+O guia usa 8.408 pontos do Painel e 400 de boletins. O recorte do guia
+não aumenta o inventário do Mercado. Sem alteração de licenças.
+
+## 2026-12-13 · comparação do plano com referências regionais
+
+Reuso dos agregados PAM e de 400 cotações Conab Siagro ao produtor,
+em 14 séries de nove produtos do Mercado. Conferência por unidade,
+UF, data e preço com `scripts/check_production_history.py`. Nenhuma
+coleta, permissão ou observação adicional. A [contagem por UF](docs/project.md#preço-da-semana)
+é um cálculo sobre o recorte existente. O catálogo continua com 34 de
+63 categorias com histórico incorporado, incluindo todas as fontes.
+
+## 2026-12-13 · conferência das planilhas de leite da Conab
+
+Reconsulta das duas páginas do [catálogo oficial](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/pecuarios/bovinocultura-de-leite/bovinocultura-de-leite).
+Os 12 arquivos conferem com os [hashes e períodos registrados](docs/conab-costs-audit.md#leite-estadual).
+A conferência cruzada de índice, nome de aba e cabeçalho revelou uma
+repetição em SP e conflitos no PR. Todos os custos permanecem para
+revisão local. Nenhum histórico foi redistribuído. Os gastos separados
+do exemplo **fazenda** são hipóteses fictícias que preservam o total
+anterior. Não foram obtidos das planilhas.
+
+## 2026-12-13 · preços ao produtor no Espírito Santo
+
+- [Incaper, Sispreço](https://incaper.es.gov.br/sispreco) · coleta de
+  120 PDFs vinculados no catálogo. [Manifesto](scripts/incaper_sources.json)
+  com mês, URL, SHA-256 e linhas mapeadas para as 67 edições admitidas
+  de 2019-12 a 2026-07, com lacunas. Reprodução e distribuição de série
+  transformada sem autorização confirmada. [Conversão local](docs/market.md#boletins-do-espírito-santo)
+  condicionada ao direito de uso. PDFs e valores fora do repositório e ZIP.
+- Das 53 demais edições, há anuários, imagens, formatos incompatíveis,
+  divergência de ano no cabeçalho de fevereiro de 2022 e março de 2024
+  e edição parcial de agosto de 2025. Nesta última, a média do chuchu
+  difere da anual para o mesmo mês. Não substituir por outro boletim.
+  A unidade “Saca de 60” sem massa explícita ficou de fora.
+- No recorte mapeado há 1.551 preços nominais, 14 ausências marcadas,
+  26 séries e 21 produtos. Oito sem preço incorporado ganham opção local
+  no ES (banana nanica, beterraba, boi magro, cebola, cenoura, chuchu,
+  repolho e tomate). Quinze das 21 chaves coincidem com o DERAL/PR.
+  Coincidência de chave não comprova equivalência de qualidade ou praça.
+  A distribuição permanece em 309.212 observações e 417 séries.
+- [Direitos autorais do IEA](https://www.iea.agricultura.sp.gov.br/out/direitos.php)
+  permitem redistribuir o material original sem alterações, com atribuição
+  e para fins não comerciais. Não inferir licença para normalizações.
+  Consulta de preços com verificação humana. Sem automação dessa barreira.
+- [Custos](docs/conab-costs-audit.md) · reutilizados relatórios locais
+  já auditados. Nenhuma promoção das abas em revisão. Sem nova licença.
+
+## 2026-12-13 · escopo da avaliação integrada
+
+- [IBGE](docs/regional.md) acrescenta seis respostas PPM 3940, com
+  consulta, hash e unidade por recorte. A atribuição dos agregados
+  estatísticos segue a revisão anterior. [BCB](docs/credit.md) acrescenta
+  188 pares mensais sob ODbL, com exportação integral da base combinada.
+- [Mercado](docs/market.md) mantém 309.212 preços e 417 séries.
+  Os 400 preços no plano são subconjunto dos boletins da Conab, sem
+  inflar a contagem. O ZIP é para avaliação não comercial e preserva
+  atribuições e índice CEPEA. Não inclui matrizes Conab, DERAL ou ANP.
+- A diferença entre catálogo e séries dá 29 categorias, inclusive
+  “Outro”. Das demais, 23 aparecem no arquivo local DERAL. Diesel
+  tem cobertura local ANP. Faltam séries incorporáveis para laranja
+  de mesa e indústria, farelo de soja e açúcar refinado. Não há prova
+  de inexistência. Os 13 relatórios de custos totalizam 1.095 aceitas,
+  639 em revisão e 13 índices. Não liberar uma aba por semelhança.
+- [IEA/APTA/SP](https://www.iea.agricultura.sp.gov.br/out/Bancodedados.php)
+  permite consultas e exportação com indicação de fonte. Verificar a
+  redistribuição em lote e distinguir recebido, atacado e varejo.
+  [Incaper/ES](https://incaper.es.gov.br/mercado-agricola) separa preços
+  diários de frigoríficos de semanais junto ao produtor. Não juntar
+  amostras. [Emater/RS](https://www.emater.tche.br/site/info-agro/precos.php)
+  acessível, sem série licenciada validada. Catálogos de RS, SC, MG e
+  ES consultados sem nova série rural compatível confirmada. A página
+  de Goiás comunicou bloqueio mesmo com HTTP 200.
+- [Embrapa](https://www.embrapa.br/gado-de-corte), [MAPA](https://www.gov.br/agricultura/pt-br/assuntos/politica-agricola),
+  Conab, ANP e B3 acessíveis para consulta de método ou catálogo.
+  Nenhum novo ajuste de bolsa ou custo autorizado foi deduzido desses
+  portais. CEPEA laranja, Epagri, Painel Commodities e Banco Mundial
+  devolveram 403, DERAL e ESALQ 503. Não houve contorno de acesso.
+
+## 2026-12-13 · cancelamento de volume
+
+Mês e volume em centésimos da unidade contratada são declarações
+locais. O registro não é deduzido de faltas de estoque ou de pagamentos.
+Exemplos fictícios. Sem alteração de fontes externas ou de licenças.
+[Hipóteses e limites](docs/project.md#cancelamento-de-volume-por-acordo).
+
+## 2026-12-13 · históricos agrícolas
+
+[IBGE, SIDRA, PAM e PPM](docs/regional.md) · 22 respostas conferidas,
+95 categorias, 28 territórios. A política de atribuição de 2026-12-12
+continua aplicável. Incluímos agregados normalizados com unidades e
+marcadores originais. [Conferência, demais fontes e limites](docs/auditoria-2026-12-13.md).
+Produção própria, contratos e entregas são entradas locais do usuário.
+
+## 2026-12-13 · consumo e transferência para outros fins
+
+[Outras saídas](docs/project.md#consumo-próprio-e-transferências) são
+quantidades declaradas localmente por mês e produto na unidade do contrato.
+Uma diferença de contagem não permite deduzir seu destino. Sem preço,
+custo imputado ou fonte externa adicional. A divisão de duas sacas entre
+consumo e transferência só ilustra o cenário fictício.
+
+## 2026-12-13 · contagem mensal do estoque anterior
+
+[Perdas e contagens](docs/project.md#contagem-física-mensal) são declarações
+locais em unidades físicas por produto e mês, sem certificação de armazém.
+Uma perda zero exige confirmação. Contagem ausente mantém a diferença e a
+falta pela contagem indefinidas. A divergência não comprova perda. Cenário
+de julho e agosto fictício, sem nova fonte externa.
+
+## 2026-12-13 · disponibilidade para contratos anteriores
+
+[Abertura e perdas](docs/project.md#estoque-e-perdas) são declarações
+locais do usuário em unidades físicas do produto. As entregas vêm das
+faturas vinculadas no exercício. Falta e excedente são cálculos condicionais
+à compatibilidade dos volumes. Nenhum dado de armazém, preço ou nova
+fonte pública foi incorporado. O exemplo de soja é fictício.
+
+## 2026-12-13 · saldo físico na virada
+
+[Compromissos anteriores](docs/project.md#entregas-entre-exercícios) derivam
+dos volumes contratados e das faturas declaradas localmente. Preço em R$
+por unidade do produto no contrato original. Um compromisso em aberto não
+é uma medição de estoque nem uma cotação atual. Não há nova fonte externa.
+
+## 2026-12-13 · entregas contratadas
+
+[Contrato, entrega, quantidade e preço fixo](docs/project.md#entregas-por-contrato)
+são declarações locais ou exemplos fictícios identificados. As chaves são
+números internos. Não informar nomes, CPF, CNPJ ou chaves de notas.
+A conferência não autentica vendas ou documentos. Sem nova fonte externa.
+
+## 2026-12-13 · saldos de exercícios anteriores
+
+Fonte local declarada no [plano guiado](docs/project.md#parcelas-entre-exercícios).
+O início original, a atividade e os números de fatura e parcela identificam
+a obrigação dentro do plano. Saldo em R$ no corte mensal, líquido de baixas
+anteriores. A validação interna não comprova titularidade, pagamento ou
+autenticidade. Sem consulta bancária, novos preços ou fontes externas.
+
+## 2026-12-13 UTC · faturas declaradas
+
+Entradas locais do usuário ou [exemplo fictício](docs/project.md#vendas-por-fatura).
+O número interno identifica a fatura dentro da atividade. Não usar nomes,
+documentos ou dados bancários. Os saldos e situações são calculados a
+partir dos registros declarados. Sem consulta a banco, nota fiscal ou
+cadastro de crédito. O plano e os arquivos de saída devem permanecer
+privados. Nenhuma mudança no acervo público ou nas licenças nesta etapa.
+
+## 2026-12-12 · produção física do IBGE e revisão de fontes
+
+[Consultas, atribuição, unidades e hashes](docs/regional.md) ·
+[matriz de fontes, comparabilidade e acessos indisponíveis](docs/auditoria-2026-12-12.md).
+IBGE/SIDRA PAM 1612/1613 e PPM 3939/74. Agregados estatísticos públicos
+identificados, sem microdados, textos de terceiros ou respostas brutas no
+repositório. Preservar atribuição, proveniência e abertura dos dados. Ver
+[política do IBGE](https://www.ibge.gov.br/acesso-informacao/dados-abertos.html)
+e [orientação da CGU](https://www.gov.br/cgu/pt-br/acesso-a-informacao/dados-abertos).
+A licença do software não licencia as fontes. A referência do plano é
+calculada, nunca um preço observado ou previsão individual.
+
+A coleta local da ANP resultou em 77.532 observações nas 132 séries.
+As demais contagens da matriz anterior permanecem históricas. DERAL e
+Conab conferidos localmente, sem licença nova ou redistribuição.
+
+## Plano guiado · 2026-12-12
+
+Sem coleta de dados da propriedade. Produção disponível, volume vendido,
+preços, custos, pagamentos, garantia e devolução são declarações locais.
+O link de preços abre a atividade em Mercado e não transporta valores.
+A opção Testar exemplo usa números fictícios, sem cotação ou média implícita.
+
+Na revisão das páginas públicas em 2026-12-12, [Aegro](https://aegro.com.br/suporte/financeiro/controle-e-acompanhamento-de-contratos-de-venda/)
+descreve entregas e estoque em contratos e [JetBov](https://jetbov.com/lp-custos/)
+apresenta custos e vendas por arroba. [Agworld](https://www.agworld.com/)
+expõe a comparação planejado e realizado e uso offline. [Farmbrite](https://www.farmbrite.com/)
+relaciona atividades, estoque e finanças. [FINPACK](https://finpack.umn.edu/)
+descreve fluxo projetado e estresse na análise de crédito. Daí a decisão
+de exibir separadamente posição física, valores recebidos e caixa previsto.
+São referências de produto, sem copiar bases, validar sistemas privados
+ou inferir satisfação. A nova consulta a Oklahoma State recebeu HTTP 403.
+Não se atribuiu nova evidência a essa página.
+
+## Conciliação local · 2026-12-12
+
+Sem novas bases ou coleta. Os lotes de referência de CCM e BGI seguem
+[as especificações já registradas](docs/hedge.md). Preços, quantidades,
+taxas, transferências, ajustes e meses são premissas locais declaradas.
+O arquivo de Proteção não comprova uma posição. Os exemplos de teste são
+fictícios. [Cálculo, unidades e limites](docs/project.md).
+
+## 2026-12-12 · PAM 1613 e integração por atividade
+
+IBGE/SIDRA, [tabela 1613](https://sidra.ibge.gov.br/tabela/1613), classe 82.
+Consulta pública explícita sob demanda. Conferidas 12 categorias em 27 UFs,
+2012–2025, área colhida em ha, quantidade em t e produção em mil reais
+nominais. [Consulta, hashes, lacunas e divergências de café](docs/regional.md).
+As respostas não são redistribuídas no repositório. Atribuir ao IBGE,
+identificar tabela e período e respeitar os termos de utilização da fonte.
+
+Os valores de atividade vêm de arquivo selecionado ou simulação declarada
+pelo usuário. Origem e moeda não certificam a autenticidade. As
+[referências de produto e extensão rural](docs/project.md) informam a
+metodologia de uso, sem incorporar preços, cotações ou licenças de terceiros.
+
+## 2026-12-12 · revisão da experiência de uso
+
+As [referências de navegação e formulários](docs/usability.md) foram
+consultadas para desenho da interface. Nenhuma série, licença ou metodologia
+de coleta mudou. A simulação integrada usa premissas informadas e exemplos
+fictícios identificados. O arquivo gerado sob demanda com DERAL e IPCA
+continua restrito a uso local.
+
+## 2026-12-11 · lavouras e planejamento
+
+[IBGE PAM 1612](docs/regional.md) sob demanda. Oito culturas adicionais,
+mesmas variáveis e unidades verificadas para as dez. Consulta, hash, anos e
+marcadores no documento de domínio. Conferência local sem anexar a série
+ou ampliar permissões de redistribuição. As [referências de produto](docs/project.md)
+informaram o desenho das telas. As estruturas preenchidas de fazenda são
+fictícias. Retiramos atribuições institucionais sem evidência de origem dos
+valores. As referências reais já documentadas permanecem separadas.
+
+Em 2026-12-11, consultamos o material da Aegro, da Oklahoma State University e do FINPACK sobre orçamento mensal, vencimentos e projeções. [Aplicação e referências](docs/investment.md#crédito-sazonal-e-capital-adicional). Os exemplos de empréstimo são sintéticos e não usam dados de clientes ou taxas de programas públicos.
+
+Para a comparação financiada de 2026-12-11, consultamos a [Calculadora do Cidadão e o material de avaliação da NYU Stern](docs/investment.md#referências-consultadas-em-2026-12-11). São referências de método. Não importamos taxas, contratos ou séries de clientes. O IPCA até novembro foi verificado separadamente no PR #20.
+
+Em 2026-12-11, a revisão de investimentos consultou referências de gestão rural, orçamento sazonal, payback e crédito. Os casos do oráculo são sintéticos. A conferência de Mercado usa o acervo versionado. A consulta direta à página de milho do CEPEA devolveu HTTP 403. [Referências e escopo](docs/investment.md#referências-consultadas-em-2026-12-11)
+Em 2026-12-11, o catálogo de arquivos agrícolas e o consolidado de custos da Conab foram confrontados com a aba de Londrina de 2004. A série histórica permite reconstruir os totais. A ficha original do painel segue pendente. [Fontes e cobertura](docs/conab-costs-audit.md#londrina-2004)
+
+Em 2026-12-11, a edição oficial de trigo de 1998 a 2025 permitiu conciliar 15 abas com custo em R$/t e produtividade expressa em kg/ha. A auditoria registra o hash do XLS, as coordenadas, a cobertura e as condições de uso local. [Trigo em toneladas e limite da coluna por saca](docs/conab-costs-audit.md#colunas-de-hectare-tonelada-e-saca)
+
+Em 2026-12-11, as fichas do BCB confirmaram frequência mensal, milhões de reais e licença ODbL nas duas séries de crédito rural direcionado a pessoas físicas. O [registro de validação](docs/credit.md#período-de-julho-a-junho) identifica duas consultas de 180 meses e seus hashes. O cálculo usa os dados sob demanda, sem incorporar a base ao pacote. O saldo representa estoque no encerramento da janela escolhida.
+
 Em 2026-12-11 foram conferidos os hashes e as disposições das 13 planilhas oficiais da matriz Conab. A auditoria traz a contagem por arquivo e as coordenadas de quatro abas de café para revisão. O processamento e os relatórios de custos permanecem locais. [Resultados e reprodução](docs/conab-costs-audit.md#conferência-das-13-planilhas-em-2026-12-11)
 
 Em 2026-12-10, os arquivos oficiais de MG, CE, PR e RS foram baixados novamente e coincidiram byte a byte com as edições do inventário. Fórmulas, notas, rótulos e células das 21 abas-alvo foram conferidos. Ver a [auditoria de Unaí e das unidades](docs/conab-costs-audit.md#energia-em-unaí-e-unidades-ambíguas).
@@ -14,17 +388,17 @@ Revisão: 2026-12-09, conforme documentação e inventário versionados. Este í
 
 | Fonte | Situação e recorte documentado | Metodologia, direitos e limitações |
 | --- | --- | --- |
-| [Conab — preços](https://consultaprecosdemercado.conab.gov.br/) | 550 observações de 30 boletins e 9.702 via Painel Commodities (10.252 no total). | Atribuição e uso não comercial conforme condições documentadas; Painel exige atribuição dupla. Recorte, não exportação integral; respeitar limites do portal. [Método](docs/market.md). |
+| [Conab — preços](https://consultaprecosdemercado.conab.gov.br/) | 550 observações de 30 boletins e 9.853 via Painel Commodities (10.403 no total). | Atribuição e uso não comercial conforme condições documentadas; Painel exige atribuição dupla. Recorte, não exportação integral; respeitar limites do portal. [Método](docs/market.md). |
 | [Painel Commodities](https://painelcommodities.com.br/dados/) | Intermediário de dados Conab, 15 CSV revisados, séries separadas. | Identificar provedor original e intermediário, divergências e frequências; não tratar como fonte independente. [Decisões](docs/market-data-017.md). |
 | [CEPEA/ESALQ](https://cepea.org.br/) | 298.960 observações na base histórica estática, incluindo 31 arquivos normalizados e séries anteriores. | CC BY-NC 4.0 conforme documentação da fonte, atribuição e uso não comercial; sem MIT sobre dados. Índice com SHA-256 normalizado no PR #11; acesso opcional agrobr local. [Método](docs/market.md). |
 | [Conab — custos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/) | Importação local: 13 arquivos processados na matriz de normalização, 1.095 abas aceitas localmente, 639 em revisão, 13 índices. Inventário ampliado: 48 arquivos agrícolas/3.786 abas, 18 pecuários/503 abas, 37 de sociobiodiversidade/1.851 abas (incluem edições e índices). | Não são séries independentes nem custos incorridos. Preservar safra, município, sistema, produtividade, unidade, mês, etapa, célula e hash; metodologia Conab não equivale automaticamente a COE/COT. Redistribuição não autorizada pelo projeto. [Auditoria](docs/conab-costs-audit.md). |
-| [IBGE SIDRA](https://sidra.ibge.gov.br/) | API sob demanda; acervo incorporado: 388 meses IPCA (1737, variável 2266, 1994-07 a 2026-10), 118 trimestres de abate bovino (1092, 1997-Q1 a 2026-Q2); dados regionais conforme documentação. | Preservar unidade/dimensão e ausência. Preço real só com índice compatível; IPCA não mede inflação específica agro. [Mercado](docs/market.md), [regional](docs/regional.md). |
+| [IBGE SIDRA](https://sidra.ibge.gov.br/) | API sob demanda; acervo incorporado: [389 meses IPCA](docs/market.md#ipca-de-novembro-de-2026) (1737, variável 2266, 1994-07 a 2026-11), 118 trimestres de abate bovino (1092, 1997-Q1 a 2026-Q2); dados regionais conforme documentação. | Preservar unidade/dimensão e ausência. Preço real só com índice compatível; IPCA não mede inflação específica agro. [Mercado](docs/market.md), [regional](docs/regional.md). |
 | [BCB SGS](https://www3.bcb.gov.br/sgspub/) | Consulta pública sob demanda: Selic, IPCA mensal, câmbio e indicadores de crédito, conforme README. | Conferir ficha/licença de cada série (inclusive ODbL quando aplicável), datas e unidade; não somar estoques. [Crédito](docs/credit.md), [README](README.md). |
 | [DERAL/SEAB-PR](https://www.agricultura.pr.gov.br/deral/precos) | 37 abas mensais do arquivo revisado, 38 séries, 12.345 observações positivas (1995–2025); conversão local. | Não redistribuir sem confirmação específica; manter ruptura de unidade da batata e separar variedades. [Decisões](docs/market-data-017.md). |
 | [ANP — série histórica](https://www.gov.br/anp/pt-br/assuntos/precos-e-defesa-da-concorrencia/precos/precos-revenda-e-de-distribuicao-combustiveis/serie-historica-do-levantamento-de-precos) | 12 arquivos validados individualmente e em conjunto (48314537768): 77.467 observações, 132 séries, 66 partições, 33 geografias. Conversor local; não integra contagem pública. | Validar conjunto, periodicidade, município, praça e R$/L, diesel genérico/S10, revenda/distribuição; verificar fundamento específico de reutilização antes de redistribuir dados transformados. [Decisões](docs/market-data-017.md), [conversor](scripts/convert_anp_diesel.py). |
 | [B3 UP2DATA](https://www.b3.com.br/pt_br/market-data-e-indices/servicos-de-dados/up2data/dados-disponiveis/) | Contratos/importação local, sem feed público autorizado de ajustes históricos. | Obter acesso e termos específicos; preservar ticker, vencimento, moeda e unidade, distinguir preço físico de ajuste futuro; sem scraping ou credenciais no projeto. [Mercado](docs/market.md), [hedge](docs/hedge.md). |
 
-Cobertura estática total documentada: 309.212 observações em 417 séries, 34 das 63 opções; 29 categorias sem histórico. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
+Após a revisão de 2026-12-14, há 309.363 observações em 417 séries de 34 das 63 opções. Restam 29 categorias sem histórico incorporado. O inventário específico e os planos de aquisição estão em [docs/market-data-017.md](docs/market-data-017.md) e [docs/market-source-requests.md](docs/market-source-requests.md). Minutas não enviadas não representam pedidos protocolados nem autorização. FAOSTAT/Pink Sheet foram avaliadas, não misturadas como preços do produtor brasileiro.
 
 ## Mamona — extensão local de 10/12
 

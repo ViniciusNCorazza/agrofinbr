@@ -7,7 +7,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = (
     "AGENTS.md", "PROJECT_STATE.md", "ROADMAP.md", "CHANGELOG.md",
-    "HANDOFF.md", "TESTS.md", "DATA_SOURCES.md",
+    "HANDOFF.md", "TESTS.md", "DATA_SOURCES.md", "ARCHITECTURE.md",
 )
 LINK = re.compile(r"(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)")
 

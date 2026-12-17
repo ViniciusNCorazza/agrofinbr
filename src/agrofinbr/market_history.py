@@ -12,7 +12,7 @@ import math
 import re
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Context, Decimal, localcontext
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
 
@@ -239,6 +239,11 @@ def ipca_from_sidra(raw, *, as_of=None):
     for r in raw[1:]:
         if not isinstance(r,dict) or r.get("D1C")!="1" or r.get("D2C")!="2266":
             raise ValueError("Unexpected SIDRA territory/variable.")
+        # Older normalized extracts omit MC/NC. Full SIDRA responses must
+        # preserve both codes whenever the corresponding column is present.
+        for key, expected in (("MC", "30"), ("NC", "1")):
+            if (key in header or key in r) and r.get(key) != expected:
+                raise ValueError("Expected Brazil and IPCA number index metadata.")
         m=r.get("D3C","")
         if not isinstance(m,str) or not re.fullmatch(r"[0-9]{6}",m):
             raise ValueError("Invalid IPCA period.")
@@ -261,7 +266,7 @@ def ipca_from_sidra(raw, *, as_of=None):
         v=v.replace(",",".")
         if not re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,16})?",v):
             raise ValueError("Unexpected SIDRA index format at "+month)
-        index=D(v).quantize(D("0.000001"))
+        index=D(v).quantize(D("0.000001"), context=Context(prec=28))
         v=format(index,"f").rstrip("0").rstrip(".")
         _price(v)
         values[month]=v
@@ -272,7 +277,7 @@ def ipca_from_sidra(raw, *, as_of=None):
 
 def download_ipca():
     """Single explicit public IBGE API request; no property data or telemetry."""
-    request=Request(SIDRA_URL,headers={"User-Agent":"AgroFinBR/0.16 public IPCA query"})
+    request=Request(SIDRA_URL,headers={"User-Agent":"AgroFinBR public IPCA query"})
     with urlopen(request,timeout=30) as response:
         endpoint=urlparse(response.geturl())
         if endpoint.scheme!="https" or endpoint.hostname!="apisidra.ibge.gov.br":
@@ -280,7 +285,11 @@ def download_ipca():
         raw=response.read(MAX_BYTES+1)
     if len(raw)>MAX_BYTES:
         raise ValueError("SIDRA response exceeds size limit.")
-    return ipca_from_sidra(json.loads(raw))
+    rows = json.loads(raw)
+    if not (isinstance(rows, list) and rows and isinstance(rows[0], dict)
+            and {"MC", "NC"} <= rows[0].keys()):
+        raise ValueError("Missing SIDRA unit or geographic level.")
+    return ipca_from_sidra(rows)
 
 
 def real_prices(points, indices, reference_month):

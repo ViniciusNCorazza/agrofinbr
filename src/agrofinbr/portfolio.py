@@ -3,8 +3,9 @@ from array import array
 from dataclasses import dataclass
 from itertools import islice
 from math import fsum
+from fractions import Fraction
 from .risk import (Triangular, RiskAssumptions, RiskSummary, _Generator,
-                   _number, _outcome, _sample_count, _summary)
+                   _fixed_budget, _number, _outcome, _sample_count, _summary)
 from .wholefarm import _code
 
 MAX_ACTIVITIES = 20
@@ -78,12 +79,22 @@ def simulate_portfolio_risk(activities, *, shared_cost=None, target_result=0,
     outcomes = [array("d") for _ in items]
     portfolio = array("d")
     any_negative = below = 0
-    for _ in range(n):
+    exact = [_fixed_budget(a.assumptions) for a in items]
+    fixed = [float(v) if v is not None else None for v in exact]
+    deterministic = shared_cost.low == shared_cost.high and None not in exact
+    if deterministic:
+        amount = sum(exact) - Fraction(str(shared_cost.low))
+        for values, v in zip(outcomes, fixed):
+            values.append(v)
+        portfolio.append(float(amount))
+        any_negative = n if any(v < 0 for v in exact) else 0
+        below = n if amount < Fraction(str(target)) else 0
+    for _ in range(0 if deterministic else n):
         common = tuple(rng.next() for _ in range(5))
         row = []
-        for a, values in zip(items, outcomes):
+        for a, values, constant in zip(items, outcomes, fixed):
             ranks = common if rng.next() < a.common_shock_weight else tuple(rng.next() for _ in range(5))
-            result = _outcome(a.assumptions, ranks)
+            result = _outcome(a.assumptions, ranks) if constant is None else constant
             values.append(result)
             row.append(result)
         net = fsum(row) - shared_cost._at(rng.next())

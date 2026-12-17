@@ -3,6 +3,41 @@ const html=fs.readFileSync(path.join(__dirname,"../docs/investimentos.html"),"ut
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const context={module:{exports:{}}};vm.runInNewContext(script,context);
 const {parseFlows,investment,compare,financing,investmentCsv,financingCsv}=context.module.exports;
+const {financedInvestment,financedCsv}=context.module.exports;
+if(process.argv.includes("--seasonal-cases")){
+ const {seasonalCredit,creditCash,datedSchedule}=context.module.exports;
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ const results=cases.map(([p,rate,first,step,n,mode,flows])=>{
+  const loan=seasonalCredit(p,rate,first,step,n,mode);
+  const dated=datedSchedule(loan,"2026-07","include");
+  const cash=creditCash(loan,1,"include");
+  const funded=flows?financedInvestment(flows,1,2,loan,"2026-07"):null;
+  return [dated,cash.rows.map(x=>Number(x.debt)),Number(cash.later),
+          funded?.rows.map(x=>x.afterInitial),funded?.additional];
+ });
+ process.stdout.write(JSON.stringify(results));
+ return;
+}
+if(process.argv.includes("--funded-cases")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ process.stdout.write(JSON.stringify(cases.map(([flows,p,rate,n,method])=>{
+  const loan=financing(p,rate,n,method);
+  const r=financedInvestment(flows,1,2,loan,"2026-12");
+  return [r.rows,r.asset.npv,r.equity.npv,r.equity.total,r.equity.peakCashDeficit,
+          context.module.exports.financingDatedSchedule(loan,"2026-12","include"),loan.total];
+ })));
+ return;
+}
+if(process.argv.includes("--recovery-cases")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ const results=cases.map(([flows,rate])=>{
+  const r=investment(flows,rate);
+  return [r.total,r.npv,r.payback,r.discountedPayback,r.sustainedPayback,
+          r.sustainedDiscountedPayback,r.peakCashDeficit,r.peakCashDeficitPeriod];
+ });
+ process.stdout.write(JSON.stringify(results));
+ return;
+}
 const near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<tol,a+" != "+b);
 const x=investment([-1000,550,605],10);
 near(x.npv,0);near(x.irr,10);near(x.payback,1+450/605);near(x.discountedPayback,2);
@@ -11,11 +46,40 @@ assert.equal(investment([-100,230,-132],10).irr,null);
 assert.equal(investment([-100,0],10).payback,null);
 assert.equal(investment([0,100],10).irr,null);
 assert.equal(investment([-100,50,50],0).irr,0);
+for(let rate=1;rate<=100;rate++){
+ const exact=investment([-100,100+rate],rate);
+ assert.equal(exact.npv,0);
+ assert.equal(exact.discountedPayback,1);
+}
+for(const amount of [999999999999.5,999999999999.99]){
+ const short=investment([-1e12,amount],0);
+ assert.equal(short.payback,null);
+ assert.equal(short.discountedPayback,null);
+ assert.ok(short.total<0);
+}
+const reversal=investment([-100,120,-180,200],0);
+near(reversal.payback,100/120);
+near(reversal.sustainedPayback,2.8);
+near(reversal.sustainedDiscountedPayback,2.8);
+assert.equal(reversal.peakCashDeficit,160);
+assert.equal(reversal.peakCashDeficitPeriod,2);
+assert.equal(investment([0,10],0).peakCashDeficitPeriod,null);
+assert.equal(investment([-100,110,-1],10).sustainedDiscountedPayback,null);
+assert.equal(investment([-0.3,0.1,0.2],0).total,0);
+assert.equal(investment([-0.3,0.1,0.2],0).irr,0);
+assert.equal(investment([-100,1e-60],0).irr,null);
+near(investment([-1e-60,1e12],0).irr/1e74,1);
+assert.equal(investment([-1,...Array(119).fill(0),1],-99).npv,1e240);
+assert.match(investmentCsv([investment([-1.005,1.005],0)]),/;-1,01;-1,01;-1,01;-1,01/);
 assert.throws(()=>compare([-100,120],[-100,50,70],10));
 assert.throws(()=>investment([-100,150],-100));
 assert.throws(()=>parseFlows("100\n1.000,00"));
 assert.throws(()=>parseFlows("100\n\n200"));
 assert.deepEqual(Array.from(parseFlows("-1000\n550,25\n605.10")),[-1000,550.25,605.1]);
+assert.throws(()=>parseFlows("-1000000000000\n999999999999.99999"),/Linha 2.*precisão/);
+assert.throws(()=>parseFlows("0\n0."+"0".repeat(330)+"1"),/precisão/);
+assert.throws(()=>parseFlows("-1\n"+"0".repeat(50000)),/longo/);
+assert.deepEqual(Array.from(parseFlows("-000.10\n+,10\n0.00000001")),[-0.1,0.1,1e-8]);
 const sac=financing(12000,1,12,"SAC"),price=financing(12000,1,12,"PRICE");
 near(sac.interest,780);near(sac.rows[0].payment,1120);near(sac.rows.at(-1).payment,1010);
 near(price.rows[0].payment,12000*.01/(1-1.01**-12));
@@ -100,3 +164,47 @@ assert.throws(()=>financingDatedSchedule(sac,"2026-01",""));
 assert.throws(()=>financingDatedSchedule({...sac,rows:[]},"2026-01","include"));
 assert.throws(()=>financingDatedSchedule(financing(1e12,100,1,"SAC"),"2026-01","include"));
 console.log("Dated fixed financing reference:",JSON.stringify({sac:fixedSac,price:fixedPrice}));
+
+const tie=financing(102.60,2.5,1,"PRICE");
+assert.equal(tie.rows[0].cashPayment,105.17);
+for(const method of ["SAC","PRICE"]){
+ const single=financing(102.60,2.5,1,method);
+ assert.equal(single.total,105.165);
+ assert.equal(single.rows[0].payment,single.total);
+ assert.equal(single.interest,2.565);
+}
+assert.match(financingCsv([tie]),/;105,17;0/);
+assert.match(financingDatedSchedule(tie,"2026-12","include"),/105\.17,102\.60/);
+const thirds=financing(100,0,3,"SAC");
+const after=financedInvestment([-120,0,50,60,70],0,0,thirds,"2026-12");
+assert.equal(after.paid,99.99);
+assert.equal(after.equity.total,60.01);
+assert.equal(after.equity.peakCashDeficit,53.33);
+assert.match(financedCsv(after),/SAC;4;2027-03;70;0;0;70;60,01/);
+assert.throws(()=>financedInvestment([-120,0,50],1,1,thirds,"2026-12"),/todas as parcelas/);
+assert.throws(()=>financedInvestment([-99,50,50,50],0,0,thirds,"2026-12"),/principal/);
+assert.throws(()=>financedInvestment([-120,1.005,0,0],0,0,thirds,"2026-12"),/duas casas/);
+assert.throws(()=>financedInvestment([-120,1,0,0,4],0,0,thirds,"2199-10"),/2199/);
+assert.throws(()=>financedInvestment([-120,1,0,0],0,0,thirds,""),/liberação/);
+assert.throws(()=>financedInvestment([-120,1,0,0],0,0,financing(.01,0,3,"PRICE"),"2026-01"),/meio centavo/);
+
+const seasonalTie=seasonalCredit(100.04,10,12,12,12);
+assert.equal(seasonalTie.payments[7].cashPayment,12.51);
+assert.match(seasonalCsv(seasonalTie),/96;12;[^\r\n]*;12,51;/);
+assert.match(datedSchedule(seasonalTie,"2026-07","include"),/2034-06,12\.51,0\.00/);
+assert.equal(creditCash(seasonalCredit(100.05,10,12,12,1),1,"include").rows[11].debt,11006n);
+const cropFlows=[-30000,-3000,-2000,0,0,0,10000,0,0,0,0,0,30000];
+const graceLoan=seasonalCredit(24000,10.25,6,6,2);
+const cropResult=financedInvestment(cropFlows,1,2,graceLoan,"2026-07");
+assert.equal(cropResult.additional,8200);
+assert.equal(cropResult.firstGap,"2026-07");
+assert.equal(cropResult.peakMonth,"2026-12");
+assert.equal(cropResult.rows[5].debt,0);
+assert.equal(cropResult.rows[6].debt,13200);
+assert.equal(cropResult.equity.total,3200);
+assert.equal(cropResult.rows.at(-1).afterInitial,9200);
+assert.throws(()=>financedInvestment(cropFlows.slice(0,-1),1,2,graceLoan,"2026-07"),/todas as parcelas/);
+const freeGrace=seasonalCredit(24000,0,6,6,2,"monthly");
+assert.equal(financedInvestment(cropFlows,1,2,freeGrace,"2026-07").payments,2);
+assert.throws(()=>financedInvestment([-1,...Array(100).fill(1e12),.01],0,0,
+ financing(1,0,1,"SAC"),"2026-07"),/preservar centavos/);

@@ -1,5 +1,104 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
+## Leite por vaca ordenhada · 2026-12-17
+
+No [plano](projeto.html#guiado), escolha **Leite**, abra **Preço da Conab
+e produção de leite** e depois **Litros por vaca ordenhada no ano**.
+Sem estado escolhido, aparece o Brasil. Escolha o estado do preço para
+comparar a UF ao Brasil no mesmo ano. Se o novo local não tem o ano
+anterior, um aviso identifica a mudança para o último ano disponível.
+
+Abra **Conferir no Painel** em outra aba para ver o mesmo ano, o
+histórico e os dados usados no cálculo. A partir de 1995 a ficha inclui
+o valor da produção em mil reais nominais e a média em R$/L. Para
+comparar poder de compra, escolha **Valor por litro (R$)** no Painel.
+
+Divida a produção anual em mil litros × 1.000 pelo número de vacas
+ordenhadas.
+O total do Brasil usa os agregados do país. O cálculo conserva a precisão
+até o arredondamento final de 0,01 L, com empate para cima.
+
+A PPM não identifica os litros vendidos, dias de lactação, quantidade
+média de vacas em lactação, sistema alimentar ou perdas da fazenda.
+O indicador serve para contextualizar a escala. Não preenche volume
+de venda nem receita. Anos sem denominador positivo ou sem observação
+numérica ficam fora da comparação. Veja as [fontes](regional.md).
+
+### Comparar a produção da fazenda com a região
+
+No [Painel](painel.html#ppm-leite-31-2025), escolha **Leite** e **Litros
+por vaca no ano**. Em **Consultar um ano e comparar minha produtividade**,
+informe a produção completa, inclusive consumo e outros destinos na fazenda,
+e o número de vacas ordenhadas no ano, contando cada uma uma vez. Use o
+mesmo ano de referência. Escolha **Comparar**.
+
+Exemplo fictício para Minas Gerais em 2025. Com 100.000 L produzidos e
+40 vacas ordenhadas, a média é 2.500 L/vaca. O IBGE informa 10.070.127 mil
+litros e 2.963.271 vacas, equivalentes a 3.398,31 L/vaca. A diferença
+da fazenda é −898,31 L/vaca ou −26,43% da referência. O cálculo usa
+as duas razões sem arredondamento intermediário. A diferença pode depender
+da composição do rebanho, do sistema de produção e dos dias de lactação.
+
+A tabela e o CSV incluem os dois agregados públicos e o indicador. Os
+valores da fazenda aparecem na comparação local e na impressão se a seção
+estiver aberta. Não vão no CSV. Edite qualquer campo para limpar o resultado.
+
+## Quanto posso gastar com alimentação?
+
+No orçamento de corte, some a alimentação do ciclo ao resultado líquido
+das deduções e demais custos para encontrar o teto de gasto. Divida o
+teto pelos animais-dia efetivos, incluindo a exposição dos não vendidos.
+No leite, use litros vendidos e mantenha as demais receitas. No modo
+detalhado o limite usa lucro econômico após CT. O caixa usa COE.
+
+Com produção, preços e outros gastos fixos, o resultado simulado é
+o original menos o gasto alimentar vezes a variação percentual dividida
+por 100. Com gasto positivo, a variação de equilíbrio é 100 × resultado
+original ÷ alimentação. Um teto negativo significa déficit mesmo com
+alimentação gratuita. Sem denominador positivo o indicador unitário
+fica ausente. A simulação não muda o desempenho zootécnico nem o caixa.
+
+### Quanto cobrar por litro ou arroba?
+
+Em [Pecuária](pecuaria.html), os indicadores de preço mínimo mostram
+o menor valor em centavos suficiente para cobrir a camada de custo
+escolhida. No corte, as deduções reduzem a receita disponível por arroba.
+No leite, as outras receitas reduzem o montante a cobrir com a venda.
+Os tetos de alimentação são arredondados para baixo, inclusive por
+animal-dia ou litro vendido. O limite por unidade pode deixar uma sobra
+no orçamento total. Nenhum teto constitui recomendação de dieta.
+
+No exemplo detalhado, R$ 61.000 de custo total menos R$ 2.000 de outras
+receitas deixam R$ 59.000 para 29.000 litros. A R$ 2,03 faltariam R$ 130.
+O mínimo é R$ 2,04. Com alimentação 10% mais cara, o custo sobe R$ 3.000
+e o mínimo passa a R$ 2,14. Para verificar o efeito no caixa com as
+demais atividades use a [simulação do guia](project.md#simular-alta-da-alimentação).
+O guia usa desembolsos próprios. O leite detalhado também inclui depreciação,
+gestão imputada e oportunidade no custo total. Não copie esses valores
+para o caixa como se fossem pagamentos.
+
+## Transferência para o Projeto
+
+Com o mês inicial explícito, “Baixar atividade datada” gera um JSON do
+calendário confirmado em reais. [Confira os meses e o efeito na reserva](project.md)
+antes de aplicar. As origens de corte, leite rápido e leite detalhado são
+distintas. Não inclua o mesmo leite nos dois modos.
+
+Em [Levar ao caixa](pecuaria.html#pec-caixa), escolha um único orçamento.
+O corte separa venda líquida de deduções, aquisição de animais e outros
+custos do lote. O leite rápido usa receitas e custo do período. O detalhado
+usa receitas totais e COE, excluindo depreciação, gestão imputada e custo
+de oportunidade. Não some os dois modos do leite para o mesmo período.
+
+Confira cada valor em reais antes de definir os meses. As estimativas usam
+os valores arredondados para exibição de cada grupo separadamente. Retire
+custos sem pagamento e valores já incluídos em outras contas. O calendário
+não infere datas pelos dias de produção nem repete o período automaticamente.
+Distribuímos os centavos de cada total entre os meses selecionados, dando um
+centavo adicional aos primeiros meses até esgotar o resto. O CSV usa o mesmo
+contrato da Safra, com mês 1 relativo ao início do exercício. Alterar a origem
+invalida o calendário. [Passos no Projeto](project.md).
+
 Disponível no pacote publicado 0.5.0. Os valores dos exemplos são **hipotéticos**, não cotações, metas de desempenho ou recomendações nutricionais. A API trabalha com Decimal e não exige internet.
 
 [Experimente a calculadora de corte e leite no navegador](https://viniciusncorazza.github.io/agrofinbr/pecuaria.html). A demonstração usa números de ponto flutuante e foi comparada com exemplos e validações da API Python; não transmite dados digitados.

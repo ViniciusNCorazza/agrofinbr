@@ -5,6 +5,7 @@ from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
+from .credit import RuralCreditCropYear, RuralCreditYear
 from .crop import CropSeasonComparison
 from .decision import FeedBudget, InsuranceScenario, PriceProtection
 from .diagnosis import FinancialDiagnosis
@@ -16,9 +17,10 @@ from .leasing import LandUseReport
 from .livestock import DairyResult, FeedlotResult
 from .machinery import MachineryComparison
 from .planning import FarmPlan
-from .project import ProjectReport
+from .project import ProjectReport, _period, activity_impacts
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
+from .reconciliation import Reconciliation, _index
 from .risk import RiskResult
 from .seasonal_credit import SeasonalCredit
 from .succession import SuccessionReport
@@ -116,6 +118,25 @@ def project_report_html(report: ProjectReport, *, portfolio=None, succession=Non
                      ". Componentes com pagamentos futuros desconhecidos: " +
                      escape(", ".join(period.unknown_future_debt_components) or "nenhum declarado") +
                      ". Não representam saldo devedor.</p>")
+        impacts = activity_impacts(period)
+        if impacts:
+            parts.append("<h3>Como cada atividade afeta a reserva?</h3>"
+                         "<p>Falta máxima para manter a reserva na base " +
+                         _money(base.maximum_reserve_shortfall) +
+                         ". Retiramos uma atividade por vez e mantivemos dívidas e demais fluxos. "
+                         "Alívio positivo significa que a atividade reduz a falta. Não some os efeitos. "
+                         "O saldo operacional é de caixa, antes dos demais custos.</p>")
+            parts.append(_table(("Atividade", "Saldo operacional", "Falta sem a atividade",
+                                 "Alívio com a atividade", "Queda máxima dos recebimentos"),
+                                ((x.code, _money(x.operating_net), _money(x.reserve_gap_without),
+                                  _money(x.reserve_relief),
+                                  _number(x.maximum_receipts_drop_pct) + "%"
+                                  if x.maximum_receipts_drop_pct is not None else
+                                  ("Base abaixo da reserva" if base.maximum_reserve_shortfall
+                                   else "Sem recebimentos")) for x in impacts)))
+            parts.append("<p>Queda uniforme somente nos recebimentos da atividade, sem alterar "
+                         "despesas ou datas. Verifica a abertura e os 12 fechamentos, com passo "
+                         "de 0,01 ponto percentual e arredondamento mensal aos centavos.</p>")
         parts.append("<h3>Componentes do orçamento</h3>")
         parts.append(_table(("Código", "Escopo", "Recebimentos", "Despesas operacionais", "Dívida no período", "Dívida após o período"),
                             ((c.code, c.scope, _money(sum((m.receipts for m in c.months), Decimal(0))),
@@ -1623,6 +1644,8 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
     )
 
     def _opt_payback(v):
+        if result.rows[0].cash_flow >= 0:
+            return "Sem desembolso inicial"
         return "Não recupera" if v is None else f"{_number(v)} períodos"
 
     cards = (
@@ -1632,6 +1655,11 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
         ("TIR (Taxa Interna de Retorno)", irr_display),
         ("Payback simples", _opt_payback(result.simple_payback_periods)),
         ("Payback descontado", _opt_payback(result.discounted_payback_periods)),
+        ("Recuperação simples mantida até o fim", _opt_payback(result.sustained_simple_payback_periods)),
+        ("Recuperação descontada mantida até o fim", _opt_payback(result.sustained_discounted_payback_periods)),
+        ("Déficit máximo de caixa", _money(result.peak_cash_deficit)),
+        ("Primeiro período do déficit máximo", str(result.peak_cash_deficit_period)
+         if result.peak_cash_deficit_period is not None else "Sem déficit"),
         ("Fluxo acumulado nominal", _money(result.final_cash_flow)),
     )
     cards_html = "".join(
@@ -1683,6 +1711,9 @@ def investment_report_html(result: InvestmentResult, *, title: str | None = None
     ]
 
     parts.append(f'<section><h2>1. Indicadores de viabilidade</h2><div class="metrics">{cards_html}</div>')
+    parts.append('<p class="note">O payback indica a primeira recuperação. A recuperação mantida exige '
+                 'saldo acumulado não negativo até o último período informado. O déficit máximo inclui '
+                 'o período zero e considera os fluxos sem desconto, com caixa inicial zero.</p>')
     parts.append(
         '<div class="chart-key" id="chart-key" aria-label="Legenda dos fluxos acumulados">'
         '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Resultado positivo</span>'
@@ -2599,6 +2630,7 @@ def price_protection_report_html(protection: PriceProtection, *, title: str | No
         heading,
         "AgroFinBR · comparação ilustrativa no vencimento (físico, futuro e opção de venda)",
         "Não simula chamadas de margem, ajustes diários, tamanho de contrato, corretagem real ou tributos; não recomenda operações.",
+        include_warn=True,
     )
     parts.append(f'<section><h2>1. Comparação das alternativas no vencimento</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
     if protection.exceeds_actual_sales:
@@ -2632,4 +2664,282 @@ def price_protection_report_html(protection: PriceProtection, *, title: str | No
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. O resultado no vencimento não garante liquidez durante a vigência do contrato.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a sales and futures reconciliation."""
+    if not isinstance(scenario, Reconciliation):
+        raise TypeError("Expected Reconciliation.")
+    _period(scenario.start)
+    for series in (
+        scenario.original.rows,
+        scenario.without_futures.rows,
+        scenario.reconciled.rows,
+        scenario.fixed,
+        scenario.spot,
+        scenario.adjustments,
+        scenario.internal,
+        scenario.removed_sales,
+    ):
+        if len(series) != 12:
+            raise ValueError("Expected 12-month reconciliation series.")
+    heading = _validate_report_title(title, "Relatório de conciliação de vendas e futuros")
+    has_calendar = (
+        len(scenario.gains) == 12
+        and len(scenario.losses) == 12
+        and not (not scenario.events and any(scenario.removed_sales))
+    )
+    with localcontext() as ctx:
+        ctx.prec = 40
+        offset = _index(scenario.start) - 1
+        months = tuple(
+            f"{year:04d}-{month + 1:02d}"
+            for year, month in (divmod(offset + i, 12) for i in range(12))
+        )
+        total_adjustments = sum(scenario.adjustments, Decimal(0))
+        total_internal = sum(scenario.internal, Decimal(0))
+        max_extra_delta = Decimal(0)
+        max_extra_month = None
+        for i in range(12):
+            delta = (
+                scenario.reconciled.rows[i].reserve_shortfall
+                - scenario.without_futures.rows[i].reserve_shortfall
+            )
+            if delta > max_extra_delta:
+                max_extra_delta = delta
+                max_extra_month = months[i]
+        chart_items = tuple(
+            (months[i], scenario.reconciled.rows[i].closing_cash)
+            for i in range(12)
+        )
+
+    cards = (
+        ("Período inicial", scenario.start),
+        ("Caixa final (base original)", _money(scenario.original.closing_cash)),
+        ("Caixa final (sem futuros)", _money(scenario.without_futures.closing_cash)),
+        ("Caixa final (com futuros)", _money(scenario.reconciled.closing_cash)),
+        ("Falta máxima p/ reserva (sem futuros)", _money(scenario.without_futures.maximum_reserve_shortfall)),
+        ("Falta máxima p/ reserva (com futuros)", _money(scenario.reconciled.maximum_reserve_shortfall)),
+        ("Ajuste líquido de futuros", _money(total_adjustments)),
+        ("Repasses internos eliminados", _money(total_internal)),
+        (
+            "Maior aumento da falta (futuros)",
+            f"{max_extra_month} (+{_money(max_extra_delta)})" if max_extra_month else "Nenhum",
+        ),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · conciliação local de vendas físicas, repasses internos e futuros vendidos",
+        "Cenário recalculado a partir de premissas declaradas; não comprova posição aberta em bolsa, liquidação efetiva, contrato comercial ou aprovação de crédito.",
+        include_warn=True,
+    )
+    parts.append(f'<section><h2>1. Resumo executivo</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    if max_extra_month is not None:
+        parts.append(
+            f'<p class="warn">Atenção: em {escape(max_extra_month)}, os ajustes dos contratos futuros ampliam em {_money(max_extra_delta)} a falta para manter a reserva mínima em comparação ao cenário sem futuros.</p>'
+        )
+    parts.extend(_signed_chart_block(
+        "reconciliation-chart",
+        "Legenda do saldo final mensal com futuros",
+        "Saldo positivo",
+        "Saldo negativo",
+        "Saldo final mensal de caixa conciliado com futuros (12 meses)",
+        chart_items,
+    ))
+    parts.append('</section><section><h2>2. Fluxo mensal conciliado (12 meses)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Fluxo mensal conciliado">')
+    if has_calendar:
+        monthly_headers = (
+            "Mês", "Fixado", "Livre", "Vendas removidas", "Repasses internos",
+            "Ganhos futuros", "Perdas futuros", "Ajuste líquido",
+            "Saldo sem futuros", "Saldo com futuros", "Falta p/ reserva",
+        )
+        monthly_rows = tuple(
+            (
+                months[i],
+                _money(scenario.fixed[i]),
+                _money(scenario.spot[i]),
+                _money(scenario.removed_sales[i]),
+                _money(scenario.internal[i]),
+                _money(scenario.gains[i]),
+                _money(scenario.losses[i]),
+                _money(scenario.adjustments[i]),
+                _money(scenario.without_futures.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].reserve_shortfall),
+            )
+            for i in range(12)
+        )
+    else:
+        monthly_headers = (
+            "Mês", "Fixado", "Livre", "Vendas removidas", "Repasses internos",
+            "Ajuste líquido", "Saldo sem futuros", "Saldo com futuros", "Falta p/ reserva",
+        )
+        monthly_rows = tuple(
+            (
+                months[i],
+                _money(scenario.fixed[i]),
+                _money(scenario.spot[i]),
+                _money(scenario.removed_sales[i]),
+                _money(scenario.internal[i]),
+                _money(scenario.adjustments[i]),
+                _money(scenario.without_futures.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].reserve_shortfall),
+            )
+            for i in range(12)
+        )
+    parts.append(_table(monthly_headers, monthly_rows))
+    parts.append('</div></section><section><h2>3. Calendário de exposição por lote</h2>')
+    if not has_calendar:
+        parts.append(
+            '<p class="warn">Calendário detalhado de exposição e ajustes brutos indisponíveis neste resumo herdado. Recalcule a planilha original com reconcile() para gerar os eventos por lote.</p>'
+        )
+    elif not scenario.events:
+        parts.append(
+            '<p class="note">Nenhum evento de venda física ou futuro registrado; apenas eliminações de repasses internos foram conciliadas neste período.</p>'
+        )
+    else:
+        parts.append(
+            '<p class="note">O vínculo do lote não comprova posição aberta em bolsa. O mês de liquidação indica a data assumida de caixa, não o vencimento oficial do contrato.</p>'
+        )
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Calendário de exposição por lote">')
+        event_rows = tuple(
+            (
+                ev.month,
+                ev.kind,
+                ev.activity,
+                ev.lot,
+                ev.unit,
+                "—" if ev.volume is None else _number(ev.volume),
+                "—" if ev.covered is None else _number(ev.covered),
+                "—" if ev.uncovered is None else _number(ev.uncovered),
+                "—" if ev.contract is None else ev.contract,
+                "—" if ev.contracts is None else str(ev.contracts),
+                "—" if ev.receipt is None else ev.receipt,
+                "—" if ev.settlement is None else ev.settlement,
+                _money(ev.amount),
+            )
+            for ev in scenario.events
+        )
+        parts.append(_table(
+            (
+                "Mês", "Evento", "Atividade", "Lote", "Unidade",
+                "Volume físico", "Com futuro", "Sem futuro",
+                "Contrato", "Contratos", "Receb. livre", "Liquidação", "Valor (R$)",
+            ),
+            event_rows,
+        ))
+        parts.append('</div>')
+    parts.append('</section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Valores em BRL com duas casas decimais na apresentação (meio centavo afastado de zero). Todos os cálculos permanecem no dispositivo.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def rural_credit_report_html(
+    report: RuralCreditYear | RuralCreditCropYear,
+    *,
+    title: str | None = None,
+) -> str:
+    """Render a standalone printable HTML report for directed rural credit to individuals (BCB/SGS)."""
+    if not isinstance(report, (RuralCreditYear, RuralCreditCropYear)):
+        raise TypeError("Expected RuralCreditYear or RuralCreditCropYear.")
+    if len(report.months) != 12:
+        raise ValueError("Expected 12 monthly rural credit observations.")
+    is_crop_year = isinstance(report, RuralCreditCropYear)
+    period_label = f"{report.start_year}/{report.end_year}" if is_crop_year else str(report.year)
+    window_label = "Julho a junho" if is_crop_year else "Janeiro a dezembro (ano civil)"
+    end_balance_label = (
+        "Saldo em junho (estoque, SGS 20609)"
+        if is_crop_year
+        else "Saldo em dezembro (estoque, SGS 20609)"
+    )
+    end_balance = report.june_balance_brl_million if is_crop_year else report.year_end_balance_brl_million
+    default_title = (
+        f"Crédito rural PF — período {report.start_year}/{report.end_year}"
+        if is_crop_year
+        else f"Crédito rural PF — {report.year}"
+    )
+    heading = _validate_report_title(title, default_title)
+
+    def _brl_million(value) -> str:
+        return f"{_money(value)} mi"
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        orig_values = [_as_decimal(m.originations_brl_million) for m in report.months]
+        bal_values = [_as_decimal(m.balance_brl_million) for m in report.months]
+        total_orig = _as_decimal(report.total_originations_brl_million)
+        end_bal_dec = _as_decimal(end_balance)
+        for val in (*orig_values, *bal_values, total_orig, end_bal_dec):
+            if not val.is_finite() or val < 0:
+                raise ValueError("Expected finite, non-negative credit values.")
+        max_orig = max(orig_values, default=Decimal(0))
+        min_orig = min(orig_values, default=Decimal(0))
+        avg_orig = total_orig / Decimal(12)
+        balance_delta = end_bal_dec - bal_values[0]
+        if max_orig == 0:
+            scale_note = "Todas as concessões mensais são R$ 0,00 mi."
+        else:
+            scale_note = f"Escala comum: R$ 0,00 mi a {_brl_million(max_orig)} (milhões de reais nominais)."
+        chart_rows = []
+        for m, val in zip(report.months, orig_values, strict=True):
+            width = float(val / max_orig * 100) if max_orig > 0 else 0.0
+            chart_rows.append(
+                f'<div class="chartrow"><span>{escape(m.month.isoformat()[:7])}</span>'
+                '<div class="barcell">'
+                '<div class="track" aria-hidden="true">'
+                f'<div class="bar" style="left:0%;width:{width:.6f}%"></div></div>'
+                f'<span class="value">{escape(_brl_million(val))}</span>'
+                '</div></div>'
+            )
+
+    delta_prefix = "+" if balance_delta > 0 else ""
+    cards = (
+        ("Período", period_label),
+        ("Janela", window_label),
+        ("Total de concessões (SGS 20701)", _brl_million(total_orig)),
+        ("Média mensal de concessões", _brl_million(avg_orig)),
+        ("Maior / menor mês (concessões)", f"{_brl_million(max_orig)} / {_brl_million(min_orig)}"),
+        (end_balance_label, _brl_million(end_bal_dec)),
+        ("Variação do saldo (1º ao último mês)", f"{delta_prefix}{_brl_million(balance_delta)}"),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · crédito rural direcionado a pessoas físicas (BCB/SGS)",
+        "Valores em milhões de reais nominais (R$ mi), sem correção pela inflação. Fonte: Banco Central do Brasil — SGS 20701 (concessões, fluxo) e SGS 20609 (saldo da carteira, estoque), sob licença ODbL 1.0. Não identifica contratos do Plano Safra nem representa taxa de juros ou elegibilidade individual.",
+    )
+    parts.append(f'<section><h2>1. Resumo do período</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.append(
+        '<p class="note">Atenção metodológica: concessões (SGS 20701) são fluxos e podem ser somadas no período; o saldo da carteira (SGS 20609) é um estoque na data de encerramento e nunca deve ser somado entre meses.</p>'
+    )
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda das concessões mensais">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Concessões mensais (R$ mi)</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="rural-credit-chart" role="group" aria-label="Concessões mensais de crédito rural PF (SGS 20701)" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div></section>'
+    )
+    parts.append('<section><h2>2. Série mensal observada (12 meses)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Série mensal de crédito rural PF">')
+    rows = tuple(
+        (
+            m.month.isoformat()[:7],
+            _brl_million(orig),
+            _percent(orig / total_orig) if total_orig > 0 else "—",
+            _brl_million(bal),
+        )
+        for m, orig, bal in zip(report.months, orig_values, bal_values, strict=True)
+    )
+    parts.append(_table(
+        ("Mês", "Concessões — SGS 20701 (R$ mi)", "Participação no total (%)", "Saldo da carteira — SGS 20609 (R$ mi)"),
+        rows,
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR a partir dos dados consultados do Banco Central do Brasil (SGS 20701 e 20609, ODbL 1.0). Valores em milhões de reais nominais (R$ mi) com duas casas decimais na apresentação (meio centavo afastado de zero).</p></footer></body></html>')
     return "\n".join(parts)

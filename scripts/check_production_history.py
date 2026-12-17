@@ -1,0 +1,397 @@
+"""Verify production, credit and price references. No network unless --online."""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+
+from agrofinbr.http import get_json
+from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS
+
+if __package__:
+    from .guide_crops import GUIDED
+else:
+    from guide_crops import GUIDED
+
+DOCS = Path(__file__).resolve().parents[1] / "docs"
+HERDS = "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()
+GOODS = "2682 2685 2686 2687 2683 2684".split()
+AQUA = "32861 32865 32866 32867 32868 32869 32870 32871 32872 32873 32874 32875 32876 32877 32878 32879 32880 32881 32886 32887 32888 32889 32890".split()
+TABLES = {
+    3940: ("654", AQUA, ["4146"], 2013),
+    1612: ("81", list(_CROPS.values()), ["216", "214"], 1974),
+    1613: ("82", list(_PERENNIALS.values()), ["216", "214"], 2002),
+    3939: ("79", HERDS, ["105"], 1974),
+    74: ("80", GOODS, ["106"], 1974),
+}
+# Nominal production values start in the first full BRL year. Perennials keep
+# the physical series' post-transition window for comparable denominators.
+VALUE_TABLES = {
+    1612: ("81", TABLES[1612][1], ["215"], 1995),
+    1613: ("82", TABLES[1613][1], ["215"], 2002),
+}
+PAM_VALUE_SHA = "0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4"
+PPM_VALUE_TABLES = {
+    74: ("80", GOODS, ["215"], 1995),
+    3940: ("654", AQUA, ["215"], 2013),
+}
+PPM_VALUE_SHA = "e45288646dd918781ace67c236f0e00b2eaea0c5f53ae5bd3b2458ed452d1af0"
+END = 2025
+
+
+def unit(var, code):
+    if var == "4146":
+        return "Milheiros" if code in {"32886", "32888", "32890"} else "Quilogramas"
+    if var == "106":
+        return {"2682": "Mil litros", "2685": "Mil dúzias", "2686": "Mil dúzias"}.get(code, "Quilogramas")
+    return {"216": "Hectares", "214": "Toneladas", "215": "Mil Reais", "105": "Cabeças"}[var]
+
+
+def query(table, level, cats=None, *, tables=TABLES):
+    cl, codes, variables, start = tables[table]
+    if cats is None:
+        cats = codes
+    return (f"https://apisidra.ibge.gov.br/values/t/{table}/n{level}/all/v/{','.join(variables)}"
+            f"/p/{start}-{END}/c{cl}/{','.join(cats)}")
+
+
+def normalize(rows, table, level, cats=None, *, tables=TABLES):
+    _, codes, variables, start = tables[table]
+    if cats is None:
+        cats = codes
+    states = UF_CODES if level == 3 else {"1"}
+    if level not in (1, 3) or not set(cats) <= set(codes) or not isinstance(rows, list):
+        raise ValueError("Invalid source dimensions")
+    cells = {}
+    for row in rows[1:]:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in
+                                               ("D1C", "D2C", "D3C", "D4C", "V", "MN", "NC")):
+            raise ValueError("Missing or malformed SIDRA fields")
+        geo, var, year, code = (row[k] for k in ("D1C", "D2C", "D3C", "D4C"))
+        raw = row["V"]
+        key = (code, geo, var, year)
+        if (key in cells or geo not in states or var not in variables or code not in cats
+                or row["NC"] != str(level) or row["MN"] != unit(var, code)
+                or not re.fullmatch(r"[0-9]{4}", year) or not start <= int(year) <= END
+                or not re.fullmatch(r"(?:0|[1-9][0-9]{0,13}|-|[.]{2,3}|X)", raw)):
+            raise ValueError(f"Review dimensions, duplicates, markers or units for {key}")
+        if var == "215" and (row.get("MC") != "40" or row.get("D2N") != "Valor da produção"
+                             or row.get("D3N") != year or raw in ("..", "X")):
+            raise ValueError(f"Review the monetary observation for {key}")
+        cells[key] = int(raw) if raw.isdigit() else raw
+    if len(cells) != len(states) * len(cats) * len(variables) * (END + 1 - start):
+        raise ValueError(f"Incomplete table {table}, level {level}")
+    return {code: {geo: [[cells[code, geo, v, str(y)] for y in range(start, END+1)]
+                         for v in variables] for geo in sorted(states)} for code in cats}
+
+
+def collect(fetch, *, tables=TABLES):
+    data = {}
+    for table, (_, codes, _, _) in tables.items():
+        for level in (1, 3):
+            # Bound response size even for 52 years across all states.
+            for start in range(0, len(codes), 10):
+                cats = codes[start:start+10]
+                rows = fetch(query(table, level, cats, tables=tables))
+                part = normalize(rows, table, level, cats, tables=tables)
+                for code, locations in part.items():
+                    data.setdefault(code, {}).update(locations)
+    return data
+
+
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate key in embedded data")
+    return obj
+
+
+def embedded(page, name, *, unpack=True):
+    text = (DOCS / (page + ".html")).read_text(encoding="utf-8")
+    start = re.search(r"^ *const " + name + "=", text, re.M).end()
+    data, _ = json.JSONDecoder(object_pairs_hook=_unique_fields).raw_decode(text, start)
+
+    if unpack and name in ("PRODUCTION", "YIELDS"):
+        for places in data.values():
+            for geo, row in places.items():
+                places[geo] = [[int(v) if v.isdigit() else v or "..." for v in vector.split(",")]
+                               for vector in row]
+    return data
+
+
+def _collect_values(fetch, tables):
+    """Rebuild only variable 215, without downloading physical series again."""
+    data = collect(fetch, tables=tables)
+    return {code: {geo: ",".join("" if v == "..." else str(v) for v in row[0])
+                   for geo, row in geos.items()} for code, geos in data.items()}
+
+
+def collect_pam_values(fetch):
+    return _collect_values(fetch, VALUE_TABLES)
+
+
+def collect_ppm_values(fetch):
+    return _collect_values(fetch, PPM_VALUE_TABLES)
+
+
+def _verify_values(data, tables, expected_sha, survey):
+    first = {code: year for _, codes, _, year in tables.values() for code in codes}
+    if (len(first) != sum(len(codes) for _, codes, _, _ in tables.values())
+            or not isinstance(data, dict) or data.keys() != first.keys()):
+        raise ValueError(f"Review {survey} value categories")
+    counts = Counter()
+    for code, states in data.items():
+        if not isinstance(states, dict) or states.keys() != UF_CODES | {"1"}:
+            raise ValueError(f"Review {survey} value territories for {code}")
+        for geo, vector in states.items():
+            fields = vector.split(",") if isinstance(vector, str) else []
+            if len(fields) != END - first[code] + 1:
+                raise ValueError(f"Review {survey} value period for {code}/{geo}")
+            for raw in fields:
+                if raw in ("", "-", "0"):
+                    counts[raw or "..."] += 1
+                elif re.fullmatch("[1-9][0-9]{0,13}", raw):
+                    counts["positive"] += 1
+                else:
+                    raise ValueError(f"Invalid {survey} value for {code}/{geo}")
+    packed = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    if sha256(packed).hexdigest() != expected_sha:
+        raise ValueError(f"Unreviewed {survey} value change")
+    return counts
+
+
+def verify_pam_values(data):
+    return _verify_values(data, VALUE_TABLES, PAM_VALUE_SHA, "PAM")
+
+
+def verify_ppm_values(data):
+    return _verify_values(data, PPM_VALUE_TABLES, PPM_VALUE_SHA, "PPM")
+
+
+def annual_ipca(data):
+    """Sum twelve national monthly index levels in hundredths for each full BRL year."""
+    tag, rows = data
+    if tag != "agrofinbr-ipca-v1":
+        raise ValueError("Unexpected IPCA source")
+    expected = [f"{y}-{m:02d}" for y in range(1995, END + 1) for m in range(1, 13)]
+    months = [(month, value) for month, value in rows if "1995-01" <= month <= expected[-1]]
+    if [month for month, _ in months] != expected:
+        raise ValueError("Expected twelve monthly IPCA levels in order per year")
+    sums = Counter()
+    for month, value in months:
+        if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{0,7}(?:\.[0-9]{1,2})?", value):
+            raise ValueError("Unexpected IPCA index level")
+        whole, _, fraction = value.partition(".")
+        sums[month[:4]] += int(whole + fraction.ljust(2, "0"))
+    return dict(sums)
+
+
+def check_pam_values(online=False):
+    data = embedded("painel", "PAM_VALUES", unpack=False)
+    counts = verify_pam_values(data)
+    if annual_ipca(embedded("mercado", "PUBLIC_IPCA")) != embedded("painel", "PAM_IPCA"):
+        raise ValueError("Check yearly IPCA sums against the monthly market series")
+    if online and collect_pam_values(lambda url: get_json(url, 90)) != data:
+        raise ValueError("Review SIDRA monetary revisions before updating")
+    print("PAM 215", counts, PAM_VALUE_SHA)
+
+
+def check_ppm_values(online=False):
+    data = embedded("painel", "PPM_VALUES", unpack=False)
+    counts = verify_ppm_values(data)
+    if online and collect_ppm_values(lambda url: get_json(url, 90)) != data:
+        raise ValueError("Review PPM monetary revisions before updating")
+    print("PPM 215", counts, PPM_VALUE_SHA)
+
+
+def check_credit(online):
+    credit = embedded("painel", "CREDIT")
+    packed = json.dumps(credit, separators=(",", ":")).encode()
+    assert sha256(packed).hexdigest() == "ddc775e17cba18b01e7eac9412588823f0dd8ed6f6b8e9c5efc7b720b9416136"
+    for i, (date, flow, stock) in enumerate(credit, start=2):
+        assert date == f"{2011 + i // 12}-{1 + i % 12:02d}"
+        assert all(type(n) is int and n >= 0 for n in (flow, stock))
+    if online:
+        for column, series in enumerate((20701, 20609), 1):
+            url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{series}/dados?formato=json"
+            rows = get_json(url, 45)
+            values = {r["data"]: r["valor"] for r in rows}
+            assert len(values) == len(rows)
+            for row in credit:
+                year, month = row[0].split("-")
+                assert values[f"01/{month}/{year}"] == str(row[column])
+
+
+def panel_prices():
+    """Lossless subset in the guide's sales units. Blank slots are missing weeks."""
+    from datetime import date
+    from decimal import Decimal
+
+    units = {"boi": "15kg", "arroz": "sc50kg", "leite": "L", "cana": "kg", "mandioca": "kg", "laranja_generica": "kg",
+             **dict.fromkeys(("soja", "milho", "trigo", "sorgo", "feijao_generico"), "sc60kg")}
+    selected = {}
+    dates = set()
+    for product, state, unit, level, freq, source, points in embedded("mercado", "SUPPLEMENTAL")[1]:
+        if product not in units:
+            continue
+        code = {"boi": "corte", "feijao_generico": "feijao", "laranja_generica": "laranja"}.get(product, product)
+        if ((unit, level, freq, source) != ("BRL/" + units[product], "producer", "weekly", "conab_painel")
+                or (product, state) in {("milho", "MT"), ("arroz", "RS")} or not points
+                or state in selected.setdefault(code, {})):
+            raise ValueError(f"Unreviewed series for {product} {state}")
+        values = selected[code][state] = {}
+        for day, raw in points:
+            cents = Decimal(raw) * (100000 if units[product] == "kg" else 100)
+            if (not cents.is_finite() or cents <= 0 or cents != int(cents)
+                    or date.fromisoformat(day).weekday() != 0 or day in values):
+                raise ValueError(f"Review {product} {state} {day}")
+            dates.add(day)
+            values[day] = str(int(cents))
+    weeks = sorted(dates)
+    return [weeks, {k: {uf: ",".join(prices.get(day, "") for day in weeks)
+                        for uf, prices in states.items()} for k, states in selected.items()}]
+
+
+def guided_yields():
+    """Copy the complete vectors, preserving the dashboard's original SIDRA markers."""
+    production = embedded("painel", "PRODUCTION", unpack=False)
+    return {key: production[code] for key, code in GUIDED.items()}
+
+
+def write_references(*, panel=False, yields=False):
+    """Stage reviewed reference vectors together before the edition check."""
+    from base64 import b64encode
+
+    path = DOCS / "projeto.html"
+    text = path.read_text(encoding="utf-8")
+
+    def script_hash(html):
+        code = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+        return "sha256-" + b64encode(sha256(code.encode()).digest()).decode()
+
+    updated = text
+    for enabled, key, builder in ((panel, "PANEL", panel_prices), (yields, "YIELDS", guided_yields)):
+        if enabled:
+            payload = json.dumps(builder(), separators=(",", ":"))
+            updated, count = re.subn(r"^( *const " + key + r"=).*?;$",
+                                     lambda match: match[1] + payload + ";", updated, flags=re.M)
+            if count != 1:
+                raise ValueError(f"Check the guide template for {key} before updating")
+    old = script_hash(text)
+    if text.count(old) != 1:
+        raise ValueError("Check the guide template and CSP before updating")
+    if text == updated:
+        return False
+    path.write_text(updated.replace(old, script_hash(updated)), encoding="utf-8")
+    return True
+
+
+def check_prices():
+    catalog = embedded("mercado", "SNAPSHOT")[1]
+    eligible = {"boi": ("corte", "15kg"), "leite": ("leite", "L"),
+                "arroz": ("arroz", "sc50kg"), "mandioca": ("mandioca", "t"),
+                "cafe_robusta": ("canephora", "sc60kg"),
+                **{k: (k, "sc60kg") for k in ("soja", "milho", "trigo", "cafe")}}
+    selected = {}
+    for product, state, unit_name, kind, frequency, source, points in catalog:
+        if product not in eligible:
+            continue
+        key, expected = eligible[product]
+        assert (unit_name, kind, frequency, source) == ("BRL/" + expected, "producer", "weekly", "conab_siagro")
+        assert state not in selected.setdefault(key, {}) and len(dict(points)) == len(points)
+        selected[key][state] = dict(points)
+    assert selected == embedded("projeto", "WEEKLY")
+    assert panel_prices() == embedded("projeto", "PANEL")
+
+
+def collect_cows(fetch):
+    """Check the aggregates archive against SIDRA without new HTTP endpoints."""
+    result = {}
+    for level, places in [(1, {"1"}), (3, UF_CODES)]:
+        rows = fetch(f"https://apisidra.ibge.gov.br/values/t/94/n{level}/all/v/107/p/1974-{END}")
+        cells = {}
+        for row in rows[1:]:
+            key = (row["D1C"], row["D3C"])
+            raw = row["V"]
+            if (row["NC"] != str(level) or row["D2C"] != "107" or row["MN"] != "Cabeças"
+                    or row["MC"] != "24" or key in cells or key[0] not in places
+                    or (raw != "..." and not re.fullmatch("[0-9]+", raw))):
+                raise ValueError("Review PPM geography, unit, marker or duplicate")
+            cells[key] = "" if raw == "..." else raw
+        years = [str(y) for y in range(1974, END+1)]
+        if set(cells) != {(place, year) for place in places for year in years}:
+            raise ValueError("Incomplete PPM geography or year")
+        for place in places:
+            result[place] = ",".join(cells[place, year] for year in years)
+    return result
+
+
+def check_dairy(production, online=False):
+    dairy = embedded("projeto", "DAIRY")
+    if set(dairy) != UF_CODES | {"1"}:
+        raise ValueError("Review PPM dairy territories")
+    for place, (milk, cows) in dairy.items():
+        if ([int(v) if v else "..." for v in milk.split(",")] != production["2682"][place][0]
+                or len(cows.split(",")) != END - 1974 + 1):
+            raise ValueError(f"Review PPM milk or cow series for {place}")
+    fingerprint = sha256(json.dumps(dairy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if fingerprint != "4e052e534f11dbc3658285a4a7b496e1ee3e3baf785beec8057bbcf50bd91ccc":
+        raise ValueError("Unreviewed PPM dairy change")
+    expected = {place: cows for place, (_, cows) in dairy.items()}
+    if embedded("painel", "PPM_COWS") != expected:
+        raise ValueError("PPM 94 cow series differs between dashboard and guide")
+    if online and collect_cows(lambda url: get_json(url, 60)) != expected:
+        raise ValueError("Review PPM revisions before updating")
+
+
+def check(online):
+    if __package__:
+        from .guide_versions import verify
+    else:
+        from guide_versions import verify
+    verify((DOCS / "projeto.html").read_text(encoding="utf-8"))
+    check_credit(online)
+    check_prices()
+    data = embedded("painel", "PRODUCTION")
+    check_dairy(data, online)
+    check_pam_values(online)
+    check_ppm_values(online)
+    if online and collect(lambda url: get_json(url, 90)) != data:
+        raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
+    assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}
+    assert set(data) == {c for _, codes, _, _ in TABLES.values() for c in codes}
+    totals = Counter()
+    for _, codes, variables, first in TABLES.values():
+        for code in codes:
+            assert set(data[code]) == UF_CODES | {"1"}
+            for rows in data[code].values():
+                assert len(rows) == len(variables)
+                for vector in rows:
+                    assert len(vector) == END + 1 - first
+                    for value in vector:
+                        if type(value) is int and 0 < value < 10**14:
+                            totals["positive"] += 1
+                        elif type(value) is int and value == 0:
+                            totals["zero"] += 1
+                        elif value in ("-", "..", "...", "X"):
+                            totals[value] += 1
+                        else:
+                            raise ValueError("Unreviewed observation")
+    digest = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert digest == "c45a44ed07c38d3721a600d7dde9b844c6f62f10fe086e709e09c6876092ddfb"
+    places = embedded("painel", "PLACES")
+    assert places == embedded("projeto", "PLACES") and set(places) == UF_CODES | {"1"}
+    print(totals, digest)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--online", action="store_true")
+    parser.add_argument("--write-panel", action="store_true", help="Sync the reviewed weekly panel into the guide")
+    parser.add_argument("--write-yields", action="store_true", help="Sync reviewed PAM crops into the guide")
+    args = parser.parse_args()
+    if (args.write_panel or args.write_yields) and write_references(panel=args.write_panel, yields=args.write_yields):
+        raise SystemExit("References staged locally. Review scripts/guide_versions.py PREVIOUS.html YYYY-MM-DD "
+                         "before --write and rerun check_production_history.py.")
+    check(args.online)

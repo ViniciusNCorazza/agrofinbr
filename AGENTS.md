@@ -1,10 +1,50 @@
 # AGENTS.md — regras permanentes do AgroFinBR
 
+## Princípios permanentes de produto
+
+- **Simplicidade para o usuário.** Garanta um caminho curto para uma primeira
+  resposta, com linguagem do campo, exemplo identificado e dados próprios
+  inicialmente separados. Um iniciante deve poder começar sem ler o manual.
+- **Profundidade para o especialista.** Preserve acesso direto, unidades,
+  premissas, fórmulas, cenários e exportação. Revele opções avançadas sob demanda.
+- **Integração.** Reutilize o que já foi informado. Prefira transferência
+  local confirmada em memória. Arquivos devem servir à guarda e à portabilidade
+  sempre que for possível evitar o transporte intermediário pelo usuário.
+- **Confiabilidade dos dados.** Distinga observação, exemplo, projeção e
+  realizado. Explique ausências, origem, abrangência, período e comparabilidade.
+- **Precisão dos cálculos.** Concilie totais, datas e unidades. Diferencie
+  venda, entrega, recebimento, margem e caixa livre. Verifique arredondamento,
+  duplicidade e paridade usando casos independentes.
+- **Privacidade e segurança.** Minimize dados. Não leve informações privadas
+  em URLs. Valide cópias antes da substituição. Preserve o trabalho em caso de erro.
+- **Acessibilidade.** Projete primeiro a tarefa no celular, com texto legível,
+  alvos confortáveis, foco, rótulos, erros acionáveis e uso por teclado.
+  Verifique impressão, conexão limitada e alternativas textuais aos gráficos.
+- **Utilidade prática.** Antes de implementar, declare a decisão que melhora
+  e como reproduzir o ganho. Compare esforço, informação visível e resultado
+  com a versão anterior. Diferencie teste técnico de validação por pessoas.
+
+## Simplicidade de uso como requisito permanente
+
+- Comece pela pergunta e pela decisão do usuário. Preserve o acesso direto,
+  apresente primeiro os dados essenciais com unidades e informe o que falta
+  para interpretar o resultado. Identifique exemplos e efeitos de premissas.
+- Agrupe parâmetros avançados por tarefa. Mantenha o mesmo cálculo para
+  premissas equivalentes. Não preencha lacunas com valores fictícios ocultos.
+  Ao reaproveitar dados, explique a origem, permita revisão e invalide
+  estimativas antigas. Confirme antes de substituir valores manuais.
+- Compare a jornada anterior e a nova em celular e computador. Registre ações,
+  digitação repetida, transferências, campos expostos e requisitos efetivos.
+  Verifique teclado, erros, links antigos, impressão e modo local. Diferencie
+  observação em navegador de pesquisa com pessoas. Consulte [o roteiro](docs/usability.md).
+- Edite a parte comum em `scripts/interface/` e `scripts/sync_interface.py`.
+  Sincronize e revise o diff e os hashes conforme [a arquitetura](ARCHITECTURE.md).
+
 Escopo: todo o repositório. Complementa [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e [PRIVACY.md](PRIVACY.md). Instruções explícitas do mantenedor prevalecem; não relaxar integridade, segurança ou licenças.
 
 ## Antes de trabalhar
 
-1. Leia [HANDOFF.md](HANDOFF.md), [PROJECT_STATE.md](PROJECT_STATE.md), [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md), [DATA_SOURCES.md](DATA_SOURCES.md) e a seção em desenvolvimento do [CHANGELOG.md](CHANGELOG.md).
+1. Leia [HANDOFF.md](HANDOFF.md), [PROJECT_STATE.md](PROJECT_STATE.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROADMAP.md](ROADMAP.md), [TESTS.md](TESTS.md), [DATA_SOURCES.md](DATA_SOURCES.md) e a seção em desenvolvimento do [CHANGELOG.md](CHANGELOG.md).
 2. Confira branch, HEAD, status, divergências, PRs e CI reais. Não presuma que o último registro ainda é atual; não sobrescreva mudanças alheias nem force push. Trabalhe em mudanças pequenas e revisáveis; mantenha o escopo solicitado.
 3. Leia o código e os documentos específicos do domínio antes de alterar. Reproduza problemas, identifique causa, preserve comportamento válido e estabeleça critérios de aceitação. Priorize correções verificáveis antes de novas funcionalidades.
 
@@ -32,7 +72,8 @@ Ao terminar uma etapa relevante, antes de commit/PR ou handoff, atualize **no me
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| [PROJECT_STATE.md](PROJECT_STATE.md) | Arquitetura, capacidades verificadas, branch/base, decisões técnicas vigentes e limitações atuais. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Contratos entre módulos, fronteiras de dados e invariantes quando essas decisões mudarem. |
+| [PROJECT_STATE.md](PROJECT_STATE.md) | Capacidades verificadas, branch/base, decisões técnicas vigentes e limitações atuais. |
 | [ROADMAP.md](ROADMAP.md) | Prioridades, status, dependências e critérios de aceitação. |
 | [CHANGELOG.md](CHANGELOG.md) | Registro cronológico do que mudou; preserve as versões anteriores. |
 | [HANDOFF.md](HANDOFF.md) | Último ponto verificável, próximos passos concretos, bloqueios e retomada. |

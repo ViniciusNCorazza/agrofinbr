@@ -6,7 +6,101 @@ Biblioteca experimental (v0.17.0 preparada para publicação; consulte o PyPI pa
 
 [English version](README.en.md) · [Contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Privacidade](PRIVACY.md) · [Licença](LICENSE)
 
-Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado e arquitetura](PROJECT_STATE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
+Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o projeto](HANDOFF.md) · [estado](PROJECT_STATE.md) · [arquitetura](ARCHITECTURE.md) · [roadmap operacional](ROADMAP.md) · [histórico](CHANGELOG.md) · [testes e evidências](TESTS.md) · [fontes e limitações](DATA_SOURCES.md).
+
+## Comece pela sua fazenda
+
+Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
+fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
+oferece 67 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
+culturas**, procure o nome ou abra a lista completa. Confira a [unidade de
+venda](docs/project.md#buscar-uma-cultura) antes de lançar o preço.
+Comece por vendas e gastos, depois confira
+os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
+dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
+[Premissas e limites](docs/project.md).
+
+Na demonstração, extraia a pasta inteira e abra **ABRIR.html** em um navegador moderno.
+Escolha um dos sete exemplos para ver o resultado calculado. Para usar
+um arquivo da pasta **exemplos**, selecione **Começar meu plano** e depois
+**Abrir plano**. Os [roteiros](docs/usability.md) ajudam a conferir as contas.
+Abra [soja e leite no Paraná](docs/projeto.html#exemplo-integrado) para comparar
+margens, simular uma quebra de produção e identificar a falta para a reserva.
+Em **Quando reforçar o caixa?**, veja o valor adicional de cada mês.
+No exemplo, R$ 2.200 em outubro e mais R$ 5.300 em novembro mantêm
+a reserva de R$ 10 mil. O [cálculo](docs/project.md#quando-reforçar-o-caixa)
+considera os recursos já previstos e não lança um novo empréstimo.
+Em **Cabe uma compra à vista ou parcelada?**, teste três parcelas de
+R$ 1.345,84 e compare quando poderiam começar. O [limite de cada
+pagamento](docs/project.md#quanto-cabe-pagar-por-mês) considera inclusive
+os meses posteriores à última parcela.
+O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
+Em [Soja no Paraná](docs/projeto.html#exemplo-soja-pr), confira se a cotação semanal cobriu os gastos informados.
+O guia permite consultar 9.320 preços em 13 atividades e guardar a origem
+na cópia do plano e no CSV de margens. Em [Laranja no Paraná](docs/projeto.html#exemplo-laranja-pr), compare a
+[meta de rendimento](docs/project.md#em-quantos-anos-a-região-atingiu-a-meta-de-rendimento)
+com a PAM e confira os gastos de outubro antes do recebimento em janeiro.
+Em [Soja, milho e leite](docs/projeto.html#exemplo-fazenda), teste uma alta de 20% na alimentação e veja em que mês
+a reserva fica mais comprometida. Em **Margem por atividade**, compare
+as perdas de soja, milho e leite e baixe os valores em CSV.
+[Veja como funciona](docs/project.md#simular-alta-da-alimentação).
+Abra [Arroz em casca](docs/projeto.html#exemplo-arroz), edite **Meus gastos** e recalcule. O plano soma os itens
+e indica quanto vender para cobri-los. É possível comparar [custos da
+Conab](docs/project.md#como-conferir-os-gastos) sem alterar o orçamento.
+Para conferir compromissos, compare [Revenda de soja](docs/projeto.html#exemplo-revenda)
+e [Estoque da safra anterior](docs/projeto.html#exemplo-estoque).
+O [conversor do Incaper](docs/market.md#boletins-do-espírito-santo)
+é opcional e fica no repositório. Os preços do Incaper ficam fora do ZIP.
+
+Para gerar o pacote a partir do repositório, escolha um caminho novo.
+O segundo comando confere o ZIP com os arquivos atuais, sem extraí-lo.
+
+```bash
+PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip
+PYTHONPATH=src python scripts/build_evaluation.py --verify avaliacao.zip
+```
+
+Os dois comandos mostram o SHA-256. Use o mesmo conteúdo de entrada e
+as mesmas versões de Python e zlib para reproduzir o arquivo. [Como
+interpretar a conferência](docs/usability.md#conferir-o-pacote-de-avaliação).
+Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md).
+
+Na [versão em revisão](PROJECT_STATE.md), compare seus kg/ha
+no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
+escolhido. Para as 79 categorias agrícolas, consulte também o [valor anual
+da produção por hectare ou tonelada](docs/regional.md#valor-da-produção-no-painel)
+sem conexão. Para 29 produtos da [produção animal e da aquicultura](docs/regional.md#valor-da-produção-animal-e-da-aquicultura),
+consulte as médias por litro, dúzia, kg ou milheiro e compare o poder de
+compra. Em [leite por vaca](docs/painel.html#ppm-leite-31-2025), confira
+a produção anual da fazenda com a média da região.
+No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
+antes da primeira entrega e levar a obrigação ao exercício seguinte.
+Se houver [cancelamento de parte do volume](docs/project.md#cancelamento-de-volume-por-acordo),
+registre mês e quantidade. O saldo a entregar muda sem alterar o estoque
+físico ou as parcelas já faturadas.
+
+Para conferir duas vendas de soja no mesmo mês, escolha **Testar exemplo**
+e depois **Testar exemplo com faturas**. Confira pagamentos parciais,
+[parcelas vencidas e efeito no caixa](docs/project.md#vendas-por-fatura).
+Depois de conferir o último mês, você pode [levar as parcelas em aberto
+ao ano seguinte](docs/project.md#parcelas-entre-exercícios) e conferir
+[quanto falta entregar](docs/project.md#entregas-entre-exercícios),
+inclusive quando as faturas anteriores já foram pagas.
+
+Para conferir se o estoque cobre dois contratos, escolha **Testar exemplo**
+e **Testar estoque e perdas**. [Confira o saldo por produto](docs/project.md#estoque-e-perdas)
+e baixe o CSV, mesmo quando a contagem ainda está pendente. Para comparar
+o [saldo calculado com a contagem física](docs/project.md#contagem-física-mensal),
+use **Revisar estoque de soja** e **Detalhar perdas por mês**. Registre
+[consumo próprio e transferências](docs/project.md#consumo-próprio-e-transferências)
+quando o volume sair da reserva dos contratos.
+
+Para saber quanto falta entregar, use **Testar exemplo** e **Testar duas
+entregas por contrato**. Confira o [volume, as faturas e os pagamentos
+do contrato](docs/project.md#entregas-por-contrato) separadamente da venda avulsa.
+
+[Produção regional do IBGE](docs/painel.html#historico) ·
+[Risco de preço](docs/risco.html) · [Resultados da auditoria](docs/auditoria-2026-12-12.md).
 
 ## Instalação
 
@@ -24,7 +118,15 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.212 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.252 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.363 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.403 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+
+Para consultar o [atacado nas Ceasas](docs/market.md#atacado-nas-ceasas)
+na versão em desenvolvimento, escolha o CSV diário original do Prohort
+de 14/12/2026 no Mercado. O navegador verifica a edição localmente.
+Os preços de atacado ficam separados do valor recebido na fazenda.
+Para [farelo de soja, laranjas, ovos e outros produtos do Paraná](docs/market.md#planilhas-do-paraná),
+o Mercado também lê três XLS do DERAL diretamente no navegador.
+As edições verificadas ficam fora da distribuição.
 
 ## Hedge agropecuário e comercialização
 
@@ -35,6 +137,24 @@ Dimensionamento hipotético de contratos BGI e CCM, proteção de venda e compra
 Simule proteção de produtividade e preço, custo alimentar de uma dieta informada e diferenças em relação a referências comparáveis. [Abrir ferramentas](https://viniciusncorazza.github.io/agrofinbr/decisoes.html) · [Métodos e limites](docs/decision.md) · [Roteiro de revisão independente](docs/review-protocol.md).
 
 ## Projetos integrados de caixa e relatório
+
+Em [Conciliar vendas](docs/projeto.html#conciliar), aproveite as previsões das
+69 atividades do plano e separe parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
+futuros vendidos de milho ou boi. Registre ajustes anteriores à liquidação e
+elimine repasses entre atividades. Confira o [calendário de vendas e
+ajustes](docs/project.md#calendário-de-vendas-e-ajustes) para localizar
+o mês em que os futuros mais aumentam a falta para a reserva.
+
+[Combine safra e leite](docs/project.md) usando calendários em reais com os
+12 meses identificados. Confira o impacto na reserva antes de confirmar.
+O relatório mostra quanto cada atividade alivia ou aumenta a falta de caixa
+e qual queda dos recebimentos ainda preserva a reserva.
+
+No [Projeto](docs/projeto.html#simular), compare uma venda em dia com um atraso,
+variando também preço, volume e despesas. Importe os calendários da
+[Safra](docs/safra.html#safra-caixa) e da [Pecuária](docs/pecuaria.html#pec-caixa)
+e o cronograma datado de Investimentos. A [etapa 5](docs/project.md) salva a base
+e as hipóteses para reabrir no navegador e imprimir juntas.
 
 Salve períodos, atividades, financiamentos, demais desembolsos e
 referências públicas da CONAB via agrobr em um arquivo local versionado.
@@ -114,7 +234,7 @@ Estas funções estão disponíveis na versão 0.5.0 publicada.
 
 ## Viabilidade econômica e financiamento
 
-Análise de fluxos de caixa periódicos, VPL, TIR de fluxos convencionais, payback simples e descontado, comparação de projetos com horizonte igual e cronogramas de amortização PRICE e SAC.
+Compare projetos com prazos iguais por VPL, TIR convencional e payback simples e descontado. O código em revisão também mostra o maior déficit acumulado, quando ele ocorre e se o projeto volta a perder caixa após recuperar o investimento. Os cronogramas PRICE e SAC detalham a amortização. A [comparação mensal](docs/investment.md#comparação-mensal-no-navegador) mostra o aporte inicial e a maior falta de caixa do projeto A com SAC, Price ou crédito sazonal.
 
 ```bash
 agrofinbr investment 12 -100000 28000 30000 32000 34000 36000
@@ -176,18 +296,30 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Painel agrofinanceiro
 
-[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com links para as cinco calculadoras, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
+[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com atalhos para as ferramentas, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
 
 ## Indicadores econômicos regionais
 
-Consulte soja, milho, bovinos e leite em dados anuais públicos do IBGE, com
+Consulte 79 categorias de lavouras, incluindo café total e por espécie,
+cacau e frutas, além de bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços
 de mercado em tempo real. Exporte os resultados em JSON, CSV ou relatório HTML local. [Metodologia e exemplo](docs/regional.md).
 
-## Calculadora interativa no navegador
+## Planejamento no navegador
 
-[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [baixe a calculadora HTML](docs/index.html) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
+Abra [Início](docs/index.html) com a pasta docs completa para navegar entre
+as ferramentas. Escolha uma das oito perguntas ou procure por safra, leite,
+caixa ou crédito. Em [Safra](docs/safra.html), reveja os valores do exemplo
+e use a margem para conferir despesas. Transfira os totais ao calendário,
+confira os meses e informe caixa e reserva. É possível simular o crédito,
+imprimir e salvar o projeto datado para [abrir depois](docs/projeto.html#arquivos).
+[Guia de uso e limites](docs/usability.md). O site publicado acompanha a
+main e pode diferir desta revisão.
+
+### Orçamento por unidade
+
+[Acesse a calculadora online](https://viniciusncorazza.github.io/agrofinbr/) ou [abra o orçamento por unidade](docs/index.html#orcamento) (arquivo independente) e abra no navegador para experimentar os cenários com seus próprios valores. Não requer Python, instalação ou conexão de rede para calcular. Os valores permanecem no navegador. A demonstração utiliza números de ponto flutuante; a biblioteca Python usa Decimal. [Código e testes da calculadora](tests/test_browser_demo.cjs).
 
 ## Demonstração rápida
 
@@ -218,9 +350,10 @@ Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BR
 
 ```bash
 agrofinbr credit-year 2024 --csv > credito_2024.csv
+agrofinbr credit-year 2025 --crop-year --csv > credito_2025_26.csv
 ```
 
-O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma anual das concessões e o saldo de dezembro, em milhões de reais nominais. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
+O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma das concessões e o saldo de dezembro, em milhões de reais nominais. Com `--crop-year`, o ano indica o julho inicial e o saldo é o de junho seguinte. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
 
 ## IBGE (SIDRA)
 
@@ -249,7 +382,7 @@ JSON é emitido na saída padrão; números decimais e datas são strings para e
 ## Fontes e licenças dos dados
 
 - [Banco Central: Portal de Dados Abertos](https://dadosabertos.bcb.gov.br/) e [SGS](https://www3.bcb.gov.br/sgspub/). A série de meta Selic e outras séries do catálogo têm licenças próprias, como ODbL. Verifique a ficha de cada série.
-- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM, tabela 1612](https://sidra.ibge.gov.br/tabela/1612).
+- [IBGE: SIDRA](https://sidra.ibge.gov.br/), [API SIDRA](https://apisidra.ibge.gov.br/) e [PAM 1612](https://sidra.ibge.gov.br/tabela/1612) e [PAM 1613](https://sidra.ibge.gov.br/tabela/1613).
 
 A licença MIT se aplica ao código desta biblioteca, não altera os termos e direitos das fontes consultadas. Cite a instituição, tabela/série, data da consulta e ano de referência ao reutilizar dados. As fontes podem revisar valores, mudar códigos ou ficar temporariamente indisponíveis.
 

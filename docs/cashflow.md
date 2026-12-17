@@ -1,6 +1,12 @@
 # Capacidade de pagamento e liquidez sazonal
 
-O AgroFinBR 0.6.0 em desenvolvimento separa a cobertura anual das dívidas da
+Abra [Fluxo de caixa](liquidez.html) para revisar um mês por vez ou editar o
+ano inteiro. Trocar de mês preserva os outros onze e todos entram no cálculo.
+Ao importar o CSV, reveja caixa, reserva e cenário que ficaram no formulário.
+Para uma única lavoura com um pagamento de custeio, [Safra](crop-season.md)
+calcula os saldos sem passar pelo arquivo.
+
+O AgroFinBR separa a cobertura anual das dívidas da
 disponibilidade mensal de caixa, importante para atividades com receitas
 concentradas na safra. Não é score, modelo de probabilidade de inadimplência,
 parecer de crédito, nem regra de concessão de um banco.
