@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · valor anual da produção animal
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `734107e` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50070012081).
+Confira `git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mesma pilha e main `1795b80`. Sem mudança de regras, versão ou publicação.
+
+- R21 · [PPM 74 e 3940](docs/regional.md#valor-da-produção-animal-e-da-aquicultura).
+  Rode `PYTHONPATH=src python scripts/check_production_history.py`
+  e `node tests/test_browser_dashboard.cjs`. [Evidências](TESTS.md).
+- A consulta de leite do plano depende de escolher uma UF do preço.
+  Oferecer o Brasil, preservar o ano válido e conferir litros por vaca
+  no Painel com os dados da tabela 94 já verificados. Nenhuma conversão
+  automática em litros vendidos ou preço. Revalidar o ZIP final.
+
 ## 2026-12-17 · proteger a edição do lote
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch

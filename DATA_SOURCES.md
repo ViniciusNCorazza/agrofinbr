@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · valor da produção animal e da aquicultura
+
+IBGE, SIDRA, PPM 74 e 3940, variável 215 em mil reais nominais. Brasil
+e UFs, 5.208 registros em 1995–2025 e 8.372 em 2013–2025. Mesmas
+condições de atribuição dos agregados do IBGE. [Metadados, oito lotes,
+UTC e SHA-256](docs/regional.md#coleta-monetária-da-ppm-em-2026-12-17).
+Somente vetores de agregados e marcadores no Painel. Quantidades e IPCA
+reutilizados. [Unidades e limites](docs/regional.md#valor-da-produção-animal-e-da-aquicultura).
+Os totais e médias não alimentam cotações semanais.
+
 ## 2026-12-17 · IPCA médio anual no Painel
 
 Reuso de 372 índices mensais da [série nacional do IBGE](docs/market.md#ipca-de-novembro-de-2026)

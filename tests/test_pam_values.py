@@ -1,4 +1,5 @@
 """SIDRA variable 215 in the offline dashboard, with no live requests."""
+from collections import Counter
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -7,7 +8,7 @@ from scripts import check_production_history as history
 
 
 def synthetic_rows(table, level, cats):
-    year0 = {1612: 1995, 1613: 2002}[table]
+    year0 = {1612: 1995, 1613: 2002, 74: 1995, 3940: 2013}[table]
     places = ["1"] if level == 1 else sorted(history.UF_CODES)
     return [{"NC": "Nível"}, *[
         {"NC": str(level), "D1C": geo, "D2C": "215", "D2N": "Valor da produção",
@@ -92,3 +93,74 @@ class PamValuesTests(unittest.TestCase):
                 history.verify_pam_values({**data, "2713": {**data["2713"], "1": vector}})
         with patch.object(history, "collect_pam_values", return_value={}), self.assertRaisesRegex(ValueError, "revisions"):
             history.check_pam_values(online=True)
+
+
+class PpmValuesTests(unittest.TestCase):
+    def test_collects_only_values_in_eight_disjoint_batches(self):
+        calls, categories = [], set()
+
+        def fetch(url):
+            self.assertRegex(url, r"^https://apisidra\.ibge\.gov\.br/values/t/"
+                             r"(74|3940)/n[13]/all/v/215/p/(1995|2013)-2025/c(80|654)/[0-9,]+$")
+            parts = url.split("/")
+            table, level, cats = int(parts[5]), int(parts[6][1]), parts[-1].split(",")
+            self.assertEqual(parts[-3:-1], {74: ["1995-2025", "c80"], 3940: ["2013-2025", "c654"]}[table])
+            self.assertLessEqual(len(cats), 10)
+            calls.append(url)
+            for code in cats:
+                self.assertNotIn((level, code), categories)
+                categories.add((level, code))
+            return synthetic_rows(table, level, cats)
+
+        packed = history.collect_ppm_values(fetch)
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(set(packed), set(history.GOODS + history.AQUA))
+        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 13580)
+        self.assertTrue(packed["2682"]["1"].startswith(",-,0,1998,"))
+        self.assertTrue(packed["32886"]["41"].startswith(",-,0,2016,"))
+
+    def test_rejects_duplicates_and_incompatible_dimensions(self):
+        for table, code in ((74, "2682"), (3940, "32886")):
+            rows = synthetic_rows(table, 1, [code])
+            before = "2012" if table == 3940 else "1994"
+            errors = ({"D2C": "106"}, {"D4C": "79366"}, {"D3C": before, "D3N": before},
+                      {"D1C": "99"}, {"MN": "Milheiros"}, {"MC": "24"}, {"V": "-1"})
+            invalid = [rows[1], {}] + [dict(rows[-1], **change) for change in errors]
+            for replacement in invalid:
+                with self.subTest(table=table, row=replacement), self.assertRaises(ValueError):
+                    history.normalize(rows[:-1] + [replacement], table, 1, [code], tables=history.PPM_VALUE_TABLES)
+        raw = 'const PPM_VALUES={"2682":{},"2682":{}};'
+        with patch.object(Path, "read_text", return_value=raw), self.assertRaises(ValueError):
+            history.embedded("painel", "PPM_VALUES", unpack=False)
+
+    @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
+    def test_reviewed_pairs_by_year_keep_original_zeros(self):
+        values = history.embedded("painel", "PPM_VALUES", unpack=False)
+        physical = history.embedded("painel", "PRODUCTION")
+        self.assertEqual(history.verify_ppm_values(values), {"positive": 8753, "0": 23, "-": 4804})
+        self.assertEqual(values["2682"]["1"].split(",")[0], "3981631")
+        self.assertEqual(values["32886"]["1"].split(",")[-1], "588612")
+        self.assertEqual((physical["2686"]["17"][0][-1], values["2686"]["17"].split(",")[-1]), (0, "1"))
+        self.assertEqual((physical["32870"]["32"][0][-1], values["32870"]["32"].split(",")[-1]), (400, "0"))
+        pairs = Counter()
+        for code, states in values.items():
+            for geo, vector in states.items():
+                amounts = vector.split(",")
+                quantities = physical[code][geo][0][-len(amounts):]
+                for qty, amount in zip(quantities, amounts, strict=True):
+                    if amount == "-":
+                        self.assertEqual(qty, "-")
+                    else:
+                        pairs[qty > 0, int(amount) > 0] += 1
+        self.assertEqual(pairs, {(True, True): 8752, (True, False): 21, (False, True): 1, (False, False): 2})
+
+    @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
+    def test_rejects_mismatched_vectors_and_revisions(self):
+        data = history.embedded("painel", "PPM_VALUES", unpack=False)
+        for code, raw, error in (("2682", "0," * 51 + "0", "period"),
+                                 ("32886", "0," * 12 + "X", "Invalid"),
+                                 ("32886", "0," * 12 + "1", "Unreviewed")):
+            with self.assertRaisesRegex(ValueError, error):
+                history.verify_ppm_values({**data, code: {**data[code], "1": raw}})
+        with patch.object(history, "collect_ppm_values", return_value={}), self.assertRaisesRegex(ValueError, "revisions"):
+            history.check_ppm_values(online=True)

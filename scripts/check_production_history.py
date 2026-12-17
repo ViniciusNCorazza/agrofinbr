@@ -32,6 +32,11 @@ VALUE_TABLES = {
     1613: ("82", TABLES[1613][1], ["215"], 2002),
 }
 PAM_VALUE_SHA = "0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4"
+PPM_VALUE_TABLES = {
+    74: ("80", GOODS, ["215"], 1995),
+    3940: ("654", AQUA, ["215"], 2013),
+}
+PPM_VALUE_SHA = "e45288646dd918781ace67c236f0e00b2eaea0c5f53ae5bd3b2458ed452d1af0"
 END = 2025
 
 
@@ -115,40 +120,57 @@ def embedded(page, name, *, unpack=True):
     return data
 
 
-def collect_pam_values(fetch):
-    """Rebuild the compact vectors without fetching any area or tonnage again."""
-    data = collect(fetch, tables=VALUE_TABLES)
+def _collect_values(fetch, tables):
+    """Rebuild only variable 215, without downloading physical series again."""
+    data = collect(fetch, tables=tables)
     return {code: {geo: ",".join("" if v == "..." else str(v) for v in row[0])
                    for geo, row in geos.items()} for code, geos in data.items()}
 
 
-def verify_pam_values(data):
-    first = {code: year for _, codes, _, year in VALUE_TABLES.values() for code in codes}
-    if not isinstance(data, dict) or data.keys() != first.keys():
-        raise ValueError("Review PAM value categories")
+def collect_pam_values(fetch):
+    return _collect_values(fetch, VALUE_TABLES)
+
+
+def collect_ppm_values(fetch):
+    return _collect_values(fetch, PPM_VALUE_TABLES)
+
+
+def _verify_values(data, tables, expected_sha, survey):
+    first = {code: year for _, codes, _, year in tables.values() for code in codes}
+    if (len(first) != sum(len(codes) for _, codes, _, _ in tables.values())
+            or not isinstance(data, dict) or data.keys() != first.keys()):
+        raise ValueError(f"Review {survey} value categories")
     counts = Counter()
     for code, states in data.items():
         if not isinstance(states, dict) or states.keys() != UF_CODES | {"1"}:
-            raise ValueError(f"Review PAM value territories for {code}")
+            raise ValueError(f"Review {survey} value territories for {code}")
         for geo, vector in states.items():
             fields = vector.split(",") if isinstance(vector, str) else []
             if len(fields) != END - first[code] + 1:
-                raise ValueError(f"Review PAM value period for {code}/{geo}")
+                raise ValueError(f"Review {survey} value period for {code}/{geo}")
             for raw in fields:
                 if raw in ("", "-", "0"):
                     counts[raw or "..."] += 1
                 elif re.fullmatch("[1-9][0-9]{0,13}", raw):
                     counts["positive"] += 1
                 else:
-                    raise ValueError(f"Invalid PAM value for {code}/{geo}")
+                    raise ValueError(f"Invalid {survey} value for {code}/{geo}")
     packed = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
-    if sha256(packed).hexdigest() != PAM_VALUE_SHA:
-        raise ValueError("Unreviewed PAM value change")
+    if sha256(packed).hexdigest() != expected_sha:
+        raise ValueError(f"Unreviewed {survey} value change")
     return counts
 
 
+def verify_pam_values(data):
+    return _verify_values(data, VALUE_TABLES, PAM_VALUE_SHA, "PAM")
+
+
+def verify_ppm_values(data):
+    return _verify_values(data, PPM_VALUE_TABLES, PPM_VALUE_SHA, "PPM")
+
+
 def annual_ipca(data):
-    """Sum twelve national monthly index levels, in hundredths, for each full PAM year."""
+    """Sum twelve national monthly index levels in hundredths for each full BRL year."""
     tag, rows = data
     if tag != "agrofinbr-ipca-v1":
         raise ValueError("Unexpected IPCA source")
@@ -173,6 +195,14 @@ def check_pam_values(online=False):
     if online and collect_pam_values(lambda url: get_json(url, 90)) != data:
         raise ValueError("Review SIDRA monetary revisions before updating")
     print("PAM 215", counts, PAM_VALUE_SHA)
+
+
+def check_ppm_values(online=False):
+    data = embedded("painel", "PPM_VALUES", unpack=False)
+    counts = verify_ppm_values(data)
+    if online and collect_ppm_values(lambda url: get_json(url, 90)) != data:
+        raise ValueError("Review PPM monetary revisions before updating")
+    print("PPM 215", counts, PPM_VALUE_SHA)
 
 
 def check_credit(online):
@@ -320,6 +350,7 @@ def check(online):
     data = embedded("painel", "PRODUCTION")
     check_dairy(data, online)
     check_pam_values(online)
+    check_ppm_values(online)
     if online and collect(lambda url: get_json(url, 90)) != data:
         raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
     assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}

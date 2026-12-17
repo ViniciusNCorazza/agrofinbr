@@ -1899,7 +1899,8 @@ async function main() {
       let checked=0;
       for(const p of Array.from(product.options).slice(${pos},${pos+10}))for(const g of place.options){
         product.value=p.value;place.value=g.value;place.dispatchEvent(new Event("change"));
-        const m=el("choice").hidden?0:2,ref=annual(p.value,g.value,m,0);
+        const m=PRODUCTION[p.value][g.value].length===2?2:0,ref=annual(p.value,g.value,m,0);
+        if(!el("choice").hidden&&Number(el("metric").value)!==m)throw new Error("Wrong physical indicator");
         const svg=el("chart"),circles=svg.querySelectorAll("circle");
         if(el("picture").hidden!==(ref.valid.length<2)||circles.length!==(ref.valid.length<2?0:ref.valid.length)
            ||el("body").rows.length!==ref.rows.length||svg.querySelector("path")?.getAttribute("d").includes("NaN"))
@@ -1927,6 +1928,7 @@ async function main() {
     assert.match(await ipcaChange(),/2021.*10[.]985,21.*-33,71%/);
     await filterHistory("product","83384");await filterHistory("place","1");
     assert.equal(await ipcaChange(),"");
+    assert.match(await evalJS("document.querySelector('#h-paper').textContent"),/Canola · Brasil · Valor por hectare/);
     assert.ok(await evalJS("document.querySelector('#h-picture').hidden&&document.querySelector('#h-plan').hidden"));
     await filterHistory("metric","2");
     assert.ok(await evalJS("document.querySelector('#h-money').hidden&&document.querySelector('#h-basis').value==='nominal'"));
@@ -1946,8 +1948,30 @@ async function main() {
     assert.equal(await evalJS("document.querySelectorAll('#h-body tr').length"),24);
     assert.match(await evalJS("document.querySelector('#h-answer').textContent"),/1[.]185[.]699,00 mil R. em 2025/);
     await filterHistory("product","2682");
-    assert.ok(await evalJS("document.querySelector('#h-nominal').hidden&&document.querySelector('#h-choice').hidden"));
-    await filterHistory("metric","2");
+    const historyMetrics=()=>evalJS("Array.from(document.querySelector('#h-metric').options,x=>x.value)");
+    assert.deepEqual(await historyMetrics(),["0","3","6"]);
+    assert.ok(await evalJS("document.querySelector('#h-nominal').hidden&&!document.querySelector('#h-choice').hidden"));
+    await filterHistory("place","1");await filterHistory("range","5");await filterHistory("metric","6");
+    assert.deepEqual(await cellsInYear(2025),["2025","2,44","89.486.889,00","36.684.276"]);
+    await filterHistory("basis","2025");
+    assert.match(await ipcaChange(),/2021.*2,42.*2025.*[+]0,77%/);
+    assert.ok(await evalJS("document.querySelector('#h-plan').hidden&&document.querySelector('#h-compare').hidden"));
+    await evalJS("document.querySelector('#h-csv').click();true");
+    assert.ok(await evalJS("(()=>{const svg=document.querySelector('#h-chart'),box=svg.viewBox.baseVal;return box.width===svg.clientWidth&&box.height===224&&Number(svg.querySelector('circle:last-of-type').getAttribute('cx'))<box.width;})()"));
+    const ppmPath=path.join(downloads,"agrofinbr-ibge-2682-1-6-5-ipca-2025.csv");
+    const ppmCsv=await waitFor(async()=>{try{return await fs.readFile(ppmPath,"utf8");}catch{return null;}},"milk IPCA CSV");
+    assert.match(ppmCsv,/;2025;36684276;mil litros;89486889;87610,10;87610,10;2025;R\$\/L;2,44\r\n$/);
+    for(const [id,answer] of [["2685","6,34 R$/dúzia"],["2687","17,06 R$/kg"],["32886","296,56 R$/milheiro"]]){
+      await filterHistory("product",id);
+      assert.ok((await evalJS("document.querySelector('#h-answer').textContent")).startsWith(answer));
+    }
+    await filterHistory("product","2686");await filterHistory("place","17");
+    assert.deepEqual(await cellsInYear(2025),["2025","—","1,00","1","0"]);
+    await filterHistory("metric","3");
+    assert.deepEqual(await cellsInYear(2025),["2025","1,00","—","1","0"]);
+    await filterHistory("product","2670");
+    assert.ok(await evalJS("document.querySelector('#h-money').hidden&&document.querySelector('#h-choice').hidden&&document.querySelector('#h-basis').value==='nominal'"));
+    await filterHistory("range","0");
     console.log("PAM values: thousands of reais, area and tonnage, missing data, zero and unit resets passed.");
     await filterHistory("place","1");await filterHistory("product","83384");
     assert.match(await evalJS("document.querySelector('#h-note').textContent"),/incluiu.*2025/);
@@ -1977,7 +2001,7 @@ async function main() {
     const pamHash=await evalJS("document.getElementById('h-plan').hash");
     assert.equal(pamHash,"#pam-cafe-31-2025");
     await filterHistory("place","11");await filterHistory("product","2685");
-    assert.ok(await evalJS("document.getElementById('h-plan').hidden&&document.getElementById('h-choice').hidden"));
+    assert.ok(await evalJS("document.getElementById('h-plan').hidden&&!document.getElementById('h-choice').hidden&&document.getElementById('h-metric').value==='0'"));
     await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+pamHash);
     assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.querySelector('#g-cafe-yield').value"),"23,73");
     await editField("#g-cafe-size","10");await editField("#g-cafe-price","1800");await editField("#g-cafe-cost","300000");

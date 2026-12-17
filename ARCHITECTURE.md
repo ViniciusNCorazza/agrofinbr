@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · séries anuais da PPM
+
+O Painel compartilha a aritmética racional da PAM. `PPM_VALUES` contém
+apenas a variável 215 das tabelas 74 e 3940. A chave é categoria,
+território e ano, alinhados em 2025. A métrica 3 mantém mil reais e a
+6 usa o [divisor próprio do produto](docs/regional.md#valor-da-produção-animal-e-da-aquicultura).
+O CSV monetário inclui `quantidade_original` e `unidade_quantidade`.
+Nenhum ajuste na série física, no CSV da PAM ou nos modelos de venda.
+
+Cada grupo inicia no indicador físico. O seletor mantém a métrica entre
+produtos da PPM compatíveis e atualiza a unidade. Rebanhos não têm
+indicador monetário. Um denominador nulo não invalida o total.
+
 ## 2026-12-17 · consultas no formulário de projeto
 
 O rascunho pertence à aba de origem. Os links de consulta do formulário

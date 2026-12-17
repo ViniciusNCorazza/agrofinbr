@@ -1,5 +1,31 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · PPM, poder de compra e impressão
+
+Sobre `734107e`. Passaram 475 testes Python, 19 suítes Node, 15 paridades,
+validador do histórico, benchmark, privacidade, geradores offline,
+sincronização e Chromium por loopback nas 18 páginas em cinco larguras,
+navegação, foco e contraste básico. Sem pesquisa com pessoas ou aparelhos.
+
+- Oito respostas de [valor da produção](docs/regional.md#coleta-monetária-da-ppm-em-2026-12-17)
+  reprocessadas localmente após conferir SHA-256, equivalência integral
+  com 13.580 registros. Não houve nova coleta física. Testes permanentes
+  em `test_pam_values.py` e `test_browser_dashboard.cjs` verificam escala,
+  cobertura, marcadores, 12 empates nominais e um real, 21 razões zero e
+  três denominadores zero. O navegador cobre os 3.304 recortes físicos,
+  mudanças de indicador, inflação, tabela e download do leite.
+- Oráculos adicionais em Python, `Fraction` sobre as respostas originais
+  e IPCA mensal do Mercado confrontados com JS e CSV, 12.992 recortes e
+  149.968 linhas. `Decimal` com precisão 80, 3.248 séries e 54.320 pontos.
+  Antecipa-se erro ao arredondar o total de casulos em RN em 1995 antes
+  de dividir por 1.200 kg. O correto são R$ 10,66/kg em reais de 2025.
+- Em 320, 390 e 1.280 px passaram 48 CSVs e 1.272 linhas. Corrigidos o
+  corte do rótulo de milheiro a 320 px e o eixo truncado na impressão A4
+  a partir de tela larga. Após correção, 18 PDFs com leite, alevinos,
+  ovos de codorna sem dados, lambari com um ano e duas métricas da soja.
+  As 513 linhas coincidiram com as tabelas visíveis. Seleção presente
+  mesmo sem gráfico e ano final visível em todos os gráficos.
+
 ## 2026-12-17 · preservação de rascunhos
 
 Em `0781a1b` sem restauração do navegador, voltar de Proteção zerava as

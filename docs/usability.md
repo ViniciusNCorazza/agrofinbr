@@ -1,5 +1,18 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-17 · interpretar o valor de produção no Painel
+
+Antes era preciso buscar o total no SIDRA, alinhar ano e local, converter
+a quantidade e corrigir a inflação à parte. Agora selecione o produto e
+mude o indicador. A produção física continua inicial. Uma escolha adicional
+compara anos em reais de 2025. Trocar de leite para alevinos deve mudar
+a unidade para o milheiro. Confira total e quantidade sem digitar valores.
+Passe a rebanhos para verificar que o cálculo monetário desaparece.
+
+Na impressão confira a atividade, o local e o indicador, inclusive em um
+recorte sem gráfico. O eixo precisa mostrar o último ano em A4. O CSV
+guarda a quantidade na unidade publicada. Ver [roteiro e dados](regional.md#valor-da-produção-animal-e-da-aquicultura).
+
 ## 2026-12-17 · consultar outro módulo durante a conciliação
 
 Antes, abrir Proteção e voltar pelo navegador podia apagar o lote e o

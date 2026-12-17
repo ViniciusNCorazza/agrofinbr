@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare annual production values for six livestock products and 23
+  aquaculture categories in current or constant BRL. Export original
+  quantities, units, source totals and calculated values. Keep the full
+  chart and the active selection visible on paper.
+
 - Keep unsaved project edits when opening reference tools from the form.
   Open the matching corn or cattle example using only its contract code.
 

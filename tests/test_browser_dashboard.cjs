@@ -147,7 +147,9 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  assert.equal(row("2692","35",4,1997).value,459.83);
  assert.equal(row("2713","41",4,2025).value,7282.14);
  assert.equal(row("2713","41",5,2025).value,1997.51);
- for(const metric of [3,4,5])assert.throws(()=>annual("2682","1",metric,5));
+ for(const metric of [1,2,4,5])assert.throws(()=>annual("2682","1",metric,5));
+ for(const metric of [3,6])assert.throws(()=>annual("2670","1",metric,5));
+ assert.throws(()=>annual("2713","41",6,5));
  console.log("PAM nominal value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
 }
 
@@ -198,6 +200,59 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  assert.throws(()=>real("2713","41",2));
  assert.throws(()=>annual("2713","41",4,5,"2026"));
  console.log("Real annual values independently rebuilt from monthly IPCA:",values);
+
+ // SIDRA reports milk and eggs in thousands, fry per thousand, and other goods by kg.
+ // Rebuild from original vectors, using independent product codes and exact remainders.
+ const source=JSON.parse(html.match(/^const PPM_VALUES=(.*);$/m)[1]);
+ const counts=[0,0],ties=[0,0];
+ let cells=0,zeros=0,missing=0;
+ for(const [code,[,table,u]] of Object.entries(HISTORY)){
+  if(![74,3940].includes(table))continue;
+  const [unit,multiplier]=code==="2682"?["R$/L",1n]:["2685","2686"].includes(code)?["R$/dúzia",1n]:
+    [["32886","32888","32890"].includes(code)?"R$/milheiro":"R$/kg",1000n];
+  for(const [place,[physical]] of Object.entries(PRODUCTION[code])){
+   const rawValues=source[code][place].split(",");
+   cells+=rawValues.length;
+   for(const metric of [3,6])for(const basis of ["nominal","2025"]){
+    const report=annual(code,place,metric,0,basis),adjusted=basis==="2025";
+    assert.equal(report.unit,metric===3?"mil R$":unit);
+    assert.equal(report.rows.length,table===74?31:13);
+    assert.equal(report.rows.length,rawValues.length);
+    const [header,...csv]=historyCsv(code,place,metric,0,basis).trimEnd().split("\r\n");
+    assert.match(header,/;quantidade_original;unidade_quantidade;valor_producao_mil_reais_nominais;/);
+    for(const [i,{year,raw,thousands:k,value}] of report.rows.entries()){
+     assert.equal(raw,physical.at(year-2026));
+     assert.equal(String(k),rawValues[i]);
+     let expected=null;
+     if(Number.isInteger(k)&&(metric===3||raw>0)){
+      const n=BigInt(k)*(metric===3?1n:multiplier)*100n*(adjusted?sums[2025]:1n);
+      const d=(metric===3?1n:BigInt(raw))*(adjusted?sums[year]:1n);
+      if(2n*(n%d)===d)ties[+adjusted]++;
+      expected=n/d+(2n*(n%d)>=d?1n:0n);
+      if(!adjusted)counts[metric===3?0:1]++;
+      if(metric===6&&!adjusted&&k===0)zeros++;
+     }else if(metric===3&&!adjusted)missing++;
+     assert.equal(value,expected===null?null:Number(expected)/100);
+     assert.deepEqual(csv[i].split(";").slice(6),[String(year),String(raw),u,String(k),
+      ...(adjusted?[toCSV(sums[year]),"87610,10","2025"]:[]),report.unit,
+      expected===null?"":metric===3&&!adjusted?String(k):toCSV(expected)]);
+    }
+    for(const n of [5,10,20])assert.deepEqual(annual(code,place,metric,n,basis).rows,report.rows.slice(-n));
+   }
+  }
+ }
+ assert.deepEqual([cells,missing,zeros],[13580,4804,21]);
+ assert.deepEqual(counts,[8776,8773]);
+ assert.deepEqual(ties,[12,1]);
+ assert.equal(real("2682","1",6,5).change,.77);
+ assert.equal(real("2685","1",6,5).change,11.63);
+ assert.equal(real("2687","1",6,5).change,-10.95);
+ assert.equal(real("32886","1",6,5).change,-5.26);
+ assert.equal(year("2686","17",6,2025),null);
+ assert.equal(year("2686","17",3,2025),1);
+ assert.equal(year("32861","22",6,2018),15.43);
+ assert.equal(annual("32861","22",6,0).rows.find(r=>r.year===2018).value,10.63);
+ console.log("PPM value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
 }
 
 // The public fragment must name the same physical observation in both pages.

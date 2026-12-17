@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · 108 categorias com histórico de valores
+
+No #24 sobre `734107e`, as 79 categorias PAM e 29 da [PPM](docs/regional.md#valor-da-produção-animal-e-da-aquicultura)
+têm recortes monetários para Brasil e UFs, nominais e em reais de 2025.
+Os dez efetivos seguem físicos. Impressão ajustada para identificar a
+seleção e preservar o eixo completo. Nenhum preenchimento de preços.
+
 ## 2026-12-17 · rascunho e consultas do projeto
 
 Sobre `0781a1b`, oito atalhos do formulário preservam a aba de trabalho,

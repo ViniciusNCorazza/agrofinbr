@@ -1,5 +1,70 @@
 # Indicadores regionais do IBGE
 
+## Valor da produção animal e da aquicultura
+
+No [histórico do Painel](painel.html#historico), selecione **Leite**,
+**Brasil**, **Valor por litro (R$)**, últimos cinco anos e **Em reais de
+2025 (IPCA)**. O valor anual médio passa de R$ 2,42/L em 2021 a R$ 2,44/L
+em 2025. A alta real de 0,77% usa as razões antes do arredondamento.
+Escolha **Valor da produção** para ver o total em mil reais. Abra a tabela
+para conferir a quantidade e o total nominal ou baixe o recorte em CSV.
+
+A Pesquisa da Pecuária Municipal (PPM) do IBGE cobre seis produtos na
+[tabela 74](https://sidra.ibge.gov.br/tabela/74) e 23 categorias de
+aquicultura na [3940](https://sidra.ibge.gov.br/tabela/3940). As séries
+monetárias começam em 1995 e 2013, respectivamente, e terminam em 2025.
+A série física da 74 continua desde 1974. A tabela 3939 mede rebanhos.
+O efetivo em cabeças não entra no cálculo de valor da produção.
+
+| Brasil em 2025 | Total em mil R$ | Quantidade do IBGE | Média implícita |
+| --- | ---: | ---: | ---: |
+| Leite | 89.486.889 | 36.684.276 mil litros | R$ 2,44/L |
+| Ovos de galinha | 36.390.062 | 5.735.701 mil dúzias | R$ 6,34/dúzia |
+| Mel de abelha | 1.216.769 | 71.329.020 kg | R$ 17,06/kg |
+| Alevinos | 588.612 | 1.984.806 milheiros | R$ 296,56/milheiro |
+
+- Divida o total em mil reais por mil litros ou mil dúzias. Os fatores
+  de mil se cancelam. Para quilogramas e milheiros multiplique o
+  numerador por 1.000. Alevinos, larvas e pós-larvas de camarão e
+  sementes de moluscos mantêm o milheiro como unidade final.
+- Use a mesma categoria, local e ano nas duas variáveis. A correção de
+  poder de compra segue o [método anual](#comparar-anos-em-reais-de-2025).
+  Um único arredondamento, com meio centavo para cima. Na série da carpa
+  no Piauí em 2018, R$ 17 mil e 1.600 kg dão R$ 10,63/kg no ano ou
+  R$ 15,43/kg em reais de 2025.
+- Há 8.753 valores positivos, 23 zeros e 4.804 traços em 13.580 células.
+  O traço não entra na conta. Há 8.773 razões válidas, 21 delas zero na
+  escala publicada. Isso não comprova venda a preço zero. Ovos de codorna
+  no Tocantins em 2025 têm total de mil reais e zero mil dúzias. Lã em
+  PA e TO em 1996 tem dois zeros. Nesses três casos não há razão.
+- Preserve o Brasil publicado. Em 63 dos 84 pares de produto e ano com
+  todas as UFs numéricas, o Brasil difere da soma delas. As diferenças
+  vão de −3 a +4 mil reais. A média depende da composição da produção,
+  do tamanho e do tipo de produto. Não é cotação, receita recebida,
+  custo nem valor a lançar automaticamente na venda.
+
+### Coleta monetária da PPM em 2026-12-17
+
+Variável 215 em mil reais, classificação 80 na 74 e 654 na 3940.
+Reuso das quantidades do histórico físico, sem nova coleta de volumes.
+O verificador `scripts/check_production_history.py` confere localmente
+as chaves, dimensões, marcadores e SHA-256 dos vetores ordenados
+`e45288646dd918781ace67c236f0e00b2eaea0c5f53ae5bd3b2458ed452d1af0`.
+A opção `--online` também confronta os lotes com o SIDRA.
+
+| Consulta IBGE | UTC (2026-12-17) | Células | SHA-256 da resposta |
+| --- | --- | ---: | --- |
+| [Metadados 74](https://servicodados.ibge.gov.br/api/v3/agregados/74/metadados) | 13:54:32 | — | `495aaf13d9eeb7b1fcfe1d7887bd149409cf18fd02fd90bee327589c134021d3` |
+| [Metadados 3940](https://servicodados.ibge.gov.br/api/v3/agregados/3940/metadados) | 13:54:32 | — | `66cd11b90bbaa369fc6a7bc02c93bf9b2a3c829173537715eb46d83b80b5879b` |
+| [74 · Brasil · 6 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/74/n1/all/v/215/p/1995-2025/c80/2682,2685,2686,2687,2683,2684) | 13:54:53 | 186 | `d421c8a3210c9eba48ea022e0578e2101e3db754f4e5974afed64915e39e6f13` |
+| [74 · UF · 6 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/74/n3/all/v/215/p/1995-2025/c80/2682,2685,2686,2687,2683,2684) | 13:54:54 | 5022 | `b45f5434f6a18af9a4f50ef0090b8649c465b970fabdffea75792828a3ecacd5` |
+| [3940 · Brasil · 10 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 13:54:55 | 130 | `f1375564521b8efad1128346029c8d9062cb524ed26a7c22c894dae567740a7b` |
+| [3940 · Brasil · 10 categorias, lote 2](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 13:54:55 | 130 | `369c7ba8352f855bd6dc3d8cb6a64c203d51c2e36b18ef1b3d4306b59d97431d` |
+| [3940 · Brasil · 3 categorias, lote 3](https://apisidra.ibge.gov.br/values/t/3940/n1/all/v/215/p/2013-2025/c654/32888,32889,32890) | 13:54:55 | 39 | `d316bbd070551bcf2f8f35066f6e18378ee6619a9f838433ebb12cc6677ea01c` |
+| [3940 · UF · 10 categorias, lote 1](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32861,32865,32866,32867,32868,32869,32870,32871,32872,32873) | 13:54:55 | 3510 | `232b622cd9676021fe0bf7db53fa153a9ef0a24452da757fd1b1daa7930bdacc` |
+| [3940 · UF · 10 categorias, lote 2](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32874,32875,32876,32877,32878,32879,32880,32881,32886,32887) | 13:54:55 | 3510 | `4a51b1f9659f7310d3d9832d69660dc2aff2265d217dc97ed319fea98a67dcf5` |
+| [3940 · UF · 3 categorias, lote 3](https://apisidra.ibge.gov.br/values/t/3940/n3/all/v/215/p/2013-2025/c654/32888,32889,32890) | 13:54:56 | 1053 | `cba585aad8972d4ffe9eddc6bd9b7481fccf204fcbaddf90b608800f80124cec` |
+
 ## Conferir a referência do plano
 
 No [plano](projeto.html#guiado), abra uma lavoura e a consulta de
@@ -22,8 +87,8 @@ ano vão no endereço. Preços, áreas e resultados da fazenda ficam de fora.
 
 ## Comparar anos em reais de 2025
 
-No [Painel](painel.html#historico), escolha uma lavoura e um indicador
-monetário. Em **Poder de compra**, selecione **Em reais de 2025 (IPCA)**.
+No [Painel](painel.html#historico), escolha uma lavoura, um produto animal ou da
+aquicultura e um indicador monetário. Em **Poder de compra**, selecione **Em reais de 2025 (IPCA)**.
 O gráfico, a tabela e o CSV passam a usar o poder de compra médio de
 2025. A tabela e o CSV conservam o total original em mil reais do ano.
 A opção inicial é nominal. Voltar para área, produção ou rendimento
@@ -49,7 +114,7 @@ por 13.693,97. O resultado corrigido é uma estimativa do AgroFinBR.
 - Use os níveis mensais do índice. As taxas de inflação mensais não
   entram na soma. Os 372 meses completos de janeiro de 1995 a dezembro
   de 2025 excluem os anos parciais de 1994 e 2026.
-- Para as razões, multiplique o total em mil reais também por mil e
+- Para as lavouras, multiplique o total em mil reais também por mil e
   divida pela área ou tonelagem antes de arredondar ao centavo.
   A variação percentual usa os extremos válidos do recorte sem
   arredondamentos intermediários. Se o primeiro for zero ou houver
