@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · compatibilidade do resumo de conciliação
+
+A classe pública `Reconciliation` mantém os dez parâmetros originais.
+Em um resumo antigo, as tuplas mensais vazias indicam que o calendário
+é desconhecido. Um mês sem movimento em um relatório recalculado tem
+zero explícito. Só o ajuste líquido não permite separar entradas e saídas
+simultâneas. A exportação exige doze meses de cada lado e recusa vendas
+sem nenhum evento. Uma planilha só de repasses internos, recalculada com
+`reconcile`, pode ter doze fechamentos sem eventos de venda.
+
 ## 2026-12-17 · avaliação reproduzível
 
 `scripts/build_evaluation.py` monta os arquivos permitidos em ordem

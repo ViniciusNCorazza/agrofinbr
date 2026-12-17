@@ -1,5 +1,11 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · conciliação Python
+
+Sobre `fe115bc`, o construtor de dez argumentos volta a aceitar resumos
+anteriores. Recalcule a planilha V1 com `reconcile` para gerar o extrato
+completo. Nenhuma mudança nos modelos JSON, no CLI ou no pacote offline.
+
 ## 2026-12-17 · verificação do pacote local
 
 No #24 sobre `2c25dd6`, [ZIP reproduzível](docs/usability.md#conferir-o-pacote-de-avaliação)

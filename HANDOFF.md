@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · compatibilidade da conciliação
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `fe115bc`. Sete execuções aprovadas nessa base,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50072482101).
+Pilha preservada. Main `1795b80`, versão 0.17.0. Sem merge, publicação
+ou mudança de fontes e regras. Confirme `git log -1`, o remoto e os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R15 · resumo com dez argumentos preservado. Para exportar, recalcule
+  as entradas originais. Teste com `PYTHONPATH=src python -m unittest
+  discover -s tests -p test_reconciliation.py`. [Evidências](TESTS.md).
+- R24 · o [ZIP](docs/usability.md#conferir-o-pacote-de-avaliação) de
+  `fe115bc` permanece idêntico. Abaixo, sequência de entregas após a
+  interrupção. R16 segue com validação de uso por pessoas. R21 requer
+  evidência de comparabilidade para séries antigas de frutas e café.
+
 ## 2026-12-17 · conferência do ZIP e retomada
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

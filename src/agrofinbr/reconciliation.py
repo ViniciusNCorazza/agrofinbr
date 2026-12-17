@@ -54,6 +54,12 @@ class ExposureEvent:
 
 @dataclass(frozen=True)
 class Reconciliation:
+    """Summary with an optional lot calendar.
+
+    The original ten arguments construct a summary. Empty gross series mean
+    that exposure is unavailable. Use reconcile() to compute all twelve
+    months, including explicit zeros for months without futures.
+    """
     start: str
     original: LiquidityReport
     reconciled: LiquidityReport
@@ -64,9 +70,9 @@ class Reconciliation:
     adjustments: tuple[D, ...]
     internal: tuple[D, ...]
     removed_sales: tuple[D, ...]
-    events: tuple[ExposureEvent, ...]
-    gains: tuple[D, ...]
-    losses: tuple[D, ...]
+    events: tuple[ExposureEvent, ...] = ()
+    gains: tuple[D, ...] = ()
+    losses: tuple[D, ...] = ()
 
 
 def _positive(value):
@@ -213,6 +219,9 @@ def exposure_csv(scenario: Reconciliation) -> str:
 
     This audit trail is distinct from the cash budget accepted by Liquidity.
     """
+    if (len(scenario.gains) != 12 or len(scenario.losses) != 12
+            or (not scenario.events and any(scenario.removed_sales))):
+        raise ValueError("Missing exposure calendar. Recalculate the worksheet with reconcile().")
     output = StringIO(newline="")
     output.write("\ufeff")
     writer = csv.writer(output, delimiter=";", lineterminator="\r\n")

@@ -1,5 +1,24 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · compatibilidade de Reconciliation e recuperação isolada
+
+Em `fe115bc` a construção pública com os dez argumentos de `1adc77a`
+lançava `TypeError`. Após a correção, os mesmos nomes e posições funcionam.
+`tests/test_reconciliation.py` testa o resumo antigo, a ausência de eventos
+em uma venda, séries mensais incompletas, a restauração do calendário e
+um cenário só de repasses internos. Os 12 testes específicos passaram.
+Os dois modelos coincidiram em 353 cenários, 70 unidades e doze meses.
+
+Passaram 479 testes Python, 19 suítes Node, 15 paridades, sincronização,
+privacidade, histórico, benchmark, geradores offline e a regressão do site
+em Chromium por loopback em cinco larguras, teclado e contraste básico.
+Nenhuma alteração nas páginas ou no conteúdo do ZIP.
+
+Em uma cópia isolada de `git archive` de `fe115bc`, o verificador e
+a regeneração sob Pacific/Kiritimati reproduziram o SHA-256 abaixo.
+Passaram histórico, Painel e paridade do projeto. Os três testes de
+continuidade exigem um checkout com Git e passaram no checkout original.
+
 ## 2026-12-17 · pacote de avaliação reproduzível
 
 Sobre `2c25dd6`. Na árvore desta entrega com Python 3.12.14 e zlib 1.3.2,

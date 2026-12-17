@@ -1,7 +1,7 @@
 """Synthetic contract, hedge and cash oracles, independent of the browser."""
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
-from dataclasses import FrozenInstanceError
+from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal as D, localcontext
 from io import StringIO
 import json
@@ -9,7 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from agrofinbr import ExposureEvent, exposure_csv, parse_budget_csv, parse_reconciliation, reconcile
+from agrofinbr import (ExposureEvent, Reconciliation, exposure_csv, parse_budget_csv,
+                       parse_reconciliation, reconcile)
 from agrofinbr.cli import main
 from agrofinbr.hedge import hedge_scenario
 from agrofinbr.reconciliation import FUTURES, UNITS
@@ -36,6 +37,21 @@ def example():
 
 
 class ReconciliationTests(unittest.TestCase):
+    def test_legacy_summary_constructor_does_not_invent_an_exposure_calendar(self):
+        r = reconcile(example())
+        old = Reconciliation(r.start, r.original, r.reconciled, r.without_futures, r.entries,
+                             r.fixed, r.spot, r.adjustments, r.internal, r.removed_sales)
+        self.assertEqual(old.reconciled, r.reconciled)
+        self.assertEqual(old.adjustments, r.adjustments)
+        self.assertEqual((old.events, old.gains, old.losses), ((), (), ()))
+        for summary in (old, replace(r, events=()), replace(r, gains=r.gains[:-1]),
+                        replace(r, losses=())):
+            with self.subTest(months=len(summary.gains), events=len(summary.events)):
+                with self.assertRaisesRegex(ValueError, "reconcile"):
+                    exposure_csv(summary)
+        self.assertEqual(exposure_csv(replace(old, events=r.events, gains=r.gains, losses=r.losses)),
+                         exposure_csv(r))
+
     def test_simultaneous_receipts_and_payments_use_their_own_months(self):
         def activity(code, month):
             rows = [["0.00"]*6 for _ in range(12)]

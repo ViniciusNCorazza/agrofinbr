@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Keep the ten-argument `Reconciliation` constructor compatible and
+  reject incomplete exposure exports from legacy summaries.
+
 - Make offline evaluation ZIPs reproducible with matching inputs and
   tooling. Print SHA-256 and support read-only `--verify` checks against
   the current tree. Open the soybean and milk comparisons from the start page.
