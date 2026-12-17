@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AWClWMMhU8D4kHOIuxtGjY8EaAnJ9WfTLjp6yEzKugw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lKRWZNbbfVy5KC+6nDCrFZxDJ9GssO3+h85Db9PjtIk=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -549,6 +549,9 @@ function formatAxisTick(n){return (n===0?0:n).toLocaleString("pt-BR",{maximumFra
 const HERDS={"2670":"Bovinos","2675":"Búfalos","2672":"Equinos","32794":"Suínos · total","32795":"Suínos · matrizes","2681":"Caprinos","2677":"Ovinos","32796":"Galináceos · total","32793":"Galinhas","2680":"Codornas"};
 const GOODS={"2682":["Leite","mil litros"],"2685":["Ovos de galinha","mil dúzias"],"2686":["Ovos de codorna","mil dúzias"],"2687":["Mel de abelha","kg"],"2683":["Casulos do bicho-da-seda","kg"],"2684":["Lã","kg"]};
 const AQUA={"32861":["Carpa",3940,"kg"],"32865":["Curimatã, curimbatá",3940,"kg"],"32866":["Dourado",3940,"kg"],"32867":["Jatuarana, piabanha e piracanjuba",3940,"kg"],"32868":["Lambari",3940,"kg"],"32869":["Matrinxã",3940,"kg"],"32870":["Pacu e patinga",3940,"kg"],"32871":["Piau, piapara, piauçu, piava",3940,"kg"],"32872":["Pintado, cachara, cachapira e pintachara, surubim",3940,"kg"],"32873":["Pirapitinga",3940,"kg"],"32874":["Pirarucu",3940,"kg"],"32875":["Tambacu, tambatinga",3940,"kg"],"32876":["Tambaqui",3940,"kg"],"32877":["Tilápia",3940,"kg"],"32878":["Traíra e trairão",3940,"kg"],"32879":["Truta",3940,"kg"],"32880":["Tucunaré",3940,"kg"],"32881":["Outros peixes",3940,"kg"],"32886":["Alevinos",3940,"milheiros"],"32887":["Camarão",3940,"kg"],"32888":["Larvas e pós-larvas de camarão",3940,"milheiros"],"32889":["Ostras, vieiras e mexilhões",3940,"kg"],"32890":["Sementes de moluscos",3940,"milheiros"]};
+// BEGIN GUIDED CROPS
+const guidedCrops={"2713":"soja","2711":"milho","31619":"cafe","31620":"canephora","2716":"trigo","2692":"arroz","2702":"feijao","2714":"sorgo","2708":"mandioca","2696":"cana","2693":"aveia","2699":"cevada","2733":"laranja","83384":"canola","109179":"girassol","2707":"mamona","2717":"abacate","83374":"abobora","45981":"acai","83385":"acerola","83375":"alface","2689":"algodao_caroco","2690":"alho","2691":"amendoim","2719":"azeitona","2720":"banana","2694":"batata_doce","2695":"batata_inglesa","2721":"borracha","2722":"cacau","2724":"caqui","2725":"castanha_caju","2697":"cebola","83381":"cenoura","83379":"chuchu","83386":"cupuacu","2728":"dende","2729":"erva_mate","2701":"fava","2730":"figo","2703":"fumo","83383":"gergelim","2731":"goiaba","83387":"graviola","2732":"guarana","83382":"inhame","2734":"limao","2735":"maca","2706":"malva","2736":"mamao","2737":"manga","2738":"maracuja","83377":"milho_verde","83378":"morango","2740":"noz","90001":"palmito","2741":"pera","2742":"pessego","2743":"pimenta_reino","83376":"pimentao","83380":"repolho","2744":"sisal","2745":"tangerina","2715":"tomate","109180":"triticale","2747":"urucum","2748":"uva"};
+// END GUIDED CROPS
 const HISTORY={
  ...AQUA,
  ...Object.fromEntries(Object.values(PRODUCTS).filter(p=>p.keys===CROP_KEYS).map(p=>[p.category,[p.label,p.table]])),
@@ -624,8 +627,7 @@ function historyPanel(get,el){
  function reference(){
   h("result").textContent="";
   const year=h("year").value,value=references.get(year);
-  const key={"2713":"soja","2711":"milho","31619":"cafe","31620":"canephora","2716":"trigo","2692":"arroz","2702":"feijao","2714":"sorgo","2708":"mandioca","2696":"cana","2693":"aveia","2699":"cevada",
-   "2733":"laranja","83384":"canola","109179":"girassol","2707":"mamona"}[h("product").value];
+  const key=guidedCrops[h("product").value];
   const plan=h("plan");
   plan.hidden=!(key&&value&&args()[2]===2);
   if(plan.hidden)plan.removeAttribute("href");

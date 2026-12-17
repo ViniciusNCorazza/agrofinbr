@@ -68,6 +68,16 @@ console.log("History: B3 maturity separation, CSV import, merge conflicts, seaso
 
 const extra=summarize(SUPPLEMENTAL,"2026-12-08");
 assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),9853);
+// A correction of the same week must not create a second observation.
+{
+ const mg=extra.find(s=>s.product==="milho"&&s.market==="MG");
+ assert.equal(mg.unit,"BRL/sc60kg");
+ assert.equal(mg.observations,54);
+ const quote=s=>Array.from(s.points.filter(p=>p.date==="2026-12-07"),p=>p.value);
+ assert.deepEqual(quote(mg),[58.2]);
+ assert.deepEqual(quote(parseCSV(ctx.module.exports.nominalSeriesCSV(mg),"2026-12-17")[0]),[58.2]);
+ assert.equal(SUPPLEMENTAL_META.find(r=>r[0]==="milho")[2],"48c4d8287e6117d0c25eead11786980074d19662490149b6a52dfd0b5b7dd51f");
+}
 assert.equal(SUPPLEMENTAL_META.length,15);assert.ok(!extra.some(s=>s.product==="milho"&&s.market==="MT"));assert.ok(!extra.some(s=>s.product==="arroz"&&s.market==="RS"));
 assert.ok(extra.every(s=>s.source==="conab_painel"&&s.points.every(p=>new Date(p.time).getUTCDay()===1)));
 for(const [product,url,hash,raw,accepted,held] of SUPPLEMENTAL_META){

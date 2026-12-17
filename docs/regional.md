@@ -1,5 +1,22 @@
 # Indicadores regionais do IBGE
 
+## Culturas do Painel no plano
+
+Em 2026-12-17, 67 das 79 categorias da PAM ganharam ou mantiveram o
+atalho de rendimento. Critério de inclusão nesta edição do guia · área
+colhida e produção nacional positivas em 2025, preservando os cafés por
+espécie. O café total e as 11 séries sem o par positivo em 2025 continuam
+disponíveis para consulta no Painel. Os 118 produtos do histórico regional
+e as respectivas observações permanecem iguais.
+
+As [51 inclusões](../scripts/guide_crops.py) usam kg/ha e preço próprio
+em R$/kg. Incluem 21 temporárias e 30 permanentes. O cálculo usa toneladas
+produzidas × 1.000 ÷ hectares colhidos com arredondamento único ao centésimo.
+O CSV identifica a lavoura no código da unidade, por exemplo
+`algodao_caroco_kg` e `milho_verde_kg`. A identificação do produto segue
+o [catálogo do IBGE](https://sidra.ibge.gov.br/tabela/1612) e os nomes
+do Painel. Confira o tipo de produto antes de usar a média.
+
 ## PPM de leite · coleta de 2026-12-14
 
 A consulta no planejamento combina a produção da [tabela 74](https://sidra.ibge.gov.br/tabela/74)
@@ -58,7 +75,7 @@ com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
 o rendimento de referência. A relativa divide a diferença pela referência
 e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
 também limpa as entradas. Em **Rendimento**, o atalho de simulação para
-as 16 culturas compatíveis leva apenas cultura, local e ano públicos.
+as 67 culturas compatíveis leva apenas cultura, local e ano públicos.
 [No plano](project.md#laranja-canola-girassol-e-mamona), a laranja usa
 t/ha e as três oleaginosas adicionais usam sacas de 60 kg por hectare.
 
@@ -71,7 +88,7 @@ do valor do indicador, que fica vazio quando não calculável.
 
 Com toneladas numéricas e área colhida positiva, kg/ha = t × 1.000 ÷ ha.
 O plano divide também pelo peso da saca (50 kg no arroz, 60 nas demais
-lavouras em sacas) ou por 1.000 para obter t/ha na cana e na mandioca, sem arredondamento intermediário. Arredonda para o centésimo
+lavouras em sacas) ou por 1.000 para obter t/ha na cana, na mandioca e na laranja, sem arredondamento intermediário. Arredonda para o centésimo
 mais próximo, elevando empates, e pede confirmação. A média regional não
 prevê a produtividade da fazenda. O histórico local não contém preços,
 valores de produção nem municípios.

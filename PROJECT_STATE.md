@@ -1,5 +1,17 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · plano de 67 lavouras no PR #24
+
+Árvore sobre `e6e9fbd` em `integration/farm-planning`. O [plano](docs/project.md#buscar-uma-cultura)
+aceita dez atividades entre 67 lavouras, boi e leite. Os 29.835 rendimentos
+são derivados da PAM. Há 9.320 preços de 13 atividades. As 51 lavouras
+em kg exigem preço próprio. Na década 2016–2025, 755 das 1.876 séries
+têm os dez rendimentos, 339 são parciais e 782 não têm par positivo.
+
+A [terceira edição](DATA_SOURCES.md) conserva cópias com a cotação anterior
+do milho de MG. A escolha de atualizar cabe ao usuário. São 417 séries e
+309.363 preços no Mercado. [Validações](TESTS.md).
+
 ## 2026-12-15 · pacote de avaliação do PR #24
 
 Sobre `5f3c058` em `integration/farm-planning`, há [sete exemplos diretos](docs/project.md#abrir-um-exemplo)

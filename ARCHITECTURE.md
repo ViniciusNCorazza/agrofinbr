@@ -1,5 +1,21 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · catálogo comum e revisão do guia
+
+[guide_crops.py](scripts/guide_crops.py) liga a categoria PAM ao código
+do plano. O sincronizador da interface usa os nomes e as classes do Painel
+e gera os atalhos e unidades. A seleção de 2025 é explícita. Uma nova safra
+não apaga culturas antigas. A busca local por tokens ignora acentos, não
+entra nos dados e não invalida o cálculo. A URL aceita só chaves públicas
+conhecidas, inclusive códigos compostos com sublinhado.
+
+Além das diferenças ponto a ponto, `guide_versions.py` permite um quarto
+campo opcional com as culturas PAM inteiras que entraram nessa edição.
+Recuar uma edição retira só as chaves PAM desses produtos e reverte os
+demais pontos. Produto duplicado, sobreposição ou digest divergente
+interrompem a verificação. A revisão de milho continua individual. A
+prévia enumera cada diferença antes da escrita. [Procedimento](#2026-12-15--sincronização-de-preços-e-rendimentos-do-guia).
+
 ## 2026-12-15 · exemplos diretos e pacote offline
 
 `scripts/sync_interface.py --write` sincroniza o bloco de exemplos do

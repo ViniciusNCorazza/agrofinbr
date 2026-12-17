@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add 51 crops sold by kilogram to farm planning with search, regional
+  links and 18,062 more historical yields. Recheck the 15 producer price
+  files and preserve older plans when the Minas Gerais corn quote changes.
+
 - Open all seven farm examples directly from the offline start page.
   Keep file import available, verify each embedded plan against its JSON
   and distinguish repository-only documents from files in the ZIP.

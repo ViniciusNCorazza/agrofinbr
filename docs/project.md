@@ -1,5 +1,31 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Buscar uma cultura
+
+O plano aceita 67 lavouras, boi e leite. As seis escolhas mais comuns
+continuam na abertura. Em **Outras culturas**, digite parte do nome sem
+precisar dos acentos ou use **Ver todas**. Para selecionar pelo teclado,
+digite, pressione Enter para chegar ao primeiro resultado e confirme com
+Enter ou Espaço. Buscar mantém o plano calculado. Retirar uma atividade
+exige confirmação.
+
+Para as 51 [culturas em kg](regional.md#culturas-do-painel-no-plano),
+informe a área colhida ou em produção, o rendimento vendável em kg/ha e
+seu preço em R$/kg. Exemplo fictício de açaí com 10 ha, 7.000 kg/ha e
+R$ 3,50/kg. A venda prevista é de R$ 245 mil. Depois de R$ 115 mil de
+gastos, a margem é de R$ 130 mil. O guia não atribui preço da Conab a
+esse valor. Confira o peso líquido quando a venda usar caixas ou sacos.
+
+- Algodão herbáceo em caroço tem peso e preço diferentes dos da pluma.
+  Milho verde em kg e milho em grão em sacas são atividades distintas.
+- O [Painel](painel.html#historico) envia apenas produto, local e ano.
+  Confira os anos disponíveis e a unidade. Série com um único ano não
+  sustenta estimativas de tendência.
+- Para reabrir planos com essas culturas, use esta edição ou uma posterior.
+  Os arquivos anteriores mantêm suas unidades. Na [revisão de preço do
+  milho](market.md#preços-semanais-de-dezembro-de-2026), a cópia conserva
+  o valor anterior até a confirmação da atualização.
+
 ## Abrir um exemplo
 
 No ZIP, extraia a pasta inteira e abra **ABRIR.html**. Cada exemplo
@@ -117,7 +143,8 @@ abre um cenário fictício editável. Para usar dados próprios, escolha
 **Começar de novo**. A identificação do exemplo permanece após edições.
 
 1. Escolha até dez atividades. No arroz em casca use sc de 50 kg/ha.
-   Use t/ha em mandioca, cana e laranja. Nas demais lavouras use sc de 60 kg/ha.
+   Use t/ha em mandioca, cana e laranja. Quando a unidade for kg, use
+   kg/ha e R$/kg. Para as demais lavouras use sc de 60 kg/ha.
    Para a pecuária informe arrobas de carcaça por animal vendido em corte e litros
    totais no leite. Informe preço de venda e custo total ou por unidade
    de escala. Confira o período, os itens de custo e a unidade.
@@ -301,7 +328,7 @@ O guia traz 9.320 observações semanais ao produtor, divididas entre
   Para cana, mandioca e laranja, R$/kg × 1.000 resulta em R$/t. O guia preserva
   os milésimos do preço por kg antes da conversão. Por exemplo, R$ 1,285/kg
   equivale a R$ 1.285,00/t. Informe seu preço para aveia, cevada,
-  canola, girassol e mamona.
+  canola, girassol, mamona e as 51 lavouras em kg.
 
 A Conab é a fonte primária das duas séries. A mesma semana pode aparecer
 nas duas. Confira cada frequência separadamente. Veja as
@@ -316,7 +343,7 @@ inclui no sétimo campo a referência PAM ou nulo. O oitavo campo guarda
 Commodities. A leitura exige igualdade de preço, fonte, produto, UF e
 data com uma edição verificada. Leitores anteriores podem rejeitar a nova origem.
 O CSV identifica a fonte em `conab_fonte` e a data em `conab_semana`.
-As doze lavouras em **Outras culturas** usam calendário, custos, vendas,
+As 63 lavouras em **Outras culturas** usam calendário, custos, vendas,
 contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
 
 Quando há mais de uma UF, selecione o estado antes da semana. Ao

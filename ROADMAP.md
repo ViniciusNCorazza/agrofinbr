@@ -1,6 +1,6 @@
 # Roadmap operacional — AgroFinBR
 
-Revisão de 2026-12-15 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md). Este arquivo é a fila operacional única de prioridades. Estados possíveis incluem pendente, em revisão, implementado (branch), concluído (integrado e verificado) e bloqueado (dependência externa). P0 indica integridade e continuidade, P1 núcleo e dados e P2 evolução.
+Revisão de 2026-12-17 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md). Este arquivo é a fila operacional única de prioridades. Estados possíveis incluem pendente, em revisão, implementado (branch), concluído (integrado e verificado) e bloqueado (dependência externa). P0 indica integridade e continuidade, P1 núcleo e dados e P2 evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Revisão de 2026-12-15 UTC. A estratégia, critérios de qualidade e evolução 
 | R11 | P2 | Bloqueado por decisão do mantenedor | Publicar versão somente com autorização explícita, CI, build, metadados e revisão de distribuição. Não confundir 0.18 em desenvolvimento com release. |
 | R12 | P1 | Integrado na main (`a54c5c8`) | Correções numéricas `N01`–`N09` (incluindo `copy_abs()` em `hedge`, `wholefarm`, `study`, `regional` e `reporting._money` sob baixa precisão `Decimal`), integração safra-caixa e financiamento datado SAC/PRICE integrados na `main` e validados em [test_numeric_boundaries.py](tests/test_numeric_boundaries.py). |
 | R13 | P1 | Entregue no candidato #24 | [Atividade datada](docs/project.md) com origem declarada, BRL e bloqueio por mês. CSV preservado. Confirmar em campo com R16. |
-| R14 | P1 | [16 lavouras e metas da PAM](docs/project.md) no #24 | Verificar a interpretação de um único ano em canola e da laranja sem destino informado. Impedir confusão entre pluma e caroço, grão e produto beneficiado. |
+| R14 | P1 | [67 lavouras e metas da PAM](docs/project.md) no #24 | Conferir vendas por embalagem e o preço líquido por kg. Preservar distinção entre pluma e caroço, milho verde e em grão. Testar a interpretação de um único ano em 14 lavouras. |
 | R15 | P2 | Exposição por vencimento | Confrontar vendas e volumes protegidos com caixa de ajustes e vencimentos, sem presumir liquidez ou duplicar receita. |
 | R16 | P1 | Resumo do plano e detalhes por assunto no #24 | [Repetir tarefas](docs/usability.md) em celular físico, teclado e leitor de tela. Verificar se os nove perfis encontram as margens, a reserva e o CSV. Registrar dificuldades e revalidação com consentimento e sem dados privados. |
 | R17 | P1 | Cenário mensal em revisão no #24 | [Vendas e repasses](docs/project.md) por atividade/mês e futuros vendidos CCM/BGI com ajustes anteriores. Conferir liquidação residual, caixa sem hedge e duplicidade ao reabrir. |

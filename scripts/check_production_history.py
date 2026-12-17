@@ -9,6 +9,11 @@ import re
 from agrofinbr.http import get_json
 from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS
 
+if __package__:
+    from .guide_crops import GUIDED
+else:
+    from guide_crops import GUIDED
+
 DOCS = Path(__file__).resolve().parents[1] / "docs"
 HERDS = "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()
 GOODS = "2682 2685 2686 2687 2683 2684".split()
@@ -20,10 +25,6 @@ TABLES = {
     3939: ("79", HERDS, ["105"], 1974),
     74: ("80", GOODS, ["106"], 1974),
 }
-GUIDED = {"soja": "2713", "milho": "2711", "cafe": "31619", "canephora": "31620",
-          "trigo": "2716", "arroz": "2692", "feijao": "2702", "sorgo": "2714",
-          "mandioca": "2708", "cana": "2696", "aveia": "2693", "cevada": "2699",
-          "laranja": "2733", "canola": "83384", "girassol": "109179", "mamona": "2707"}
 END = 2025
 
 

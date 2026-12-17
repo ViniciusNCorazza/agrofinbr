@@ -12,9 +12,10 @@ Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o p
 
 Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
 fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
-oferece 16 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
-culturas** estão arroz, aveia, cana, canola, cevada, feijão, girassol, laranja,
-mamona, mandioca, sorgo e trigo. Comece por vendas e gastos, depois confira
+oferece 67 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
+culturas**, procure o nome ou abra a lista completa. Confira a [unidade de
+venda](docs/project.md#buscar-uma-cultura) antes de lançar o preço.
+Comece por vendas e gastos, depois confira
 os meses de caixa, entregas parciais e pagamentos. A primeira estimativa
 dispensa instalação de Python. [Roteiro para testar](docs/usability.md) ·
 [Premissas e limites](docs/project.md).

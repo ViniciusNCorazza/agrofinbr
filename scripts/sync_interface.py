@@ -6,6 +6,11 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from .guide_crops import GUIDED, KG_CROPS
+else:
+    from guide_crops import GUIDED, KG_CROPS
+
 HERE = Path(__file__).resolve().parent
 PARTS = HERE / "interface"
 DOCS = HERE.parent / "docs"
@@ -91,6 +96,17 @@ def guide_examples():
     return "const guideExamples=" + json.dumps(plans, separators=(",", ":")) + ";\n"
 
 
+def crop_model():
+    """Use the same product presentation and area basis on both pages."""
+    panel = (DOCS / "painel.html").read_text(encoding="utf-8")
+    crops = {sidra: [title, bool(permanent)] for title, sidra, permanent in re.findall(
+        r'crop\("([^"<>]+)","(\d+)"(,true)?\)', panel)}
+    if len(set(GUIDED.values())) != len(GUIDED) or not set(GUIDED.values()) <= crops.keys():
+        raise ValueError("Duplicate or unknown guided PAM category")
+    payload = {key: crops[sidra] for key, sidra in KG_CROPS.items()}
+    return "const kgCrops=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n"
+
+
 def shared_model(html, key, source=None):
     """Replace one delimited block only inside the reviewed primary script."""
     tag = key.upper().replace("_", " ")
@@ -121,7 +137,12 @@ def render(path):
     if name == "safra":
         html = shared_season(html)
     if name == "projeto":
+        html = shared_model(html, "kg_crops", crop_model())
         html = shared_model(html, "guide_examples", guide_examples())
+    if name == "painel":
+        mapping = {sidra: code for code, sidra in GUIDED.items()}
+        model = "const guidedCrops=" + json.dumps(mapping, separators=(",", ":")) + ";\n"
+        html = shared_model(html, "guided_crops", model)
     scripts = list(re.finditer(r"<script>(.*?)</script>", html, re.S))
     assert len(scripts) == (1 if name == "atividades" else 2)
     helper = "\n" + (PARTS / "navigation.js").read_text()

@@ -20,6 +20,27 @@ def replace(html, name, value):
 
 
 class TestGuideVersions(unittest.TestCase):
+    def test_expanded_crops_and_revised_quote(self):
+        from scripts.guide_crops import KG_CROPS
+        page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
+        _, _, history = editions = embedded(page, "EDITIONS")
+        previous, _, changed, added = history[0]
+        self.assertEqual(previous, "2026-12-15")
+        self.assertEqual(changed, {"milho|conab_painel|MG|2026-12-07": "57.00"})
+        self.assertEqual(added, sorted(KG_CROPS))
+        self.assertEqual(len(added), 51)
+        added.append("tomate")
+        with self.assertRaisesRegex(ValueError, "Invalid new PAM"):
+            verify(replace(page, "EDITIONS", editions))
+        added.pop()
+        changed["tomate|pam|1|2025"] = None
+        with self.assertRaisesRegex(ValueError, "Overlapping PAM"):
+            verify(replace(page, "EDITIONS", editions))
+        del changed["tomate|pam|1|2025"]
+        added.remove("tomate")
+        with self.assertRaisesRegex(ValueError, "Historical"):
+            verify(replace(page, "EDITIONS", editions))
+
     def test_reviewed_yield_and_weekly_additions(self):
         from scripts.check_production_history import guided_yields, panel_prices
         page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")

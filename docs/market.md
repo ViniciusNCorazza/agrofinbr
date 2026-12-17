@@ -111,6 +111,24 @@ das cotações. Permanecem os limites de uso e redistribuição das fontes.
 
 ## Preços semanais de dezembro de 2026
 
+Na releitura de 2026-12-17 (UTC), 14 dos 15 arquivos da Conab via
+[Painel Commodities](https://painelcommodities.com.br/dados/) tinham
+o mesmo SHA-256 de 14/12. O [CSV de milho](https://painelcommodities.com.br/dados/conab-milho.csv)
+mudou apenas em Minas Gerais, na semana iniciada em 07/12/2026.
+O preço ao produtor passou de R$ 57,00 para R$ 58,20 por saca de 60 kg.
+O intermediário não informou o motivo. A diferença de R$ 1,20 é uma
+revisão do preço da mesma semana. A última semana disponível segue
+sendo 07/12, com lacunas por produto e estado.
+
+Para conferir a revisão, `scripts/review_market_sources.py` compara as
+observações por produto, UF, unidade, nível, frequência, fonte e data.
+O arquivo de milho tem 1.232 linhas de preços, 1.178 aceitas. SHA-256
+`48c4d8287e6117d0c25eead11786980074d19662490149b6a52dfd0b5b7dd51f`.
+A troca isolada de `MG;2026-12-07;58,2` pela linha anterior
+`MG;2026-12-07;57` reproduziu o SHA-256 registrado em `e6e9fbd`,
+`1e16ce97fdb6e24e72f44e2b7521f0c6e1ebc4119cbb59d1a04e5a54c6992f82`.
+Sem inclusões, remoções ou mudanças nas 108 retenções dos 15 arquivos.
+
 Em 2026-12-14 foram conferidos os 15 CSVs do
 [Painel Commodities](https://painelcommodities.com.br/dados/) já usados
 pelo Mercado. A origem primária é a Conab. Os 9.961 registros incluem

@@ -1,5 +1,21 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · terceira edição do plano
+
+Reuso da [PAM 1612 e 1613](docs/regional.md#culturas-do-painel-no-plano),
+coleta de 2026-12-13. São 18.062 rendimentos adicionais em kg/ha, 9.000
+de temporárias e 9.062 de permanentes. Entre as novas culturas, 13 só têm
+2025, com 195 pares válidos. Nenhuma interpolação. Permanecem disponíveis
+as chaves e conversões das 16 lavouras anteriores.
+
+Na [releitura de 15 arquivos da Conab via Painel Commodities](docs/market.md#preços-semanais-de-dezembro-de-2026)
+houve uma revisão e nenhuma inclusão de preço. Mesmos limites de uso
+informativo não comercial e atribuição. Edição do guia com 39.155
+observações e SHA-256 do mapa canônico
+`ff896d2f8d4c3780484fd3687e8af9e973fb1b3e94fad224453274952a53a247`.
+A conferência paralela do DERAL e dos 389 índices do IPCA coincidiu
+com a base local.
+
 ## 2026-12-15 · custos locais de soja
 
 [Origem, hash e divergências](docs/conab-costs-audit.md#identificação-das-abas-de-soja)

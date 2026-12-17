@@ -1,5 +1,22 @@
 # Revisão orientada à decisão do usuário
 
+## Da busca ao resultado em kg · 2026-12-17
+
+Em `e6e9fbd`, 51 lavouras com rendimento disponível no Painel exigiam
+um orçamento separado. Agora abra **Outras culturas**, procure `acai` e
+escolha Açaí. Confira o [exercício de 10 ha](project.md#buscar-uma-cultura)
+e procure a margem de R$ 130 mil. A tela inicial mantém seis botões e
+nenhum campo novo exposto. Não é preciso transportar arquivos.
+
+- Procure `caroco algodao` e confira o produto antes de aplicar a média.
+  Cancele a retirada. Verifique se todos os valores foram preservados.
+- No [milho verde](projeto.html#pam-milho_verde-1-2025), compare os
+  9.345,24 kg/ha do Brasil com a própria estimativa. A PAM tem só 2025.
+- Abra uma cópia com milho em grão de MG, Painel de 07/12/2026, 1.000
+  sacas a R$ 57,00 e R$ 50 mil gastos. Confira a margem de R$ 7 mil.
+  Cancele a atualização, depois confirme a troca por R$ 58,20. A margem
+  passa para R$ 8.200. A data da semana é a mesma nas duas edições.
+
 ## Escolher um exemplo · 2026-12-15
 
 Em **ABRIR.html**, peça para abrir [Laranja no Paraná](projeto.html#exemplo-laranja-pr).

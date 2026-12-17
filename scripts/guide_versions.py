@@ -12,6 +12,11 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from .guide_crops import KG_CROPS
+else:
+    from guide_crops import KG_CROPS
+
 
 def embedded(html, key):
     start = re.search(r"^ *const " + key + "=", html, re.M).end()
@@ -40,7 +45,8 @@ def observations(html):
                 if v:
                     put(product, "conab_painel", uf, day, int(v))
     for product, places in embedded(html, "YIELDS").items():
-        kg = {"arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000}.get(product, 60)
+        kg = {"arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000}.get(
+            product, 1 if product in KG_CROPS else 60)
         for region, vectors in places.items():
             area, tonnes = (s.split(",") for s in vectors)
             for i, (a, t) in enumerate(zip(area, tonnes, strict=True), 2026 - len(area)):
@@ -63,9 +69,20 @@ def verify(html):
     data = observations(html)
     if fingerprint(data) != expected:
         raise ValueError("Unversioned price or yield change. Review the delta against the previous HTML.")
-    for prior, digest, delta in history:
+    for prior, digest, delta, *groups in history:
         if date.fromisoformat(prior) >= date.fromisoformat(version):
             raise ValueError("Unordered editions")
+        if groups:
+            # A whole new PAM category can be rolled back without indexing
+            # thousands of individual nulls. The previous digest still must match.
+            (products,) = groups
+            known = {key.split("|")[0] for key in data if "|pam|" in key}
+            if not products or len(set(products)) != len(products) or not set(products) <= known:
+                raise ValueError("Invalid new PAM categories")
+            prefixes = tuple(product + "|pam|" for product in products)
+            if any(key.startswith(prefixes) for key in delta):
+                raise ValueError("Overlapping PAM changes")
+            data = {k: v for k, v in data.items() if not k.startswith(prefixes)}
         for key, value in delta.items():
             if value is None:
                 del data[key]
@@ -87,7 +104,14 @@ def advance(previous, updated, edition):
     delta = {k: before.get(k) for k in sorted(before.keys() | after.keys()) if before.get(k) != after.get(k)}
     if not delta:
         raise ValueError("No change in guide observations")
-    entries = [edition, fingerprint(after), [[old[0], old[1], delta], *old[2]]]
+    previous_pam = {key.split("|")[0] for key in before if "|pam|" in key}
+    added = sorted({key.split("|")[0] for key in after if "|pam|" in key} - previous_pam)
+    prior = [old[0], old[1], delta]
+    if added:
+        prefixes = tuple(code + "|pam|" for code in added)
+        prior[2] = {k: v for k, v in delta.items() if not k.startswith(prefixes)}
+        prior.append(added)
+    entries = [edition, fingerprint(after), [prior, *old[2]]]
     doc = re.sub(r"^ const EDITIONS=.*?;$", " const EDITIONS=" +
                  json.dumps(entries, separators=(",", ":")) + ";", updated, flags=re.M)
     verify(doc)

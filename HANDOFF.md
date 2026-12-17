@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · 67 lavouras e milho de MG
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `e6e9fbd`, main `1795b80`. Conferidos
+#5 e #16–23, mesmas pontas e bases da pilha abaixo. Sete execuções
+aprovadas na base, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49615456206).
+Confira `git log -1` e os [checks da revisão](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem merge, publicação ou mudança de versão e regras permanentes.
+
+1. R14/R06 · [terceira edição](DATA_SOURCES.md) e [testes](TESTS.md).
+   Use `PYTHONPATH=src python scripts/check_production_history.py`.
+   Em MG, teste a confirmação do preço revisado. Preserve as três edições.
+2. R17 · estender a transferência de vendas físicas às demais unidades,
+   preservando a primeira conciliação ao inserir a segunda. Separar vendas
+   com mês único das distribuídas pelos 12 meses. Manter futuros restritos
+   a milho em grão e boi gordo.
+
 ## 2026-12-15 · sete exemplos em uma ação
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

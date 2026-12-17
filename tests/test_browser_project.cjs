@@ -383,16 +383,28 @@ assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
 const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
 assert.equal(regionalPlan[1],"demo");
 assert.equal(guidePlan(regionalPlan).sales,8424000n);
-assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-15\r\n$/);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-17\r\n$/);
 const legacyPlan=structuredClone(regionalPlan);
 legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
-assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-15\r\n$/);
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-17\r\n$/);
 for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
  ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
  assert.throws(()=>weeklyPrice("soja",quote));
 }
 for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
  assert.throws(()=>weeklyPrice(product,[state,"2026-12-07","conab_painel"]));
+}
+// The MG corn revision must not silently change the price in an older plan.
+{
+ const preserved=["agrofinbr-guide-v1","own",[["milho","10.00","100.00","57.00","5000.00","unit",null,["MG","2026-12-07","conab_painel"]]],[],[],[]];
+ assert.equal(weeklyPrice("milho",preserved[2][0][7]),"58.20");
+ assert.equal(guidePlan(preserved).sales,5700000n);
+ assert.match(marginsCsv(preserved),/;2026-12-15\r\n$/);
+ preserved[2][0][3]="57.01";
+ assert.throws(()=>guidePlan(preserved));
+ preserved[2][0][3]="58.20";
+ assert.equal(guidePlan(preserved).sales,5820000n);
+ assert.match(marginsCsv(preserved),/;2026-12-17\r\n$/);
 }
 // Simulate a revised week and a discontinued PAM series in an isolated edition.
 {
@@ -430,6 +442,12 @@ assert.equal(yieldCoverage("canola","43",2756n).count,1);
 assert.equal(regionalYield("canola","43","2024"),null);
 assert.equal(regionalYield("mamona","51","2022"),null);
 assert.equal(regionalYield("girassol","51","2025"),"30.08");
+assert.equal(regionalYield("algodao_caroco","1","2025"),"4610.44");
+assert.equal(regionalYield("milho_verde","1","2025"),"9345.24");
+assert.equal(regionalYield("milho_verde","1","2024"),null);
+assert.equal(regionalYield("algodao_pluma","1","2025"),null);
+assert.equal(regionalYield("tomate","1","2025"),"73423.57");
+assert.throws(()=>weeklyPrice("milho_verde",["MG","2026-12-07","conab_painel"]));
 const pamPr=yieldCoverage("soja","41",5983n,6648n);
 assert.deepEqual([pamPr.base,pamPr.scenario,pamPr.count],[4,0,10]);
 assert.deepEqual(Array.from(pamPr.years.filter(([,v])=>v>=5983n),x=>x[0]),["2017","2020","2023","2025"]);
@@ -1128,7 +1146,9 @@ for(const change of [v=>v[8][0].pop(),v=>v[8][0][0]="1000.02",v=>v[8][0][2]="-15
  const draft=structuredClone(detailedRice);change(draft[2][0]);assert.throws(()=>guidePlan(draft));
 }
 
-for(const code of ["soja","milho","trigo","cafe","canephora","aveia","cevada","sorgo","arroz","feijao","mandioca","cana","leite","corte","laranja","mamona","girassol","canola"]){
+const allCrops=vm.runInNewContext("Object.keys(guideUnits)",ctx);
+assert.equal(allCrops.length,69);
+for(const code of allCrops){
  for(const basis of ["unit","total"]){
   const activity=[code,"20.00",code==="leite"?"":"12.00","4.00","2.50",basis];
   const data=["agrofinbr-guide-v1","own",[activity],[],[],[]];

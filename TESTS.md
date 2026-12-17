@@ -1,5 +1,30 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · busca e integração de 67 lavouras
+
+Sobre `e6e9fbd`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+Passaram 460 testes Python, 19 suítes Node, 15 paridades, integridade
+do site, sincronização, privacidade, histórico e benchmark. Integração
+e renderização das 18 páginas por loopback em cinco larguras, teclado,
+navegação e contraste básico. Ambos os geradores offline verificados.
+DERAL e IPCA reais, 38 séries e 389 índices, sem divergência.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` reconstruiu
+  71.680 pares de ano e local do Painel, 29.835 rendimentos e 41.845
+  lacunas. Na década, 8.359 rendimentos e 10.401 lacunas em 1.876
+  séries. Mais sete planos com as 67 culturas, 1.092 janelas, CSV de
+  margens e rendimentos, cenário e caixa mensal.
+- Antes de gravar a edição, oráculo Decimal separado a partir do Painel
+  da base confirmou 18.062 inclusões, 23 empates, uma revisão de preço
+  e zero exclusões. Conferidos os [15 CSVs](docs/market.md#preços-semanais-de-dezembro-de-2026)
+  e as três edições. Chromium abriu uma cópia com milho de MG, preservou
+  a cotação anterior no cancelamento e recalculou após confirmação.
+- Playwright percorreu os 51 atalhos novos do Brasil em 2025, alternando
+  320, 390 e 1280 px. Conferidos preço vazio, resultado, gravação e
+  reabertura. Nas três larguras, busca, teclado, seis PDFs de algodão
+  em caroço e tentativa de 11ª atividade sem alterar o plano. [Roteiro](docs/usability.md).
+  Sem dispositivo físico ou pesquisa com participantes.
+
 ## 2026-12-15 · sete atalhos de avaliação
 
 Árvore sobre `5f3c058`. No ambiente abaixo passaram 459 testes Python,

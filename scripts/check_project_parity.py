@@ -661,47 +661,82 @@ for case in changes:
     check_months(**case)
 print(f"Contract cancellations: {sum(len(c['history']) for c in changes)} month-end checks agreed.")
 
-# Independently rebuild the PAM window from the dashboard's harvested hectares
-# and tonnes. Keep missing years in place and round once, in the selling unit.
+# Rebuild all PAM observations from harvested hectares and tonnes in the
+# dashboard. Only the original 16 crops sell in bags or tonnes.
 production = embedded("painel", "PRODUCTION")
-kg_per_unit = {"arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000}
-pam = {}
+# PAM is the two-vector source. Include each crop with positive national
+# hectares and tonnes in 2025, apart from the coffee total across species.
+active = {product for product, places in production.items()
+          if product != "2723" and len(places["1"]) == 2
+          and all(type(row[-1]) is int and row[-1] > 0 for row in places["1"])}
+assert set(GUIDED.values()) == active and len(GUIDED) == len(active)
+kg_per_unit = {
+    "arroz": 50, "mandioca": 1000, "cana": 1000, "laranja": 1000,
+    **dict.fromkeys(("soja", "milho", "cafe", "canephora", "trigo", "feijao",
+                     "sorgo", "aveia", "cevada", "canola", "girassol", "mamona"), 60),
+}
+history, pam = {}, {}
 for code, product in GUIDED.items():
     assert len(production[product]) == 28
     for place, (areas, tonnes) in production[product].items():
-        years = []
-        for year, area, tons in zip(range(2016, 2026), areas[-10:], tonnes[-10:], strict=True):
+        values = []
+        for area, tons in zip(areas, tonnes, strict=True):
             value = None
             if type(area) is int and area > 0 and type(tons) is int and tons > 0:
-                per_ha = D(tons) * 1000 / (D(area) * kg_per_unit.get(code, 60))
-                value = int(rounded(per_ha) * 100)
-            years.append([str(year), value])
-        pam[code, place] = years
+                value = rounded(D(tons) * 1000 / (D(area) * kg_per_unit.get(code, 1)))
+            values.append(value)
+        history[code, place] = [None if v is None else str(v) for v in values]
+        pam[code, place] = [[str(y), None if v is None else int(v * 100)]
+                            for y, v in zip(range(2016, 2026), values[-10:], strict=True)]
+
+# Reference yields are real. The area, price, costs and calendar are synthetic.
+plans = []
+codes = list(GUIDED)
+for start in range(0, len(codes), 10):
+    crops = codes[start:start+10]
+    activities = [[code, "2.75", history[code, "1"][-1], "3.15", "923.57", "unit", ["1", "2025"]]
+                  for code in crops]
+    dates = [[code, f"2027-{i+1:02}", "2026-11"] for i, code in enumerate(crops)]
+    plans.append(["agrofinbr-guide-v1", "demo", activities, ["8.50", "6.25"],
+                  ["2026-11", "7500.00", "1000.00", dates, [], [], []], []])
 
 # Batch the cutoffs in one Node process. At each distinct observation test
 # equality in the base case and one hundredth above it in the scenario.
-queries = [[code, place, sorted({0} | {v for _, v in years if v is not None})]
+queries = [[code, place, len(history[code, place]), sorted({0} | {v for _, v in years if v is not None})]
            for (code, place), years in pam.items()]
 coverage_script = r"""
 const fs = require("node:fs"), vm = require("node:vm");
 const page = fs.readFileSync("docs/projeto.html", "utf8"), ctx = {module: {exports: {}}};
 vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1], ctx);
-const {yieldCoverage} = ctx.module.exports;
-const rows = JSON.parse(fs.readFileSync(0, "utf8")).map(([code, place, targets]) => {
+const {regionalYield,yieldCoverage,guidePlan,paymentOptions,marginComparison,marginsCsv,yieldCsv} = ctx.module.exports;
+const [queries,plans] = JSON.parse(fs.readFileSync(0, "utf8"));
+const rows = queries.map(([code, place, length, targets]) => {
+    const series = Array.from({length}, (_, i) => regionalYield(code, place, String(2026 - length + i)));
     const first = yieldCoverage(code, place, 0n);
     const impossible = yieldCoverage(code, place, 0n, null);
     const counts = targets.map(target => {
         const r = yieldCoverage(code, place, BigInt(target), BigInt(target) + 1n);
         return [r.count, r.base, r.scenario];
     });
-    return [first, impossible.scenario, counts];
+    return [first, impossible.scenario, counts, series];
 });
-console.log(JSON.stringify(rows, (_, v) => typeof v === "bigint" ? String(v) : v));
+const runs = plans.map(plan => {
+    const result = guidePlan(plan), windows = {base:[],stress:[]};
+    for(let count=1;count<=12;count++){
+        const [base,stress] = paymentOptions(result,plan,count);
+        windows.base.push(base.windows);
+        windows.stress.push(stress.windows);
+    }
+    const yields = plan[2].map(([code]) => yieldCsv(plan,code,"1"));
+    return [result,marginComparison(result),marginsCsv(plan),windows,yields];
+});
+console.log(JSON.stringify([rows,runs], (_, v) => typeof v === "bigint" ? String(v) : v));
 """
-checks = json.loads(subprocess.check_output(
-    ["node", "-e", coverage_script], cwd=root, input=json.dumps(queries), text=True, timeout=30))
+checks, runs = json.loads(subprocess.check_output(
+    ["node", "-e", coverage_script], cwd=root, input=json.dumps([queries, plans]), text=True, timeout=30))
 observations = 0
-for (code, place, targets), (first, impossible, counts) in zip(queries, checks, strict=True):
+for (code, place, length, targets), (first, impossible, counts, series) in zip(queries, checks, strict=True):
+    assert series == history[code, place], (code, place)
     years = pam[code, place]
     values = [v for _, v in years if v is not None]
     observations += len(values)
@@ -713,6 +748,24 @@ for (code, place, targets), (first, impossible, counts) in zip(queries, checks, 
         assert result == expected, (code, place, target, result, expected)
 print(f"PAM yield coverage: {len(pam)} series, {observations} observations and "
       f"{10 * len(pam) - observations} gaps checked at each distinct threshold.")
+positive = sum(v is not None for series in history.values() for v in series)
+print(f"PAM complete history: {positive} positive yields and {sum(map(len, history.values()))-positive} gaps.")
+
+for plan, (result, comparison, exported, windows, yields) in zip(plans, runs, strict=True):
+    guided_oracle(plan, result, comparison, exported, windows)
+    rows = list(csv.DictReader(io.StringIO(exported.lstrip("\ufeff")), delimiter=";"))
+    for i, (activity, report) in enumerate(zip(plan[2], yields, strict=True)):
+        code = activity[0]
+        suffix = {1: "kg", 50: "sc50", 60: "sc60", 1000: "t"}[kg_per_unit.get(code, 1)]
+        unit = ("arabica" if code == "cafe" else code) + "_" + suffix
+        for row in rows[2*i:2*i+2]:
+            assert (row["unidade_venda"], row["pam_local"], row["pam_ano"]) == (unit, "1", "2025")
+            assert not row["conab_fonte"]
+        annual = csv.DictReader(io.StringIO(report.lstrip("\ufeff")), delimiter=";")
+        for row, (year, value) in zip(annual, pam[code, "1"], strict=True):
+            assert (row["atividade"], row["ano"], row["unidade_por_ha"]) == (code, year, unit)
+            assert row["rendimento"] == ("" if value is None else f"{D(value)/100:.2f}".replace(".", ","))
+print(f"PAM guided plans: both scenarios, cash, units and CSV agreed for {len(codes)} crops.")
 
 # Rebuild IBGE PPM yields from raw state series using Decimal.
 milk = production["2682"]

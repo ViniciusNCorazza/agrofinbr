@@ -1897,7 +1897,8 @@ async function main() {
     await filterHistory("place","1");await filterHistory("product","83384");
     assert.match(await evalJS("document.querySelector('#h-note').textContent"),/incluiu.*2025/);
     assert.equal(await evalJS("document.querySelector('#h-year').options.length"),1);
-    for(const [id,code,place] of [["83384","canola","43"],["2707","mamona","29"],["109179","girassol","51"],["2733","laranja","41"]]){
+    for(const [id,code,place] of [["83384","canola","43"],["2707","mamona","29"],["109179","girassol","51"],["2733","laranja","41"],
+      ["2689","algodao_caroco","1"],["83377","milho_verde","1"],["45981","acai","1"],["2715","tomate","1"]]){
       await filterHistory("product",id);await filterHistory("place",place);await filterHistory("year","2025");
       assert.equal(await evalJS("document.querySelector('#h-plan').hash"),"#pam-"+code+"-"+place+"-2025");
     }
@@ -2119,6 +2120,47 @@ async function main() {
     assert.equal(await evalJS("document.querySelector('#g-arroz-size').value"),"23");
     assert.ok(await evalJS("document.querySelector('#g-example').hidden&&document.querySelector('#g-soja')===null"));
     console.log("All seven direct examples, unrecognized keys and preservation of manual edits passed.");
+    await openPage("projeto.html");
+    await evalJS("document.querySelector('#g-others summary').click();true");
+    const otherCrops=()=>evalJS("Array.from(document.querySelectorAll('#g-extra-crops button:not([hidden])'),x=>x.id)");
+    assert.equal((await otherCrops()).length,12);
+    await evalJS("document.querySelector('#g-show-crops').click();true");
+    assert.equal((await otherCrops()).length,63);
+    await editField("#g-crop-search","batata");
+    assert.deepEqual(await otherCrops(),["g-pick-batata_doce","g-pick-batata_inglesa"]);
+    await editField("#g-crop-search","caroco algodao");
+    assert.deepEqual(await otherCrops(),["g-pick-algodao_caroco"]);
+    await editField("#g-crop-search","pluma");
+    assert.deepEqual(await otherCrops(),[]);
+    await editField("#g-crop-search","Acai");
+    assert.deepEqual(await otherCrops(),["g-pick-acai"]);
+    assert.equal(await evalJS("document.querySelector('#g-pick-acai').click();document.activeElement.id"),"g-acai-size");
+    assert.ok(await evalJS("!document.querySelector('#g-others').open&&!document.querySelector('#g-acai-week')"));
+    for(const [key,v] of [["size","10"],["yield","7000"],["price","3,50"],["cost","115000"]])await editField("#g-acai-"+key,v);
+    await calculateGuide();
+    assert.match(await evalJS("document.querySelector('#g-summary').textContent"),/130[.]000,00/);
+    await evalJS("document.querySelector('#g-others summary').click();true");
+    await editField("#g-crop-search","milho verde");
+    assert.ok(await evalJS("!document.querySelector('#g-result').hidden"));
+    await evalJS("document.querySelector('#g-pick-milho_verde').click();true");
+    assert.match(await evalJS("document.querySelector('#g-milho_verde').textContent"),/milho em grão.*só um ano/);
+    const olderCorn=path.join(dir,"earlier-price.json");
+    await fs.writeFile(olderCorn,JSON.stringify(["agrofinbr-guide-v1","demo",[
+      ["milho","10.00","100.00","57.00","5000.00","unit",null,["MG","2026-12-07","conab_painel"]]],[],[],[]]));
+    await openPage("projeto.html");
+    await projectFile("#project-file",olderCorn,"open-project");
+    const oldPrice=()=>evalJS("document.querySelector('#g-milho-price').value");
+    const updateCorn=()=>evalJS("Array.from(document.querySelectorAll('#g-each button')).find(x=>x.textContent.startsWith('Atualizar preço')).click();true");
+    assert.equal(await oldPrice(),"57,00");
+    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/2026-12-15.*57,00.*58,20/);
+    await evalJS("window.confirm=()=>false;true");
+    await updateCorn();
+    assert.equal(await oldPrice(),"57,00");
+    await evalJS("window.confirm=()=>true;true");
+    await updateCorn();
+    assert.equal(await oldPrice(),"58,20");
+    assert.match(await evalJS("document.querySelector('#g-summary').textContent"),/8[.]200,00/);
+    console.log("Crop search, kg sales, cancellation and explicit corn price revision passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];
