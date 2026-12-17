@@ -1,5 +1,11 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · rascunho e consultas do projeto
+
+Sobre `0781a1b`, oito atalhos do formulário preservam a aba de trabalho,
+incluindo a [consulta por contrato](docs/project.md#consultar-a-calculadora-sem-perder-o-lote).
+Sem persistência em recarga ou fechamento. PR #24 em rascunho.
+
 ## 2026-12-17 · ajustes e falta para a reserva no PR #24
 
 Sobre `0b15b64`, [calendário](docs/project.md#calendário-de-vendas-e-ajustes)

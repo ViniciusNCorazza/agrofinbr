@@ -1506,6 +1506,8 @@ async function main() {
     await rcFields({source:"safra:2026-12",lot:"lote",unit:"milho_sc60",qty:"15000",booked:"6000",price:"68",date:"2027-01",market:"60",receipt:"2026-12"});
     await evalJS("document.getElementById('rc-use').click();true");
     await rcFields({count:"21",entry:"60",exit:"65",fee:"20",settlement:"2026-12","advance-4":"-60000"});
+    const hedgeShortcut=()=>evalJS("document.getElementById('rc-hedge').getAttribute('href')");
+    assert.equal(await hedgeShortcut(),"hedge.html#CCM");
     const rcSubmit=()=>evalJS("document.getElementById('rc-add').click();document.getElementById('rc-status').textContent");
     assert.match(await rcSubmit(),/excede/);
     await rcFields({count:"20"});
@@ -2287,6 +2289,7 @@ async function main() {
     assert.equal(await saleInput("unit"),"soja_sc60");
     assert.equal(await saleInput("qty"),"1800.00");
     assert.ok(await evalJS("document.querySelector('#rc-use').disabled"));
+    assert.equal(await hedgeShortcut(),"hedge.html");
     await evalJS("window.confirm=()=>false;document.querySelector('#rc-guide-buttons button').click();true");
     assert.equal(await saleInput("lot"),"soja_1");
     await rcFields({unit:"tomate_kg"});
@@ -2308,6 +2311,8 @@ async function main() {
     assert.equal(await evalJS("document.querySelector('#rc-lines').childElementCount"),2);
     await evalJS("window.confirm=()=>true;document.querySelector('#rc-lines button').click();true");
     assert.ok(await evalJS("document.querySelector('#rc-guide').hidden"));
+    await rcFields({unit:"boi_arroba"});
+    assert.equal(await hedgeShortcut(),"hedge.html#BGI");
     await rcFields({unit:"tomate_kg"});
     assert.equal(await saleInput("qty"),"");
     assert.equal(await saleInput("market"),"");

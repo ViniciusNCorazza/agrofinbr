@@ -1,6 +1,15 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}}};vm.runInNewContext(script,ctx);
 const {analyze,parseProject,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv}=ctx.module.exports;
+// Keep the draft in its own tab when consulting another tool or the manual.
+const editor=html.slice(html.indexOf("<main"),html.indexOf("<footer>"));
+const outLinks=Array.from(editor.matchAll(/<a [^>]*href="[^"#][^"]*"[^>]*>[^<]+<\/a>/g),m=>m[0]);
+assert.equal(outLinks.length,8);
+for(const link of outLinks){
+ assert.match(link,/target="_blank"/);
+ assert.match(link,/rel="noopener noreferrer"/);
+ assert.match(link,/outra aba/);
+}
 const p=makeExample(),r=analyze(p);
 assert.equal(r[0].base.closing,614000000000n);
 assert.equal(r[0].base.min,-255000000000n);

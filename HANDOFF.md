@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · proteger a edição do lote
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), branch
+`integration/farm-planning` sobre `0781a1b` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50069259030).
+Pilha, main `1795b80`, fontes, regras e versão preservadas. Confirme
+`git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R17 · [reprodução por teclado](docs/usability.md) e [regressão](TESTS.md)
+  da perda de edição ao consultar Proteção.
+- R21 · variável 215 das tabelas 74 e 3940. Verificar o pareamento
+  com os volumes, inclusive codorna em TO em 2025, antes de dividir.
+  Preservar escala de mil dúzias e mil litros, kg e milheiros.
+
 ## 2026-12-17 · vendas e liquidação por mês
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

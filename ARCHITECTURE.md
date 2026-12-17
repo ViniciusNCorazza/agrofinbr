@@ -1,5 +1,12 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · consultas no formulário de projeto
+
+O rascunho pertence à aba de origem. Os links de consulta do formulário
+usam outra aba com `noopener noreferrer`. A conciliação reutiliza o código
+do contrato em `hedge.html#CCM` ou `#BGI`, sem transportar a posição. Trocar
+para produto inelegível remove o fragmento. A importação permanece explícita.
+
 ## 2026-12-17 · eventos da conciliação
 
 V1 preservado. `reconcile` registra eventos por lote enquanto calcula

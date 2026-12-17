@@ -1,5 +1,14 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-17 · consultar outro módulo durante a conciliação
+
+Antes, abrir Proteção e voltar pelo navegador podia apagar o lote e o
+orçamento. Agora, com a edição aberta, use Tab e Enter em **Simular em
+Proteção**, confira o contrato e feche a segunda aba. O foco deve continuar
+no atalho e o próximo Tab chega ao arquivo opcional. Mesma quantidade de
+campos, sem redigitar o rascunho nem selecionar o contrato novamente.
+O simulador continua com números de exemplo. Teste técnico em [TESTS](../TESTS.md).
+
 ## Em qual mês preciso de mais caixa para os ajustes? · 2026-12-17
 
 Em `0b15b64`, identificar o aperto adicional exigia recalcular sem futuros

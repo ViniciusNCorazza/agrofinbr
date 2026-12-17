@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Keep unsaved project edits when opening reference tools from the form.
+  Open the matching corn or cattle example using only its contract code.
+
 - Trace physical receipts, covered volumes and signed futures payments
   by lot. Compare monthly balances with and without futures, highlight
   the largest extra reserve shortfall and export a separate audit CSV.

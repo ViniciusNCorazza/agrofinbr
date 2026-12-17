@@ -940,6 +940,16 @@ diária, entrega física ou cálculo intramensal. Nunca inclua na base ajustes
 já simulados. O programa não identifica o mesmo negócio com códigos ou
 datas diferentes. Não consolide exercícios sobrepostos.
 
+### Consultar a calculadora sem perder o lote
+
+Com o lote em edição, marque **Incluir futuro vendido** e use **Simular em
+Proteção (outra aba)**. Abre o exemplo de milho (CCM) ou boi gordo (BGI).
+Somente o código identifica o contrato. Confira preços, quantidades e datas
+na calculadora. Se usar o arquivo de futuro vendido, volte à aba de origem
+para importá-lo e revisar os valores. Os outros atalhos de consulta dentro
+do formulário também abrem em outra aba. Salve a conciliação antes de fechar
+ou recarregar a aba do projeto. Os dados em edição ficam na memória.
+
 ### Calendário de vendas e ajustes
 
 Em **Conciliar vendas**, inclua o lote e abra **Quando entram as vendas e

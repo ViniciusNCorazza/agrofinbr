@@ -1,5 +1,21 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · preservação de rascunhos
+
+Em `0781a1b` sem restauração do navegador, voltar de Proteção zerava as
+linhas e limpava o lote nas três larguras. Após a correção, seis percursos
+em Chromium por loopback, 320, 390 e 1.280 px, CCM e BGI. Enter abriu o
+contrato certo. URL somente com o código, sem Referer e sem acesso à aba
+de origem. Na volta, foco visível no atalho, próximo Tab no arquivo, taxa,
+lote e demais campos intactos, CSV preservado ao limpar a edição.
+
+`test_browser_project.cjs` cobre os oito atalhos e
+`test_browser_csv_integration.cjs` cobre as trocas de unidade. Passaram
+471 testes Python, 19 suítes Node, 15 paridades, sincronização, histórico,
+privacidade, benchmark, geradores offline e regressão em Chromium nas 18
+páginas em cinco larguras, com foco, navegação e contraste básico.
+Sem ensaio com pessoas ou dispositivos físicos.
+
 ## 2026-12-17 · saldos com e sem futuros
 
 Sobre `0b15b64`, mesmo ambiente da ficha anual. Passaram 471 testes Python,
