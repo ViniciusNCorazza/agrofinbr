@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year`)
+
+`rural_credit_report_html` (`src/agrofinbr/reporting.py`, exportado em
+`src/agrofinbr/__init__.py` e exposto por `agrofinbr credit-year --html [--title]`)
+gera um relatório HTML autônomo e imprimível com CSP estrita (`default-src 'none'`)
+para `RuralCreditYear` e `RuralCreditCropYear`. Os valores permanecem em milhões
+de reais nominais (`R$ mi`), com gráfico de barras horizontais não negativas
+(`#rural-credit-chart`) apenas para concessões (SGS 20701) e tabela mensal de
+12 observações separando fluxo (concessões) de estoque (saldo SGS 20609).
+
 ## 2026-12-17 · relatório HTML de conciliação e scripts UTF-8
 
 `reconciliation_report_html` (`src/agrofinbr/reporting.py`, exportado em

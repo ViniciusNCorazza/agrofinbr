@@ -2,6 +2,12 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add standalone printable HTML report `rural_credit_report_html` and
+  `agrofinbr credit-year --html [--title]` CLI support (for both calendar
+  years and `--crop-year`), preserving nominal BRL millions (`R$ mi`) and
+  explicitly separating flow originations (SGS 20701) from portfolio stock
+  balances (SGS 20609).
+
 - Add standalone printable HTML report `reconciliation_report_html` and
   `agrofinbr reconcile --html [--title]` CLI support (`R15`/`R07`),
   preserving legacy 10-argument summaries without inventing missing

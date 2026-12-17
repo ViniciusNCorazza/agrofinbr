@@ -31,9 +31,12 @@ Respostas oficiais de 2026-12-13, antes de unir as competências, em SHA-256
 python -m pip install .
 agrofinbr credit-year 2024
 agrofinbr credit-year 2024 --csv > credito_2024.csv
+agrofinbr credit-year 2024 --html > credito_2024.html
 ```
 
-Abra o CSV em seu editor de planilhas ou use Python para construir um gráfico. O arquivo inclui data, código da série e unidade no cabeçalho. Consulte a data de extração e cite o BCB ao reutilizar os valores.
+Também é possível gerar o relatório HTML autônomo em Python via
+`rural_credit_report_html(r)` (com `--title` opcional na CLI quando `--html`
+estiver ativo). Abra o CSV em seu editor de planilhas ou use Python para construir um gráfico. O arquivo inclui data, código da série e unidade no cabeçalho. Consulte a data de extração e cite o BCB ao reutilizar os valores.
 
 ```python
 from agrofinbr import rural_credit_year
@@ -54,6 +57,7 @@ Use o ano do mês de julho como argumento. A janela 2025/26 vai de julho de 2025
 ```bash
 agrofinbr credit-year 2025 --crop-year
 agrofinbr credit-year 2025 --crop-year --csv > credito_2025_26.csv
+agrofinbr credit-year 2025 --crop-year --html > credito_2025_26.html
 ```
 
 ```python

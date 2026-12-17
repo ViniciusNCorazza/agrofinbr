@@ -1,5 +1,27 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year --html`)
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na
+`integration/farm-planning`, retomado sobre `f6588f8`. Main `1795b80`, versão
+`0.17.0`, sem merge, alteração de fontes ou publicação. Recupere o SHA real
+desta entrega com `git log -1` e confira os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- **Entregue**: `rural_credit_report_html` em `src/agrofinbr/reporting.py`
+  (exportado em `__init__.py`), flags `--html` e `--title` em
+  `agrofinbr credit-year` (`src/agrofinbr/cli.py`), documentação em
+  [credit.md](docs/credit.md) e testes em `tests/test_credit.py`.
+- **Reprodução local (Windows, Python 3.13.7)**:
+  `PYTHONPATH=src python -m unittest discover -s tests`,
+  `PYTHONUTF8=0 python scripts/sync_interface.py` e
+  `python scripts/check_privacy.py`. Detalhes e limites em [TESTS.md](TESTS.md).
+- **Próximas prioridades**:
+  1. Confirmar 4/4 workflows verdes no GitHub Actions para o novo `HEAD`.
+  2. R16 — validação com usuários reais em celular físico, teclado e leitor de tela.
+  3. Aguardar evidências documentais externas de R03/R04 (Londrina 2004 e planilhas
+     de leite Conab) antes de qualquer decisão de integração.
+
 ## 2026-12-17 · relatório HTML de conciliação e scripts UTF-8
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na

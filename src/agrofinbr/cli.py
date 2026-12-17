@@ -31,6 +31,7 @@ from .reporting import (
     feed_budget_report_html,
     price_protection_report_html,
     reconciliation_report_html,
+    rural_credit_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -118,7 +119,10 @@ def main(argv=None):
     credit.add_argument("year", type=int, help="Calendar year or starting July year with --crop-year")
     credit.add_argument("--crop-year", action="store_true",
                         help="Report July through June with the June balance")
-    credit.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
+    credit_fmt = credit.add_mutually_exclusive_group()
+    credit_fmt.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
+    credit_fmt.add_argument("--html", action="store_true", help="Write a standalone printable HTML report")
+    credit.add_argument("--title", help="Optional report title (requires --html)")
     stress = sub.add_parser("stress", help="Illustrative farm budget stress scenarios")
     for x in ("quantity", "price", "variable_cost_per_unit", "fixed_cost"):
         stress.add_argument(x)
@@ -471,9 +475,14 @@ def main(argv=None):
         elif args.command == "budget":
             result = asdict(farm_budget(args.quantity, args.price, args.variable_cost_per_unit, args.fixed_cost))
         elif args.command == "credit-year":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             report = rural_credit_crop_year(args.year) if args.crop_year else rural_credit_year(args.year)
             if args.csv:
                 _write_utf8(credit_csv(report))
+                return 0
+            if args.html:
+                _write_utf8(rural_credit_report_html(report, title=args.title))
                 return 0
             result = asdict(report)
         elif args.command == "stress":

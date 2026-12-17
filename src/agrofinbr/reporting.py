@@ -5,6 +5,7 @@ from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
+from .credit import RuralCreditCropYear, RuralCreditYear
 from .crop import CropSeasonComparison
 from .decision import FeedBudget, InsuranceScenario, PriceProtection
 from .diagnosis import FinancialDiagnosis
@@ -2833,4 +2834,112 @@ def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = 
         parts.append('</div>')
     parts.append('</section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Valores em BRL com duas casas decimais na apresentação (meio centavo afastado de zero). Todos os cálculos permanecem no dispositivo.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def rural_credit_report_html(
+    report: RuralCreditYear | RuralCreditCropYear,
+    *,
+    title: str | None = None,
+) -> str:
+    """Render a standalone printable HTML report for directed rural credit to individuals (BCB/SGS)."""
+    if not isinstance(report, (RuralCreditYear, RuralCreditCropYear)):
+        raise TypeError("Expected RuralCreditYear or RuralCreditCropYear.")
+    if len(report.months) != 12:
+        raise ValueError("Expected 12 monthly rural credit observations.")
+    is_crop_year = isinstance(report, RuralCreditCropYear)
+    period_label = f"{report.start_year}/{report.end_year}" if is_crop_year else str(report.year)
+    window_label = "Julho a junho" if is_crop_year else "Janeiro a dezembro (ano civil)"
+    end_balance_label = (
+        "Saldo em junho (estoque, SGS 20609)"
+        if is_crop_year
+        else "Saldo em dezembro (estoque, SGS 20609)"
+    )
+    end_balance = report.june_balance_brl_million if is_crop_year else report.year_end_balance_brl_million
+    default_title = (
+        f"Crédito rural PF — período {report.start_year}/{report.end_year}"
+        if is_crop_year
+        else f"Crédito rural PF — {report.year}"
+    )
+    heading = _validate_report_title(title, default_title)
+
+    def _brl_million(value) -> str:
+        return f"{_money(value)} mi"
+
+    with localcontext() as ctx:
+        ctx.prec = 40
+        orig_values = [_as_decimal(m.originations_brl_million) for m in report.months]
+        bal_values = [_as_decimal(m.balance_brl_million) for m in report.months]
+        total_orig = _as_decimal(report.total_originations_brl_million)
+        end_bal_dec = _as_decimal(end_balance)
+        for val in (*orig_values, *bal_values, total_orig, end_bal_dec):
+            if not val.is_finite() or val < 0:
+                raise ValueError("Expected finite, non-negative credit values.")
+        max_orig = max(orig_values, default=Decimal(0))
+        min_orig = min(orig_values, default=Decimal(0))
+        avg_orig = total_orig / Decimal(12)
+        balance_delta = end_bal_dec - bal_values[0]
+        if max_orig == 0:
+            scale_note = "Todas as concessões mensais são R$ 0,00 mi."
+        else:
+            scale_note = f"Escala comum: R$ 0,00 mi a {_brl_million(max_orig)} (milhões de reais nominais)."
+        chart_rows = []
+        for m, val in zip(report.months, orig_values, strict=True):
+            width = float(val / max_orig * 100) if max_orig > 0 else 0.0
+            chart_rows.append(
+                f'<div class="chartrow"><span>{escape(m.month.isoformat()[:7])}</span>'
+                '<div class="barcell">'
+                '<div class="track" aria-hidden="true">'
+                f'<div class="bar" style="left:0%;width:{width:.6f}%"></div></div>'
+                f'<span class="value">{escape(_brl_million(val))}</span>'
+                '</div></div>'
+            )
+
+    delta_prefix = "+" if balance_delta > 0 else ""
+    cards = (
+        ("Período", period_label),
+        ("Janela", window_label),
+        ("Total de concessões (SGS 20701)", _brl_million(total_orig)),
+        ("Média mensal de concessões", _brl_million(avg_orig)),
+        ("Maior / menor mês (concessões)", f"{_brl_million(max_orig)} / {_brl_million(min_orig)}"),
+        (end_balance_label, _brl_million(end_bal_dec)),
+        ("Variação do saldo (1º ao último mês)", f"{delta_prefix}{_brl_million(balance_delta)}"),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · crédito rural direcionado a pessoas físicas (BCB/SGS)",
+        "Valores em milhões de reais nominais (R$ mi), sem correção pela inflação. Fonte: Banco Central do Brasil — SGS 20701 (concessões, fluxo) e SGS 20609 (saldo da carteira, estoque), sob licença ODbL 1.0. Não identifica contratos do Plano Safra nem representa taxa de juros ou elegibilidade individual.",
+    )
+    parts.append(f'<section><h2>1. Resumo do período</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    parts.append(
+        '<p class="note">Atenção metodológica: concessões (SGS 20701) são fluxos e podem ser somadas no período; o saldo da carteira (SGS 20609) é um estoque na data de encerramento e nunca deve ser somado entre meses.</p>'
+    )
+    parts.append(
+        '<div class="chart-key" id="chart-key" aria-label="Legenda das concessões mensais">'
+        '<span class="chart-key-item"><span class="chart-sample" aria-hidden="true"></span>Concessões mensais (R$ mi)</span>'
+        '</div>'
+    )
+    parts.append(f'<p id="chart-scale" class="note">{escape(scale_note)}</p>')
+    parts.append(
+        '<div id="rural-credit-chart" role="group" aria-label="Concessões mensais de crédito rural PF (SGS 20701)" aria-describedby="chart-key chart-scale">'
+        + "".join(chart_rows)
+        + '</div></section>'
+    )
+    parts.append('<section><h2>2. Série mensal observada (12 meses)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Série mensal de crédito rural PF">')
+    rows = tuple(
+        (
+            m.month.isoformat()[:7],
+            _brl_million(orig),
+            _percent(orig / total_orig) if total_orig > 0 else "—",
+            _brl_million(bal),
+        )
+        for m, orig, bal in zip(report.months, orig_values, bal_values, strict=True)
+    )
+    parts.append(_table(
+        ("Mês", "Concessões — SGS 20701 (R$ mi)", "Participação no total (%)", "Saldo da carteira — SGS 20609 (R$ mi)"),
+        rows,
+    ))
+    parts.append('</div></section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR a partir dos dados consultados do Banco Central do Brasil (SGS 20701 e 20609, ODbL 1.0). Valores em milhões de reais nominais (R$ mi) com duas casas decimais na apresentação (meio centavo afastado de zero).</p></footer></body></html>')
     return "\n".join(parts)

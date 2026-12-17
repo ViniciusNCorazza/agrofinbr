@@ -1,5 +1,14 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · relatório HTML de crédito rural PF
+
+No [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`f6588f8`, `rural_credit_report_html` e `agrofinbr credit-year --html [--title]`
+geram relatório HTML autônomo e imprimível para ano civil e `--crop-year`
+(julho–junho), preservando a unidade em milhões de reais nominais (`R$ mi`) e a
+distinção entre concessões (fluxo, SGS 20701) e saldo da carteira (estoque,
+SGS 20609). Nenhuma alteração nas 18 páginas `docs/*.html` ou na versão `0.17.0`.
+
 ## 2026-12-17 · relatório HTML de conciliação e compatibilidade Windows
 
 No [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

@@ -2,14 +2,19 @@ import csv
 import json
 import unittest
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from importlib import import_module
 from io import StringIO
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
+import os
+from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 
-from agrofinbr import (Observation, DataSourceError, rural_credit_year, rural_credit_crop_year,
-                       credit_csv)
+from agrofinbr import (Observation, DataSourceError, RuralCreditMonth, RuralCreditYear,
+                       RuralCreditCropYear, rural_credit_year, rural_credit_crop_year,
+                       credit_csv, rural_credit_report_html)
 from agrofinbr.cli import main
 
 YEAR = 2024
@@ -123,3 +128,94 @@ class CreditTests(unittest.TestCase):
         with patch.object(cli_module, "rural_credit_year", return_value=report), redirect_stdout(output):
             self.assertEqual(main(["credit-year", "2024", "--csv"]), 0)
         self.assertEqual(output.getvalue(), credit_csv(report))
+
+    def test_rural_credit_html_report_and_cli(self):
+        with patch.object(credit_module, "sgs", side_effect=[self.flows, self.stocks]):
+            cal_report = rural_credit_year(YEAR)
+        with localcontext() as ctx:
+            ctx.prec = 4
+            cal_low = rural_credit_report_html(cal_report)
+        cal_html = rural_credit_report_html(cal_report)
+        self.assertEqual(cal_html, cal_low)
+        self.assertTrue(cal_html.startswith("<!doctype html>"))
+        self.assertIn("default-src 'none'", cal_html)
+        self.assertNotIn("<script", cal_html)
+        self.assertEqual(cal_html.count('id="chart-key"'), 1)
+        self.assertEqual(cal_html.count('id="chart-scale"'), 1)
+        self.assertIn('id="rural-credit-chart"', cal_html)
+        for token in (
+            "R$ 78,00 mi", "R$ 120,00 mi", "Saldo em dezembro (estoque, SGS 20609)",
+            "ODbL 1.0", "nunca deve ser somado", "2024-01", "2024-12",
+        ):
+            self.assertIn(token, cal_html)
+
+        # Crop-year report (July-June)
+        crop_months = tuple(
+            RuralCreditMonth(date(2024 if m >= 7 else 2025, m, 1), D(m), D(m))
+            for m in (*range(7, 13), *range(1, 7))
+        )
+        crop_report = RuralCreditCropYear(2024, 2025, crop_months, D(78), D(6))
+        crop_html = rural_credit_report_html(crop_report)
+        for token in ("2024/2025", "Julho a junho", "Saldo em junho (estoque, SGS 20609)", "R$ 6,00 mi", "2024-07", "2025-06"):
+            self.assertIn(token, crop_html)
+
+        # Zero originations (no ZeroDivisionError)
+        zero_months = tuple(RuralCreditMonth(date(2024, m, 1), D(0), D(10)) for m in range(1, 13))
+        zero_html = rural_credit_report_html(RuralCreditYear(2024, zero_months, D(0), D(10)))
+        self.assertIn("Todas as concessões mensais são R$ 0,00 mi.", zero_html)
+        self.assertIn("<td>—</td>", zero_html)
+
+        # Validation & XSS
+        with self.assertRaises(TypeError):
+            rural_credit_report_html({})
+        with self.assertRaises(ValueError):
+            rural_credit_report_html(RuralCreditYear(2024, cal_report.months[:-1], D(66), D(110)))
+        neg_months = (RuralCreditMonth(date(2024, 1, 1), D(-1), D(10)), *cal_report.months[1:])
+        with self.assertRaises(ValueError):
+            rural_credit_report_html(RuralCreditYear(2024, neg_months, D(77), D(120)))
+        nan_months = (RuralCreditMonth(date(2024, 1, 1), D("NaN"), D(10)), *cal_report.months[1:])
+        with self.assertRaises(ValueError):
+            rural_credit_report_html(RuralCreditYear(2024, nan_months, D(77), D(120)))
+        escaped = rural_credit_report_html(cal_report, title="<script>alert(1)</script>")
+        self.assertNotIn("<script>alert(1)</script>", escaped)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", escaped)
+        with self.assertRaises(ValueError):
+            rural_credit_report_html(cal_report, title="linha\nquebrada")
+
+        # CLI --html / --title / mutual exclusion
+        out = StringIO()
+        with patch.object(cli_module, "rural_credit_year", return_value=cal_report), redirect_stdout(out):
+            self.assertEqual(main(["credit-year", "2024", "--html", "--title", "Crédito 2024"]), 0)
+        self.assertIn("AgroFinBR | Crédito 2024", out.getvalue())
+
+        out_crop = StringIO()
+        with patch.object(cli_module, "rural_credit_crop_year", return_value=crop_report), redirect_stdout(out_crop):
+            self.assertEqual(main(["credit-year", "2024", "--crop-year", "--html"]), 0)
+        self.assertIn("2024/2025", out_crop.getvalue())
+
+        with patch.object(cli_module, "rural_credit_year") as mock_year, redirect_stderr(StringIO()) as err:
+            rc = main(["credit-year", "2024", "--title", "Sem html"])
+        self.assertNotEqual(rc, 0)
+        self.assertIn("--title requires --html", err.getvalue())
+        mock_year.assert_not_called()
+
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exit_code:
+            main(["credit-year", "2024", "--csv", "--html"])
+        self.assertEqual(exit_code.exception.code, 2)
+
+        # Subprocess with PYTHONUTF8=0
+        env = os.environ.copy()
+        env["PYTHONUTF8"] = "0"
+        env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+        proc = subprocess.run(
+            [
+                sys.executable, "-c",
+                "import sys; from datetime import date; from decimal import Decimal as D; "
+                "from agrofinbr import RuralCreditMonth, RuralCreditYear, rural_credit_report_html; "
+                "ms = tuple(RuralCreditMonth(date(2024, m, 1), D(m), D(10*m)) for m in range(1, 13)); "
+                "sys.stdout.buffer.write(rural_credit_report_html(RuralCreditYear(2024, ms, D(78), D(120))).encode('utf-8'))",
+            ],
+            capture_output=True, text=True, encoding="utf-8", env=env, timeout=30,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("Crédito rural PF — 2024", proc.stdout)

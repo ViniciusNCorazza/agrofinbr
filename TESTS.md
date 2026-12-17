@@ -1,5 +1,29 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year --html`)
+
+Base `f6588f8`: todos os 4 workflows do GitHub Actions concluíram com
+`success` ([Browser calculator checks](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50122930179),
+[Unit tests](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50122929921),
+[Build and validate distribution](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50122929859) e
+[Privacy and distribution safeguards](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50122929942)).
+
+Ambiente local (Windows, Python 3.13.7, `PYTHONUTF8=0`, sem `node` local):
+
+- `PYTHONPATH=src python -m unittest discover -s tests`: **481 testes** executados
+  em 40,45 s, **OK** (`test_credit.py` com 11/11 testes cobrindo
+  `rural_credit_report_html` civil e `--crop-year`, `R$ mi`, concessões zero,
+  baixa precisão `Decimal`, XSS/validação, CLI `--html [--title]` e subproccesso
+  `PYTHONUTF8=0`).
+- `PYTHONUTF8=0 python scripts/sync_interface.py`: `Shared interface checked on 18 pages` (exit 0).
+- `python scripts/check_privacy.py`: `Privacy guard: 318 tracked text files checked.` (exit 0).
+- `git diff --name-only -- docs/*.html`: vazio (18 páginas preservadas).
+- Inspeção visual em Chromium headless: `credit_2025_26.html` (`1280×900` e
+  `520×800`), `scripts/evaluation/ABRIR.html` (`1280×900`) e `docs/index.html`
+  (`1280×900`) sem sobreposição ou recorte.
+- **Não executado localmente**: `scripts/check_site_structure.py` e suítes `.cjs`
+  (ausência de `node` neste ambiente; validar via GitHub Actions após o push).
+
 ## 2026-12-17 · relatório HTML de conciliação e compatibilidade Windows
 
 Ambiente local: Windows, Python 3.13.7, `PYTHONUTF8=0`, `core.autocrlf=true`,
