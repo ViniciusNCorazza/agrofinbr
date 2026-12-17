@@ -1,5 +1,33 @@
 # Revisão orientada à decisão do usuário
 
+## Conferir o pacote de avaliação
+
+Em **ABRIR.html**, vá a **Ferramentas**. Use **Comparar soja por hectare**
+para abrir a ficha do Paraná ou **Comparar leite por vaca** para abrir a
+de Minas Gerais. Os dois atalhos levam a 2025. Antes era preciso selecionar
+produto, local e indicador no Painel e abrir a comparação. Confira o ano
+e o local antes de preencher os dados próprios. O primeiro atalho permite
+simular o rendimento no plano. O segundo compara litros produzidos e
+vacas ordenhadas sem mudar os litros vendidos.
+
+### Verificação por quem gera o ZIP
+
+A partir de uma cópia confiável do repositório, rode
+`PYTHONPATH=src python scripts/build_evaluation.py --verify avaliacao.zip`.
+O programa reconstrói o pacote em memória e exige igualdade byte a byte.
+O comando não extrai, executa ou modifica o ZIP fornecido. Sem
+`--verify`, gera um arquivo novo e recusa substituir um caminho existente.
+
+- Guarde o commit de origem, o SHA-256 exibido e as versões de Python e
+  zlib junto do registro de validação. Para conferir a mesma edição, use
+  os mesmos arquivos de entrada, inclusive quebras de linha e documentação.
+- A data interna de 1980 é o marco do formato ZIP. Consulte as datas de
+  coleta nas ferramentas e no [inventário](../DATA_SOURCES.md).
+- Se a comparação falhar, confira o conteúdo do repositório e o ambiente
+  de geração antes de usar o arquivo. ZIPs antigos, gerados com datas
+  locais, também diferem. A comparação não autentica o autor nem valida
+  uma cópia do repositório recebida de uma origem desconhecida.
+
 ## 2026-12-17 · da atividade leiteira à referência anual
 
 Antes era preciso escolher uma UF no preço semanal até para conhecer a

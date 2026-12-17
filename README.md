@@ -52,15 +52,28 @@ e [Estoque da safra anterior](docs/projeto.html#exemplo-estoque).
 O [conversor do Incaper](docs/market.md#boletins-do-espírito-santo)
 é opcional e fica no repositório. Os preços do Incaper ficam fora do ZIP.
 
-Para gerar o pacote a partir do repositório, use
-`PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` em um caminho novo.
+Para gerar o pacote a partir do repositório, escolha um caminho novo.
+O segundo comando confere o ZIP com os arquivos atuais, sem extraí-lo.
+
+```bash
+PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip
+PYTHONPATH=src python scripts/build_evaluation.py --verify avaliacao.zip
+```
+
+Os dois comandos mostram o SHA-256. Use o mesmo conteúdo de entrada e
+as mesmas versões de Python e zlib para reproduzir o arquivo. [Como
+interpretar a conferência](docs/usability.md#conferir-o-pacote-de-avaliação).
 Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md).
 
 Na [versão em revisão](PROJECT_STATE.md), compare seus kg/ha
 no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
 escolhido. Para as 79 categorias agrícolas, consulte também o [valor anual
 da produção por hectare ou tonelada](docs/regional.md#valor-da-produção-no-painel)
-sem conexão. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
+sem conexão. Para 29 produtos da [produção animal e da aquicultura](docs/regional.md#valor-da-produção-animal-e-da-aquicultura),
+consulte as médias por litro, dúzia, kg ou milheiro e compare o poder de
+compra. Em [leite por vaca](docs/painel.html#ppm-leite-31-2025), confira
+a produção anual da fazenda com a média da região.
+No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
 antes da primeira entrega e levar a obrigação ao exercício seguinte.
 Se houver [cancelamento de parte do volume](docs/project.md#cancelamento-de-volume-por-acordo),
 registre mês e quantidade. O saldo a entregar muda sem alterar o estoque

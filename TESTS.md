@@ -1,5 +1,32 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · pacote de avaliação reproduzível
+
+Sobre `2c25dd6`. Na árvore desta entrega com Python 3.12.14 e zlib 1.3.2,
+o [pacote](docs/usability.md#conferir-o-pacote-de-avaliação) de 68 membros
+teve SHA-256
+`c7e12022a0b337688df2834276691de7ad3b3a6fc3b6ebbed7e16b9b02c114c7`.
+Os próximos ajustes aos documentos incluídos também mudarão o hash.
+
+- Antes, duas gerações de `2c25dd6` tinham os mesmos 68 conteúdos, porém
+  horários internos diferentes em UTC e São Paulo. Em cópia isolada com
+  o novo gerador e a nova página inicial, três gerações coincidiram
+  integralmente em UTC, America/Sao_Paulo e Pacific/Kiritimati. Variaram
+  data de modificação, permissões, umask e semente de hash. Só a página
+  inicial mudou em conteúdo nesse ensaio que isolou o gerador.
+- A verificação cruzada aceitou os três originais. Recusou um bit trocado,
+  alteração da data interna, byte extra, truncamento e arquivo vazio.
+  Os cinco casos retornaram código 2 sem alterar os arquivos. A criação
+  também preservou o destino existente. Cobertura em `test_evaluation.py`.
+- Chromium por loopback, 19 páginas do pacote em cinco larguras, 42
+  ciclos de abertura, guarda e recarga dos sete exemplos em seis larguras,
+  12 percursos entre o plano e as referências da PAM, atalhos para soja
+  e leite com foco no ano e comparação em MG. Sem pedidos externos ou
+  erros de JavaScript. Sem validação em dispositivos físicos.
+- Passaram 478 testes Python, 19 suítes Node, 15 paridades, privacidade,
+  sincronização, benchmark, histórico, geradores offline e regressão das
+  18 páginas do site em cinco larguras, teclado e contraste básico.
+
 ## 2026-12-17 · produtividade do leite
 
 Sobre `56a48be`, passaram 477 testes Python, 19 suítes Node, 15 paridades,

@@ -2,12 +2,13 @@
 import argparse
 import base64
 from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import posixpath
 import re
 from urllib.parse import urlsplit
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 if __package__:
     from .build_market_offline import ROOT, script_hash, template_contract
@@ -69,7 +70,16 @@ def market_bundle():
     return html.replace("connect-src 'self'", "connect-src 'none'"), raw
 
 
-def build(output):
+def _member(bundle, name, data):
+    # A checkout's mtime, permissions and time zone do not identify the reviewed edition.
+    info = ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    bundle.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+
+
+def archive_bytes():
+    """Render the allowlisted package with stable order and ZIP metadata."""
     assets = ROOT / "scripts" / "evaluation"
     start = (assets / "ABRIR.html").read_text(encoding="utf-8")
     links = re.findall(r'href="docs/projeto.html#exemplo-([^"]+)"', start)
@@ -79,23 +89,44 @@ def build(output):
     included = {*DOCUMENTS, "ABRIR.html", *("docs/" + page + ".html" for page in PAGES),
                 *("docs/" + key for key in files), *("exemplos/" + name + ".json" for name in EXAMPLES)}
     documents = {name: offline_document(name, included) for name in DOCUMENTS}
-    with ZipFile(output, "x", compression=ZIP_DEFLATED, compresslevel=9) as bundle:
+    output = BytesIO()
+    with ZipFile(output, "w") as bundle:
         for name, data in documents.items():
-            bundle.writestr(name, data)
+            _member(bundle, name, data)
         for page in PAGES:
             name = "docs/" + page + ".html"
-            if page == "mercado":
-                bundle.writestr(name, html)
-            else:
-                bundle.write(ROOT / name, name)
+            _member(bundle, name, html.encode() if page == "mercado" else (ROOT / name).read_bytes())
         for path, data in files.items():
-            bundle.writestr("docs/" + path, data)
-        bundle.write(assets / "ABRIR.html", "ABRIR.html")
+            _member(bundle, "docs/" + path, data)
+        _member(bundle, "ABRIR.html", (assets / "ABRIR.html").read_bytes())
         for name in EXAMPLES:
-            bundle.write(assets / (name + ".json"), "exemplos/" + name + ".json")
+            _member(bundle, "exemplos/" + name + ".json", (assets / (name + ".json")).read_bytes())
+    return output.getvalue()
+
+
+def build(output):
+    data = archive_bytes()
+    with open(output, "xb") as target:
+        target.write(data)
+    return sha256(data).hexdigest()
+
+
+def verify(output):
+    """Compare against the current tree without parsing or extracting the supplied archive."""
+    expected = archive_bytes()
+    with open(output, "rb") as supplied:
+        if supplied.read(len(expected) + 1) != expected:
+            raise ValueError("ZIP differs from this build. Check the source files and Python/zlib versions.")
+    return sha256(expected).hexdigest()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    build(parser.parse_args().output)
+    parser.add_argument("--verify", action="store_true", help="Compare an existing ZIP to a fresh build in memory.")
+    args = parser.parse_args()
+    try:
+        digest = verify(args.output) if args.verify else build(args.output)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(f"{'Verified' if args.verify else 'Created'} ZIP (SHA-256) {digest}")

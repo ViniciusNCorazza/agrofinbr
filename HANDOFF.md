@@ -1,5 +1,27 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · conferência do ZIP e retomada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `2c25dd6` com sete execuções aprovadas,
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50071779949).
+Consulte `git log -1` e [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Mesma pilha e main `1795b80`. Fontes e regras preservadas. Versão 0.17.0,
+sem merge ou publicação.
+
+- R24 · [ZIP reproduzível](docs/usability.md#conferir-o-pacote-de-avaliação)
+  a partir desta árvore. Hash e ambiente em [TESTS](TESTS.md). Para
+  conferir sem extrair, rode
+  `PYTHONPATH=src python scripts/build_evaluation.py --verify avaliacao.zip`.
+- Retomada após `1adc77a` · `0b15b64` ficha PAM recuperada, `0781a1b`
+  calendário de exposição, `734107e` atalhos sem perda do rascunho,
+  `56a48be` valores da PPM, `2c25dd6` litros por vaca. Não recoletar
+  as oito respostas da variável 215 para conferir os dados locais.
+- R16 · observar se os usuários distinguem um exemplo, um dado da região
+  e um plano próprio. R21 · conferir a comparabilidade das unidades de
+  frutas e café antes de estender os períodos. Regressão de referência
+  em `tests/test_browser_dashboard.cjs`.
+
 ## 2026-12-17 · leite, da referência à fazenda
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho,

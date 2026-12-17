@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · verificação do pacote local
+
+No #24 sobre `2c25dd6`, [ZIP reproduzível](docs/usability.md#conferir-o-pacote-de-avaliação)
+e conferência local com `--verify`. Sete planos fictícios e dois novos
+atalhos para fichas públicas no Painel. A geração mantém a lista fechada
+de arquivos e as condições de uso não comercial. Sem release.
+
 ## 2026-12-17 · leite por vaca no plano e no Painel
 
 No #24 sobre `56a48be`, a [comparação anual](docs/livestock.md#comparar-a-produção-da-fazenda-com-a-região)

@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · avaliação reproduzível
+
+`scripts/build_evaluation.py` monta os arquivos permitidos em ordem
+estável, sem varrer diretórios. Cada entrada é arquivo regular 0644,
+com data mínima do formato ZIP, sistema Unix e Deflate nível 9. A
+montagem termina em memória antes de criar o destino em modo exclusivo.
+A conferência reconstrói os mesmos bytes e lê no máximo o tamanho
+esperado mais um byte do candidato. Não interpreta o diretório ou extrai
+membros do arquivo fornecido. [Escopo da verificação](docs/usability.md#conferir-o-pacote-de-avaliação).
+
 ## 2026-12-17 · produtividade anual do leite
 
 O indicador físico 7 é restrito a leite. `PPM_COWS` guarda o vetor de

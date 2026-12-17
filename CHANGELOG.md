@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Make offline evaluation ZIPs reproducible with matching inputs and
+  tooling. Print SHA-256 and support read-only `--verify` checks against
+  the current tree. Open the soybean and milk comparisons from the start page.
+
 - Compare annual milk output per milked cow across Brazil and states
   from 1974 to 2025. Open the selected year from the plan, compare farm
   production locally, and export the public inputs and ratio.
