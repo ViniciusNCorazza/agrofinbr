@@ -1,5 +1,31 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · relatório HTML de conciliação e scripts UTF-8
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na
+`integration/farm-planning`, retomado sobre `83da2f7`. Main `1795b80`, versão
+`0.17.0`, sem merge, alteração de fontes ou publicação. Recupere o SHA real
+desta entrega com `git log -1` e confira os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- **Entregue**: `reconciliation_report_html` em `src/agrofinbr/reporting.py`
+  (exportado em `__init__.py`), subcomando `agrofinbr reconcile --html [--title]`
+  em `cli.py`, correção de `include_warn=True` em `price_protection_report_html`,
+  documentação em [project.md](docs/project.md) e correção de leitura/escrita
+  UTF-8/LF em `scripts/sync_interface.py` e `scripts/check_production_history.py`
+  para execução sob Windows (`PYTHONUTF8=0`).
+- **Reprodução local (Windows, Python 3.13.7)**:
+  `PYTHONPATH=src python -m unittest discover -s tests`,
+  `PYTHONUTF8=0 python scripts/sync_interface.py`,
+  `PYTHONUTF8=0 PYTHONPATH=src python scripts/check_production_history.py` e
+  `python scripts/check_privacy.py`. Detalhes e limites (sem `node` local;
+  suítes `.cjs` e Chromium via Actions) em [TESTS.md](TESTS.md).
+- **Próximas prioridades**:
+  1. Confirmar 4/4 workflows verdes no GitHub Actions para o novo `HEAD`.
+  2. R16 — validação com usuários reais em celular físico, teclado e leitor de tela.
+  3. Avaliar relatório HTML para crédito rural (`rural_credit_report_html`) e
+     aguardar evidências externas de R03/R04 (Londrina e leite Conab).
+
 ## 2026-12-17 · compatibilidade da conciliação
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

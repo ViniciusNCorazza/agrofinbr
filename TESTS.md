@@ -1,5 +1,33 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · relatório HTML de conciliação e compatibilidade Windows
+
+Ambiente local: Windows, Python 3.13.7, `PYTHONUTF8=0`, `core.autocrlf=true`,
+sem `node` instalado localmente. Sobre `integration/farm-planning` (base
+`83da2f7`, após a entrega atual):
+
+- `PYTHONPATH=src python -m unittest discover -s tests`: **480 testes** executados
+  em 39,25 s, **OK** (`test_reconciliation.py` com 13/13 testes, incluindo
+  `reconciliation_report_html`, legado de 10 argumentos, apenas repasses
+  internos, baixa precisão `Decimal`, XSS/validação, `.warn` em
+  `price_protection_report_html` e CLI `reconcile --html [--title]` sob
+  `PYTHONUTF8=0`).
+- `PYTHONUTF8=0 python scripts/sync_interface.py`: `Shared interface checked on 18 pages` (exit 0; antes da correção falhava em `atividades.html`).
+- `PYTHONUTF8=0 PYTHONPATH=src python scripts/check_production_history.py`: exit 0 (antes da correção falhava com `UnicodeDecodeError` em `cp1252`).
+- `python scripts/check_privacy.py`: `Privacy guard: 318 tracked text files checked.` (exit 0).
+- `git diff --name-only -- docs/*.html`: vazio (18 páginas preservadas).
+- `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` + `--verify`:
+  `Created/Verified ZIP (SHA-256) e0ad0310ef34deabc4e02bfcacb4a7e888db31400140288f363a084738db077f`
+  (gerado e verificado em diretório temporário fora do repositório; pode diferir
+  de Linux por `core.autocrlf=true` nos arquivos `.md`/`.json` do checkout).
+- Inspeção visual em Chromium headless (`1280×900` e `520×800`) de
+  `reconciliation_report_html(reconcile(example()))`: cabeçalho, cards KPI,
+  aviso `.warn` de `2026-11 (+R$ 58.000,00)`, legenda com amostra visual e
+  gráfico de barras assinadas sem sobreposição.
+- **Não executado localmente**: `scripts/check_site_structure.py` (invoca `node --check`)
+  e as 19 suítes `tests/test_browser_*.cjs` / `scripts/sync_study_browser.cjs`
+  (ausência de `node` neste ambiente; validar via GitHub Actions no push).
+
 ## 2026-12-17 · compatibilidade de Reconciliation e recuperação isolada
 
 Em `fe115bc` a construção pública com os dez argumentos de `1adc77a`

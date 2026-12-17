@@ -30,6 +30,7 @@ from .reporting import (
     insurance_report_html,
     feed_budget_report_html,
     price_protection_report_html,
+    reconciliation_report_html,
 )
 from .cost_reference import (
     compare_costs_to_market,
@@ -319,6 +320,8 @@ def main(argv=None):
     export.add_argument("--csv", action="store_true", help="Write the reconciled 12-month cash budget")
     export.add_argument("--exposure-csv", action="store_true",
                         help="Write physical receipts, short futures movements and monthly balances")
+    export.add_argument("--html", action="store_true", help="Write a standalone printable HTML report")
+    reconciliation.add_argument("--title", help="Optional report title (requires --html)")
     activity = sub.add_parser("apply-activity", help="Add one dated crop or livestock activity to a project")
     activity.add_argument("project")
     activity.add_argument("start")
@@ -656,7 +659,12 @@ def main(argv=None):
             for item, period in zip(result["periods"], report.periods):
                 item["activity_impacts"] = [asdict(row) for row in activity_impacts(period)]
         elif args.command == "reconcile":
+            if args.title is not None and not args.html:
+                raise ValueError("--title requires --html.")
             scenario = parse_reconciliation(_local_text(args.path, MAX_PROJECT_BYTES))
+            if args.html:
+                _write_utf8(reconciliation_report_html(scenario, title=args.title))
+                return 0
             if args.exposure_csv:
                 _write_utf8(exposure_csv(scenario))
                 return 0

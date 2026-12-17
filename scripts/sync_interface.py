@@ -56,7 +56,7 @@ def digest(code):
 def shared_season(html):
     """Reuse the exact credit and project implementations without a runtime import."""
     def part(page, start, end):
-        text = (DOCS / (page + ".html")).read_text().split("<script>", 1)[1]
+        text = (DOCS / (page + ".html")).read_text(encoding="utf-8").split("<script>", 1)[1]
         a = text.index(start)
         return text[a:text.index(end, a)]
 
@@ -115,19 +115,19 @@ def shared_model(html, key, source=None):
     assert before.count(start) == before.count(end) == 1
     i = before.index(start) + len(start)
     if source is None:
-        source = (PARTS / (key + ".js")).read_text()
+        source = (PARTS / (key + ".js")).read_text(encoding="utf-8")
     after = before[:i] + source + before[before.index(end, i):]
     assert html.count(digest(before)) == 1
     return html.replace(before, after, 1).replace(digest(before), digest(after))
 
 
 def render(path):
-    raw = path.read_text()
+    raw = path.read_text(encoding="utf-8")
     name = path.stem
     html = re.sub(r'<aside class="(?:sidebar|topbar)">.*?</aside>', lambda _: nav(name), raw, count=1, flags=re.S)
-    style = (PARTS / "site.css").read_text()
+    style = (PARTS / "site.css").read_text(encoding="utf-8")
     if name == "index":
-        style += (PARTS / "home.css").read_text()
+        style += (PARTS / "home.css").read_text(encoding="utf-8")
     html = re.sub(r'(?:/\* BEGIN INTERFACE \*/.*?/\* END INTERFACE \*/)?</style>',
                   lambda _: '/* BEGIN INTERFACE */\n' + style + '/* END INTERFACE */</style>', html, count=1, flags=re.S)
     if name in ("mercado", "hedge", "custos"):
@@ -145,7 +145,7 @@ def render(path):
         html = shared_model(html, "guided_crops", model)
     scripts = list(re.finditer(r"<script>(.*?)</script>", html, re.S))
     assert len(scripts) == (1 if name == "atividades" else 2)
-    helper = "\n" + (PARTS / "navigation.js").read_text()
+    helper = "\n" + (PARTS / "navigation.js").read_text(encoding="utf-8")
     old = scripts[-1]
     html = html[:old.start(1)] + helper + html[old.end(1):]
     # Never authorize new arbitrary scripts. Only the reviewed navigation helper is updated.
@@ -163,8 +163,8 @@ def main():
     for page in pages:
         content = render(page)
         if args.write:
-            page.write_text(content)
-        elif content != page.read_text():
+            page.write_text(content, encoding="utf-8", newline="\n")
+        elif content != page.read_text(encoding="utf-8"):
             raise SystemExit(f"Interface out of sync in {page.name}")
     print("Shared interface checked on", len(pages), "pages")
 

@@ -1015,12 +1015,15 @@ sem os futuros, o cenário conciliado e colunas mensais de conferência.
 As saídas são recalculadas a partir das instruções do arquivo. Acesse
 `events` para os movimentos por lote e `gains` e `losses` para entradas e
 saídas mensais de futuros em valores não negativos. Use
-`agrofinbr.exposure_csv(relatorio)` para o extrato.
+`agrofinbr.exposure_csv(relatorio)` para o extrato e
+`agrofinbr.reconciliation_report_html(relatorio)` para o relatório HTML
+imprimível (com `--title` opcional quando `--html` estiver ativo).
 
 ```bash
 agrofinbr reconcile conciliacao.json > indicadores.json
 agrofinbr reconcile conciliacao.json --csv > caixa.csv
 agrofinbr reconcile conciliacao.json --exposure-csv > vendas-ajustes.csv
+agrofinbr reconcile conciliacao.json --html > conciliacao.html
 ```
 
 ## Safra, leite e reserva da fazenda

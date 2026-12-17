@@ -108,7 +108,7 @@ def _unique_fields(pairs):
 
 
 def embedded(page, name, *, unpack=True):
-    text = (DOCS / (page + ".html")).read_text()
+    text = (DOCS / (page + ".html")).read_text(encoding="utf-8")
     start = re.search(r"^ *const " + name + "=", text, re.M).end()
     data, _ = json.JSONDecoder(object_pairs_hook=_unique_fields).raw_decode(text, start)
 

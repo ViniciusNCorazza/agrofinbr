@@ -1,5 +1,19 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · relatório HTML de conciliação e scripts UTF-8
+
+`reconciliation_report_html` (`src/agrofinbr/reporting.py`, exportado em
+`src/agrofinbr/__init__.py` e exposto por `agrofinbr reconcile --html [--title]`)
+gera um relatório HTML autônomo e imprimível com CSP estrita (`default-src 'none'`),
+apenas um bloco de gráfico assinado (`#reconciliation-chart`), resumo executivo,
+fluxo mensal de 12 meses e calendário de exposição por lote. Resumos herdados
+construídos com os 10 argumentos originais omitem as colunas brutas de ganhos/perdas
+e não exibem tabela vazia de eventos. `price_protection_report_html` passa a ativar
+`include_warn=True` para estilizar avisos `.warn`. Nenhuma alteração no JSON V1 ou
+nas 18 páginas `docs/*.html`. `scripts/sync_interface.py` e
+`scripts/check_production_history.py` leem e gravam HTML explicitamente em UTF-8
+(LF na escrita).
+
 ## 2026-12-17 · compatibilidade do resumo de conciliação
 
 A classe pública `Reconciliation` mantém os dez parâmetros originais.

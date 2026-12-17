@@ -2,6 +2,15 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add standalone printable HTML report `reconciliation_report_html` and
+  `agrofinbr reconcile --html [--title]` CLI support (`R15`/`R07`),
+  preserving legacy 10-argument summaries without inventing missing
+  exposure calendars, and include `.warn` CSS in `price_protection_report_html`.
+
+- Enforce explicit UTF-8 (and LF writes in `sync_interface.py`) when
+  reading/writing `docs/*.html` in `scripts/sync_interface.py` and
+  `scripts/check_production_history.py` on Windows (`PYTHONUTF8=0`).
+
 - Keep the ten-argument `Reconciliation` constructor compatible and
   reject incomplete exposure exports from legacy summaries.
 

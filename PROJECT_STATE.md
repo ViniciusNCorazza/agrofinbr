@@ -1,5 +1,16 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · relatório HTML de conciliação e compatibilidade Windows
+
+No [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre
+`83da2f7`, `reconciliation_report_html` e `agrofinbr reconcile --html [--title]`
+geram relatório HTML autônomo e imprimível da conciliação de vendas e futuros,
+mantendo compatibilidade com resumos herdados de 10 argumentos sem inventar
+calendário de exposição. `price_protection_report_html` inclui o estilo `.warn`.
+`scripts/sync_interface.py` e `scripts/check_production_history.py` passam a
+usar UTF-8 explícito no Windows (`PYTHONUTF8=0`). Nenhuma alteração nas 18
+páginas `docs/*.html`, no modelo JSON ou na versão `0.17.0`.
+
 ## 2026-12-17 · conciliação Python
 
 Sobre `fe115bc`, o construtor de dez argumentos volta a aceitar resumos

@@ -5,12 +5,16 @@ from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal as D, localcontext
 from io import StringIO
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 from agrofinbr import (ExposureEvent, Reconciliation, exposure_csv, parse_budget_csv,
-                       parse_reconciliation, reconcile)
+                       parse_reconciliation, price_protection, price_protection_report_html,
+                       reconcile, reconciliation_report_html)
 from agrofinbr.cli import main
 from agrofinbr.hedge import hedge_scenario
 from agrofinbr.reconciliation import FUTURES, UNITS
@@ -275,3 +279,88 @@ class ReconciliationTests(unittest.TestCase):
             with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exit_code:
                 main(["reconcile", str(path), "--csv", "--exposure-csv"])
             self.assertEqual(exit_code.exception.code, 2)
+
+    def test_reconciliation_html_report_and_cli(self):
+        with localcontext() as ctx:
+            ctx.prec = 4
+            report_low = reconciliation_report_html(reconcile(example()))
+        scenario = reconcile(example())
+        html = reconciliation_report_html(scenario)
+        self.assertEqual(html, report_low)
+        self.assertTrue(html.startswith("<!doctype html>"))
+        self.assertIn("default-src 'none'", html)
+        self.assertNotIn("<script", html)
+        self.assertEqual(html.count('id="chart-key"'), 1)
+        self.assertEqual(html.count('id="chart-scale"'), 1)
+        self.assertIn('id="reconciliation-chart"', html)
+        self.assertIn(".warn{", html)
+        for token in (
+            "R$ 721.000,00", "R$ 769.000,00", "R$ 723.600,00",
+            "R$ 58.000,00", "R$ 4.000,00", "-R$ 45.400,00",
+            "2026-11 (+R$ 58.000,00)", "Ganhos futuros", "Perdas futuros",
+            "ajuste", "liquidacao", "livre", "fixado", "—",
+        ):
+            self.assertIn(token, html)
+
+        # Legacy 10-arg constructor omits gross futures columns and empty events table.
+        legacy = Reconciliation(
+            scenario.start, scenario.original, scenario.reconciled,
+            scenario.without_futures, scenario.entries, scenario.fixed,
+            scenario.spot, scenario.adjustments, scenario.internal,
+            scenario.removed_sales,
+        )
+        legacy_html = reconciliation_report_html(legacy)
+        self.assertNotIn("Ganhos futuros", legacy_html)
+        self.assertNotIn("Perdas futuros", legacy_html)
+        self.assertIn("reconcile()", legacy_html)
+        self.assertNotIn("<th>Evento</th>", legacy_html)
+
+        # Internal-only reconciliation: 12 explicit monthly rows, no empty event table.
+        internal_data = example()
+        internal_data[3].pop(0)
+        internal_html = reconciliation_report_html(reconcile(internal_data))
+        self.assertIn("Ganhos futuros", internal_html)
+        self.assertIn("apenas eliminações de repasses internos", internal_html)
+        self.assertNotIn("<th>Evento</th>", internal_html)
+
+        # Validation & XSS guards.
+        with self.assertRaises(TypeError):
+            reconciliation_report_html({})
+        with self.assertRaises(ValueError):
+            reconciliation_report_html(replace(scenario, start="2026-13"))
+        with self.assertRaises(ValueError):
+            reconciliation_report_html(replace(scenario, fixed=scenario.fixed[:-1]))
+        escaped = reconciliation_report_html(scenario, title="<script>alert(1)</script>")
+        self.assertNotIn("<script>alert(1)</script>", escaped)
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", escaped)
+        with self.assertRaises(ValueError):
+            reconciliation_report_html(scenario, title="linha\nquebrada")
+
+        # Price protection report also includes .warn CSS styling when active.
+        pp_html = price_protection_report_html(
+            price_protection(100, 110, 8000, 150, 115, 112, 115, 3)
+        )
+        self.assertIn(".warn{", pp_html)
+        self.assertIn('class="warn"', pp_html)
+
+        # CLI --html / --title under PYTHONUTF8=0 and mutually exclusive flags.
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "test.json"
+            path.write_text(json.dumps(example()), encoding="utf8")
+            env = os.environ.copy()
+            env["PYTHONUTF8"] = "0"
+            env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1] / "src")
+            proc = subprocess.run(
+                [sys.executable, "-m", "agrofinbr", "reconcile", str(path), "--html", "--title", "Teste safra"],
+                capture_output=True, text=True, encoding="utf-8", env=env, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("AgroFinBR | Teste safra", proc.stdout)
+            with redirect_stderr(StringIO()) as err:
+                rc = main(["reconcile", str(path), "--title", "Sem html"])
+            self.assertNotEqual(rc, 0)
+            self.assertIn("--title requires --html", err.getvalue())
+            for flag in ("--csv", "--exposure-csv"):
+                with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as exit_code:
+                    main(["reconcile", str(path), flag, "--html"])
+                self.assertEqual(exit_code.exception.code, 2)

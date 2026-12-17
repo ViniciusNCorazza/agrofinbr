@@ -16,9 +16,10 @@ from .leasing import LandUseReport
 from .livestock import DairyResult, FeedlotResult
 from .machinery import MachineryComparison
 from .planning import FarmPlan
-from .project import ProjectReport, activity_impacts
+from .project import ProjectReport, _period, activity_impacts
 from .portfolio import PortfolioRisk
 from .price_profile import PriceProfile
+from .reconciliation import Reconciliation, _index
 from .risk import RiskResult
 from .seasonal_credit import SeasonalCredit
 from .succession import SuccessionReport
@@ -2628,6 +2629,7 @@ def price_protection_report_html(protection: PriceProtection, *, title: str | No
         heading,
         "AgroFinBR · comparação ilustrativa no vencimento (físico, futuro e opção de venda)",
         "Não simula chamadas de margem, ajustes diários, tamanho de contrato, corretagem real ou tributos; não recomenda operações.",
+        include_warn=True,
     )
     parts.append(f'<section><h2>1. Comparação das alternativas no vencimento</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
     if protection.exceeds_actual_sales:
@@ -2661,4 +2663,174 @@ def price_protection_report_html(protection: PriceProtection, *, title: str | No
     ))
     parts.append('</div></section>')
     parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. O resultado no vencimento não garante liquidez durante a vigência do contrato.</p></footer></body></html>')
+    return "\n".join(parts)
+
+
+def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = None) -> str:
+    """Render a standalone printable HTML report for a sales and futures reconciliation."""
+    if not isinstance(scenario, Reconciliation):
+        raise TypeError("Expected Reconciliation.")
+    _period(scenario.start)
+    for series in (
+        scenario.original.rows,
+        scenario.without_futures.rows,
+        scenario.reconciled.rows,
+        scenario.fixed,
+        scenario.spot,
+        scenario.adjustments,
+        scenario.internal,
+        scenario.removed_sales,
+    ):
+        if len(series) != 12:
+            raise ValueError("Expected 12-month reconciliation series.")
+    heading = _validate_report_title(title, "Relatório de conciliação de vendas e futuros")
+    has_calendar = (
+        len(scenario.gains) == 12
+        and len(scenario.losses) == 12
+        and not (not scenario.events and any(scenario.removed_sales))
+    )
+    with localcontext() as ctx:
+        ctx.prec = 40
+        offset = _index(scenario.start) - 1
+        months = tuple(
+            f"{year:04d}-{month + 1:02d}"
+            for year, month in (divmod(offset + i, 12) for i in range(12))
+        )
+        total_adjustments = sum(scenario.adjustments, Decimal(0))
+        total_internal = sum(scenario.internal, Decimal(0))
+        max_extra_delta = Decimal(0)
+        max_extra_month = None
+        for i in range(12):
+            delta = (
+                scenario.reconciled.rows[i].reserve_shortfall
+                - scenario.without_futures.rows[i].reserve_shortfall
+            )
+            if delta > max_extra_delta:
+                max_extra_delta = delta
+                max_extra_month = months[i]
+        chart_items = tuple(
+            (months[i], scenario.reconciled.rows[i].closing_cash)
+            for i in range(12)
+        )
+
+    cards = (
+        ("Período inicial", scenario.start),
+        ("Caixa final (base original)", _money(scenario.original.closing_cash)),
+        ("Caixa final (sem futuros)", _money(scenario.without_futures.closing_cash)),
+        ("Caixa final (com futuros)", _money(scenario.reconciled.closing_cash)),
+        ("Falta máxima p/ reserva (sem futuros)", _money(scenario.without_futures.maximum_reserve_shortfall)),
+        ("Falta máxima p/ reserva (com futuros)", _money(scenario.reconciled.maximum_reserve_shortfall)),
+        ("Ajuste líquido de futuros", _money(total_adjustments)),
+        ("Repasses internos eliminados", _money(total_internal)),
+        (
+            "Maior aumento da falta (futuros)",
+            f"{max_extra_month} (+{_money(max_extra_delta)})" if max_extra_month else "Nenhum",
+        ),
+    )
+    parts = _standalone_report_head(
+        heading,
+        "AgroFinBR · conciliação local de vendas físicas, repasses internos e futuros vendidos",
+        "Cenário recalculado a partir de premissas declaradas; não comprova posição aberta em bolsa, liquidação efetiva, contrato comercial ou aprovação de crédito.",
+        include_warn=True,
+    )
+    parts.append(f'<section><h2>1. Resumo executivo</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
+    if max_extra_month is not None:
+        parts.append(
+            f'<p class="warn">Atenção: em {escape(max_extra_month)}, os ajustes dos contratos futuros ampliam em {_money(max_extra_delta)} a falta para manter a reserva mínima em comparação ao cenário sem futuros.</p>'
+        )
+    parts.extend(_signed_chart_block(
+        "reconciliation-chart",
+        "Legenda do saldo final mensal com futuros",
+        "Saldo positivo",
+        "Saldo negativo",
+        "Saldo final mensal de caixa conciliado com futuros (12 meses)",
+        chart_items,
+    ))
+    parts.append('</section><section><h2>2. Fluxo mensal conciliado (12 meses)</h2>')
+    parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Fluxo mensal conciliado">')
+    if has_calendar:
+        monthly_headers = (
+            "Mês", "Fixado", "Livre", "Vendas removidas", "Repasses internos",
+            "Ganhos futuros", "Perdas futuros", "Ajuste líquido",
+            "Saldo sem futuros", "Saldo com futuros", "Falta p/ reserva",
+        )
+        monthly_rows = tuple(
+            (
+                months[i],
+                _money(scenario.fixed[i]),
+                _money(scenario.spot[i]),
+                _money(scenario.removed_sales[i]),
+                _money(scenario.internal[i]),
+                _money(scenario.gains[i]),
+                _money(scenario.losses[i]),
+                _money(scenario.adjustments[i]),
+                _money(scenario.without_futures.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].reserve_shortfall),
+            )
+            for i in range(12)
+        )
+    else:
+        monthly_headers = (
+            "Mês", "Fixado", "Livre", "Vendas removidas", "Repasses internos",
+            "Ajuste líquido", "Saldo sem futuros", "Saldo com futuros", "Falta p/ reserva",
+        )
+        monthly_rows = tuple(
+            (
+                months[i],
+                _money(scenario.fixed[i]),
+                _money(scenario.spot[i]),
+                _money(scenario.removed_sales[i]),
+                _money(scenario.internal[i]),
+                _money(scenario.adjustments[i]),
+                _money(scenario.without_futures.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].closing_cash),
+                _money(scenario.reconciled.rows[i].reserve_shortfall),
+            )
+            for i in range(12)
+        )
+    parts.append(_table(monthly_headers, monthly_rows))
+    parts.append('</div></section><section><h2>3. Calendário de exposição por lote</h2>')
+    if not has_calendar:
+        parts.append(
+            '<p class="warn">Calendário detalhado de exposição e ajustes brutos indisponíveis neste resumo herdado. Recalcule a planilha original com reconcile() para gerar os eventos por lote.</p>'
+        )
+    elif not scenario.events:
+        parts.append(
+            '<p class="note">Nenhum evento de venda física ou futuro registrado; apenas eliminações de repasses internos foram conciliadas neste período.</p>'
+        )
+    else:
+        parts.append(
+            '<p class="note">O vínculo do lote não comprova posição aberta em bolsa. O mês de liquidação indica a data assumida de caixa, não o vencimento oficial do contrato.</p>'
+        )
+        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Calendário de exposição por lote">')
+        event_rows = tuple(
+            (
+                ev.month,
+                ev.kind,
+                ev.activity,
+                ev.lot,
+                ev.unit,
+                "—" if ev.volume is None else _number(ev.volume),
+                "—" if ev.covered is None else _number(ev.covered),
+                "—" if ev.uncovered is None else _number(ev.uncovered),
+                "—" if ev.contract is None else ev.contract,
+                "—" if ev.contracts is None else str(ev.contracts),
+                "—" if ev.receipt is None else ev.receipt,
+                "—" if ev.settlement is None else ev.settlement,
+                _money(ev.amount),
+            )
+            for ev in scenario.events
+        )
+        parts.append(_table(
+            (
+                "Mês", "Evento", "Atividade", "Lote", "Unidade",
+                "Volume físico", "Com futuro", "Sem futuro",
+                "Contrato", "Contratos", "Receb. livre", "Liquidação", "Valor (R$)",
+            ),
+            event_rows,
+        ))
+        parts.append('</div>')
+    parts.append('</section>')
+    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR. Valores em BRL com duas casas decimais na apresentação (meio centavo afastado de zero). Todos os cálculos permanecem no dispositivo.</p></footer></body></html>')
     return "\n".join(parts)
