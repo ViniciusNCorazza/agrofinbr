@@ -8,6 +8,7 @@ import math
 import subprocess
 from check_production_history import GUIDED, embedded
 from agrofinbr.economics import economic_budget
+from agrofinbr.reconciliation import UNITS
 from agrofinbr import analyze_project, activity_impacts, reconcile
 
 root=Path(__file__).resolve().parents[1]
@@ -99,8 +100,12 @@ for case, periods in zip(cases, browser_impacts):
             compared += 1
 print(f"Reserve impact: {compared} activities agreed, including undefined drop thresholds.")
 
+sale_units = json.loads(next(line.removeprefix("Reconciliation units: ")
+                             for line in p.stdout.splitlines() if line.startswith("Reconciliation units: ")))
+assert sorted(sale_units) == sorted(UNITS)
 ledgers = json.loads(next(line.removeprefix("Reconciliations: ")
                           for line in p.stdout.splitlines() if line.startswith("Reconciliations: ")))
+assert {line[4] for case in ledgers for line in case["plan"][3] if line[0] == "sale"} == set(UNITS)
 for case in ledgers:
     browser = case["result"]
     ledger = reconcile(case["plan"])
@@ -113,7 +118,7 @@ for case in ledgers:
     equal(browser["trial"]["reserveGap"], ledger.reconciled.maximum_reserve_shortfall)
     equal(browser["without"]["reserveGap"], ledger.without_futures.maximum_reserve_shortfall)
     equal(browser["without"]["closing"], ledger.without_futures.closing_cash)
-print(f"Reconciliation: {len(ledgers)} scenarios agreed across all 12 months and all cash columns.")
+print(f"Reconciliation: {len(ledgers)} scenarios across {len(UNITS)} units agreed for all 12 months and all cash columns.")
 
 # Independent money ledger for the first-use workflow. Do not derive the
 # expected balances from the exported project or from browser-calculated totals.

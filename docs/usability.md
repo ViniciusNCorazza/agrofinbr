@@ -1,5 +1,18 @@
 # Revisão orientada à decisão do usuário
 
+## Rever a segunda venda · 2026-12-17
+
+Em `f7ab1b3`, reenviar o plano para aproveitar outra venda reiniciava a
+conciliação. A alternativa era repetir origem, unidade, volume, preço e mês.
+Abra o exemplo da fazenda e concilie a soja em março, com tudo a preço
+livre. Acione a previsão de milho em maio junto ao resultado. Uma ação
+preenche os cinco dados, conserva a soja e leva o foco ao volume fixado.
+Fixe 500 sacas a R$ 65 e mantenha 1.500 a R$ 60. Confira duas linhas e
+saldo final de R$ 169.500. O leite mensal fica fora dos atalhos.
+Teste recusar a troca com um rascunho, retirar e reaproveitar a soja.
+Verificado em navegador a 320, 390 e 1.280 px. Falta observar com pessoas
+se distinguem a retirada de uma linha da troca da base.
+
 ## Da busca ao resultado em kg · 2026-12-17
 
 Em `e6e9fbd`, 51 lavouras com rendimento disponível no Painel exigiam

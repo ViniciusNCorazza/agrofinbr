@@ -2161,6 +2161,66 @@ async function main() {
     assert.equal(await oldPrice(),"58,20");
     assert.match(await evalJS("document.querySelector('#g-summary').textContent"),/8[.]200,00/);
     console.log("Crop search, kg sales, cancellation and explicit corn price revision passed.");
+    await navigate("about:blank");
+    await navigate(guideUrl+"#exemplo-fazenda");
+    const sendSale=()=>evalJS("document.querySelector('#g-sale').click();true");
+    const saleInput=key=>evalJS("document.getElementById('rc-"+key+"').value");
+    await evalJS("window.confirm=()=>true;document.querySelector('#g-advanced summary').click();true");
+    assert.deepEqual(await evalJS("Array.from(document.querySelector('#g-sell').options,x=>x.value)"),["soja","milho"]);
+    await sendSale();
+    assert.equal(await saleInput("unit"),"soja_sc60");
+    assert.equal(await saleInput("qty"),"1800.00");
+    assert.ok(await evalJS("document.querySelector('#rc-use').disabled"));
+    await evalJS("window.confirm=()=>false;document.querySelector('#rc-guide-buttons button').click();true");
+    assert.equal(await saleInput("lot"),"soja_1");
+    await rcFields({unit:"tomate_kg"});
+    assert.equal(await saleInput("unit"),"soja_sc60");
+    assert.match(await rcSubmit(),/recalculado/);
+    assert.match(await rcCards(),/167[.]000,00/);
+    assert.match(await evalJS("document.querySelector('#rc-next').textContent"),/Milho .*2000,00 sc/);
+    await evalJS("document.querySelector('#rc-next').click();true");
+    assert.equal(await saleInput("source"),"milho:2027-05");
+    assert.equal(await saleInput("unit"),"milho_sc60");
+    assert.equal(await saleInput("market"),"60.00");
+    assert.ok(await evalJS("!document.querySelector('#rc-use').disabled"));
+    await rcFields({booked:"500",price:"65",date:"2027-05"});
+    assert.match(await rcSubmit(),/recalculado/);
+    assert.match(await rcCards(),/169[.]500,00/);
+    assert.ok(await evalJS("document.querySelector('#rc-next').hidden&&document.querySelector('#rc-guide').hidden"));
+    await sendSale();
+    assert.match(await evalJS("document.querySelector('#rc-status').textContent"),/já conciliada/);
+    assert.equal(await evalJS("document.querySelector('#rc-lines').childElementCount"),2);
+    await evalJS("window.confirm=()=>true;document.querySelector('#rc-lines button').click();true");
+    assert.ok(await evalJS("document.querySelector('#rc-guide').hidden"));
+    await rcFields({unit:"tomate_kg"});
+    assert.equal(await saleInput("qty"),"");
+    assert.equal(await saleInput("market"),"");
+    await evalJS("document.querySelector('#rc-reset').click();true");
+    assert.match(await rcCards(),/169[.]500,00/);
+    await navigate("about:blank");
+    await navigate(guideUrl+"#exemplo-laranja-pr");
+    await evalJS("window.confirm=()=>true;true");
+    await sendSale();
+    assert.equal(await saleInput("unit"),"laranja_t");
+    assert.equal(await saleInput("qty"),"337.50");
+    assert.equal(await saleInput("market"),"490.00");
+    assert.ok(await evalJS("document.querySelector('#rc-use').parentElement.hidden"));
+    await rcFields({source:""});
+    assert.equal(await saleInput("unit"),"");
+    assert.equal(await saleInput("qty"),"");
+    // Allocating one cent over 12 months creates a single nonzero receipt.
+    // It is not a unique shipment.
+    const tinyPlan=path.join(dir,"spread-one-cent.json");
+    await fs.writeFile(tinyPlan,JSON.stringify(["agrofinbr-guide-v1","demo",[
+      ["tomate","1.00","1.00","0.01","0.00","total"]],[],
+      ["2027-01","0.00","0.00",[["tomate","all","all"]],[],[],[]],[]]));
+    await openPage("projeto.html");
+    await projectFile("#project-file",tinyPlan,"open-project");
+    await evalJS("window.confirm=()=>true;true");
+    await sendSale();
+    assert.equal(await saleInput("qty"),"");
+    assert.ok(await evalJS("document.querySelector('#rc-guide').hidden"));
+    console.log("Two guided sales, same-base return, unit change, prior drafts and distributed receipt safeguards passed.");
     // Verify small-width layouts and local navigation. Headless viewport
     // simulation does not replace physical-device or assistive-tech testing.
     const docPages=["atividades.html","mercado.html","hedge.html","comparar.html","continuidade.html","decisoes.html","projeto.html","painel.html","safra.html","index.html","pecuaria.html","investimentos.html","liquidez.html","maquinas.html","propriedade.html","custos.html","risco.html","planejamento.html"];

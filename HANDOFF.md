@@ -1,5 +1,18 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · conciliação em sequência
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `f7ab1b3`, main `1795b80`. Oito execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49957616514).
+Confira `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha abaixo sem nova integração. Sem mudança de fontes, regras ou versão.
+
+- R17 · reproduza a [fazenda com duas vendas](docs/usability.md) e execute
+  `PYTHONPATH=src python scripts/check_project_parity.py`. [Evidências](TESTS.md).
+- R14 · conferir preço recebido por caixa ou saca contra a unidade do
+  plano. Mostrar o efeito do arredondamento na receita antes de aplicar.
+
 ## 2026-12-17 · 67 lavouras e milho de MG
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

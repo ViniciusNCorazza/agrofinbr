@@ -1,5 +1,23 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · várias vendas do mesmo plano
+
+Árvore sobre `f7ab1b3`, mesmo ambiente e comandos da integração abaixo.
+462 testes Python, 19 suítes Node, 15 paridades, dois geradores offline,
+histórico, privacidade, sincronização e benchmark aprovados. Integração
+em Chromium via loopback e regressão das 18 páginas em cinco larguras,
+teclado e contraste básico. `scripts/check_project_parity.py` conferiu
+350 cenários nas 70 unidades, todas as colunas dos 12 meses.
+
+- `tests/test_browser_csv_integration.cjs` cobre soja e milho juntos,
+  reenvio e edição, laranja em toneladas e um centavo distribuído em 12
+  meses. Um único mês positivo não comprova escolha de mês único.
+- Conferência adicional no Chromium a 320 px em sete planos, 69 atividades
+  com o caixa original intacto ao repetir seus preços. Arquivos lidos em
+  Python. Fazenda e laranja a 320, 390 e 1.280 px, saldos de R$ 169.500 e
+  R$ 175.375. Trocar 2.000 × 60 por 4.000 × 30 exigiu confirmação e
+  preservou cópia idêntica. Teste técnico, sem dispositivos físicos.
+
 ## 2026-12-17 · busca e integração de 67 lavouras
 
 Sobre `e6e9fbd`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.

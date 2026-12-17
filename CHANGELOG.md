@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Carry single-month forecasts for all 69 activities into the sales
+  worksheet. Keep existing lines when adding another sale from the same
+  plan and restrict futures to grain corn and beef cattle.
+
 - Add 51 crops sold by kilogram to farm planning with search, regional
   links and 18,062 more historical yields. Recheck the 15 producer price
   files and preserve older plans when the Minas Gerais corn quote changes.

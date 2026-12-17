@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTaKejfyXCaMvb00bl7J2mREf77zzi1r3ZE8AVfZOME=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iY6AOQr5zEYv8a7Kl6OWfLjZILqYAePk4X1wlP8yTL0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -594,6 +594,11 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="controls">
 <p>Monte um cenário a partir do projeto confirmado. Uma venda substitui a receita inteira da atividade no mês escolhido. Separe recebimentos mistos em atividades distintas antes de começar.</p>
 <button type="button" class="secondary" id="rc-backup" hidden>Baixar conciliação da base anterior</button><p id="rc-empty" role="status"></p>
+<div id="rc-guide" hidden>
+<h3>Previsões disponíveis no plano</h3>
+<p>Escolha uma venda para preencher os campos. Confira o volume, o preço e o mês antes de incluir no cenário. Receitas divididas entre os 12 meses exigem conferência manual.</p>
+<div id="rc-guide-buttons" class="actions"></div>
+</div>
 <form id="rc-form">
 <div class="fields">
 <div class="field"><label for="rc-source">Receita original · atividade, mês e valor</label><select id="rc-source"></select></div>
@@ -644,6 +649,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div id="rc-result" hidden>
 <h3 id="rc-title" tabindex="-1"></h3>
 <div id="rc-cards" class="metrics"></div>
+<button type="button" id="rc-next" class="secondary no-paper" hidden>Usar próxima previsão</button>
 <p id="rc-summary"></p>
 <p id="rc-contrast"></p>
 <div id="rc-lines"></div>
@@ -790,7 +796,32 @@ const guideUnits={
 const guideCostProducts={milho1:"milho",milho2:"milho",arabica:"cafe",conilon:"canephora",
  soja:"soja",trigo:"trigo",sorgo:"sorgo",aveia:"aveia",cevada:"cevada",
  canola:"canola",girassol:"girassol",mamona:"mamona"};
-const saleUnits={milho_sc60:"Milho · sc de 60 kg",boi_arroba:"Boi · @ de carcaça",soja_sc60:"Soja · sc de 60 kg",leite_l:"Leite · L",arabica_sc60:"Café arábica · sc de 60 kg",canephora_sc60:"Café canephora · sc de 60 kg",kg:"Outro · kg"};
+const guideTypes={
+ soja:["Soja","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
+ milho:["Milho","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
+ corte:["Boi gordo","Animais vendidos","Arrobas por animal","@ de carcaça","animal"],
+ leite:["Leite","Litros no período","","L","litro"],
+ cafe:["Café arábica","Área em produção (ha)","Sacas por ha","sc de 60 kg","ha"],
+ canephora:["Café canephora","Área em produção (ha)","Sacas por ha","sc de 60 kg","ha"],
+ ...Object.fromEntries(Object.entries(kgCrops).map(([code,[title,permanent]])=>[code,
+  [title,permanent?"Área em produção (ha)":"Área colhida (ha)","Quilos por ha","kg","ha"]])),
+ arroz:["Arroz em casca","Área colhida (ha)","Sacas por ha","sc de 50 kg","ha"],
+ aveia:["Aveia","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ cana:["Cana-de-açúcar","Área colhida (ha)","Toneladas por ha","t","ha"],
+ canola:["Canola","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ cevada:["Cevada","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ feijao:["Feijão em grão","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ girassol:["Girassol em grão","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ laranja:["Laranja","Área em produção (ha)","Toneladas por ha","t","ha"],
+ mamona:["Mamona em baga","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ mandioca:["Mandioca","Área colhida (ha)","Toneladas por ha","t","ha"],
+ sorgo:["Sorgo","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
+ trigo:["Trigo","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"]
+};
+const saleUnits={
+ ...Object.fromEntries(Object.entries(guideTypes).map(([code,[title,,,unit]])=>[guideUnits[code],title+" · "+unit])),
+ kg:"Outro · kg"
+};
 const contractSizes={milho_sc60:450n,boi_arroba:330n};
 function reconcile(data){
  const [tag,raw,start,entries]=arr(data,4);
@@ -1027,7 +1058,47 @@ if(typeof document!=="undefined"){
  const rcOption=(node,label,key)=>{const option=el("option",label);option.value=key;node.append(option);};
  const rcMonths=["date","receipt","settlement"],rcTerms=["count","entry","exit","fee"];
  let rcLines=[],rcEditing=-1,rcSnapshot="",rcReport,rcRevision=0;
- for(const [k,name] of Object.entries(saleUnits))rcOption(rc("unit"),name,k);
+ // Forecast terms belong only to the current in-memory project. Free-form codes
+ // in imported projects cannot establish a product, unit or quantity.
+ let rcOrigin="",rcDraft=false,rcPreviousSource="",rcPreviousUnit="";
+ const forecasts=new Map();
+ const sortedUnits=Object.entries(saleUnits).sort((a,b)=>a[1].localeCompare(b[1],"pt-BR"));
+ for(const [k,name] of sortedUnits)rcOption(rc("unit"),name,k);
+ function rcUsed(key){
+  return rcLines.some(([,code,month])=>code+":"+month===key);
+ }
+ function rcSuggestions(){
+  const buttons=rc("guide-buttons"),next=rc("next");
+  buttons.replaceChildren();next.hidden=true;next.onclick=null;
+  if(rcEditing<0)for(const [key,forecast] of forecasts){
+   if(rcUsed(key)||key===value("source"))continue;
+   const {code,qty,month}=forecast,[name,,,unit]=guideTypes[code];
+   const label="Usar previsão de "+name+" · "+qty.replace(".",",")+" "+unit+" · "+month.split("-").reverse().join("/");
+   const pick=btn(label,()=>rcPrefill(key));
+   pick.dataset.code=code;buttons.append(pick);
+   if(next.hidden){
+    next.textContent=label;
+    next.onclick=()=>rcPrefill(key);
+    next.hidden=false;
+   }
+  }
+  rc("guide").hidden=!buttons.childElementCount;
+ }
+ function rcPrefill(key){
+  const row=forecasts.get(key);
+  if(!row||rcUsed(key)||rcEditing>=0||dirtyParams||dirtyComponent||busy)return false;
+  if(rcDraft&&!confirm("Substituir os campos ainda não incluídos? As linhas já conciliadas continuam no cenário."))return false;
+  rcReset();
+  rc("source").value=key;rcChoices();
+  rc("unit").value=guideUnits[row.code];
+  rc("qty").value=row.qty;rc("lot").value=row.code+"_1";
+  rc("market").value=row.price;rc("receipt").value=row.month;
+  rcDraft=true;rc("result").hidden=true;
+  rcFields();rcSuggestions();
+  rcMsg("Previsão de "+guideTypes[row.code][0]+" copiada. Confira o lote, a quantidade, o preço e o mês.");
+  rc("booked").focus();
+  return true;
+ }
  function rcChoices(){
   const [,date]=value("source").split(":");
   const i=date?calendarIndex(date)-calendarIndex(active):-1;
@@ -1046,7 +1117,10 @@ if(typeof document!=="undefined"){
   rcPrior();
   const sale=value("kind")==="sale";
   rc("internal").hidden=sale;rc("sale").hidden=!sale;
-  rc("future").hidden=!rc("use").checked;
+  rcPreviousSource=value("source");rcPreviousUnit=value("unit");
+  const eligible=sale&&Object.hasOwn(contractSizes,rcPreviousUnit);
+  rc("use").parentElement.hidden=rc("use").disabled=!eligible;
+  rc("future").hidden=!eligible||!rc("use").checked;
   let total=null,booked=null;
   try{booked=cents(value("booked"),false);total=cents(value("qty"),false);}catch{}
   rc("fixed").hidden=booked===0n;
@@ -1055,13 +1129,14 @@ if(typeof document!=="undefined"){
   let text="Informe o volume total e a parcela fixada, na mesma unidade.";
   if(total!==null){
    const free=total-booked;
-   text=free<0n?"O volume fixado excede o total.":"Sem preço fixado · "+textCents(free,",")+" unidades"+(size?" · cabem até "+free/(size*100n)+" contratos inteiros.":".");
+   const symbol=saleUnits[unit]?.split(" · ")[1]||"unidades";
+   text=free<0n?"O volume fixado excede o total.":"Sem preço fixado · "+textCents(free,",")+" "+symbol+(size?" · cabem até "+free/(size*100n)+" contratos inteiros.":".");
   }
   rc("free").textContent=text;
  }
  function rcReset(){
-  rcEditing=-1;rcRevision++;rc("form").reset();rc("advances").open=false;rc("source").disabled=false;
-  rc("add").textContent="Incluir no cenário";rcChoices();rcFields();
+  rcEditing=-1;rcRevision++;rcDraft=false;rc("form").reset();rc("advances").open=false;rc("source").disabled=false;
+  rc("add").textContent="Incluir no cenário";rcChoices();rcFields();rcSuggestions();
   rc("result").hidden=!rcLines.length||dirtyParams||dirtyComponent;rcMsg("");
  }
  function rcInit(report){
@@ -1070,7 +1145,7 @@ if(typeof document!=="undefined"){
    rc("backup").hidden=false;
    rc("backup").onclick=()=>download("agrofinbr-conciliacao-anterior.json",old,"application/json");
   }
-  rcSnapshot="";rcLines=[];rcReport=report;
+  forecasts.clear();rcOrigin="";rcSnapshot="";rcLines=[];rcReport=report;
   const select=rc("source");select.replaceChildren();rcOption(select,"Escolha a receita","");
   rc("prior").replaceChildren();
   for(const k of rcMonths){rc(k).replaceChildren();rcOption(rc(k),"Escolha o mês","");}
@@ -1116,7 +1191,7 @@ if(typeof document!=="undefined"){
     rc("advances").open=!!terms[8][5].length;
    }
   }
-  rc("add").textContent="Substituir no cenário";rcFields();rc("result").hidden=true;rc("kind").focus();
+  rc("add").textContent="Substituir no cenário";rcFields();rcSuggestions();rc("result").hidden=true;rc("kind").focus();
  }
  function rcShow(lines){
   if(!lines.length){rcLines=[];rcSnapshot="";rcReset();return;}
@@ -1176,18 +1251,31 @@ if(typeof document!=="undefined"){
   rc("csv").onclick=()=>download("agrofinbr-caixa-conciliado.csv",budgetCsv(rows),"text/csv;charset=utf-8");
  }
  rc("form").addEventListener("input",e=>{
-  rcRevision++;rc("result").hidden=true;rcMsg("Confira e inclua a linha ou limpe o formulário.");
+  const sourceChange=e.target===rc("source"),unitChange=e.target===rc("unit");
+  if((sourceChange||unitChange)&&(rcDraft||rcEditing>=0)){
+   const before=sourceChange?rcPreviousSource:rcPreviousUnit;
+   const current=e.target.value;
+   if(current===before)return;
+   if(before&&!confirm("Mudar "+(sourceChange?"a receita":"a unidade")+" e limpar os volumes, preços e datas desta linha?")){
+    e.target.value=before;return;
+   }
+  }
+  rcDraft=true;rcRevision++;rc("result").hidden=true;rcMsg("Confira e inclua a linha ou limpe o formulário.");
   if(e.target===rc("source"))rcChoices();
   if((e.target===rc("qty")||e.target===rc("booked"))&&rc("use").checked){
    for(const k of ["market",...rcTerms,"settlement"])rc(k).value="";
    for(const x of rc("prior").querySelectorAll("input"))x.value="";
    rcMsg("Volume alterado. Confira de novo o preço livre e a proteção.");
   }
-  if(e.target===rc("unit")||e.target===rc("source")){
-   for(const k of ["market","price",...rcTerms,...rcMonths])rc(k).value="";
+  if(sourceChange||unitChange){
+   if(sourceChange||rcPreviousUnit){
+    rc("qty").value="";rc("booked").value="0";
+    for(const k of ["market","price",...rcTerms,...rcMonths])rc(k).value="";
+   }
    rc("use").checked=false;
    for(const x of rc("prior").querySelectorAll("input"))x.value="";
-   if(e.target===rc("source")){rc("lot").value="";rc("amount").value="";rc("qty").value="";rc("booked").value="0";}
+   rc("file").value="";
+   if(sourceChange){rc("lot").value="";rc("amount").value="";rc("unit").value="";rcSuggestions();}
   }
   rcFields();
  });
@@ -1221,28 +1309,8 @@ if(typeof document!=="undefined"){
  function setupGuide(){
   const {YIELDS,PLACES}=referenceData();
   const g=id=>get("g-"+id);
-  const types={
-   soja:["Soja","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
-   milho:["Milho","Área (ha)","Sacas por ha","sc de 60 kg","ha"],
-   corte:["Boi gordo","Animais vendidos","Arrobas por animal","@ de carcaça","animal"],
-   leite:["Leite","Litros no período","","L","litro"],
-   cafe:["Café arábica","Área em produção (ha)","Sacas por ha","sc de 60 kg","ha"],
-   canephora:["Café canephora","Área em produção (ha)","Sacas por ha","sc de 60 kg","ha"],
-   ...Object.fromEntries(Object.entries(kgCrops).map(([code,[title,permanent]])=>[code,
-    [title,permanent?"Área em produção (ha)":"Área colhida (ha)","Quilos por ha","kg","ha"]])),
-   arroz:["Arroz em casca","Área colhida (ha)","Sacas por ha","sc de 50 kg","ha"],
-   aveia:["Aveia","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   cana:["Cana-de-açúcar","Área colhida (ha)","Toneladas por ha","t","ha"],
-   canola:["Canola","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   cevada:["Cevada","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   feijao:["Feijão em grão","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   girassol:["Girassol em grão","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   laranja:["Laranja","Área em produção (ha)","Toneladas por ha","t","ha"],
-   mamona:["Mamona em baga","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   mandioca:["Mandioca","Área colhida (ha)","Toneladas por ha","t","ha"],
-   sorgo:["Sorgo","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"],
-   trigo:["Trigo","Área colhida (ha)","Sacas por ha","sc de 60 kg","ha"]
-  };
+  const types=guideTypes;
+  const mainActivities=new Set(["soja","milho","corte","leite","cafe","canephora"]);
   const extras={
    loan:["Incluir financiamento",["loan-value","Valor liberado (R$)"],["loan-date","Mês da liberação","month"],["loan-total","Total a pagar com juros (R$)"],["loan-first","Primeira parcela","month"],["loan-n","Parcelas mensais iguais","count"]],
    asset:["Incluir investimento",["asset-value","Desembolso (R$)"],["asset-date","Mês de pagamento","month"]],
@@ -2260,7 +2328,7 @@ if(typeof document!=="undefined"){
    box.append(fold,chosen);
   }
   function add(code){
-   if(!Object.hasOwn(saleUnits,guideUnits[code]))resetCropSearch();
+   if(!mainActivities.has(code))resetCropSearch();
    const [name,base,per,unit,costUnit]=types[code];
    const box=el("div",undefined,"g-step"),grid=el("div",undefined,"g-grid");
    box.dataset.code=code;box.id="g-"+code;
@@ -2296,7 +2364,7 @@ if(typeof document!=="undefined"){
    const another=el("a","Incluir outra atividade");another.href="#g-picks";
    if(quoteStates(code).length)links.append(market);
    links.append(another);
-   if(!Object.hasOwn(saleUnits,guideUnits[code]))links.append(button("Retirar "+name,()=>g("pick-"+code).click()));
+   if(!mainActivities.has(code))links.append(button("Retirar "+name,()=>g("pick-"+code).click()));
    box.append(links);
    g("items").append(box);
    const dates=el("div",undefined,"g-line"),months=el("div",undefined,"g-grid");
@@ -2373,13 +2441,13 @@ if(typeof document!=="undefined"){
     }else{
      if(selected().length>=10){msg("Use até dez atividades por plano.");return;}
      add(code);
-     if(!Object.hasOwn(saleUnits,guideUnits[code]))g(code+"-size").focus();
+     if(!mainActivities.has(code))g(code+"-size").focus();
      else if(window.innerWidth<=700)g(code).scrollIntoView({block:"start"});
     }
     invalidate();msg(selected().length||brought?"":"Escolha uma atividade para começar.");
    });
    b.id="g-pick-"+code;b.setAttribute("aria-pressed","false");
-   if(Object.hasOwn(saleUnits,guideUnits[code]))g("picks").append(b);
+   if(mainActivities.has(code))g("picks").append(b);
    else additional.push({code,pick:b,terms:normalized(title)});
   }
   additional.sort((a,b)=>types[a.code][0].localeCompare(types[b.code][0],"pt-BR"));
@@ -3181,11 +3249,11 @@ if(typeof document!=="undefined"){
     examples.append(el("summary","Outros exemplos de vendas e estoque"),actions);g("inventory").append(examples);
    }
    g("advanced").hidden=!timed||!acts.length;
-   const sales=timed?r.items.filter(item=>Object.hasOwn(saleUnits,guideUnits[item.code])&&item.income.filter(Boolean).length===1&&calendar[3].find(row=>row[0]===item.code)[1]!=="all"):[];
-   g("sale").hidden=!sales.length&&r.items.every(item=>!Object.hasOwn(saleUnits,guideUnits[item.code]));
+   const sales=timed?forecastSales(r,data):[];
+   g("sale").hidden=!timed||!acts.length;
    g("sell").replaceChildren(...sales.map(item=>new Option(types[item.code][0],item.code)));
    g("sale-choice").hidden=sales.length<2;
-   g("sale").textContent=sales.length?"Preços fixados e proteção":"Abrir conciliação sem venda pré-selecionada";
+   g("sale").textContent=sales.length?"Conciliar vendas previstas":"Abrir conciliação sem venda pré-selecionada";
    g("copy-note").textContent=(r.invoiceCash?"As opções abaixo usam a previsão original, sem faturas. ":"")+"Transfere as vendas previstas, custos, crédito e investimento. As variações simuladas, as entregas registradas e o bloqueio de garantias ficam somente no plano guiado. Salve o plano completo antes de sair."+g("copy-note").dataset.lock;
    g("answer").textContent=origin==="demo"?"Resultado · exemplo fictício":"Resultado da fazenda";
    g("result").hidden=false;g("answer").focus();g("answer").scrollIntoView({block:"start"});
@@ -3207,6 +3275,15 @@ if(typeof document!=="undefined"){
     return false;
    }
   }
+  function forecastSales(r,data){
+   // A one-cent receipt spread over twelve months can have one nonzero
+   // allocation. Require an explicit receipt month even in that case.
+   return r.items.flatMap((item,i)=>{
+    const month=data[4][3][i][1];
+    if(month==="all"||item.income.filter(Boolean).length!==1)return [];
+    return [{code:item.code,month,qty:textCents(item.qty),price:data[2][i][3]}];
+   });
+  }
   function send(target,withBills=false){
    if(!calculated?.project)return;
    if(dirtyParams||dirtyComponent||busy){msg("Conclua a edição no projeto detalhado antes de transferir.");return;}
@@ -3217,19 +3294,25 @@ if(typeof document!=="undefined"){
     if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
     get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));return;
    }
-   if(!confirm("Substituir o projeto detalhado aberto pelos 12 meses previstos? O plano guiado continua aqui. Não são transferidos garantias, variações simuladas ou registros realizados."+g("copy-note").dataset.lock))return;
-   active=next[1][0][0];commit(next,(origin==="demo"?"Exemplo fictício. ":"")+"Previsão copiada do plano guiado. Garantias, variações simuladas e registros realizados ficam fora deste relatório.");
-   if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
+   const sales=forecastSales(calculated,snapshot);
+   const key=JSON.stringify([origin,next,sales]);
+   const same=key===rcOrigin;
+   if(!same){
+    const warn=rcLines.length||rcDraft||rcEditing>=0?" A conciliação anterior sairá da tela. Salve os lançamentos antes de continuar.":"";
+    if(!confirm("Substituir o projeto detalhado aberto pelos 12 meses previstos? O plano guiado continua aqui. Não são transferidos garantias, variações simuladas ou registros realizados."+warn+g("copy-note").dataset.lock))return;
+    active=next[1][0][0];commit(next,(origin==="demo"?"Exemplo fictício. ":"")+"Previsão copiada do plano guiado. Garantias, variações simuladas e registros realizados ficam fora deste relatório.");
+    if(origin==="demo"){get("farm-example-note").textContent="Exemplo fictício do plano guiado.";get("farm-example-note").hidden=false;}
+    rcOrigin=key;
+    for(const row of sales)forecasts.set(row.code+":"+row.month,row);
+    rcSuggestions();
+   }
    if(target==="conciliar"){
-    const candidate=calculated.items.find(item=>item.code===g("sell").value);
+    const candidate=sales.find(row=>row.code===g("sell").value);
     if(candidate){
-     const i=candidate.income.findIndex(Boolean);
-     rc("source").value=candidate.code+":"+ym(i);
-     rc("source").dispatchEvent(new Event("input",{bubbles:true}));
-     rc("unit").value=guideUnits[candidate.code];
-     rc("qty").value=textCents(candidate.qty);rc("lot").value=candidate.code+"_1";
-     rc("market").value=snapshot[2].find(a=>a[0]===candidate.code)[3];rc("receipt").value=ym(i);
-     rcFields();rcMsg("Valores previstos de "+candidate.code+" copiados. Confira o lote, a quantidade, o preço e o mês.");
+     const source=candidate.code+":"+candidate.month;
+     if(rcEditing>=0)rcMsg("Conclua ou cancele a edição antes de escolher outra venda.");
+     else if(rcUsed(source))rcMsg("Receita já conciliada. Edite a linha existente ou escolha outra previsão.");
+     else if(!rcPrefill(source))return;
     }
    }
    get(target).dispatchEvent(new Event("agro-show",{bubbles:true}));
@@ -3496,6 +3579,8 @@ const guideExamples={"integrado":["agrofinbr-guide-v1","demo",[["soja","10.00","
   for(const button of get("impact-rows").querySelectorAll("button"))button.disabled=dirty;
   if(dirty){rc("result").hidden=true;rcMsg("Confirme a base antes de conciliar.");}
   rc("add").disabled=dirty||busy;
+  for(const pick of rc("guide-buttons").children)pick.disabled=dirty||busy;
+  rc("next").disabled=dirty||busy;
   if(dirty)clearTrial("Confirme as alterações do projeto antes de simular.");
   if(pendingDebt&&(dirty||pendingDebt.rev!==revision))clearDebt();
   get("draft-warning").hidden=!dirty;

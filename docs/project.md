@@ -344,7 +344,7 @@ Commodities. A leitura exige igualdade de preço, fonte, produto, UF e
 data com uma edição verificada. Leitores anteriores podem rejeitar a nova origem.
 O CSV identifica a fonte em `conab_fonte` e a data em `conab_semana`.
 As 63 lavouras em **Outras culturas** usam calendário, custos, vendas,
-contratos e caixa. A conciliação separada de preços mantém suas seis unidades.
+contratos e caixa. Use [Conciliar vendas](#conciliar-vendas-físicas-futuros-e-transferências) para rever os recebimentos.
 
 Quando há mais de uma UF, selecione o estado antes da semana. Ao
 aplicar a PAM, o guia sugere a UF correspondente se disponível e sem
@@ -833,16 +833,26 @@ cenários. A conciliação compara três situações para o período selecionado
 
 ### Como usar
 
-- Abra o projeto. A lista mostra atividade, mês e receita original. Escolha
+- No plano calculado, escolha a primeira venda e **Conciliar vendas previstas**.
+  Reveja o volume, o preço livre e o recebimento. Informe quanto já fixou
+  e inclua a venda. Abra a próxima previsão na própria conciliação.
+  A lista oferece apenas receitas positivas com mês único indicado. Para
+  recebimentos distribuídos pelo ano, escolha manualmente o mês e informe
+  só o lote correspondente.
+- Voltar ao mesmo plano e reenviar preserva as linhas. Para mudar uma venda
+  já usada, edite a linha ou retire-a. Salve antes de trocar de plano.
+  O arquivo da conciliação conserva a base e as linhas confirmadas. Para
+  recuperar as sugestões, abra o arquivo do plano e calcule novamente.
+- Se começar pelo projeto, abra sua base. A lista mostra atividade, mês e receita original. Escolha
   uma receita referente a um único lote. Use um código genérico sem dados
   pessoais. **A linha substitui toda a receita da atividade naquele mês.**
   Separe antes na base recebimentos de origens distintas. Os demais fluxos
   permanecem nas datas originais.
-- Escolha milho ou soja em sacas de 60 kg, boi em arrobas de carcaça, leite
-  em litros ou outro produto em kg. Informe volume total, volume de preço
+- Confira produto e unidade da previsão. Ao lançar manualmente, escolha
+  uma das 69 atividades ou outro produto em kg. Informe volume total, volume de preço
   fixado, preços em reais por unidade e meses de recebimento das parcelas
   não vazias. É possível antecipar ou postergar o recebimento no período.
-- Para milho e boi, marque a opção de futuro vendido. Informe contratos,
+- Para milho em grão e boi gordo, marque a opção de futuro vendido. Informe contratos,
   preços de entrada e saída, taxa total por contrato e mês de liquidação.
   Também pode [trazer o cenário de Proteção](hedge.md). Reveja os valores.
   A posição deve caber no volume **sem preço fixado**. Um futuro protege
@@ -915,7 +925,11 @@ Um lote por código, uma origem por par atividade/mês e uma liquidação por
 produto/mês no cenário. Cada linha é uma das listas abaixo.
 
 - `["sale", atividade, mêsOriginal, lote, unidade, total, fixado, preçoFixo, mêsFixo, preçoLivre, mêsLivre, futuro]`.
-  Use `milho_sc60`, `boi_arroba`, `soja_sc60`, `leite_l` ou `kg`.
+  Use o identificador de venda da atividade, como `arroz_sc50`,
+  `soja_sc60`, `laranja_t`, `milho_verde_kg`, `boi_arroba` ou `leite_l`.
+  O código genérico `kg` segue disponível. A lista completa está em
+  [UNITS](../src/agrofinbr/reconciliation.py). Leitores antigos podem
+  rejeitar códigos novos.
   Use textos vazios para preço e mês das parcelas sem volume.
 - O futuro pode ser `[]` ou `[contratos, entrada, saída, taxa, liquidação, ajustes]`.
   Contratos inteiros de 1 a 999999999. Ajustes em pares `[mês, valor]`,

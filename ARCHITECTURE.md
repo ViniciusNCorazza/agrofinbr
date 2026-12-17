@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · previsões na conciliação
+
+A venda física V1 mantém o identificador da atividade guiada. Os 69
+identificadores e o genérico `kg` têm o mesmo contrato monetário em Python
+e JavaScript. Só `milho_sc60` e `boi_arroba` admitem futuros. Trocar a
+unidade invalida quantidades e preços anteriores, sem conversão implícita.
+O guia associa uma previsão de mês explícito a cada par atividade/mês
+em memória. A identidade inclui origem, base e previsões, pois quantidades
+e preços diferentes podem gerar o mesmo total. Reenvio idêntico preserva
+linhas e exclui origens ocupadas, inclusive repasses. A inicialização de
+outra base ou a leitura do arquivo independente descarta os atalhos.
+
 ## 2026-12-17 · catálogo comum e revisão do guia
 
 [guide_crops.py](scripts/guide_crops.py) liga a categoria PAM ao código

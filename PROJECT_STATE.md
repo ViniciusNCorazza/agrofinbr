@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · vendas de todo o plano no PR #24
+
+Sobre `f7ab1b3`, [conciliação](docs/project.md#conciliar-vendas-físicas-futuros-e-transferências)
+das 69 atividades, com várias previsões do mesmo plano em sequência e
+proteção exclusiva para milho em grão e boi gordo. Receitas distribuídas
+exigem volume próprio do mês. Arquivos anteriores continuam legíveis.
+O plano e o cenário de vendas seguem independentes.
+
 ## 2026-12-17 · plano de 67 lavouras no PR #24
 
 Árvore sobre `e6e9fbd` em `integration/farm-planning`. O [plano](docs/project.md#buscar-uma-cultura)

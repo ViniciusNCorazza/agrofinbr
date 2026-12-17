@@ -10,7 +10,21 @@ from .project import (_arr, _code, _money, _pattern, _period, _reject,
                       MAX_PROJECT_BYTES, analyze_project)
 
 SCHEMA = "agrofinbr-reconciliation-v1"
-UNITS = ("milho_sc60", "boi_arroba", "soja_sc60", "arabica_sc60", "canephora_sc60", "leite_l", "kg")
+# Physical sale identifiers travel unchanged in V1 worksheets. Prices and
+# volumes already use the same selling unit. No implicit conversion is needed.
+UNITS = (
+    "milho_sc60", "boi_arroba", "soja_sc60", "arabica_sc60", "canephora_sc60", "leite_l", "kg",
+    "arroz_sc50", "aveia_sc60", "canola_sc60", "cevada_sc60", "feijao_sc60", "girassol_sc60",
+    "mamona_sc60", "sorgo_sc60", "trigo_sc60", "cana_t", "laranja_t", "mandioca_t",
+    "abacate_kg", "abobora_kg", "acai_kg", "acerola_kg", "alface_kg", "algodao_caroco_kg",
+    "alho_kg", "amendoim_kg", "azeitona_kg", "banana_kg", "batata_doce_kg", "batata_inglesa_kg",
+    "borracha_kg", "cacau_kg", "caqui_kg", "castanha_caju_kg", "cebola_kg", "cenoura_kg",
+    "chuchu_kg", "cupuacu_kg", "dende_kg", "erva_mate_kg", "fava_kg", "figo_kg", "fumo_kg",
+    "gergelim_kg", "goiaba_kg", "graviola_kg", "guarana_kg", "inhame_kg", "limao_kg", "maca_kg",
+    "malva_kg", "mamao_kg", "manga_kg", "maracuja_kg", "milho_verde_kg", "morango_kg", "noz_kg",
+    "palmito_kg", "pera_kg", "pessego_kg", "pimenta_reino_kg", "pimentao_kg", "repolho_kg",
+    "sisal_kg", "tangerina_kg", "tomate_kg", "triticale_kg", "urucum_kg", "uva_kg",
+)
 FUTURES = {"milho_sc60": "CCM", "boi_arroba": "BGI"}
 
 

@@ -156,7 +156,11 @@ console.log("Activity scenarios: "+JSON.stringify(variants,(_,v)=>typeof v==="bi
 // Original monthly receipts are the only sources available to the ledger.
 const {reconcile}=ctx.module.exports;
 const reconciliationCases=[];
-for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],["arabica_sc60",0],["canephora_sc60",0],["leite_l",0],["kg",0]]){
+const reconciliationUnits=vm.runInNewContext("Object.keys(saleUnits)",ctx);
+console.log("Reconciliation units:",JSON.stringify(reconciliationUnits));
+assert.equal(reconciliationUnits.length,70);
+for(const unit of reconciliationUnits){
+ const size=unit==="milho_sc60"?450:unit==="boi_arroba"?330:0;
  for(const scenario of ["fixed","free","mixed","advances","loss"]){
   const quantity=size||100,booked=scenario==="free"?0:quantity,total=scenario==="mixed"||scenario==="advances"||scenario==="loss"?quantity*2:quantity;
   const prior=scenario==="advances"?[["2026-01","1500.00"],["2026-04","-2500.90"]]:[];
@@ -173,6 +177,10 @@ for(const [unit,size] of [["milho_sc60",450],["boi_arroba",330],["soja_sc60",0],
   for(const invalid of [[...plan[3],sale],[transfer,transfer],[["internal","leite_1","2026-01","leite_1","1.00"]],
       [["internal","leite_1","2026-01","safra_1","10000.01"]]]){
    assert.throws(()=>reconcile([...plan.slice(0,3),invalid]));
+  }
+  if(!size&&scenario==="free"){
+   const withFuture=[...sale.slice(0,-1),["1","60.00","55.00","10.00","2026-06",[]]];
+   assert.throws(()=>reconcile([...plan.slice(0,3),[withFuture]]),/Futuro incompatível/);
   }
   if(future.length){
    for(const bad of [["2",...future.slice(1)],[...future.slice(0,5),[["2026-06","1.00"]]]])

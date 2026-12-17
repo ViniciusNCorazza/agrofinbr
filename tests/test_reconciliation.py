@@ -11,6 +11,7 @@ import unittest
 from agrofinbr import parse_budget_csv, parse_reconciliation, reconcile
 from agrofinbr.cli import main
 from agrofinbr.hedge import hedge_scenario
+from agrofinbr.reconciliation import FUTURES, UNITS
 
 
 def example():
@@ -34,6 +35,35 @@ def example():
 
 
 class ReconciliationTests(unittest.TestCase):
+    def test_physical_units_preserved_without_conversion(self):
+        self.assertEqual(len(set(UNITS)), 70)
+        self.assertEqual(FUTURES, {"milho_sc60": "CCM", "boi_arroba": "BGI"})
+        for unit in UNITS:
+            with self.subTest(unit=unit):
+                data = example()
+                sale = data[3][0]
+                sale[4] = unit
+                if unit not in FUTURES:
+                    with self.assertRaisesRegex(ValueError, "Unsupported"):
+                        reconcile(data)
+                sale[-1] = []
+                report = parse_reconciliation(json.dumps(data))
+                self.assertEqual(report.entries[0], sale)
+                self.assertEqual(report.removed_sales[5], 900000)
+                self.assertEqual(report.fixed[6], 408000)
+                self.assertEqual(report.spot[5], 540000)
+                self.assertEqual(report.reconciled.closing_cash, 769000)
+                self.assertEqual(report.without_futures, report.reconciled)
+
+    def test_unknown_sales_units_are_rejected_without_futures(self):
+        for unit in ("arroz_sc60", "mamona_sc50", "laranja_kg", "algodao_pluma_kg",
+                     "milho_verde_sc60", "unknown_kg", "", None, ["kg"]):
+            data = example()
+            data[3][0][4] = unit
+            data[3][0][-1] = []
+            with self.subTest(unit=unit), self.assertRaisesRegex(ValueError, "invalid unit"):
+                parse_reconciliation(json.dumps(data))
+
     def test_dated_settlement_and_cash_oracle(self):
         data = example()
         before = deepcopy(data)
