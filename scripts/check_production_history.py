@@ -25,6 +25,13 @@ TABLES = {
     3939: ("79", HERDS, ["105"], 1974),
     74: ("80", GOODS, ["106"], 1974),
 }
+# Nominal production values start in the first full BRL year. Perennials keep
+# the physical series' post-transition window for comparable denominators.
+VALUE_TABLES = {
+    1612: ("81", TABLES[1612][1], ["215"], 1995),
+    1613: ("82", TABLES[1613][1], ["215"], 2002),
+}
+PAM_VALUE_SHA = "0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4"
 END = 2025
 
 
@@ -33,24 +40,29 @@ def unit(var, code):
         return "Milheiros" if code in {"32886", "32888", "32890"} else "Quilogramas"
     if var == "106":
         return {"2682": "Mil litros", "2685": "Mil dúzias", "2686": "Mil dúzias"}.get(code, "Quilogramas")
-    return {"216": "Hectares", "214": "Toneladas", "105": "Cabeças"}[var]
+    return {"216": "Hectares", "214": "Toneladas", "215": "Mil Reais", "105": "Cabeças"}[var]
 
 
-def query(table, level, cats=None):
-    cl, codes, variables, start = TABLES[table]
+def query(table, level, cats=None, *, tables=TABLES):
+    cl, codes, variables, start = tables[table]
     if cats is None:
         cats = codes
     return (f"https://apisidra.ibge.gov.br/values/t/{table}/n{level}/all/v/{','.join(variables)}"
             f"/p/{start}-{END}/c{cl}/{','.join(cats)}")
 
 
-def normalize(rows, table, level, cats=None):
-    _, codes, variables, start = TABLES[table]
+def normalize(rows, table, level, cats=None, *, tables=TABLES):
+    _, codes, variables, start = tables[table]
     if cats is None:
         cats = codes
     states = UF_CODES if level == 3 else {"1"}
+    if level not in (1, 3) or not set(cats) <= set(codes) or not isinstance(rows, list):
+        raise ValueError("Invalid source dimensions")
     cells = {}
     for row in rows[1:]:
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) for k in
+                                               ("D1C", "D2C", "D3C", "D4C", "V", "MN", "NC")):
+            raise ValueError("Missing or malformed SIDRA fields")
         geo, var, year, code = (row[k] for k in ("D1C", "D2C", "D3C", "D4C"))
         raw = row["V"]
         key = (code, geo, var, year)
@@ -59,6 +71,9 @@ def normalize(rows, table, level, cats=None):
                 or not re.fullmatch(r"[0-9]{4}", year) or not start <= int(year) <= END
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,13}|-|[.]{2,3}|X)", raw)):
             raise ValueError(f"Review dimensions, duplicates, markers or units for {key}")
+        if var == "215" and (row.get("MC") != "40" or row.get("D2N") != "Valor da produção"
+                             or row.get("D3N") != year or raw in ("..", "X")):
+            raise ValueError(f"Review the monetary observation for {key}")
         cells[key] = int(raw) if raw.isdigit() else raw
     if len(cells) != len(states) * len(cats) * len(variables) * (END + 1 - start):
         raise ValueError(f"Incomplete table {table}, level {level}")
@@ -66,23 +81,31 @@ def normalize(rows, table, level, cats=None):
                          for v in variables] for geo in sorted(states)} for code in cats}
 
 
-def collect(fetch):
+def collect(fetch, *, tables=TABLES):
     data = {}
-    for table, (_, codes, _, _) in TABLES.items():
+    for table, (_, codes, _, _) in tables.items():
         for level in (1, 3):
             # Bound response size even for 52 years across all states.
             for start in range(0, len(codes), 10):
                 cats = codes[start:start+10]
-                part = normalize(fetch(query(table, level, cats)), table, level, cats)
+                rows = fetch(query(table, level, cats, tables=tables))
+                part = normalize(rows, table, level, cats, tables=tables)
                 for code, locations in part.items():
                     data.setdefault(code, {}).update(locations)
     return data
 
 
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate key in embedded data")
+    return obj
+
+
 def embedded(page, name, *, unpack=True):
     text = (DOCS / (page + ".html")).read_text()
     start = re.search(r"^ *const " + name + "=", text, re.M).end()
-    data, _ = json.JSONDecoder().raw_decode(text, start)
+    data, _ = json.JSONDecoder(object_pairs_hook=_unique_fields).raw_decode(text, start)
 
     if unpack and name in ("PRODUCTION", "YIELDS"):
         for places in data.values():
@@ -90,6 +113,46 @@ def embedded(page, name, *, unpack=True):
                 places[geo] = [[int(v) if v.isdigit() else v or "..." for v in vector.split(",")]
                                for vector in row]
     return data
+
+
+def collect_pam_values(fetch):
+    """Rebuild the compact vectors without fetching any area or tonnage again."""
+    data = collect(fetch, tables=VALUE_TABLES)
+    return {code: {geo: ",".join("" if v == "..." else str(v) for v in row[0])
+                   for geo, row in geos.items()} for code, geos in data.items()}
+
+
+def verify_pam_values(data):
+    first = {code: year for _, codes, _, year in VALUE_TABLES.values() for code in codes}
+    if not isinstance(data, dict) or data.keys() != first.keys():
+        raise ValueError("Review PAM value categories")
+    counts = Counter()
+    for code, states in data.items():
+        if not isinstance(states, dict) or states.keys() != UF_CODES | {"1"}:
+            raise ValueError(f"Review PAM value territories for {code}")
+        for geo, vector in states.items():
+            fields = vector.split(",") if isinstance(vector, str) else []
+            if len(fields) != END - first[code] + 1:
+                raise ValueError(f"Review PAM value period for {code}/{geo}")
+            for raw in fields:
+                if raw in ("", "-", "0"):
+                    counts[raw or "..."] += 1
+                elif re.fullmatch("[1-9][0-9]{0,13}", raw):
+                    counts["positive"] += 1
+                else:
+                    raise ValueError(f"Invalid PAM value for {code}/{geo}")
+    packed = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    if sha256(packed).hexdigest() != PAM_VALUE_SHA:
+        raise ValueError("Unreviewed PAM value change")
+    return counts
+
+
+def check_pam_values(online=False):
+    data = embedded("painel", "PAM_VALUES", unpack=False)
+    counts = verify_pam_values(data)
+    if online and collect_pam_values(lambda url: get_json(url, 90)) != data:
+        raise ValueError("Review SIDRA monetary revisions before updating")
+    print("PAM 215", counts, PAM_VALUE_SHA)
 
 
 def check_credit(online):
@@ -236,6 +299,7 @@ def check(online):
     check_prices()
     data = embedded("painel", "PRODUCTION")
     check_dairy(data, online)
+    check_pam_values(online)
     if online and collect(lambda url: get_json(url, 90)) != data:
         raise ValueError("SIDRA differs from the embedded release. Review revisions before updating.")
     assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}

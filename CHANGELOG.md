@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add offline IBGE annual production values for 79 crop categories across
+  Brazil and all 27 states. Show nominal totals and per-hectare and
+  per-tonne ratios, preserving missing markers and reported zeros in CSV.
+
 - Convert a net package price to the selling unit of any of the 67 crops.
   Preview the revenue difference caused by cent rounding and confirm before
   replacing an existing price.

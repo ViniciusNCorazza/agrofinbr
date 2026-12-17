@@ -1,5 +1,29 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · 79 categorias agrícolas em valores nominais
+
+Árvore sobre `40bbc8b`, Linux, Python 3.12.14, Node 24.22.3 e Chromium
+156. 466 testes Python, 19 suítes Node, 15 paridades, integração local
+via loopback, duas gerações offline, sincronização, privacidade, histórico
+e benchmark. Regressão das 18 páginas em cinco larguras, navegação, foco
+e contraste básico. Sem teste com pessoas ou dispositivos físicos.
+
+- `PYTHONPATH=src python scripts/check_production_history.py --online`
+  aprovado. Nenhuma divergência com os dados incorporados. Conferência
+  independente das [18 respostas](docs/regional.md#coleta-monetária-de-2026-12-17)
+  e do cruzamento com as séries físicas. `tests/test_pam_values.py`
+  verifica dimensões, unidades, períodos, marcadores, revisão e duplicação.
+- `node tests/test_browser_dashboard.cjs` confere as 61.124 células,
+  as duas razões por divisão com resto, 31 empates ao centavo por ha e
+  17 por t, recortes, CSV e bloqueio de categorias não agrícolas.
+  Integração cobre a troca entre ano sem valor e zero numérico.
+- No primeiro teste a 320 px, o ano ocupou quatro linhas. Agora fica
+  fixo à esquerda com o indicador escolhido ao lado. Leitura e teclado
+  a 320, 390, 768 e 1.280 px, com rolagem horizontal contida. Varredura
+  adicional de 26.544 seleções em Chromium. No período completo, 2.995
+  gráficos, 723 com um só ponto e 2.918 séries vazias sem gráfico.
+  Em 443 gráficos, os segmentos respeitaram as lacunas internas.
+
 ## 2026-12-17 · preço líquido por embalagem
 
 Árvore sobre `be06418`, mesmo ambiente e regressão da etapa de vendas.

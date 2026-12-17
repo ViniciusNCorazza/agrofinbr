@@ -1,5 +1,15 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · valor da produção agrícola
+
+IBGE, SIDRA, [PAM 1612 e 1613, variável 215](docs/regional.md#coleta-monetária-de-2026-12-17).
+As 18 respostas identificadas por URL e SHA-256 cobrem 35.588 células
+em 1995–2025 e 25.536 em 2002–2025, em mil reais nominais. Mesmas
+condições de atribuição dos agregados de 12/12. Apenas vetores de valores
+e marcadores no Painel, sem microdados nem arquivos brutos. [Método e
+limites](docs/regional.md#valor-da-produção-no-painel). A série não
+integra os preços do Mercado nem os preços de venda do plano.
+
 ## 2026-12-17 · terceira edição do plano
 
 Reuso da [PAM 1612 e 1613](docs/regional.md#culturas-do-painel-no-plano),

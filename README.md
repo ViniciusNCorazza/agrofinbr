@@ -58,7 +58,9 @@ Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md)
 
 Na [versão em revisão](PROJECT_STATE.md), compare seus kg/ha
 no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
-escolhido. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
+escolhido. Para as 79 categorias agrícolas, consulte também o [valor anual
+da produção por hectare ou tonelada](docs/regional.md#valor-da-produção-no-painel)
+sem conexão. No plano é possível [reservar o volume contratado](docs/project.md#entregas-por-contrato)
 antes da primeira entrega e levar a obrigação ao exercício seguinte.
 Se houver [cancelamento de parte do volume](docs/project.md#cancelamento-de-volume-por-acordo),
 registre mês e quantidade. O saldo a entregar muda sem alterar o estoque

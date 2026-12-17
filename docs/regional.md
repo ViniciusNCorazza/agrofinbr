@@ -1,5 +1,73 @@
 # Indicadores regionais do IBGE
 
+## Valor da produção no Painel
+
+Em [Histórico](painel.html#historico), selecione uma lavoura, o Brasil
+ou uma UF e um dos três indicadores monetários. Confira os anos e os dados
+de origem na tabela. O CSV leva o valor publicado, a área, a quantidade
+produzida e o resultado do indicador. As opções de rendimento, produção
+e área mantêm o CSV físico anterior.
+
+Exemplo de soja no Paraná em 2025. O IBGE informa 42.532.361 mil reais,
+5.840.639 ha colhidos e 21.292.721 t. São R$ 7.282,14 por ha e R$ 1.997,51
+por tonelada. O valor implícito anual não é uma cotação. O plano aceita
+o rendimento pelo atalho em kg/ha e exige uma escolha separada de preço.
+
+- A variável 215 da PAM usa mil reais nominais. As razões multiplicam
+  por 1.000 e dividem pela área colhida em ha ou pela produção em t do
+  mesmo ano, categoria e território. Há um arredondamento ao centavo,
+  com empates para cima. A linha é interrompida quando falta um valor.
+  Confira a inflação antes de comparar anos. A série não mede margem.
+- Temporárias em 1995–2025, primeiro ano civil completo do real em
+  diante. Permanentes em 2002–2025, em linha com o recorte físico.
+  Para anos anteriores, o histórico monetário não foi consultado.
+  Café total e espécies ficam separados. Preserve cada agregado publicado.
+- Nas 61.124 células de 79 categorias por 28 locais, há 23.153 positivos,
+  23 zeros, 23.332 traços e 14.616 reticências. Por indicador, 23.169
+  razões têm denominador positivo, incluindo 16 zeros. Um zero na escala
+  de mil reais não comprova venda por preço zero. Para algodão herbáceo
+  no Amazonas, 1 ha e 1 t em ambos os anos, o valor de 2005 é um traço
+  e o de 2006 é zero. Para sorgo no RN em 1998, os três zeros não geram
+  razão. Nenhuma imputação.
+- Na conferência independente, das 213 combinações de produto e ano com
+  Brasil e todas as UFs numéricos, 156 tiveram diferença na soma das UFs,
+  de −3 a +15 mil reais ao subtrair a soma estadual do valor nacional. Em 30 de 117 trios de
+  café, a soma das espécies diferiu em mil reais do total. Pequenos
+  denominadores e valores extremos pedem consulta à fonte. Em MG, o
+  registro de fumo em 2003 combina 1.037 t com apenas mil reais. O
+  painel preserva o registro. Não usar essa razão como preço contratado.
+
+### Coleta monetária de 2026-12-17
+
+IBGE, SIDRA, PAM 1612 e 1613. Área e quantidade da coleta de 13/12,
+valor nominal de 17/12. As revisões podem ocorrer em momentos diferentes.
+Vetor compacto com início por tabela, ordem anual crescente e campo
+vazio para o marcador `...`. SHA-256 canônico
+`0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4`.
+Verifique com `PYTHONPATH=src python scripts/check_production_history.py`.
+A opção `--online` compara os dados incorporados com os agregados públicos.
+
+| Consulta SIDRA da variável 215 | Células | SHA-256 dos bytes recebidos |
+| --- | ---: | --- |
+| [1 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 310 | `c41db108c916d080778469725295bc485ae8500e766d614180f729fb7fd6b527` |
+| [2 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 310 | `1a44cb676d6648f386c2512aafc1a4d050ce6250337b4301b6e7ed6b64197986` |
+| [3 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 310 | `77313b43983bd5b27be20a251ab2cea4056d978a4e6878558518318a2d5716d5` |
+| [4 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 310 | `646bda3e865aab7750615a597e0b8555e01968d7e23156741506edb2daad227f` |
+| [5 · 1612 · Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/215/p/1995-2025/c81/109180) | 31 | `f492ef48eac64bc92fd81165d0bc99b3ae2fecd6d4ce9135ac073530ec74888d` |
+| [6 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 8370 | `b3fe6a75fe7e9023c07c3b78940aeeac145dd532e90129ebb8e76788ad588f36` |
+| [7 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 8370 | `eeed3ff4608327b0885f6005c140dbb812b5840bfe4e40ffc72bddeb75a7a559` |
+| [8 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 8370 | `900359907646426c55db47c6f9da18c3e32e2aeba288a96837d1faacc2fe560c` |
+| [9 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 8370 | `ab58107a45940de31ddf1ceea02c0665cb697b3f011d3c7a1329aea4dfc55017` |
+| [10 · 1612 · UF](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/215/p/1995-2025/c81/109180) | 837 | `d58b70da5e94960cba979d2e3654dd59f5090f813ed062249b4479a359acb758` |
+| [11 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 240 | `cd5543dc0589051925b3c53494f60f18ae86addde53cb4e1554cc4d9bec6ac99` |
+| [12 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 240 | `36e672ede37783606d5efc02bacfc820922d92ea47430aa398517b7a3bd447ae` |
+| [13 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 240 | `5ed3c73784fe57f8b634e2b96f5ce5a3db24dad283bb3f1778d19913438a58f6` |
+| [14 · 1613 · Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 192 | `6bca5e521143e6f7cd48546c991d8380e734e3a9dcfd05c878c5c1709a36c734` |
+| [15 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737) | 6480 | `c210f96878373bcb76b9983e8944b8320a563a22fa21b72d1f1a4b26a61c50ec` |
+| [16 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/2734,2736,2717,2718,83385,2719,2721,2724,2725,2726) | 6480 | `4727a99066ee7a361a66237477635e8281c5756714cca8e6e0274d820ba6de41` |
+| [17 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/83386,2728,2729,2730,2731,83387,2732,2738,2739,2740) | 6480 | `8b30baf1822c7eb2d8fc3da6214b33423fba5af5dce4bc3b34a2bcfc28da37db` |
+| [18 · 1613 · UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/2002-2025/c82/90001,2741,2742,2743,2744,2745,2746,2747) | 5184 | `277794979d442c68c53217bb1f44df32a466223bc09c19a6db0a6ff1107908ac` |
+
 ## Culturas do Painel no plano
 
 Em 2026-12-17, 67 das 79 categorias da PAM ganharam ou mantiveram o
@@ -7,7 +75,7 @@ atalho de rendimento. Critério de inclusão nesta edição do guia · área
 colhida e produção nacional positivas em 2025, preservando os cafés por
 espécie. O café total e as 11 séries sem o par positivo em 2025 continuam
 disponíveis para consulta no Painel. Os 118 produtos do histórico regional
-e as respectivas observações permanecem iguais.
+permanecem disponíveis com o mesmo histórico físico.
 
 As [51 inclusões](../scripts/guide_crops.py) usam kg/ha e preço próprio
 em R$/kg. Incluem 21 temporárias e 30 permanentes. O cálculo usa toneladas
@@ -79,7 +147,7 @@ as 67 culturas compatíveis leva apenas cultura, local e ano públicos.
 [No plano](project.md#laranja-canola-girassol-e-mamona), a laranja usa
 t/ha e as três oleaginosas adicionais usam sacas de 60 kg por hectare.
 
-Das 202.132 células, 87.523 são positivas e 151 contêm zero numérico.
+Das 202.132 células físicas, 87.523 são positivas e 151 contêm zero numérico.
 Preservamos os 66.894 sinais `-` e os 47.564 sinais `...` nos dados de
 origem do CSV. O traço pode indicar zero absoluto na convenção da fonte.
 Por cautela, o painel só calcula sobre números explícitos. Não interpola
@@ -90,8 +158,8 @@ Com toneladas numéricas e área colhida positiva, kg/ha = t × 1.000 ÷ ha.
 O plano divide também pelo peso da saca (50 kg no arroz, 60 nas demais
 lavouras em sacas) ou por 1.000 para obter t/ha na cana, na mandioca e na laranja, sem arredondamento intermediário. Arredonda para o centésimo
 mais próximo, elevando empates, e pede confirmação. A média regional não
-prevê a produtividade da fazenda. O histórico local não contém preços,
-valores de produção nem municípios.
+prevê a produtividade da fazenda. O histórico local não contém preços de venda
+nem municípios. O valor anual da produção tem recorte próprio.
 
 [Política de dados e atribuição](../DATA_SOURCES.md). As consultas abaixo
 identificam o recorte de cada tabela. Apenas os agregados normalizados

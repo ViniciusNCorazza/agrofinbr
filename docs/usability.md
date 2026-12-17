@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## Valor regional por hectare · 2026-12-17
+
+Em `40bbc8b`, obter uma razão monetária da PAM exigia gerar ou importar
+um relatório para dois anos ou fazer o cálculo em separado. Na primeira
+seção do Painel, mantenha a soja, escolha Paraná e **Valor por hectare**.
+Duas seleções mostram R$ 7.282,14/ha em 2025 e a série desde 1995.
+Alterne para tonelada, confira os números publicados na tabela e baixe
+o CSV. Sem digitação, transferência ou novos campos na abertura.
+O atalho de simulação reaparece ao escolher rendimento. Observar com
+produtores se distinguem mil reais de reais e valor implícito de preço.
+
 ## Conferir uma venda por caixa · 2026-12-17
 
 Em `be06418`, quem recebia por caixa precisava converter o valor fora

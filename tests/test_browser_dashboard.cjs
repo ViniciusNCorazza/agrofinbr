@@ -94,3 +94,59 @@ assert.equal(july[0].total,222518);assert.equal(july[0].balance,562807);
 assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
 assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);
 assert.equal(annual("32886","1",0,0).unit,"milheiros");
+
+// PAM 215 is published in nominal thousands of reais. Rebuild each ratio
+// from its corresponding physical year, independently of annual()'s offset.
+{
+ const counts=[0,0,0],ties=[0,0,0];
+ let cells=0;
+ for(const [code,[,table]] of Object.entries(HISTORY)){
+  if(![1612,1613].includes(table))continue;
+  for(const [place,[ha,tonnes]] of Object.entries(PRODUCTION[code])){
+   const source=annual(code,place,3,0).rows;
+   assert.equal(source[0].year,table===1612?1995:2002);
+   assert.equal(source.at(-1).year,2025);
+   cells+=source.length;
+   for(const metric of [3,4,5]){
+    const report=annual(code,place,metric,0);
+    assert.equal(report.unit,["mil R$","R$/ha","R$/t"][metric-3]);
+    counts[metric-3]+=report.valid.length;
+    const [header,...csv]=historyCsv(code,place,metric,0).trimEnd().split("\r\n");
+    assert.match(header,/;area_ha;producao_t;valor_producao_mil_reais_nominais;unidade;valor$/);
+    for(const [i,{year,raw,tonnes:t,thousands:k,value}] of report.rows.entries()){
+     assert.equal(raw,ha.at(year-2026));
+     assert.equal(t,tonnes.at(year-2026));
+     assert.equal(k,source[i].thousands);
+     const divisor=metric===4?raw:t;
+     let expected=null;
+     if(Number.isInteger(k)){
+      if(metric===3)expected=k;
+      else if(Number.isInteger(divisor)&&divisor>0){
+       const cents=k*100000,rest=cents%divisor;
+       if(2*rest===divisor)ties[metric-3]++;
+       expected=((cents-rest)/divisor+(2*rest>=divisor?1:0))/100;
+      }
+     }
+     assert.equal(value,expected);
+     assert.deepEqual(csv[i].split(";").slice(6),[year,raw,t,k,report.unit,
+      value===null?"":(metric===3?String(expected):expected.toFixed(2).replace(".",","))].map(String));
+    }
+    for(const n of [5,10,20])assert.deepEqual(annual(code,place,metric,n).rows,report.rows.slice(-n));
+   }
+  }
+ }
+ assert.equal(cells,61124);
+ assert.deepEqual(counts,[23176,23169,23169]);
+ assert.deepEqual(ties,[0,31,17]);
+ const row=(code,place,metric,year)=>annual(code,place,metric,0).rows.find(x=>x.year===year);
+ assert.equal(row("2689","13",4,2005).value,null);
+ assert.equal(row("2689","13",4,2006).value,0);
+ assert.equal(row("2714","24",3,1998).value,0);
+ assert.equal(row("2714","24",5,1998).value,null);
+ assert.equal(row("2689","23",5,2013).value,3015.63);
+ assert.equal(row("2692","35",4,1997).value,459.83);
+ assert.equal(row("2713","41",4,2025).value,7282.14);
+ assert.equal(row("2713","41",5,2025).value,1997.51);
+ for(const metric of [3,4,5])assert.throws(()=>annual("2682","1",metric,5));
+ console.log("PAM nominal value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
+}

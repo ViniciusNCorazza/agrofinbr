@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · histórico monetário da PAM no PR #24
+
+Sobre `40bbc8b`, [Painel](docs/regional.md#valor-da-produção-no-painel)
+com 61.124 células monetárias adicionais, das quais 23.176 numéricas, nas
+79 categorias agrícolas. A consulta local mostra o valor anual e as razões
+por hectare ou tonelada, com tabela, gráfico e CSV. As 202.132 células
+físicas permanecem intactas. Referências nominais sem atribuição de preço.
+
 ## 2026-12-17 · preço por embalagem no PR #24
 
 Na árvore sobre `be06418`, as 67 lavouras aceitam [consulta por peso

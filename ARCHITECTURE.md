@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · valor anual separado dos volumes
+
+`PAM_VALUES` cobre a variável 215 em um vetor por categoria e local.
+`annual` alinha os anos ao fim comum de 2025 e mantém as janelas originais
+em `PRODUCTION`. Indicadores 3, 4 e 5 significam mil reais, reais por
+hectare e reais por tonelada. Apenas seu CSV inclui a coluna nominal.
+As duas razões usam inteiros para converter mil reais a centavos e
+arredondar sem duplo arredondamento. O gráfico usa os mesmos valores da
+tabela. Somente a série de rendimento positivo oferece o atalho ao plano.
+
 ## 2026-12-17 · equivalência por peso líquido
 
 `packageQuote` aceita apenas lavouras. Reutiliza a massa da unidade de

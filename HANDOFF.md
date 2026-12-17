@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · PAM em reais no Painel
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `40bbc8b`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49958950521).
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha inalterada. Sem merge, publicação ou mudança de versão e regras.
+
+- R21 · [dados e limites](docs/regional.md#valor-da-produção-no-painel).
+  Rode `PYTHONPATH=src python scripts/check_production_history.py` e
+  `node tests/test_browser_dashboard.cjs`. [Testes](TESTS.md).
+- Próximo passo · avaliar o IPCA nacional já verificado no Mercado para
+  corrigir por anos completos. Preservar valores originais e marcadores,
+  documentar período de referência e testar a troca de base no CSV.
+
 ## 2026-12-17 · conversão por embalagem
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

@@ -1,0 +1,76 @@
+"""SIDRA variable 215 in the offline dashboard, with no live requests."""
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+from scripts import check_production_history as history
+
+
+def synthetic_rows(table, level, cats):
+    year0 = {1612: 1995, 1613: 2002}[table]
+    places = ["1"] if level == 1 else sorted(history.UF_CODES)
+    return [{"NC": "Nível"}, *[
+        {"NC": str(level), "D1C": geo, "D2C": "215", "D2N": "Valor da produção",
+         "D3C": str(year), "D3N": str(year), "D4C": code, "MC": "40", "MN": "Mil Reais",
+         "V": {year0: "...", year0+1: "-", year0+2: "0"}.get(year, str(year))}
+        for code in cats for geo in places for year in range(2025, year0-1, -1)]]
+
+
+class PamValuesTests(unittest.TestCase):
+    def test_full_collection_has_its_own_periods_and_preserves_markers(self):
+        calls = []
+
+        def fetch(url):
+            self.assertRegex(url, r"^https://apisidra\.ibge\.gov\.br/values/t/"
+                             r"(1612|1613)/n[13]/all/v/215/p/(1995|2002)-2025/c8[12]/[0-9,]+$")
+            calls.append(url)
+            parts = url.split("/")
+            table, level, cats = int(parts[5]), int(parts[6][1]), parts[-1].split(",")
+            self.assertLessEqual(len(cats), 10)
+            self.assertEqual(parts[-3:-1], {1612: ["1995-2025", "c81"], 1613: ["2002-2025", "c82"]}[table])
+            return synthetic_rows(table, level, cats)
+
+        packed = history.collect_pam_values(fetch)
+        self.assertEqual(len(calls), 18)
+        self.assertEqual(len(set(calls)), 18)
+        self.assertEqual(len(packed), 79)
+        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 61124)
+        self.assertTrue(packed["2713"]["1"].startswith(",-,0,1998,"))
+        self.assertTrue(packed["2733"]["41"].startswith(",-,0,2005,"))
+
+    def test_sidra_requires_a_complete_unique_grid_and_monetary_units(self):
+        rows = synthetic_rows(1612, 1, ["2713"])
+
+        def check(response):
+            return history.normalize(response, 1612, 1, ["2713"], tables=history.VALUE_TABLES)
+
+        self.assertEqual(check(rows)["2713"]["1"][0][:4], ["...", "-", 0, 1998])
+        for response in (rows[:-1], rows + [rows[1]], rows[:-1] + [rows[1]], rows[:-1] + [{}]):
+            with self.assertRaises(ValueError):
+                check(response)
+        for key, bad in (("MC", "24"), ("MN", "Reais"), ("NC", "3"), ("D1C", "31"), ("D2C", "214"),
+                         ("D2N", "Produção"), ("D3C", "1994"), ("D3N", "1994"), ("D4C", "2733"),
+                         *(("V", v) for v in ("", "X", "..", None, "-1", "0.0", "01", "1e3", "5\n"))):
+            with self.subTest(field=key, bad=bad), self.assertRaises(ValueError):
+                check(rows[:-1] + [dict(rows[-1], **{key: bad})])
+
+    def test_duplicate_embedded_dimensions_are_rejected(self):
+        raw = 'const PAM_VALUES={"2713":{"1":"1","1":"2"}};'
+        with patch.object(Path, "read_text", return_value=raw), self.assertRaises(ValueError):
+            history.embedded("painel", "PAM_VALUES", unpack=False)
+
+    @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
+    def test_reviewed_values_and_tamper_detection(self):
+        data = history.embedded("painel", "PAM_VALUES", unpack=False)
+        self.assertEqual(history.verify_pam_values(data), {"positive": 23153, "0": 23, "-": 23332, "...": 14616})
+        self.assertEqual(data["2713"]["1"].split(",")[0], "3538796")
+        self.assertEqual(data["2733"]["41"].split(",")[-1], "1185699")
+        self.assertEqual(data["109179"]["24"].split(",")[2010-1995], "0")
+        for bad in ({**data, "0000": {}}, {**data, "2713": {}}, {**data, "2713": {"1": "1"}}):
+            with self.assertRaises(ValueError):
+                history.verify_pam_values(bad)
+        for vector in ("1", "bad," * 30 + "1", data["2713"]["1"].replace("3538796", "3538797")):
+            with self.assertRaises(ValueError):
+                history.verify_pam_values({**data, "2713": {**data["2713"], "1": vector}})
+        with patch.object(history, "collect_pam_values", return_value={}), self.assertRaisesRegex(ValueError, "revisions"):
+            history.check_pam_values(online=True)
