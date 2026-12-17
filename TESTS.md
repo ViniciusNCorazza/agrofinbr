@@ -1,5 +1,26 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · ficha anual e retomada
+
+Árvore sobre `1adc77a`, Linux, Python 3.12.14, Node 24.22.3 e Chromium 156.
+Recuperados os registros finais da execução iniciada antes da interrupção.
+Passaram 468 testes Python, 19 suítes Node, 15 paridades, histórico,
+sincronização, privacidade, benchmark, geradores offline e regressão
+das 18 páginas por loopback em cinco larguras, teclado e contraste básico.
+Uma execução anterior leu a página enquanto o texto de área e produção
+mudava. A integração completa passou com o teste e o texto sincronizados.
+
+- `node tests/test_browser_dashboard.cjs` repetido na retomada. As 67
+  lavouras têm 29.835 referências comuns e 41.845 lacunas. Conferência
+  dos hashes dos dois HTML com os registros de navegador. Doze percursos
+  em 320 e 1.280 px com soja PR, algodão AM e canola RS. Aba independente,
+  sem parâmetros privados. A referência aplicada sobrevive à consulta.
+- `tests/test_browser_csv_integration.cjs` verifica ano escolhido,
+  atribuição, retorno, zero, traço, anos anteriores a 1995 e foco no aviso.
+  Repetição adicional no Chromium de seis referências inválidas em cada
+  largura e mudança de fragmento durante edição. O aviso ficou a 12 px do
+  topo, antes dos filtros. Sem teste em aparelho físico ou com produtores.
+
 ## 2026-12-17 · poder de compra anual
 
 Árvore sobre `a524011`, no ambiente da etapa nominal. 468 testes Python,

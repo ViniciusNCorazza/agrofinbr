@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HB6MtjQjp/bIhnqBIUIJqBF8bvh00fSWt2fe1eUHn+k=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+rJaY2YqmY497IKhr5VVQrr+aXd1kP24XYB/6JU5wkY=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -86,6 +86,7 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
 #h-key{display:flex;align-items:center;gap:8px;font-weight:650;margin-bottom:4px}
 #h-key:before{content:"";width:32px;flex-shrink:0;border-top:3px solid #146748}
 #historico summary{padding:12px 0;font-weight:650}
+#historico #h-ref{margin-top:12px;font-weight:650}
 #historico .scroll :is(th,td){white-space:nowrap;overflow-wrap:normal;text-align:right}
 #historico .scroll th:first-child{position:sticky;left:0;text-align:left}
 #historico .actions>*{min-height:46px;white-space:normal;text-align:center}
@@ -250,6 +251,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <header class="hero"><p class="muted">AgroFinBR · Inteligência agrofinanceira</p><h1 id="conteudo-principal" tabindex="-1">Painel agrofinanceiro</h1><p>Consulte indicadores regionais e compare a produtividade. Para encontrar uma ferramenta por tarefa, vá ao <a href="index.html">Início</a>.</p><p class="muted">Código aberto · Arquivos locais · Sem cadastro</p></header><section class="panel" id="historico" aria-labelledby="h-heading">
 <h2 id="h-heading">Como evoluiu a produção na minha região?</h2>
 <p class="muted">Séries anuais do IBGE até 2025 · Brasil e estados · consulta sem internet</p>
+<p id="h-unavailable" tabindex="-1" hidden>O rendimento do link não está disponível nesta edição. O Painel abriu na seleção inicial de soja no Brasil. Escolha a atividade e o local antes de comparar.</p>
 <div class="fields">
 <div class="field"><label for="h-product">Atividade</label><select id="h-product"></select></div>
 <div class="field"><label for="h-place">Local</label><select id="h-place"></select></div>
@@ -264,11 +266,12 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p id="h-adjusted" hidden>Estimativa em reais de 2025 pelo IPCA médio anual do Brasil. O índice acompanha o consumo das famílias. A correção não mede a inflação dos custos agrícolas nem considera a época da colheita. O valor por tonelada não é uma cotação.</p>
 <p id="h-nominal" hidden>Valores do ano, sem correção pela inflação. O IBGE informa o total em mil reais. Dividimos o total em reais pela área colhida ou pelas toneladas produzidas. Essa média não mede lucro nem indica o preço de venda.</p>
 <div class="actions"><a class="cta" id="h-plan" hidden>Simular com este rendimento</a><button type="button" class="secondary" id="h-csv">Baixar histórico do recorte</button></div>
-<details id="h-compare" hidden><summary>Comparar minha produtividade com a região</summary>
+<details id="h-compare" hidden><summary>Consultar um ano e comparar minha produtividade</summary>
+<div class="field"><label for="h-year">Ano de referência</label><select id="h-year" aria-describedby="h-ref h-year-data"></select></div>
 <p id="h-ref"></p>
+<p id="h-year-data"></p>
 <form id="h-form" autocomplete="off">
 <div class="fields">
-<div class="field"><label for="h-year">Ano de referência</label><select id="h-year"></select></div>
 <div class="field"><label for="h-kg">Minha produção (kg)</label><input id="h-kg" inputmode="decimal" maxlength="20" required></div>
 <div class="field"><label for="h-ha">Área colhida (ha)</label><input id="h-ha" inputmode="decimal" maxlength="20" required></div>
 <button type="submit">Comparar</button>
@@ -666,6 +669,15 @@ function creditPanel(get,el){
   link.download="BCB-SGS-20701-20609-ODbL-1.0.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
  };
 }
+function regionalRequest(fragment){
+ const match=/^#pam-([a-z][a-z_]{0,23})-([1-9][0-9]?)-([0-9]{4})$/.exec(fragment);
+ if(!match||match[0]!==fragment)return null;
+ const [,key,place,year]=match;
+ const code=Object.keys(guidedCrops).find(id=>guidedCrops[id]===key);
+ if(!code||!own(PLACES,place))return null;
+ const [areas,tonnes]=PRODUCTION[code][place],i=Number(year)-2026+areas.length;
+ return areas[i]>0&&tonnes[i]>0?{code,place,year}:null;
+}
 function historyPanel(get,el){
  const h=id=>get("h-"+id),select=(k,v)=>h(k).value=v;
  const sorted=o=>Object.keys(o).sort((a,b)=>String(o[a]).localeCompare(String(o[b]),"pt-BR"));
@@ -683,8 +695,8 @@ function historyPanel(get,el){
  let references=new Map(),previousCode;
  function reference(){
   h("result").textContent="";
-  const year=h("year").value,value=references.get(year);
-  const key=guidedCrops[h("product").value];
+  const year=h("year").value,record=references.get(year),value=record?.value;
+  const code=h("product").value,place=h("place").value,key=guidedCrops[code];
   const plan=h("plan");
   plan.hidden=!(key&&value&&args()[2]===2);
   if(plan.hidden)plan.removeAttribute("href");
@@ -692,19 +704,31 @@ function historyPanel(get,el){
    plan.textContent="Simular média regional de "+year;
    plan.href="projeto.html#pam-"+key+"-"+h("place").value+"-"+year;
   }
-  h("ref").textContent=value?HISTORY[h("product").value][0]+" · "+PLACES[h("place").value]+" · "+year+" · "+fmt(value)+" kg/ha":"";
+  h("ref").textContent=value?HISTORY[code][0]+" · "+PLACES[place]+" · "+year+" · "+fmt(value)+" kg/ha":"";
+  const details=h("year-data");
+  details.replaceChildren();
+  if(!record)return;
+  details.append("IBGE · PAM "+HISTORY[code][1]+" · Área colhida de "+fmt(record.raw)+" ha e produção de "+fmt(record.tonnes)+" t. ");
+  const money=annual(code,place,3,0).rows.find(r=>String(r.year)===year);
+  if(!money)details.append("O histórico de valores desta lavoura começa em 1995.");
+  else if(money.value===null)details.append("Sem valor da produção para este ano. O IBGE registrou “"+money.thousands+"”.");
+  else{
+   details.append("Valor nominal da produção de "+fmt(money.thousands)+" mil reais, equivalente a R$ "+
+    amount(pamAmount(money,4,false))+"/ha e R$ "+amount(pamAmount(money,5,false))+"/t. "+
+    (money.thousands===0?"O zero foi publicado na escala de mil reais. ":"")+"O valor por tonelada não é uma cotação.");
+  }
  }
  function compareOptions(code,rows){
   const keep=previousCode===code,year=keep?h("year").value:"";
   if(!keep){h("kg").value=h("ha").value="";previousCode=code;}
-  references=new Map(rows.filter(r=>r.value>0).map(r=>[String(r.year),r.value]));
+  references=new Map(rows.filter(r=>r.value>0).map(r=>[String(r.year),r]));
   h("compare").hidden=!references.size;
   if(!references.size)h("compare").open=false;
   h("year").replaceChildren(...Array.from(references.keys(),y=>new Option(y,y)));
   if(references.has(year))select("year",year);
   reference();
  }
- h("year").onchange=reference;
+ h("year").onchange=()=>{h("unavailable").hidden=true;reference();};
  h("form").oninput=()=>{h("result").textContent="";};
  h("form").onsubmit=e=>{
   e.preventDefault();
@@ -713,7 +737,7 @@ function historyPanel(get,el){
    return /^\d+(?:,\d{1,6})?$/.test(raw)?Number(raw.replace(",",".")):NaN;
   };
   try{
-   const {ownYield,delta,pct}=compareYield(read("kg"),read("ha"),references.get(h("year").value));
+   const {ownYield,delta,pct}=compareYield(read("kg"),read("ha"),references.get(h("year").value)?.value);
    h("result").textContent="Minha produtividade em "+h("year").value+": "+fmt(ownYield)+" kg/ha. Diferença para a referência: "+fmt(delta)+" kg/ha ("+fmt(pct)+"%).";
   }catch(error){h("result").textContent=error.message;}
  };
@@ -800,13 +824,30 @@ function historyPanel(get,el){
   h("csv").disabled=!valid.length;
   h("chart").replaceChildren();draw();
  }
- for(const key of ["product","place","metric","range","basis"])h(key).onchange=show;
+ for(const key of ["product","place","metric","range","basis"])h(key).onchange=()=>{
+  h("unavailable").hidden=true;show();
+ };
  h("csv").onclick=()=>{
   const url=URL.createObjectURL(new Blob(["\ufeff",historyCsv(...args())],{type:"text/csv;charset=utf-8"}));
   const link=el("a");link.href=url;link.download="agrofinbr-ibge-"+args().slice(0,4).join("-")+(h("basis").value==="2025"?"-ipca-2025":"")+".csv";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
+ const request=regionalRequest(location.hash);
+ if(request){
+  select("product",request.code);select("place",request.place);
+  select("metric","2");select("range","0");
+ }
  show();
+ if(request){
+  select("year",request.year);reference();h("compare").open=true;
+  h("year").focus({preventScroll:true});
+  h("plan").closest(".actions").scrollIntoView({block:"start"});
+ }else if(location.hash.startsWith("#pam-")){
+  h("unavailable").hidden=false;
+  h("plan").hidden=true;h("plan").removeAttribute("href");
+  h("unavailable").focus({preventScroll:true});
+  h("unavailable").scrollIntoView({block:"start"});
+ }
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(draw).observe(h("chart"));
  else window.addEventListener("resize",draw);
 }
@@ -873,7 +914,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={creditWindows,PRODUCTION,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={creditWindows,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

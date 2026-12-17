@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · volta do plano ao Painel recuperada
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `1adc77a`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49960170729).
+Rechecados #5 e #16–23, sem alteração de pontas ou bases da pilha abaixo.
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Sem mudança de fontes, regras permanentes ou versão. Sem merge ou publicação.
+
+- R14/R21 · [ficha anual](docs/regional.md#conferir-a-referência-do-plano)
+  recuperada após interrupção. Rode `node tests/test_browser_dashboard.cjs`.
+  [Testes](TESTS.md). Verificar o ZIP final com os sete exemplos.
+- R15 · cruzar o vencimento dos futuros com recebimentos e caixa mensal
+  na conciliação. Não confundir volume protegido com venda adicional.
+
 ## 2026-12-17 · poder de compra na PAM
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

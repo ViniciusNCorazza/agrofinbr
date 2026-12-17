@@ -1,5 +1,25 @@
 # Indicadores regionais do IBGE
 
+## Conferir a referência do plano
+
+No [plano](projeto.html#guiado), abra uma lavoura e a consulta de
+rendimento do IBGE. Escolha o local e o ano. **Conferir no Painel** abre
+outra aba nesse recorte, com foco no ano. A mesma consulta aparece nas
+premissas do resultado quando a média regional foi aplicada. Para chegar
+pelo Painel, abra **Consultar um ano e comparar minha produtividade** em
+um indicador físico da lavoura. Escolha um ano com rendimento positivo.
+
+A [ficha da soja no Paraná em 2025](painel.html#pam-soja-41-2025)
+mostra o rendimento em kg/ha e os agregados anuais. O valor da produção,
+quando disponível, está em mil reais nominais, com razões em R$/ha e
+R$/t. Antes de 1995 nas temporárias, a ficha indica o início da série
+monetária. Nos demais anos, distingue marcadores e zero na escala publicada.
+
+O atalho **Simular média regional** abre o plano com a referência pública.
+Confira a produtividade e a unidade antes de aplicar. O trabalho anterior
+fica na aba original. Apenas o identificador da lavoura, o território e o
+ano vão no endereço. Preços, áreas e resultados da fazenda ficam de fora.
+
 ## Comparar anos em reais de 2025
 
 No [Painel](painel.html#historico), escolha uma lavoura e um indicador
@@ -182,7 +202,7 @@ da baía em mil frutos, melancia e melão com mudanças históricas de unidade,
 agregados sem rendimento comparável ou as antigas séries de látex líquido
 e caju. Não confunda milho verde com milho em grão.
 
-Em **Comparar minha produtividade com a região**, escolha um ano do recorte
+Em **Consultar um ano e comparar minha produtividade**, escolha um ano do recorte
 com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
 o rendimento de referência. A relativa divide a diferença pela referência
 e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura

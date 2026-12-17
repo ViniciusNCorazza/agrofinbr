@@ -199,3 +199,33 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  assert.throws(()=>annual("2713","41",4,5,"2026"));
  console.log("Real annual values independently rebuilt from monthly IPCA:",values);
 }
+
+// The public fragment must name the same physical observation in both pages.
+{
+ const {regionalRequest}=ctx.module.exports;
+ const guide={module:{exports:{}}};
+ const page=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8");
+ vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],guide);
+ const crops=JSON.parse(html.match(/^const guidedCrops=(.*);$/m)[1]);
+ assert.equal(Object.keys(crops).length,67);
+ let accepted=0,missing=0;
+ for(const [code,key] of Object.entries(crops)){
+  for(const [place,[area,tonnes]] of Object.entries(PRODUCTION[code])){
+   for(let i=0;i<area.length;i++){
+    const year=String(2026-area.length+i),record=regionalRequest("#pam-"+key+"-"+place+"-"+year);
+    const rate=guide.module.exports.regionalYield(key,place,year);
+    if(area[i]>0&&tonnes[i]>0){
+     assert.deepEqual({...record},{code,place,year});
+     assert.ok(Number(rate)>0);accepted++;
+    }else{
+     assert.equal(record,null);assert.equal(rate,null);missing++;
+    }
+   }
+  }
+ }
+ assert.equal(accepted,29835);assert.equal(missing,41845);
+ for(const invalid of ["#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
+                       "#pam-constructor-41-2025","#pam-leite-1-2025","#pam-soja-41-2025\n","#pam-soja-41-2025?x=123"])
+  assert.equal(regionalRequest(invalid),null);
+ console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");
+}

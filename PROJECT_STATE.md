@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · plano e Painel nos dois sentidos
+
+Sobre `1adc77a`, as 67 lavouras têm [ficha por ano](docs/regional.md#conferir-a-referência-do-plano).
+São 29.835 referências válidas nas duas direções. O acesso à ficha não
+muda a origem, a produtividade ou o preço do plano. A série monetária
+começa depois do histórico físico em parte das culturas.
+
 ## 2026-12-17 · poder de compra de 2025 no PR #24
 
 Sobre `a524011`, o [Painel](docs/regional.md#comparar-anos-em-reais-de-2025)

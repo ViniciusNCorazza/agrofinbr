@@ -19,7 +19,9 @@ esse valor. Confira o peso líquido quando a venda usar caixas ou sacos.
 - Algodão herbáceo em caroço tem peso e preço diferentes dos da pluma.
   Milho verde em kg e milho em grão em sacas são atividades distintas.
 - O [Painel](painel.html#historico) envia apenas produto, local e ano.
-  Confira os anos disponíveis e a unidade. Série com um único ano não
+  Para [conferir a referência do plano](regional.md#conferir-a-referência-do-plano)
+  sem repetir a busca, use **Conferir no Painel** na escolha de rendimento
+  ou nas premissas do resultado. Confira os anos disponíveis e a unidade. Série com um único ano não
   sustenta estimativas de tendência.
 - Para reabrir planos com essas culturas, use esta edição ou uma posterior.
   Os arquivos anteriores mantêm suas unidades. Na [revisão de preço do

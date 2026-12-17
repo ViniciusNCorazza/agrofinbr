@@ -1,5 +1,15 @@
 # Revisão orientada à decisão do usuário
 
+## Conferir a média usada no plano · 2026-12-17
+
+Em `1adc77a`, para verificar os agregados de uma cultura no Painel era
+preciso abrir a página, localizar a cultura e a UF, abrir a comparação
+e escolher o ano. Agora, uma ação nas premissas abre a ficha em outra aba,
+com o ano selecionado. Confira soja no Paraná em 1994 e 2025. A opção
+de simular continua visível acima da ficha. No plano, consultar outro ano
+não muda a referência aplicada. Para tornar a nova média efetiva, confirme
+o uso e recalcule. Verificação técnica em 320 e 1.280 px, sem entrevista.
+
 ## Ler a variação real · 2026-12-17
 
 Em `a524011`, corrigir o histórico da produção exigia trabalhar fora do

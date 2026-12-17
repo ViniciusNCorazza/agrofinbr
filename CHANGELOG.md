@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Open the same IBGE crop, territory and year from the plan or its saved
+  assumptions. Show the underlying annual totals and explicit gaps without
+  placing private inputs in the link.
+
 - Compare annual production values in 2025 purchasing power using full
   years of national IPCA data from the market page. Keep the nominal
   default and export both index sums with the original values.

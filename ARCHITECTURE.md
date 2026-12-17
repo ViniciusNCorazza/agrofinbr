@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · caminho de volta ao Painel
+
+As duas páginas leem `#pam-<atividade>-<território>-<ano>` na abertura.
+O Painel resolve a atividade por `guidedCrops` e exige área colhida e
+tonelagem positivas no mesmo ano e local. Um fragmento de referência
+inválido gera aviso e não oferece para transferência a seleção padrão.
+O guia abre a consulta com `noopener noreferrer` em outra aba. O link da
+consulta acompanha a escolha atual. O das premissas é gerado com a
+referência gravada. A ficha não importa dados do plano.
+
 ## 2026-12-17 · base monetária dos indicadores anuais
 
 O quinto argumento de `annual` e `historyCsv` admite `nominal` por padrão
