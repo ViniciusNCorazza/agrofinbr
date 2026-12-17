@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · produtividade anual do leite
+
+O indicador físico 7 é restrito a leite. `PPM_COWS` guarda o vetor de
+vacas da tabela 94 da edição do plano e usa o volume existente no Painel.
+A conferência confronta as duas páginas e a impressão digital da edição.
+A ligação `#ppm-leite-31-2025` requer par observado e território válido.
+Sem referência, a página avisa e não liga a seleção inicial ao plano.
+
+Comparação em litros por vaca por ano. Volume com até seis decimais e
+limite de 10¹² L, contagem inteira positiva até 999.999.999. Diferença
+absoluta, percentual e médias calculadas com razões inteiras, arredondadas
+somente na apresentação a centésimos, com empate afastado de zero.
+Sem extrapolar para litros comercializados ou dias de lactação. A série
+física e a média monetária por litro mantêm os CSVs anteriores.
+
 ## 2026-12-17 · séries anuais da PPM
 
 O Painel compartilha a aritmética racional da PAM. `PPM_VALUES` contém

@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · leite por vaca no plano e no Painel
+
+No #24 sobre `56a48be`, a [comparação anual](docs/livestock.md#comparar-a-produção-da-fazenda-com-a-região)
+cobre 1.435 pares de local e ano. O plano abre a mesma referência,
+incluindo Brasil sem selecionar preço. Dados próprios da comparação em
+memória e no relatório impresso quando visíveis, fora do histórico CSV.
+
 ## 2026-12-17 · 108 categorias com histórico de valores
 
 No #24 sobre `734107e`, as 79 categorias PAM e 29 da [PPM](docs/regional.md#valor-da-produção-animal-e-da-aquicultura)

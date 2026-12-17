@@ -1,5 +1,12 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · litros por vaca no Painel
+
+Reuso dos [agregados da PPM 74 e 94](docs/regional.md#ppm-de-leite--coleta-de-2026-12-14)
+já verificados em 2026-12-14. Mesmas condições de atribuição. O Painel
+reaproveita os volumes de leite e passa a incluir as contagens de vacas
+ordenhadas em 28 territórios. Nenhuma requisição adicional.
+
 ## 2026-12-17 · valor da produção animal e da aquicultura
 
 IBGE, SIDRA, PPM 74 e 3940, variável 215 em mil reais nominais. Brasil

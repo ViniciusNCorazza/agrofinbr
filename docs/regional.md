@@ -1,5 +1,17 @@
 # Indicadores regionais do IBGE
 
+## Histórico do leite por vaca ordenhada
+
+Em **Leite**, escolha **Litros por vaca no ano** ou use o atalho do
+[plano](projeto.html#guiado). A [comparação da fazenda](livestock.md#comparar-a-produção-da-fazenda-com-a-região)
+usa os dados das [tabelas 74 e 94](#ppm-de-leite--coleta-de-2026-12-14).
+O gráfico e o CSV cobrem Brasil e UFs em 1974–2025. Faltam TO em
+1974–1988, MS em 1974–1977 e RR em 1990 e 1993. Não preencher essas
+lacunas. A mudança percentual frente ao ano anterior só aparece com anos
+consecutivos. O CSV inclui a tabela de origem das contagens e as cabeças
+além do volume original em mil litros. O total financeiro na ficha do
+ano é nominal, disponível desde 1995.
+
 ## Valor da produção animal e da aquicultura
 
 No [histórico do Painel](painel.html#historico), selecione **Leite**,

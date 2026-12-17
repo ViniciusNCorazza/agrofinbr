@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare annual milk output per milked cow across Brazil and states
+  from 1974 to 2025. Open the selected year from the plan, compare farm
+  production locally, and export the public inputs and ratio.
+
 - Compare annual production values for six livestock products and 23
   aquaculture categories in current or constant BRL. Export original
   quantities, units, source totals and calculated values. Keep the full

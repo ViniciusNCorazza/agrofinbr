@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · leite, da referência à fazenda
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24), rascunho,
+`integration/farm-planning` sobre `56a48be`, sete verificações aprovadas
+incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50070865060).
+Confirme `git log -1` e [checks do HEAD](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada, main `1795b80`. Mesmas regras e versão. Sem publicação.
+
+- R21 · [produção por vaca](docs/livestock.md#comparar-a-produção-da-fazenda-com-a-região).
+  Rode `node tests/test_browser_dashboard.cjs` e
+  `PYTHONPATH=src python scripts/check_production_history.py`.
+  [Evidências](TESTS.md). O CSV público não inclui a comparação privada.
+- R16 · gerar o ZIP de avaliação em um destino novo com
+  `python scripts/build_evaluation.py` e conferir sete exemplos, referências
+  e comparação do leite. Pendentes testes com pessoas, teclado físico
+  e leitor de tela. R21 continua com os limites de unidade de frutas e café.
+
 ## 2026-12-17 · valor anual da produção animal
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

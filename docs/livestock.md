@@ -1,11 +1,20 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
-## Leite por vaca ordenhada · 2026-12-14
+## Leite por vaca ordenhada · 2026-12-17
 
 No [plano](projeto.html#guiado), escolha **Leite**, abra **Preço da Conab
-e produção de leite**, selecione uma UF e abra **Litros por vaca ordenhada
-no ano**. Compare a UF ao Brasil no mesmo ano. O cálculo usa produção
-anual em mil litros × 1.000 dividida pelo número de vacas ordenhadas.
+e produção de leite** e depois **Litros por vaca ordenhada no ano**.
+Sem estado escolhido, aparece o Brasil. Escolha o estado do preço para
+comparar a UF ao Brasil no mesmo ano. Se o novo local não tem o ano
+anterior, um aviso identifica a mudança para o último ano disponível.
+
+Abra **Conferir no Painel** em outra aba para ver o mesmo ano, o
+histórico e os dados usados no cálculo. A partir de 1995 a ficha inclui
+o valor da produção em mil reais nominais e a média em R$/L. Para
+comparar poder de compra, escolha **Valor por litro (R$)** no Painel.
+
+Divida a produção anual em mil litros × 1.000 pelo número de vacas
+ordenhadas.
 O total do Brasil usa os agregados do país. O cálculo conserva a precisão
 até o arredondamento final de 0,01 L, com empate para cima.
 
@@ -14,6 +23,25 @@ média de vacas em lactação, sistema alimentar ou perdas da fazenda.
 O indicador serve para contextualizar a escala. Não preenche volume
 de venda nem receita. Anos sem denominador positivo ou sem observação
 numérica ficam fora da comparação. Veja as [fontes](regional.md).
+
+### Comparar a produção da fazenda com a região
+
+No [Painel](painel.html#ppm-leite-31-2025), escolha **Leite** e **Litros
+por vaca no ano**. Em **Consultar um ano e comparar minha produtividade**,
+informe a produção completa, inclusive consumo e outros destinos na fazenda,
+e o número de vacas ordenhadas no ano, contando cada uma uma vez. Use o
+mesmo ano de referência. Escolha **Comparar**.
+
+Exemplo fictício para Minas Gerais em 2025. Com 100.000 L produzidos e
+40 vacas ordenhadas, a média é 2.500 L/vaca. O IBGE informa 10.070.127 mil
+litros e 2.963.271 vacas, equivalentes a 3.398,31 L/vaca. A diferença
+da fazenda é −898,31 L/vaca ou −26,43% da referência. O cálculo usa
+as duas razões sem arredondamento intermediário. A diferença pode depender
+da composição do rebanho, do sistema de produção e dos dias de lactação.
+
+A tabela e o CSV incluem os dois agregados públicos e o indicador. Os
+valores da fazenda aparecem na comparação local e na impressão se a seção
+estiver aberta. Não vão no CSV. Edite qualquer campo para limpar o resultado.
 
 ## Quanto posso gastar com alimentação?
 

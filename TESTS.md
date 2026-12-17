@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · produtividade do leite
+
+Sobre `56a48be`, passaram 477 testes Python, 19 suítes Node, 15 paridades,
+histórico, privacidade, sincronização, benchmark, geradores offline e
+regressão Chromium por loopback em 18 páginas e cinco larguras, incluindo
+navegação, foco e contraste básico. Sem ensaio com pessoas.
+
+- `test_ppm_cows.py` verifica os 28 vetores e falhas deliberadas de valor,
+  marcador, cobertura e território. Passou também com `python -O`.
+  `test_browser_dashboard.cjs` cruzou os 1.435 pares válidos do guia com o
+  Painel, inclusive CSV e endereços públicos. Verificou as 21 lacunas,
+  o arredondamento de diferença negativa, vírgula decimal e entradas
+  inválidas. Ensaio independente com `Decimal` em precisão 74, cinco
+  casos por par, 7.175 comparações sem divergência, inclusive 10¹² L.
+- `test_browser_csv_integration.cjs` verifica Brasil, MG, preservação de
+  ano em SP, aviso em TO em 1987, comparação e troca de unidade. Mais nove
+  percursos em Chromium a 320, 390 e 1.280 px, Brasil 2025, MG 1994 e TO
+  1989. Abertura por teclado, foco, isolamento das abas, CSV e comparação.
+- O primeiro PDF ocultava o resultado da fazenda junto dos controles.
+  Após correção, 21 PDFs A4 preservaram a comparação válida com os campos
+  informados. Editar litros, trocar o ano ou alterar as vacas invalidou
+  o resultado. A tabela pública permaneceu íntegra.
+
 ## 2026-12-17 · PPM, poder de compra e impressão
 
 Sobre `734107e`. Passaram 475 testes Python, 19 suítes Node, 15 paridades,

@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dMWbNIOzp36Fp9+SI2eQ3j3NTX8ukD0laU73CPFw+cE=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dY/m1PtAZKCsumNpoUXJlI63jfXWIWaGMFAv57Y07Bw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -241,7 +241,7 @@ main.content:has(#guiado:not([data-rest]))>.actions:has(#discard-drafts[hidden])
 }
 #guiado .g-tags{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #guiado .g-tags a{display:inline-flex;align-items:center;min-height:44px}
-#guiado a[href^="painel.html#pam-"]{display:inline-flex;align-items:center;min-height:44px;margin-block:10px;overflow-wrap:anywhere}
+#guiado a[href^="painel.html#"]{display:inline-flex;align-items:center;min-height:44px;margin-block:10px;overflow-wrap:anywhere}
 #guiado .g-month{overflow-wrap:anywhere}
 @media print{
  #guiado #g-result p,#guiado #g-result summary,#guiado #g-result details{padding:1px 0;margin:2px 0;font-size:9.5pt}
@@ -2184,11 +2184,12 @@ if(typeof document!=="undefined"){
     details.append(el("summary","Litros por vaca ordenhada no ano"),label,context,
      noteLine("IBGE · PPM 74 e 94. Produção anual em mil litros × 1.000 ÷ vacas ordenhadas. A média regional não representa litros vendidos nem produção diária por vaca em lactação."));
     const refresh=()=>{
-     const key=Object.keys(ibgeStates).find(k=>ibgeStates[k]===uf.value);
-     const rows=key?dairyHistory(key).reverse():[];
-     const national=dairyHistory("1");
+     const key=Object.keys(ibgeStates).find(k=>ibgeStates[k]===uf.value)||"1";
+     const rows=dairyHistory(key).reverse(),requested=year.value;
+     const national=key==="1"?[]:dairyHistory("1");
      details.hidden=!rows.length;year.replaceChildren();context.replaceChildren();
      for(const entry of rows)year.add(new Option(entry.year,entry.year));
+     if(rows.some(r=>r.year===requested))year.value=requested;
      year.onchange=()=>{
       context.replaceChildren();
       const row=rows[year.selectedIndex];
@@ -2196,9 +2197,11 @@ if(typeof document!=="undefined"){
       const country=national.find(v=>v.year===row.year);
       context.append(el("p",PLACES[key]+" · "+row.liters.replace(".",",")+" L/vaca em "+row.year+
        (country?" · Brasil "+country.liters.replace(".",",")+" L/vaca.":".")),
-       noteLine(Number(row.milk).toLocaleString("pt-BR")+" mil litros e "+Number(row.cows).toLocaleString("pt-BR")+" vacas ordenhadas."));
+       noteLine(Number(row.milk).toLocaleString("pt-BR")+" mil litros e "+Number(row.cows).toLocaleString("pt-BR")+" vacas ordenhadas."),
+       panelLink(code,[key,row.year]));
      };
      year.onchange();
+     if(requested&&year.value!==requested)context.prepend(noteLine("Sem referência de "+requested+" em "+PLACES[key]+". Exibimos "+year.value+"."));
     };
     const change=uf.onchange;
     uf.onchange=()=>{change();refresh();};
@@ -2225,7 +2228,7 @@ if(typeof document!=="undefined"){
   }
   function panelLink(code,[place,year]){
    const link=el("a","Conferir no Painel · "+types[code][0]+" · "+PLACES[place]+" · "+year+" (outra aba)","no-paper");
-   link.href="painel.html#pam-"+code+"-"+place+"-"+year;
+   link.href="painel.html#"+(code==="leite"?"ppm":"pam")+"-"+code+"-"+place+"-"+year;
    link.target="_blank";link.rel="noopener noreferrer";
    return link;
   }

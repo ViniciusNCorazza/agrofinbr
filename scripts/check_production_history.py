@@ -329,13 +329,19 @@ def collect_cows(fetch):
 
 def check_dairy(production, online=False):
     dairy = embedded("projeto", "DAIRY")
-    assert set(dairy) == UF_CODES | {"1"}
+    if set(dairy) != UF_CODES | {"1"}:
+        raise ValueError("Review PPM dairy territories")
     for place, (milk, cows) in dairy.items():
-        assert [int(v) if v else "..." for v in milk.split(",")] == production["2682"][place][0]
-        assert len(cows.split(",")) == END-1974+1
+        if ([int(v) if v else "..." for v in milk.split(",")] != production["2682"][place][0]
+                or len(cows.split(",")) != END - 1974 + 1):
+            raise ValueError(f"Review PPM milk or cow series for {place}")
     fingerprint = sha256(json.dumps(dairy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    assert fingerprint == "4e052e534f11dbc3658285a4a7b496e1ee3e3baf785beec8057bbcf50bd91ccc"
-    if online and collect_cows(lambda url: get_json(url, 60)) != {k: v[1] for k, v in dairy.items()}:
+    if fingerprint != "4e052e534f11dbc3658285a4a7b496e1ee3e3baf785beec8057bbcf50bd91ccc":
+        raise ValueError("Unreviewed PPM dairy change")
+    expected = {place: cows for place, (_, cows) in dairy.items()}
+    if embedded("painel", "PPM_COWS") != expected:
+        raise ValueError("PPM 94 cow series differs between dashboard and guide")
+    if online and collect_cows(lambda url: get_json(url, 60)) != expected:
         raise ValueError("Review PPM revisions before updating")
 
 

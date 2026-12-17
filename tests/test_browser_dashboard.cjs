@@ -283,4 +283,45 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
                        "#pam-constructor-41-2025","#pam-leite-1-2025","#pam-soja-41-2025\n","#pam-soja-41-2025?x=123"])
   assert.equal(regionalRequest(invalid),null);
  console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");
+
+ const {compareDairy}=ctx.module.exports;
+ let milk=0,gaps=0;
+ for(const place of Object.keys(PRODUCTION["2682"])){
+  const source=new Map(guide.module.exports.dairyHistory(place).map(r=>[r.year,r]));
+  const report=annual("2682",place,7,0),[header,...csv]=historyCsv("2682",place,7,0).trimEnd().split("\r\n");
+  assert.equal(report.unit,"L/vaca");
+  assert.equal(report.rows.length,52);
+  assert.equal(report.monetary,false);
+  assert.match(header,/;quantidade_original;unidade_quantidade;tabela_vacas;vacas_ordenhadas_cabecas;unidade;valor$/);
+  for(const [i,row] of report.rows.entries()){
+   const year=String(1974+i),item=source.get(year),link=regionalRequest("#ppm-leite-"+place+"-"+year);
+   assert.equal(String(row.year),year);
+   if(!item){
+    assert.equal(link,null);
+    assert.equal(row.value,null);
+    assert.deepEqual(csv[i].split(";").slice(7),["...","mil litros","94","...","L/vaca",""]);
+    gaps++;
+    continue;
+   }
+   assert.deepEqual({...link},{code:"2682",place,year});
+   assert.equal(row.value.toFixed(2),item.liters);
+   assert.deepEqual(csv[i].split(";").slice(7),[item.milk,"mil litros","94",item.cows,"L/vaca",item.liters.replace(".",",")]);
+   assert.deepEqual({...compareDairy(String(Number(item.milk)*1000),item.cows,row)},{ownYield:row.value,delta:0,pct:0});
+   milk++;
+  }
+  for(const span of [5,10,20])assert.deepEqual(annual("2682",place,7,span).rows,report.rows.slice(-span));
+ }
+ assert.deepEqual([milk,gaps],[1435,21]);
+ for(const ref of ["#ppm-leite-01-2025","#ppm-leite-1-2026","#ppm-leite-14-1990","#ppm-leite-31-2025?x=1",
+  "#ppm-ovos-1-2025","#ppm-leite-99-1974","#ppm-leite-17-1988","#ppm-leite-1-2025\n"])assert.equal(regionalRequest(ref),null);
+ for(const code of ["2685","2670","2713","32886"])assert.throws(()=>annual(code,"1",7,0));
+ assert.throws(()=>annual("2682","1",7,0,"2025"));
+ const ref=annual("2682","1",7,0).rows.at(-1);
+ assert.deepEqual({...compareDairy("100000","40",ref)},{ownYield:2500,delta:1.31,pct:.05});
+ assert.deepEqual({...compareDairy("0","1",ref)},{ownYield:0,delta:-2498.69,pct:-100});
+ assert.deepEqual({...compareDairy("0,995","1",{raw:1,cows:1000})},{ownYield:1,delta:-.01,pct:-.5});
+ for(const value of ["-1","1e8","2.300","0,0000001","1000000000000,000001",""])assert.throws(()=>compareDairy(value,"1",ref));
+ for(const count of ["0","1,5","1.5","1e2","-1","1000000000",""])assert.throws(()=>compareDairy("10",count,ref));
+ assert.throws(()=>compareDairy("10","1",null));
+ console.log("Milk, milked cows and farm comparisons:",milk,"public references and",gaps,"gaps.");
 }

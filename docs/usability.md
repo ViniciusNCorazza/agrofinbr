@@ -1,5 +1,18 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-17 · da atividade leiteira à referência anual
+
+Antes era preciso escolher uma UF no preço semanal até para conhecer a
+média do Brasil. Consultar outro estado forçava a selecionar novamente o
+ano. O plano agora abre com o Brasil e conserva o ano sempre que possível.
+Teste MG em 1987, troque para SP e depois TO. O ano deve permanecer em SP
+e a falta do dado deve ser anunciada em TO.
+
+Um atalho abre a [ficha](painel.html#ppm-leite-31-2025) já no ano e local
+escolhidos, com foco no seletor do ano. Compare com dois campos próprios.
+Litros vendidos e preço do plano devem permanecer intactos. Confira o
+[exemplo de leitura](livestock.md#comparar-a-produção-da-fazenda-com-a-região).
+
 ## 2026-12-17 · interpretar o valor de produção no Painel
 
 Antes era preciso buscar o total no SIDRA, alinhar ano e local, converter
