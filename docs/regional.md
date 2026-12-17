@@ -1,5 +1,49 @@
 # Indicadores regionais do IBGE
 
+## Comparar anos em reais de 2025
+
+No [Painel](painel.html#historico), escolha uma lavoura e um indicador
+monetário. Em **Poder de compra**, selecione **Em reais de 2025 (IPCA)**.
+O gráfico, a tabela e o CSV passam a usar o poder de compra médio de
+2025. A tabela e o CSV conservam o total original em mil reais do ano.
+A opção inicial é nominal. Voltar para área, produção ou rendimento
+restaura a opção inicial.
+
+Para a soja do Paraná, escolha valor por hectare e os últimos cinco anos.
+O indicador passa de R$ 10.985,21 em 2021 para R$ 7.282,14 em 2025,
+queda de 33,71% após a correção. Nos últimos dez anos, o ponto inicial
+é 2016, com R$ 5.444,24, e a variação é de +33,76%. A comparação é entre
+os dois anos indicados, sem interpolação. Observe os anos sem informação
+e a influência da escolha do período. A variação não é anualizada.
+
+### Cálculo e limites
+
+O AgroFinBR aplica a razão entre duas médias anuais do [número-índice
+nacional do IPCA](market.md#ipca-de-novembro-de-2026), de acordo com o
+apêndice do [Ipea, TD 2439, pp. 37–38](https://repositorio.ipea.gov.br/handle/11058/8934).
+Como cada média usa doze meses completos, os divisores se cancelam. Use
+o valor nominal multiplicado pela soma dos índices de 2025 e dividido
+pela soma do ano da observação. Para 1995, o fator é 87.610,10 dividido
+por 13.693,97. O resultado corrigido é uma estimativa do AgroFinBR.
+
+- Use os níveis mensais do índice. As taxas de inflação mensais não
+  entram na soma. Os 372 meses completos de janeiro de 1995 a dezembro
+  de 2025 excluem os anos parciais de 1994 e 2026.
+- Para as razões, multiplique o total em mil reais também por mil e
+  divida pela área ou tonelagem antes de arredondar ao centavo.
+  A variação percentual usa os extremos válidos do recorte sem
+  arredondamentos intermediários. Se o primeiro for zero ou houver
+  menos de dois, omite-se a porcentagem.
+- O IPCA nacional acompanha o consumo das famílias. Ele não mede a
+  inflação de insumos agrícolas. A [metodologia da PAM, pp. 23–24](https://biblioteca.ibge.gov.br/visualizacao/instrumentos_de_coleta/doc3557.pdf)
+  considera a concentração da colheita. A média anual não recompõe o
+  mês de cada venda ou recebimento da fazenda. O indicador continua
+  sem medir receita realizada, margem ou preço contratado.
+- O CSV com sufixo `-ipca-2025` acrescenta as somas dos doze índices
+  do ano observado e do ano de referência e o ano-base. Estão na mesma
+  linha do valor nominal original. Os campos calculados permanecem vazios
+  quando falta um dado necessário. O CSV nominal permanece disponível.
+
 ## Valor da produção no Painel
 
 Em [Histórico](painel.html#historico), selecione uma lavoura, o Brasil

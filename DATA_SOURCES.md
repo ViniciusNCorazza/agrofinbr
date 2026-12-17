@@ -1,5 +1,19 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-17 · IPCA médio anual no Painel
+
+Reuso de 372 índices mensais da [série nacional do IBGE](docs/market.md#ipca-de-novembro-de-2026)
+já verificada no Mercado. Tabela 1737, variável 2266, de 1995 a 2025.
+O Painel contém 31 somas anuais e as compara aos índices do Mercado
+a cada verificação. Mesmas condições dos agregados do IBGE. Correção
+calculada localmente. [Método, fontes e limitações](docs/regional.md#cálculo-e-limites).
+
+Consultas metodológicas em 2026-12-17, sem redistribuir os documentos.
+SHA-256 do [Ipea TD 2439](https://repositorio.ipea.gov.br/handle/11058/8934)
+`60635775f4ce84cf7005998cac33728e94a5d2d3e8843d36ebf874034c874e25`
+e do [manual do IBGE](https://biblioteca.ibge.gov.br/visualizacao/instrumentos_de_coleta/doc3557.pdf)
+`e29f4a0add07f77f221c1a6522c496ffc709022057c824b942a99c015684dc2b`.
+
 ## 2026-12-17 · valor da produção agrícola
 
 IBGE, SIDRA, [PAM 1612 e 1613, variável 215](docs/regional.md#coleta-monetária-de-2026-12-17).

@@ -17,6 +17,24 @@ def synthetic_rows(table, level, cats):
 
 
 class PamValuesTests(unittest.TestCase):
+    def test_ipca_needs_complete_unique_months_in_reference_years(self):
+        months = [[f"{year}-{month:02d}", "100.01"]
+                  for year in range(1995, 2026) for month in range(1, 13)]
+        tag = "agrofinbr-ipca-v1"
+        real = history.annual_ipca([tag, [["1994-12", "99.00"], *months, ["2026-01", "101.00"]]])
+        self.assertEqual(real, {str(y): 120012 for y in range(1995, 2026)})
+        for incomplete in (months[1:], months[:-1], [months[1], *months[1:]], months[::-1],
+                           [["1995-01", "0.00"], *months[1:]], [["1995-01", "1.001"], *months[1:]]):
+            with self.assertRaises(ValueError):
+                history.annual_ipca([tag, incomplete])
+
+    @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
+    def test_ipca_agrees_with_market(self):
+        levels = history.annual_ipca(history.embedded("mercado", "PUBLIC_IPCA"))
+        self.assertEqual(levels, history.embedded("painel", "PAM_IPCA"))
+        self.assertEqual((levels["1995"], levels["2025"]), (1369397, 8761010))
+        self.assertEqual(round(levels["2017"] / levels["1995"], 4), 4.2486)
+
     def test_full_collection_has_its_own_periods_and_preserves_markers(self):
         calls = []
 

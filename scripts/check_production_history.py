@@ -147,9 +147,29 @@ def verify_pam_values(data):
     return counts
 
 
+def annual_ipca(data):
+    """Sum twelve national monthly index levels, in hundredths, for each full PAM year."""
+    tag, rows = data
+    if tag != "agrofinbr-ipca-v1":
+        raise ValueError("Unexpected IPCA source")
+    expected = [f"{y}-{m:02d}" for y in range(1995, END + 1) for m in range(1, 13)]
+    months = [(month, value) for month, value in rows if "1995-01" <= month <= expected[-1]]
+    if [month for month, _ in months] != expected:
+        raise ValueError("Expected twelve monthly IPCA levels in order per year")
+    sums = Counter()
+    for month, value in months:
+        if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{0,7}(?:\.[0-9]{1,2})?", value):
+            raise ValueError("Unexpected IPCA index level")
+        whole, _, fraction = value.partition(".")
+        sums[month[:4]] += int(whole + fraction.ljust(2, "0"))
+    return dict(sums)
+
+
 def check_pam_values(online=False):
     data = embedded("painel", "PAM_VALUES", unpack=False)
     counts = verify_pam_values(data)
+    if annual_ipca(embedded("mercado", "PUBLIC_IPCA")) != embedded("painel", "PAM_IPCA"):
+        raise ValueError("Check yearly IPCA sums against the monthly market series")
     if online and collect_pam_values(lambda url: get_json(url, 90)) != data:
         raise ValueError("Review SIDRA monetary revisions before updating")
     print("PAM 215", counts, PAM_VALUE_SHA)

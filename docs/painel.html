@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EeG0fm0vMSXIRMG43ss3ndMltMmI3fspFa/NA8pmwS8=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HB6MtjQjp/bIhnqBIUIJqBF8bvh00fSWt2fe1eUHn+k=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -79,6 +79,7 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}.tile{display:block;color:inherit;text-decoration:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px;box-shadow:var(--shadow)}.tile:hover{border-color:var(--accent);box-shadow:0 3px 12px rgba(27,94,32,.08)}.tile span{display:block;color:var(--accent);font-weight:600;margin-top:10px}.entry{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}.entry h2{font-size:1.3rem}.entry .cta{display:inline-block;padding:9px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-weight:650;align-self:flex-start}.entry p{color:var(--muted)}.hero{background:linear-gradient(135deg,#144818 0%,#1b5e20 100%);color:#fff;border-radius:14px;padding:24px 26px;margin-bottom:16px}.hero .muted{color:#cfe3d3}.entrygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.quick{margin:18px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.quick a{background:var(--surface);border:1px solid var(--line);padding:12px;border-radius:9px;text-decoration:none;font-weight:600;box-shadow:var(--shadow)}code{overflow-wrap:anywhere;white-space:normal}details{margin-top:12px}@media(max-width:660px){.entrygrid,.quick{grid-template-columns:1fr}.hero{padding:20px}}@media print{.tiles,.entrygrid,.quick,input,select{display:none}th,td{white-space:normal;font-size:10px;padding:4px}}
 #historico #h-plan{border-radius:10px;background:#12573e;color:white;text-decoration:none;padding:12px 14px;font-weight:650}
 #historico .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+#historico>.fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 #historico select{font:inherit;font-size:1rem;min-height:48px;width:100%;padding:8px}
 #h-answer{margin:16px 0;background:#edf6ef;padding:12px 14px;font-size:1.1rem;font-weight:650;border-radius:10px}
 #h-chart{display:block;width:100%;height:224px;color:#254635}
@@ -254,10 +255,13 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="field"><label for="h-place">Local</label><select id="h-place"></select></div>
 <div class="field" id="h-choice"><label for="h-metric">Indicador</label><select id="h-metric"><option value="2">Rendimento (kg/ha)</option><option value="1">Produção (t)</option><option value="0">Área colhida (ha)</option><option value="3">Valor da produção (mil R$)</option><option value="4">Valor por hectare (R$/ha)</option><option value="5">Valor por tonelada (R$/t)</option></select></div>
 <div class="field"><label for="h-range">Período</label><select id="h-range"><option value="0">Todo o histórico</option><option value="5">Últimos 5 anos</option><option value="10">Últimos 10 anos</option><option value="20">Últimos 20 anos</option></select></div>
+<div class="field" id="h-money" hidden><label for="h-basis">Poder de compra</label><select id="h-basis"><option value="nominal">Valores do próprio ano</option><option value="2025">Em reais de 2025 (IPCA)</option></select></div>
 </div>
 <p id="h-answer" role="status"></p>
+<p id="h-difference" hidden></p>
 <div id="h-picture" hidden><p id="h-key"></p><svg id="h-chart" role="img" aria-labelledby="h-key" aria-describedby="h-answer h-note"></svg></div>
 <p class="muted" id="h-note"></p>
+<p id="h-adjusted" hidden>Estimativa em reais de 2025 pelo IPCA médio anual do Brasil. O índice acompanha o consumo das famílias. A correção não mede a inflação dos custos agrícolas nem considera a época da colheita. O valor por tonelada não é uma cotação.</p>
 <p id="h-nominal" hidden>Valores do ano, sem correção pela inflação. O IBGE informa o total em mil reais. Dividimos o total em reais pela área colhida ou pelas toneladas produzidas. Essa média não mede lucro nem indica o preço de venda.</p>
 <div class="actions"><a class="cta" id="h-plan" hidden>Simular com este rendimento</a><button type="button" class="secondary" id="h-csv">Baixar histórico do recorte</button></div>
 <details id="h-compare" hidden><summary>Comparar minha produtividade com a região</summary>
@@ -276,6 +280,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p>O rendimento usa toneladas × 1.000 ÷ hectares colhidos. Divida kg/ha pelo peso da saca em kg ou por 1.000 para obter t/ha. Uma média regional não prevê a produção da fazenda. O efetivo mede o rebanho, sem indicar abates. Não some totais e subgrupos.</p>
 <p>O traço e as reticências reproduzem marcadores da fonte e ficam fora das contas. Zero numérico é preservado na escala publicada. Consulte as notas da tabela para mudanças territoriais e de metodologia.</p>
 <p><a id="h-source">Fonte no SIDRA</a> · produção física consultada em 13/12/2026<span id="h-collected" hidden> e valor da produção em 17/12/2026</span></p>
+<p id="h-deflator" hidden>Correção pelo <a href="https://sidra.ibge.gov.br/tabela/1737">IPCA do IBGE</a>. Multiplicamos o valor nominal pela média dos 12 números-índice de 2025 e dividimos pela média do ano observado. O CSV traz as duas somas mensais usadas na razão. A coluna “mil R$ no ano” mantém o dado original.</p>
 <div class="scroll" role="region" tabindex="0" aria-label="Valores anuais da produção"><table><thead id="h-head"></thead><tbody id="h-body"></tbody></table></div>
 </details>
 </section>
@@ -564,17 +569,38 @@ const HISTORY={
  ...Object.fromEntries(Object.entries(HERDS).map(([k,name])=>[k,[name,3939,"cabeças"]])),
  ...Object.fromEntries(Object.entries(GOODS).map(([k,[name,u]])=>[k,[name,74,u]]))
 };
-function pamRatio(thousands,denominator){
- if(!Number.isInteger(thousands)||!Number.isInteger(denominator)||denominator<=0)return null;
- // The published numerator is in thousands of reais. Round half up once, to cents.
- const d=BigInt(denominator);
- return Number((BigInt(thousands)*100000n+d/2n)/d)/100;
+// IPCA 1737/2266. Sums in hundredths of an index point, checked against Mercado.
+const PAM_IPCA={"1995":1369397,"1996":1585182,"1997":1694983,"1998":1749139,"1999":1834120,"2000":1963318,"2001":2097616,"2002":2274868,"2003":2609613,"2004":2781774,"2005":2972869,"2006":3097241,"2007":3210020,"2008":3392304,"2009":3558121,"2010":3737405,"2011":3985436,"2012":4200789,"2013":4461419,"2014":4743784,"2015":5172143,"2016":5624144,"2017":5817973,"2018":6031193,"2019":6256336,"2020":6457275,"2021":6993336,"2022":7642325,"2023":7993380,"2024":8342488,"2025":8761010};
+function pamFraction(row,metric,adjusted){
+ const divisor=metric===3?1:metric===4?row.raw:row.tonnes;
+ if(!Number.isInteger(row.thousands)||!Number.isInteger(divisor)||divisor<=0)return null;
+ // Thousand BRL for totals, BRL for ratios. The two annual means have the same divisor.
+ const nominal=BigInt(row.thousands)*(metric===3?1n:1000n),d=BigInt(divisor);
+ if(!adjusted)return [nominal,d];
+ const level=PAM_IPCA[row.year],base=PAM_IPCA[2025];
+ if(!Number.isSafeInteger(level)||level<=0||!Number.isSafeInteger(base)||base<=0)fail();
+ return [nominal*BigInt(base),d*BigInt(level)];
 }
-function annual(code,place,metric,span){
+function hundredths(n,d){
+ const magnitude=Number(((n<0n?-n:n)*100n+d/2n)/d);
+ if(!Number.isSafeInteger(magnitude))fail();
+ return magnitude===0?0:(n<0n?-magnitude:magnitude)/100;
+}
+function pamAmount(row,metric,adjusted){
+ const fraction=pamFraction(row,metric,adjusted);
+ return fraction?hundredths(...fraction):null;
+}
+function pamChange(first,last,metric){
+ const [a,b]=pamFraction(first,metric,true),[c,d]=pamFraction(last,metric,true);
+ return a?hundredths((c*b-a*d)*100n,a*d):null;
+}
+function annual(code,place,metric,span,basis="nominal"){
  if(!own(HISTORY,code)||!own(PLACES,place)||![0,5,10,20].includes(span))fail();
  const [label,table,u]=HISTORY[code],source=PRODUCTION[code][place],crop=source.length===2;
  if(!(crop?[0,1,2,3,4,5]:[0]).includes(metric))fail();
  const monetary=metric>=3,unit=u||["ha","t","kg/ha","mil R$","R$/ha","R$/t"][metric];
+ const adjusted=basis==="2025";
+ if(basis!=="nominal"&&(!adjusted||!monetary))fail();
  const series=monetary?decodeSeries(PAM_VALUES[code][place]):source[0];
  // The physical and monetary series share the last year, not necessarily the first.
  const offset=source[0].length-series.length,start=2026-series.length;
@@ -583,22 +609,27 @@ function annual(code,place,metric,span){
   const row={year:start+i,raw:v,tonnes:t};
   if(monetary){
    row.thousands=x;
-   row.value=metric===3?(typeof x==="number"?x:null):pamRatio(x,metric===4?v:t);
+   row.value=pamAmount(row,metric,adjusted);
   }else{
    const raw=metric===2?(typeof t==="number"&&typeof v==="number"&&v>0?t*1000/v:null):source[metric][j];
    row.value=typeof raw==="number"?raw:null;
   }
   return row;
  }).slice(-span);
- return {crop,label,table,unit,monetary,rows,valid:rows.filter(r=>r.value!==null)};
+ const valid=rows.filter(r=>r.value!==null);
+ const change=adjusted&&valid.length>=2?pamChange(valid[0],valid.at(-1),metric):null;
+ return {crop,label,table,unit,monetary,adjusted,rows,valid,change};
 }
-function historyCsv(code,place,metric,span){
- const {label,table,unit,crop,monetary,rows}=annual(code,place,metric,span);
+function historyCsv(code,place,metric,span,basis="nominal"){
+ const {label,table,unit,crop,monetary,adjusted,rows}=annual(code,place,metric,span,basis);
+ const indexSum=year=>(PAM_IPCA[year]/100).toFixed(2).replace(".",",");
  const dimensions=crop?["area_ha","producao_t"]:["quantidade_original"];
  if(monetary)dimensions.push("valor_producao_mil_reais_nominais");
+ if(adjusted)dimensions.push("soma_12_indices_ipca_ano","soma_12_indices_ipca_base","ano_base_ipca");
  const header=["fonte","tabela","categoria","produto","territorio","local","ano",...dimensions,"unidade","valor"];
  return [header,...rows.map(r=>["IBGE",table,code,label,place,PLACES[place],r.year,r.raw,...(crop?[r.tonnes]:[]),
-  ...(monetary?[r.thousands]:[]),unit,r.value===null?"":(metric>=4?r.value.toFixed(2):String(r.value)).replace(".",",")
+  ...(monetary?[r.thousands]:[]),...(adjusted?[indexSum(r.year),indexSum(2025),basis]:[]),
+  unit,r.value===null?"":(metric>=4||adjusted?r.value.toFixed(2):String(r.value)).replace(".",",")
  ])].map(row=>row.join(";")).join("\r\n")+"\r\n";
 }
 // Independent Banco Central do Brasil database, SGS 20701 and 20609, ODbL 1.0.
@@ -686,7 +717,7 @@ function historyPanel(get,el){
    h("result").textContent="Minha produtividade em "+h("year").value+": "+fmt(ownYield)+" kg/ha. Diferença para a referência: "+fmt(delta)+" kg/ha ("+fmt(pct)+"%).";
   }catch(error){h("result").textContent=error.message;}
  };
- const args=()=>[h("product").value,h("place").value,h("choice").hidden?0:Number(h("metric").value),Number(h("range").value)];
+ const args=()=>[h("product").value,h("place").value,h("choice").hidden?0:Number(h("metric").value),Number(h("range").value),h("basis").value];
  function draw(){
   const svg=h("chart"),width=svg.clientWidth;
   if(!width)return;
@@ -720,14 +751,23 @@ function historyPanel(get,el){
  function show(){
   const code=h("product").value,place=h("place").value;
   h("choice").hidden=PRODUCTION[code][place].length!==2;
-  const {rows,valid,label,table,unit,crop,monetary}=annual(...args()),last=valid.at(-1);
-  h("nominal").hidden=h("collected").hidden=!monetary;
+  if(h("choice").hidden||Number(h("metric").value)<3)select("basis","nominal");
+  const {rows,valid,label,table,unit,crop,monetary,adjusted,change}=annual(...args()),last=valid.at(-1);
+  h("money").hidden=h("collected").hidden=!monetary;
+  h("nominal").hidden=!monetary||adjusted;
+  h("adjusted").hidden=h("deflator").hidden=!adjusted;
+  const comparison=h("difference");
+  comparison.hidden=!adjusted||valid.length<2;
+  comparison.textContent=comparison.hidden?"":"Em "+valid[0].year+", o valor corrigido era "+amount(valid[0].value)+" "+unit+". "+
+    (change===null?"Sem variação percentual com valor inicial zero.":
+     "Variação de "+valid[0].year+" a "+last.year+" após a correção pelo IPCA de "+(change>0?"+":"")+amount(change)+"%.");
+  const base=adjusted?" · em reais de 2025":"";
   const begin=rows[0].year,end=rows.at(-1).year;
   const prev=valid.at(-2),growthRate=!monetary&&prev&&prev.year===last.year-1?growth(prev.value,last.value):null;
   h("answer").textContent=last?(monetary?amount(last.value):fmt(last.value))+" "+unit+" em "+last.year+
    (growthRate===null?"":" · "+(growthRate>0?"+":"")+fmt(growthRate)+"% frente a "+prev.year)+
-   (last.year<end?". Sem número mais recente no recorte.":""):"Sem valor numérico neste recorte. Tente outro local ou período.";
-  h("key").textContent=label+" · "+PLACES[place]+" · "+unit;
+   base+(last.year<end?". Sem número mais recente no recorte.":""):"Sem valor numérico neste recorte. Tente outro local ou período.";
+  h("key").textContent=label+" · "+PLACES[place]+" · "+unit+base;
   h("picture").hidden=valid.length<2;
   h("note").textContent=begin+"–"+end+" · "+valid.length+" de "+rows.length+" anos com valor · IBGE "+(crop?"PAM":"PPM")+" "+table+
     (valid.length<2?". Não há dois valores para traçar a série.":valid.length<rows.length?". A linha é interrompida nos anos sem valor.":".");
@@ -736,12 +776,15 @@ function historyPanel(get,el){
   h("source").href="https://sidra.ibge.gov.br/tabela/"+table;
   const tr=el("tr");
   const area=["ha",r=>fmt(r.raw)],tonnes=["t",r=>fmt(r.tonnes)];
-  const columns=monetary?[
-   ["mil R$",r=>typeof r.thousands==="number"?amount(r.thousands):r.thousands],
-   ["R$/ha",r=>amount(pamRatio(r.thousands,r.raw))],
-   ["R$/t",r=>amount(pamRatio(r.thousands,r.tonnes))],area,tonnes
-  ]:crop?[area,tonnes,["kg/ha",r=>fmt(r.value)]]:[[unit,r=>fmt(r.raw)]];
-  if(monetary)columns.unshift(...columns.splice(columns.findIndex(([name])=>name===unit),1));
+  const columns=monetary?["mil R$","R$/ha","R$/t"].map((name,i)=>[
+   name+(adjusted?" (2025)":""),
+   r=>!adjusted&&i===0&&typeof r.thousands!=="number"?r.thousands:amount(pamAmount(r,i+3,adjusted))
+  ]):crop?[area,tonnes,["kg/ha",r=>fmt(r.value)]]:[[unit,r=>fmt(r.raw)]];
+  if(monetary){
+   columns.unshift(...columns.splice(Number(h("metric").value)-3,1));
+   if(adjusted)columns.push(["mil R$ no ano",r=>fmt(r.thousands)]);
+   columns.push(area,tonnes);
+  }
   tr.append(el("th","Ano"));
   for(const [name] of columns)tr.append(el("th",name));
   h("head").replaceChildren(tr);h("body").replaceChildren();
@@ -757,10 +800,10 @@ function historyPanel(get,el){
   h("csv").disabled=!valid.length;
   h("chart").replaceChildren();draw();
  }
- for(const key of ["product","place","metric","range"])h(key).onchange=show;
+ for(const key of ["product","place","metric","range","basis"])h(key).onchange=show;
  h("csv").onclick=()=>{
   const url=URL.createObjectURL(new Blob(["\ufeff",historyCsv(...args())],{type:"text/csv;charset=utf-8"}));
-  const link=el("a");link.href=url;link.download="agrofinbr-ibge-"+args().join("-")+".csv";link.click();
+  const link=el("a");link.href=url;link.download="agrofinbr-ibge-"+args().slice(0,4).join("-")+(h("basis").value==="2025"?"-ipca-2025":"")+".csv";link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
  };
  show();

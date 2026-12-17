@@ -150,3 +150,52 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  for(const metric of [3,4,5])assert.throws(()=>annual("2682","1",metric,5));
  console.log("PAM nominal value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
 }
+
+// Rebuild real values from the monthly series in Mercado. Verify the numerator,
+// denominator, year and CSV independently of the sums embedded in the dashboard.
+{
+ const market=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8");
+ const [,ipca]=JSON.parse(market.match(/^const PUBLIC_IPCA=(.*);$/m)[1]);
+ const sums={};
+ for(const [date,v] of ipca){
+  const year=date.slice(0,4);
+  if(+year>=1995&&+year<=2025)sums[year]=(sums[year]??0n)+BigInt(Math.round(Number(v)*100));
+ }
+ const toCSV=x=>(Number(x)/100).toFixed(2).replace(".",",");
+ let values=0;
+ for(const [code,[,table]] of Object.entries(HISTORY)){
+  if(![1612,1613].includes(table))continue;
+  for(const place of Object.keys(PRODUCTION[code]))for(const metric of [3,4,5]){
+   const r=annual(code,place,metric,0,"2025");
+   const [header,...rows]=historyCsv(code,place,metric,0,"2025").trimEnd().split("\r\n");
+   assert.match(header,/soma_12_indices_ipca_ano;soma_12_indices_ipca_base;ano_base_ipca;/);
+   for(const [i,row] of r.rows.entries()){
+    const {year,thousands:k}=row,unit=metric===3?1:metric===4?row.raw:row.tonnes;
+    let result=null;
+    if(Number.isInteger(k)&&unit>0){
+     const n=BigInt(k)*sums[2025]*(metric===3?100n:100000n),d=BigInt(unit)*sums[year];
+     result=n/d+(2n*(n%d)>=d?1n:0n);
+     values++;
+    }
+    assert.equal(row.value,result===null?null:Number(result)/100);
+    assert.deepEqual(rows[i].split(";").slice(9),[String(k),toCSV(sums[year]),"87610,10","2025",r.unit,result===null?"":toCSV(result)]);
+   }
+   if(r.valid.length<2||!r.valid[0].value)assert.equal(r.change,null);
+   else assert.ok(Number.isFinite(r.change));
+  }
+ }
+ assert.equal(values,69514);
+ const real=(code,place,metric,span=0)=>annual(code,place,metric,span,"2025");
+ const year=(code,place,metric,y)=>real(code,place,metric).rows.find(r=>r.year===y).value;
+ assert.equal(year("2713","41",3,1995),5330427.94);
+ assert.equal(year("2713","41",4,1995),2416.06);
+ assert.equal(year("2713","41",5,1995),936.08);
+ assert.equal(year("109179","24",4,2013),981.86); // rounding the corrected total first gives 981.87
+ assert.equal(year("2736","43",4,2025),27390.63);
+ assert.equal(real("2713","41",4).change,201.41);
+ assert.equal(real("2713","41",4,5).change,-33.71);
+ assert.equal(real("2713","41",4,10).change,33.76);
+ assert.throws(()=>real("2713","41",2));
+ assert.throws(()=>annual("2713","41",4,5,"2026"));
+ console.log("Real annual values independently rebuilt from monthly IPCA:",values);
+}

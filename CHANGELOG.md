@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare annual production values in 2025 purchasing power using full
+  years of national IPCA data from the market page. Keep the nominal
+  default and export both index sums with the original values.
+
 - Add offline IBGE annual production values for 79 crop categories across
   Brazil and all 27 states. Show nominal totals and per-hectare and
   per-tonne ratios, preserving missing markers and reported zeros in CSV.

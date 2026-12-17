@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## Ler a variação real · 2026-12-17
+
+Em `a524011`, corrigir o histórico da produção exigia trabalhar fora do
+Painel com os índices mensais. Agora uma seleção em **Poder de compra**
+corrige a série e compara os extremos válidos, com os anos explícitos.
+Não há campo novo na consulta inicial de rendimento. Reproduza o
+[resultado da soja no PR](regional.md#comparar-anos-em-reais-de-2025)
+e alterne o período. Aumentamos a largura mínima das opções após detectar
+uma unidade cortada a 768 px. O teste técnico não avalia se as pessoas
+distinguem mudança de poder de compra e aumento do lucro.
+
 ## Valor regional por hectare · 2026-12-17
 
 Em `40bbc8b`, obter uma razão monetária da PAM exigia gerar ou importar

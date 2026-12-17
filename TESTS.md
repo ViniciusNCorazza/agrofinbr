@@ -1,5 +1,27 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · poder de compra anual
+
+Árvore sobre `a524011`, no ambiente da etapa nominal. 468 testes Python,
+19 suítes Node, 15 paridades, privacidade, sincronização, geradores offline,
+benchmark e histórico local aprovados. Integração em Chromium por loopback
+e regressão das 18 páginas em cinco larguras, teclado e contraste básico.
+
+- `PYTHONPATH=src python scripts/check_production_history.py` recompõe
+  31 somas de doze meses. Na primeira execução o validador rejeitou
+  índices com uma casa decimal. Corrigida a leitura de zeros finais
+  omitidos, preservando rejeição de precisão excessiva e meses faltantes.
+  Conferência adicional das 23 médias e dos 23 fatores de 1995–2017 com
+  a tabela A.2 do [Ipea](docs/regional.md#cálculo-e-limites).
+- `node tests/test_browser_dashboard.cjs` reconstrói 69.514 resultados
+  pelo IPCA mensal. Oráculo adicional com Decimal de 70 dígitos conferiu
+  183.372 posições, inclusive lacunas e CSV. Girassol, RN, 2013 dá
+  R$ 981,86/ha. Arredondar o total em reais antes daria R$ 981,87.
+- 13.272 seleções corrigidas em 320 px, janelas completa e de cinco anos.
+  Mais 28 downloads em 320 e 1.280 px comparando originais e índices,
+  troca para produção física, foco, primeiros anos com zero, lacunas e
+  períodos de ano único. Sem teste em dispositivo físico.
+
 ## 2026-12-17 · 79 categorias agrícolas em valores nominais
 
 Árvore sobre `40bbc8b`, Linux, Python 3.12.14, Node 24.22.3 e Chromium

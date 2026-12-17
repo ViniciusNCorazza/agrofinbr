@@ -1,5 +1,14 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · base monetária dos indicadores anuais
+
+O quinto argumento de `annual` e `historyCsv` admite `nominal` por padrão
+e `2025` apenas para os indicadores monetários. `PAM_IPCA` contém as somas
+dos doze números-índice em centésimos de ponto. `annual_ipca` reconstrói
+cada soma de `PUBLIC_IPCA` no Mercado e rejeita mês ausente, repetido ou
+fora de ordem. O quociente e a variação real preservam as frações inteiras
+até a última operação. A base real nunca substitui a série de origem.
+
 ## 2026-12-17 · valor anual separado dos volumes
 
 `PAM_VALUES` cobre a variável 215 em um vetor por categoria e local.

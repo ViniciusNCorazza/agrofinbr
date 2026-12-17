@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · poder de compra de 2025 no PR #24
+
+Sobre `a524011`, o [Painel](docs/regional.md#comparar-anos-em-reais-de-2025)
+usa o IPCA do Mercado para comparar a produção entre anos, tanto o valor
+total como os valores por ha e por t. Estimativa anual sem ajuste sazonal
+ou aplicação automática a preços do plano. O recorte nominal é o padrão.
+
 ## 2026-12-17 · histórico monetário da PAM no PR #24
 
 Sobre `40bbc8b`, [Painel](docs/regional.md#valor-da-produção-no-painel)

@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · poder de compra na PAM
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `a524011`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49959602377).
+Use `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada, sem merge, publicação, alteração de versão ou regras.
+
+- R21 · [comparação da soja](docs/regional.md#comparar-anos-em-reais-de-2025).
+  Confira `PYTHONPATH=src python scripts/check_production_history.py` e
+  `node tests/test_browser_dashboard.cjs`. [Evidências](TESTS.md).
+- R14/R21 · voltar do plano à cultura e ao território públicos no Painel,
+  sem transportar valores da propriedade. Testar as 67 culturas, URLs
+  antigas e marcador monetário ausente.
+
 ## 2026-12-17 · PAM em reais no Painel
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
