@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-17 · equivalência por peso líquido
+
+`packageQuote` aceita apenas lavouras. Reutiliza a massa da unidade de
+venda de `kgPerUnit` e o produto arredondado do guia para volume e receita.
+Com preço da embalagem P em centavos, peso W em centésimos de kg, K kg
+por unidade e Q centésimos de unidade, a taxa é P × K × 100 ÷ W.
+A receita proporcional usa P × K × Q ÷ W sem arredondar a taxa.
+Cada total arredonda ao centavo, elevando empates. Valores acima do
+limite do guia e taxas convertidas nulas são rejeitados. Alterar área
+ou rendimento atualiza a prévia. A aplicação segue o fluxo de edição
+manual do preço, preservando a referência de rendimento. Sem novo formato.
+
 ## 2026-12-17 · previsões na conciliação
 
 A venda física V1 mantém o identificador da atividade guiada. Os 69

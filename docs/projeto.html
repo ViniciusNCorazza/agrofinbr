@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iY6AOQr5zEYv8a7Kl6OWfLjZILqYAePk4X1wlP8yTL0=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ywdOJOlH3hTZanCF8tz95FP35qSIJZPG39Fsxd6ADAs=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Monte e consolide projetos agrofinanceiros completos com múltiplas atividades, dívidas, cenários e exportação local."><title>AgroFinBR | Projeto integrado</title><style>
 :root{color-scheme:light;--ink:#20382c;--muted:#52665a;--line:#dbe4dc;--accent:#236b45}*{box-sizing:border-box}body{margin:0;background:#f3f6f2;color:var(--ink);font:16px/1.5 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:24px 20px 44px}nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}a{color:var(--accent)}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.15;margin:10px 0}h2{font-size:1.25rem;margin:0 0 12px}h3{font-size:1.05rem;margin:18px 0 8px}p{margin:0 0 12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}.fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;min-width:0}label{font-weight:600;font-size:.9rem}input,select{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #91a99a;border-radius:7px;background:white;color:inherit}button{font:inherit;font-weight:600;background:var(--accent);color:white;border:1px solid var(--accent);padding:8px 12px;border-radius:8px;cursor:pointer}button.secondary{background:white;color:var(--accent)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #236b45;outline-offset:3px}.muted,footer{font-size:.9rem;color:var(--muted)}.note{border-left:3px solid var(--accent);padding-left:10px}.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child{text-align:left}thead{background:#edf3ed}#component-editor input{min-width:108px}.metric{border:1px solid var(--line);padding:12px;border-radius:8px;min-width:0}.metric strong{display:block;font-size:1.23rem;overflow-wrap:anywhere}.status{min-height:1.5em}#components button{font-size:.8rem;margin-left:4px;padding:5px 8px}@media(max-width:520px){main{padding:14px 12px}.panel{padding:14px}}@media print{body{background:white}main{max-width:none;padding:0}.controls,nav,.actions,button,footer{display:none!important}.panel{border:0;padding:0;margin:0 0 15px}.scroll{overflow:visible}th,td{white-space:normal;font-size:8.5px;padding:3px}h2,h3{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.metrics{grid-template-columns:repeat(2,1fr)}}
 
 .farm-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:8px}.farm-choices label{display:flex;align-items:center;gap:8px;border:1px solid #dbe4dc;border-radius:8px;padding:9px;background:#f8faf8}.farm-choices input{width:auto;accent-color:#236b45}#farm-builder fieldset{min-width:0;border:1px solid #dbe4dc;border-radius:8px;padding:14px}#farm-builder legend{font-weight:650}
@@ -1988,6 +1988,60 @@ if(typeof document!=="undefined"){
    g(code+"-source").textContent=quoteText(code,quote,textCents(cents(value(code+"-price"),false)));
    budgets.get(code)?.preview?.();
   }
+  function packagePicker(box,code){
+   const [name,,,unit]=types[code],key=code+"-pack-",fold=el("details"),line=el("div",undefined,"g-grid");
+   fold.id="g-"+code+"-package";
+   const find=s=>box.querySelector("#g-"+code+"-"+s);
+   const size=find("size"),yieldInput=find("yield"),target=find("price");
+   const price=field(line,key+"price","Preço da embalagem (R$)"),weight=field(line,key+"weight","Peso líquido (kg)");
+   const info=noteLine(""),apply=button("Usar preço convertido",use);
+   info.id="g-"+key+"result";info.setAttribute("role","status");
+   apply.id="g-"+key+"use";apply.setAttribute("aria-describedby",info.id);
+   function preview(){
+    apply.disabled=true;
+    const p=price.value.trim(),w=weight.value.trim();
+    if(!p||!w){info.textContent="Preencha preço e peso da mesma embalagem.";return;}
+    try{
+     const area=size.value.trim(),rate=yieldInput.value.trim();
+     const qty=area&&rate?textCents(guideProduct(cents(area,false),cents(rate,false))):"";
+     const result=packageQuote(code,p,w,qty);
+     const {price:converted,quoted,planned,rounded}=result;
+     let text=cent(converted)+" por "+unit+(rounded?" (arredondado).":".");
+     if(quoted===null)text+=" Informe área e rendimento para conferir a receita.";
+     else{
+      text+=" Para "+qty.replace(".",",")+" "+unit+", a receita no plano é "+cent(planned)+".";
+      if(rounded){
+       const delta=planned-quoted;
+       text+=" Pelo valor proporcional da embalagem, "+cent(quoted)+". "+
+        (delta===0n?"A receita coincide no centavo.":"O arredondamento "+(delta>0n?"aumenta":"reduz")+" a receita em "+cent(delta<0n?-delta:delta)+".");
+      }
+     }
+     info.textContent=text;apply.disabled=false;
+     return result;
+    }catch(e){info.textContent=e.message;}
+   }
+   function use(){
+    const result=preview();
+    if(!result)return;
+    if(target.value.trim()&&!confirm("Substituir o preço de "+name+" por "+cent(result.price)+" por "+unit+"?"+
+      (quotes.has(code)?" A referência da Conab será retirada.":"")))return;
+    target.value=textCents(result.price,",");
+    target.dispatchEvent(new Event("input",{bubbles:true}));
+    fold.open=false;target.focus();
+   }
+   line.oninput=e=>{e.stopPropagation();preview();};
+   line.onkeydown=e=>{
+    if(e.key==="Enter"){
+     e.preventDefault();
+     if(e.target===price)weight.focus();else if(preview())apply.focus();
+    }
+   };
+   for(const field of [size,yieldInput])field.addEventListener("input",preview);
+   fold.append(el("summary","Converter preço por caixa ou saca"),
+    noteLine("Use o valor que você recebe e o peso sem a embalagem, para o mesmo produto e qualidade. Só o preço aplicado fica salvo no plano, como valor próprio."),
+    line,info,apply);
+   box.append(fold);preview();
+  }
   function quotePicker(box,code){
    const fold=el("details"),line=el("div",undefined,"g-grid"),info=noteLine(""),origin=noteLine("");
    const price=box.querySelector("#g-"+code+"-price");
@@ -2350,6 +2404,7 @@ if(typeof document!=="undefined"){
    }else box.append(noteLine(code==="corte"?"Use o peso de carcaça em arrobas. Inclua a compra dos animais e demais custos do lote.":code==="leite"?"Informe a produção total vendável e os gastos do mesmo período.":"Use produção vendável em "+unit+". Inclua os gastos do ciclo. A média anual pode reunir mais de uma safra."));
    const archived=source=>referenceData().EDITIONS[2].some(([, ,changes])=>
     Object.keys(changes).some(k=>k.startsWith(code+"|"+source)));
+   if(costUnit==="ha")packagePicker(box,code);
    if(Object.hasOwn(YIELDS,code)||archived("pam|"))referencePicker(box,code);
    if(quoteStates(code).length||archived("conab_"))quotePicker(box,code);
    budgetEditor(box,code,amount,unitChoice);
@@ -3485,7 +3540,8 @@ if(typeof document!=="undefined"){
      if(!g(code))add(code);
      const input=g(code+"-yield");
      if(input.value&&!confirm("Substituir a produtividade informada pela média regional?"))return;
-     input.value=n.replace(".",",");attachReference(code,[place,year]);invalidate();
+     input.value=n.replace(".",",");input.dispatchEvent(new Event("input",{bubbles:true}));
+     attachReference(code,[place,year]);
      g("pam").hidden=true;g(code+"-size").focus();
     }));
     g("pam").hidden=false;
@@ -4601,6 +4657,28 @@ function isGuide(data){
  return Array.isArray(data)&&matches(data[0],/^agrofinbr-guide-v(?:[1-9]|10)$/);
 }
 const AMENDED="agrofinbr-guide-v9",DATED="agrofinbr-guide-v10";
+function guideBounded(n){
+ check(n>=0n&&n<=LIMIT,"Verifique a escala dos valores. Limite de um trilhão por valor.");
+ return n;
+}
+function guideProduct(a,b){return guideBounded((a*b+50n)/100n);}
+function packageQuote(code,price,weight,qty=""){
+ check(typeof code==="string"&&Object.hasOwn(guideUnits,code)&&guideTypes[code][4]==="ha","Escolha uma lavoura.");
+ const amount=cents(price,false),kg=cents(weight,false);
+ check(amount>0n&&kg>0n,"Preço e peso líquido devem ser maiores que zero.");
+ // Both mass and volume use hundredths. Keep the ratio exact through the direct revenue calculation.
+ const per=amount*BigInt(kgPerUnit(code)),numerator=per*100n;
+ const converted=guideBounded((numerator+kg/2n)/kg);
+ check(converted>0n,"O preço convertido fica abaixo de um centavo após arredondar. Confira a unidade.");
+ const result={price:converted,rounded:numerator%kg!==0n,quoted:null,planned:null};
+ if(qty!==""){
+  const units=cents(qty,false);
+  check(units>0n,"Confira o volume previsto. O mínimo é 0,01 unidade.");
+  result.quoted=guideBounded((per*units+kg/2n)/kg);
+  result.planned=guideProduct(units,converted);
+ }
+ return result;
+}
 function guidePlan(data){
  // V9 adds dated releases to individual contracts. The enclosing plan
  // keeps its existing slots for balances and optional stock observations.
@@ -4621,8 +4699,7 @@ function guidePlan(data){
   const n=cents(s);
   check(!positive||n>0n,"Quantidade e preço devem ser maiores que zero.");return n;
  };
- const bounded=n=>{check(n>=0n&&n<=LIMIT,"Verifique a escala dos valores. Limite de um trilhão por valor.");return n;};
- const product=(a,b)=>bounded((a*b+50n)/100n);
+ const bounded=guideBounded,product=guideProduct;
  const cut=(a,p)=>(a*(10000n-p)+5000n)/10000n;
  const drops=arr(shock).length?arr(shock,shock.length===3?3:2).map(x=>fixed(x)):[0n,0n];
  const rise=drops[2]??0n;
@@ -4844,7 +4921,7 @@ function guidePlan(data){
  if(detailed)result.invoiceCash=liquidity(result.invoiceProject);
  return result;
 }
-if(typeof module!=="undefined")module.exports={yieldCoverage,yieldCsv,paymentWindows,paymentCsv,paymentOptions,minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
+if(typeof module!=="undefined")module.exports={packageQuote,yieldCoverage,yieldCsv,paymentWindows,paymentCsv,paymentOptions,minimumOutput,dairyHistory,marginComparison,marginsCsv,fundingCsv,quoteCoverage,weeklyPrice,costReference,readSelectedCost:(...args)=>costReader().readSelectedCost(...args),cancellationsCsv,monthlyStockCsv,stockCsv,deliveriesCsv,closingBalances,attachBalances,invoiceCsv,regionalYield,guidePlan,reconcile,previewActivity,activityImpacts,openPlan,simulate,analyze,parseProject,upgrade,makeExample,replaceComponent,budgetCsv,readBudget,conabCsv,textCents,componentWarnings,formatMicro,applyDebt,parseDebt};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

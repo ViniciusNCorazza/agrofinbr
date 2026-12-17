@@ -1167,3 +1167,19 @@ for(const code of allCrops){
   assert.equal(result.cost,basis==="unit"?5000n:250n);
  }
 }
+
+{
+ const {packageQuote}=ctx.module.exports;
+ const test=(...args)=>Object.values(packageQuote(...args));
+ assert.deepEqual(test("tomate","1","8","4"),[13n,true,50n,52n]);
+ assert.deepEqual(test("arroz","120","60"),[10000n,false,null,null]);
+ assert.deepEqual(test("mamona","120","50","1,25"),[14400n,false,18000n,18000n]);
+ assert.deepEqual(test("laranja","20","40.8","337.50"),[49020n,true,16544118n,16544250n]);
+ assert.deepEqual(test("soja","1000000000000","60","1"),[100000000000000n,false,100000000000000n,100000000000000n]);
+ for(const code of ["leite","corte","kg","soja_sc60","__proto__",null,["soja"]])
+  assert.throws(()=>packageQuote(code,"12","10"));
+ for(const args of [["1","0"],["1","-5"],["0","3"],["1","2.345"],["1","1e3"],["1","2","0"],
+                    ["0,01","3"],["1","2",null],["1","1","1000000000001"],["1000000000000","0.01"],
+                    ["2","1","1000000000000"],["1","0.99","999999999999"]])
+  assert.throws(()=>packageQuote("tomate",...args));
+}

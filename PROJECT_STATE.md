@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-17 · preço por embalagem no PR #24
+
+Na árvore sobre `be06418`, as 67 lavouras aceitam [consulta por peso
+líquido](docs/project.md#converter-preço-por-caixa-ou-saca). O plano
+mostra a diferença entre a receita proporcional e a do preço com dois
+decimais. Só o valor unitário aplicado segue para a conciliação. Não há
+inferência de tara, qualidade, frete ou cotação.
+
 ## 2026-12-17 · vendas de todo o plano no PR #24
 
 Sobre `f7ab1b3`, [conciliação](docs/project.md#conciliar-vendas-físicas-futuros-e-transferências)

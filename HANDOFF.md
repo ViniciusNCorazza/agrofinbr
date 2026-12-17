@@ -1,5 +1,19 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-17 · conversão por embalagem
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre `be06418`, main `1795b80`. Sete execuções
+aprovadas na base, incluindo [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/49958348091).
+Confira `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Pilha preservada. Sem alteração de fontes, regras permanentes ou versão.
+
+- R14 · [exemplo das caixas](docs/project.md#converter-preço-por-caixa-ou-saca),
+  [testes](TESTS.md) e `PYTHONPATH=src python scripts/check_project_parity.py`.
+- R21 · ampliar o Painel com o valor da produção da PAM, variável 215 em
+  mil reais. Conferir 18 consultas nas tabelas 1612 e 1613. Separar
+  razões anuais de preços de venda e impedir atribuição automática.
+
 ## 2026-12-17 · conciliação em sequência
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

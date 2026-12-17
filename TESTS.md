@@ -1,5 +1,24 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-17 · preço líquido por embalagem
+
+Árvore sobre `be06418`, mesmo ambiente e regressão da etapa de vendas.
+462 testes Python, 19 suítes Node, 15 paridades, geradores, privacidade,
+sincronização, histórico, benchmark e as 18 páginas em cinco larguras,
+teclado e contraste básico aprovados. Na primeira execução da integração
+em Chromium por loopback, o teste leu o download anterior de mesmo nome.
+Após separar os arquivos, a suíte integral passou, inclusive a cópia de
+laranja com rendimento PAM e preço próprio sem referência da Conab.
+
+- `PYTHONPATH=src python scripts/check_project_parity.py` confere 402
+  conversões por Decimal em 67 lavouras. Em `tests/test_browser_project.cjs`
+  há empates, limites, entradas inválidas e bloqueio de leite e corte.
+- Checagem adicional independente com Decimal e frações, 1.443 casos
+  incluindo 149 rejeições. No Chromium, as 67 lavouras a 320 px, tomate
+  e laranja também a 390 e 1.280 px. Enter, rascunhos isolados, recusa
+  e aplicação do preço. Conferido o recebimento de R$ 233.100 em Python.
+  Sem testes com produtores ou aparelhos físicos.
+
 ## 2026-12-17 · várias vendas do mesmo plano
 
 Árvore sobre `f7ab1b3`, mesmo ambiente e comandos da integração abaixo.

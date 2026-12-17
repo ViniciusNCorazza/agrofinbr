@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## Conferir uma venda por caixa · 2026-12-17
+
+Em `be06418`, quem recebia por caixa precisava converter o valor fora
+do plano e estimar separadamente a perda por arredondamento. Mantivemos
+os campos iniciais. Em [tomate](project.md#converter-preço-por-caixa-ou-saca),
+abra uma opção, digite preço e peso líquido e confira a receita no mesmo
+lugar. Enter passa ao peso e depois ao botão. Consultar mantém o plano
+calculado. Recusar a substituição mantém preço e fonte. Confira com
+pessoas se identificam a tara e se distinguem o preço adotado do valor
+proporcional. Teste técnico com teclado e larguras de 320, 390 e 1.280 px.
+
 ## Rever a segunda venda · 2026-12-17
 
 Em `f7ab1b3`, reenviar o plano para aproveitar outra venda reiniciava a

@@ -705,6 +705,17 @@ for start in range(0, len(codes), 10):
     plans.append(["agrofinbr-guide-v1", "demo", activities, ["8.50", "6.25"],
                   ["2026-11", "7500.00", "1000.00", dates, [], [], []], []])
 
+# Synthetic package prices, net weights and volumes. Include a half-cent
+# conversion, no volume, and small quantities where the two sales can agree
+# despite rounding the unit price.
+packages = []
+for code in codes:
+    kg = kg_per_unit.get(code, 1)
+    for price, weight, qty in [("5.73", str(kg), "103.50"), ("0.01", str(kg*2), "3.00"),
+                               ("32.59", "23.70", ""), ("45.00", "22.00", "17850.00"),
+                               ("20.00", "40.80", "337.50"), ("10.00", "3.00", "0.01")]:
+        packages.append([code, price, weight, qty])
+
 # Batch the cutoffs in one Node process. At each distinct observation test
 # equality in the base case and one hundredth above it in the scenario.
 queries = [[code, place, len(history[code, place]), sorted({0} | {v for _, v in years if v is not None})]
@@ -714,7 +725,8 @@ const fs = require("node:fs"), vm = require("node:vm");
 const page = fs.readFileSync("docs/projeto.html", "utf8"), ctx = {module: {exports: {}}};
 vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1], ctx);
 const {regionalYield,yieldCoverage,guidePlan,paymentOptions,marginComparison,marginsCsv,yieldCsv} = ctx.module.exports;
-const [queries,plans] = JSON.parse(fs.readFileSync(0, "utf8"));
+const [queries,plans,packages] = JSON.parse(fs.readFileSync(0, "utf8"));
+const quotes = packages.map(args => ctx.module.exports.packageQuote(...args));
 const rows = queries.map(([code, place, length, targets]) => {
     const series = Array.from({length}, (_, i) => regionalYield(code, place, String(2026 - length + i)));
     const first = yieldCoverage(code, place, 0n);
@@ -735,10 +747,23 @@ const runs = plans.map(plan => {
     const yields = plan[2].map(([code]) => yieldCsv(plan,code,"1"));
     return [result,marginComparison(result),marginsCsv(plan),windows,yields];
 });
-console.log(JSON.stringify([rows,runs], (_, v) => typeof v === "bigint" ? String(v) : v));
+console.log(JSON.stringify([rows,runs,quotes], (_, v) => typeof v === "bigint" ? String(v) : v));
 """
-checks, runs = json.loads(subprocess.check_output(
-    ["node", "-e", coverage_script], cwd=root, input=json.dumps([queries, plans]), text=True, timeout=30))
+checks, runs, quotes = json.loads(subprocess.check_output(
+    ["node", "-e", coverage_script], cwd=root, input=json.dumps([queries, plans, packages]), text=True, timeout=30))
+for (code, price, weight, qty), result in zip(packages, quotes, strict=True):
+    kg = kg_per_unit.get(code, 1)
+    exact = D(price) * kg / D(weight)
+    rate = rounded(exact)
+    assert D(result["price"]) / 100 == rate and result["rounded"] is (rate != exact), code
+    if qty:
+        direct = rounded(D(qty) * kg * D(price) / D(weight))
+        assert D(result["quoted"]) / 100 == direct, code
+        assert D(result["planned"]) / 100 == rounded(D(qty) * rate), code
+    else:
+        assert result["quoted"] is result["planned"] is None, code
+print(f"Package conversions: {len(packages)} cases across {len(codes)} crops agreed with Decimal.")
+
 observations = 0
 for (code, place, length, targets), (first, impossible, counts, series) in zip(queries, checks, strict=True):
     assert series == history[code, place], (code, place)

@@ -26,6 +26,29 @@ esse valor. Confira o peso líquido quando a venda usar caixas ou sacos.
   milho](market.md#preços-semanais-de-dezembro-de-2026), a cópia conserva
   o valor anterior até a confirmação da atualização.
 
+## Converter preço por caixa ou saca
+
+Nas 67 lavouras, abra **Converter preço por caixa ou saca**. Informe
+o preço recebido e o peso líquido em kg da mesma embalagem, ambos com
+até duas casas. Desconte a tara. Confira produto, qualidade e descontos.
+Se já descontou frete ou comissão do preço, evite somá-los aos custos.
+
+O plano multiplica o valor da embalagem pelo peso da unidade de venda e
+divide pelo peso líquido. Usa 1 kg, 50 kg para a saca de arroz, 60 kg para
+as demais sacas e 1.000 kg para a tonelada. Por exemplo, uma saca de
+mamona de 50 kg a R$ 120 equivale a R$ 144 por 60 kg.
+
+Com área e rendimento preenchidos, confira também a diferença na receita.
+Em um exemplo fictício de tomate, 10 ha a 7.000 kg/ha e caixas de 15 kg a
+R$ 50 dão R$ 233.333,33 pelo peso proporcional. Aplicar R$ 3,33/kg resulta
+em R$ 233.100,00. Os R$ 233,33 a menos decorrem do arredondamento. A
+comparação admite frações de embalagem e usa toda a produção informada.
+
+**Usar preço convertido** pede confirmação se já houver um preço. O plano
+grava o preço unitário como próprio e retira eventual origem da Conab.
+O rendimento do IBGE permanece. Peso e valor da embalagem ficam só na
+consulta, fora do arquivo. A conversão não altera contratos existentes.
+
 ## Abrir um exemplo
 
 No ZIP, extraia a pasta inteira e abra **ABRIR.html**. Cada exemplo

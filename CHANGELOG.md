@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Convert a net package price to the selling unit of any of the 67 crops.
+  Preview the revenue difference caused by cent rounding and confirm before
+  replacing an existing price.
+
 - Carry single-month forecasts for all 69 activities into the sales
   worksheet. Keep existing lines when adding another sale from the same
   plan and restrict futures to grain corn and beef cattle.
