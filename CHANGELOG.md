@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare 177 rolling twelve-month credit periods and monthly portfolio
+  balances since March 2007. Export the selected period or all 236 months
+  while preserving the existing 188-month CSV and missing originations.
+
 - Add standalone printable HTML report `rural_credit_report_html` and
   `agrofinbr credit-year --html [--title]` CLI support (for both calendar
   years and `--crop-year`), preserving nominal BRL millions (`R$ mi`) and

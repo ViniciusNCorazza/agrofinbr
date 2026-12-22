@@ -1,5 +1,18 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-22 · histórico mensal do crédito rural PF
+
+Banco Central do Brasil, SGS, recursos direcionados a pessoas físicas.
+[Respostas, SHA-256, metadados e método](docs/credit.md#comparar-os-últimos-doze-meses).
+Nova leitura às 17h27 UTC. SGS 20701 em 17:27:01 e 20609 em 17:27:02,
+sem revisão dos 188 pares publicados em dezembro. Sem dado de novembro
+de 2026 nas respostas. Incorporados os 48 saldos de março de 2007 a
+fevereiro de 2011 em milhões de reais nominais. SHA-256 do vetor de pares
+mês e saldo em JSON compacto
+`d91235a6b14ab9afd97bda00b88860549db72a8b9d3fcde3ed67c2efa5f0316a`.
+Base independente sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/),
+com atribuição e CSV integral no Painel.
+
 ## 2026-12-17 · litros por vaca no Painel
 
 Reuso dos [agregados da PPM 74 e 94](docs/regional.md#ppm-de-leite--coleta-de-2026-12-14)

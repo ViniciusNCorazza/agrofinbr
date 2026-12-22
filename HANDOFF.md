@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-22 · retomada e crédito mensal
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning`, base desta entrega `d70a154`. Confirmadas
+as sete execuções verdes, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/50124825183).
+`f6588f8` e `d70a154` já continham os dois relatórios HTML. Rechecados
+#5 e #16–23, mesmas pontas e bases da pilha. Main `1795b80`, versão
+0.17.0, sem mudança de regra ou publicação. Use `git log -1` e os
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R06 · [crédito no Painel](docs/credit.md#comparar-os-últimos-doze-meses).
+  Reproduzir com `PYTHONPATH=src python scripts/check_production_history.py`
+  e `node tests/test_browser_dashboard.cjs`. [Evidências](TESTS.md).
+- Corrigir quebras de valores e datas na impressão e em 320 px nos dois
+  relatórios. Em crédito, conferir períodos e totais e isolar a precisão
+  das participações. R21 · verificar as notas 2 e 4 do IBGE na tabela 1613
+  antes de incorporar anos de frutas e café.
+
 ## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year --html`)
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho na

@@ -205,22 +205,60 @@ def check_ppm_values(online=False):
     print("PPM 215", counts, PPM_VALUE_SHA)
 
 
+def _credit_vector(rows, first_year, months, width, digest):
+    """Both reviewed SGS series begin in March, in different years."""
+    if not isinstance(rows, list) or len(rows) != months:
+        raise ValueError("Review BCB credit coverage")
+    for i, row in enumerate(rows, start=2):
+        month = f"{first_year + i // 12}-{1 + i % 12:02d}"
+        if (not isinstance(row, list) or len(row) != width or row[0] != month
+                or any(type(n) is not int or n < 0 for n in row[1:])):
+            raise ValueError(f"Invalid BCB credit month or value at {month}")
+    packed = json.dumps(rows, separators=(",", ":")).encode()
+    if sha256(packed).hexdigest() != digest:
+        raise ValueError("Unreviewed BCB credit change")
+
+
+def _verify_sgs_credit(rows, code, expected):
+    if not isinstance(rows, list):
+        raise ValueError(f"Unexpected SGS {code} response")
+    last = max(expected)
+    seen = set()
+    for row in rows:
+        if (not isinstance(row, dict) or row.keys() != {"data", "valor"}
+                or not isinstance(row["data"], str) or not isinstance(row["valor"], str)
+                or not re.fullmatch(r"01/(?:0[1-9]|1[0-2])/[0-9]{4}", row["data"])
+                or not re.fullmatch(r"[0-9]{1,26}(?:\.[0-9]{1,12})?", row["valor"])):
+            raise ValueError(f"Invalid SGS {code} monthly observation")
+        month = row["data"][6:] + "-" + row["data"][3:5]
+        if month in seen:
+            raise ValueError(f"Duplicate SGS {code} month {month}")
+        seen.add(month)
+        # Later releases require separate review. Never extend the snapshot silently.
+        if month <= last and (month not in expected or row["valor"] != str(expected[month])):
+            raise ValueError(f"Review SGS {code} revision at {month}")
+    if not seen.issuperset(expected):
+        raise ValueError(f"Missing SGS {code} months")
+
+
 def check_credit(online):
+    from agrofinbr.bcb import SERIES
+
+    early = embedded("painel", "CREDIT_EARLY")
     credit = embedded("painel", "CREDIT")
-    packed = json.dumps(credit, separators=(",", ":")).encode()
-    assert sha256(packed).hexdigest() == "ddc775e17cba18b01e7eac9412588823f0dd8ed6f6b8e9c5efc7b720b9416136"
-    for i, (date, flow, stock) in enumerate(credit, start=2):
-        assert date == f"{2011 + i // 12}-{1 + i % 12:02d}"
-        assert all(type(n) is int and n >= 0 for n in (flow, stock))
-    if online:
-        for column, series in enumerate((20701, 20609), 1):
-            url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{series}/dados?formato=json"
-            rows = get_json(url, 45)
-            values = {r["data"]: r["valor"] for r in rows}
-            assert len(values) == len(rows)
-            for row in credit:
-                year, month = row[0].split("-")
-                assert values[f"01/{month}/{year}"] == str(row[column])
+    _credit_vector(early, 2007, 48, 2, "d91235a6b14ab9afd97bda00b88860549db72a8b9d3fcde3ed67c2efa5f0316a")
+    _credit_vector(credit, 2011, 188, 3, "ddc775e17cba18b01e7eac9412588823f0dd8ed6f6b8e9c5efc7b720b9416136")
+    flows = {month: flow for month, flow, _ in credit}
+    balances = dict(early)
+    balances.update((month, stock) for month, _, stock in credit)
+    for alias, code, expected in (("rural_credit_pf_originations", 20701, flows),
+                                  ("rural_credit_pf_balance", 20609, balances)):
+        # SGS returns only dates and values. Pin the source and units to the Python catalog.
+        if SERIES.get(alias) != (code, "BRL million"):
+            raise ValueError(f"Review SGS code and unit for {alias}")
+        if online:
+            url = f"https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json"
+            _verify_sgs_credit(get_json(url, 45), code, expected)
 
 
 def panel_prices():

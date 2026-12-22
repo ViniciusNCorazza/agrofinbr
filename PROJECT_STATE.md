@@ -1,5 +1,11 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-22 · saldo e concessões de crédito
+
+PR #24 sobre `d70a154`. [Painel de crédito](docs/credit.md#comparar-os-últimos-doze-meses)
+com 236 saldos, 188 concessões mensais e 177 intervalos móveis, além dos
+recortes civil e julho–junho. Dados nominais até outubro de 2026.
+
 ## 2026-12-17 · relatório HTML de crédito rural PF
 
 No [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) sobre

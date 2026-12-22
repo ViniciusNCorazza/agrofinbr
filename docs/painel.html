@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3NVfyTVxGMcPxkmmLTPATAitSkkNj1jVqARnh8ghtiw=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/8Q6f5NOicJZAY3dmxeFQwPyKrjpwhqISLxqZ2EqNCM=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -91,6 +91,24 @@ footer{font-size:.88rem;color:var(--muted);margin:24px 0 0}
 #historico .scroll th:first-child{position:sticky;left:0;text-align:left}
 #historico .actions>*{min-height:46px;white-space:normal;text-align:center}
 @media(max-width:500px){#historico .actions>*{width:100%}#historico{padding:14px}}
+#credito-br select,#credito-br .actions>*,#bc-detail summary{min-height:46px;white-space:normal}
+#credito-br .actions>*{max-width:100%;text-align:center}
+#bc-detail summary{padding:12px 0;font-weight:650;cursor:pointer}
+#bc-answer{margin-top:14px;border-left:4px solid #146748;background:#edf6ef;padding:12px 14px}
+#bc-answer p{margin:6px 0}
+#bc-answer strong{display:block}
+#credito-br :is(th,td){white-space:nowrap;text-align:right}
+#credito-br th:first-child{text-align:left}
+@media(max-width:500px){
+ #credito-br .panel{padding:12px}
+ #credito-br .actions>*{width:100%}
+ #credito-br :is(th,td){padding:8px 4px;font-size:.88rem}
+}
+@media print{
+ #credito-br .fields,#credito-br .actions{display:none}
+ #bc-answer{break-inside:avoid}
+ #credito-br :is(th,td){font-size:10pt;padding:4px}
+}
 #h-paper{display:none}
 @media print{
  #historico .actions,#historico>.fields,#h-compare>.field,#h-form>.fields,#h-instructions{display:none}
@@ -302,15 +320,24 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 </section>
 <details class="fold" id="credito-br"><summary>Crédito rural no Brasil · quanto foi contratado?</summary>
 <div class="panel">
-<p>Recursos direcionados a pessoas físicas · valores nominais em milhões de reais. Compare períodos completos de 12 meses. A janela de julho a junho não identifica contratos do Plano Safra.</p>
-<div class="fields"><div class="field"><label for="bc-cycle">Período</label><select id="bc-cycle"><option value="07">Julho a junho</option><option value="01">Ano civil</option></select></div>
-<div class="field"><label for="bc-year">Início e fim</label><select id="bc-year"></select></div></div>
-<p id="bc-answer" role="status"></p>
-<p class="muted">As concessões somam os novos contratos. O saldo é a posição da carteira no fim do período. Esses totais nacionais não indicam o limite ou a taxa disponíveis para você.</p>
-<div class="actions"><a class="cta" href="investimentos.html#credito-sazonal">Simular meu financiamento</a>
-<button type="button" class="secondary" id="bc-export">Baixar série mensal completa</button></div>
-<details><summary>Conferir os 12 meses</summary><div class="scroll" role="region" tabindex="0" aria-label="Crédito nacional em milhões de reais"><table><thead><tr><th scope="col">Mês</th><th scope="col">Concessões</th><th scope="col">Saldo</th></tr></thead><tbody id="bc-rows"></tbody></table></div></details>
-<p class="muted">Banco Central do Brasil · SGS 20701 e 20609 · base mensal combinada de mar/2011 a out/2026, consultada em 13/12/2026. Base de crédito sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+<p>Recursos direcionados a pessoas físicas. Valores nominais em milhões de reais, sem correção pela inflação.</p>
+<div class="fields">
+<div class="field"><label for="bc-cycle">Período</label><select id="bc-cycle"><option value="rolling">12 meses móveis</option><option value="07">Julho a junho</option><option value="01">Ano civil</option><option value="stock">Saldos desde 2007</option></select></div>
+<div class="field"><label for="bc-year">Início e fim</label><select id="bc-year"></select></div>
+</div>
+<div id="bc-answer" role="status" aria-atomic="true"></div>
+<p class="muted" id="bc-method"></p>
+<div class="actions"><button type="button" id="bc-selection">Baixar período em CSV</button>
+<a class="cta" href="investimentos.html#credito-sazonal" target="_blank" rel="noopener noreferrer">Simular financiamento (outra aba)</a></div>
+<details id="bc-detail"><summary>Conferir meses e baixar as séries</summary>
+<div class="scroll" role="region" tabindex="0" aria-label="Crédito nacional em milhões de reais">
+<table><thead><tr><th scope="col">Mês</th><th scope="col">Concessões</th><th scope="col">Saldo</th></tr></thead><tbody id="bc-rows"></tbody></table>
+</div>
+<p>O traço indica que ainda não havia série de concessões. No CSV esse campo fica vazio.</p>
+<div class="actions"><button type="button" class="secondary" id="bc-export">Baixar 188 meses comuns</button>
+<button type="button" class="secondary" id="bc-full">Baixar os 236 meses</button></div>
+</details>
+<p class="muted">Banco Central do Brasil · SGS 20701 (concessões desde mar/2011) e 20609 (saldo desde mar/2007). Dados até out/2026, conferidos em 22/12/2026. Base sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
 </div></details>
 <details class="fold" id="regional-tools"><summary>Comparar minha produtividade ou importar um relatório regional</summary>
 <section class="panel" aria-labelledby="regional-heading"><h2 id="regional-heading">Indicadores regionais · IBGE</h2><p class="muted">Esta comparação usa uma referência independente dos filtros acima. Começa com um exemplo do IBGE de Minas Gerais em 2024. Para comparar outros territórios ou valores monetários, abra o relatório local. A importação aceita 79 categorias de lavouras, bovinos e leite. Para lavouras permanentes, use pares de anos a partir de 2012 e 2013. Café total já inclui arábica e canephora. </p>
@@ -676,38 +703,109 @@ function historyCsv(code,place,metric,span,basis="nominal"){
  ])].map(row=>row.join(";")).join("\r\n")+"\r\n";
 }
 // Independent Banco Central do Brasil database, SGS 20701 and 20609, ODbL 1.0.
+const CREDIT_EARLY=[["2007-03",43997],["2007-04",44225],["2007-05",44900],["2007-06",45378],["2007-07",44738],["2007-08",44717],["2007-09",45963],["2007-10",47516],["2007-11",48816],["2007-12",49475],["2008-01",49926],["2008-02",50162],["2008-03",50582],["2008-04",51521],["2008-05",52742],["2008-06",54041],["2008-07",53163],["2008-08",52360],["2008-09",54981],["2008-10",56011],["2008-11",57070],["2008-12",58016],["2009-01",58022],["2009-02",58308],["2009-03",58526],["2009-04",58815],["2009-05",59119],["2009-06",59631],["2009-07",58976],["2009-08",59704],["2009-09",61000],["2009-10",61945],["2009-11",61897],["2009-12",61270],["2010-01",61580],["2010-02",61549],["2010-03",61568],["2010-04",61732],["2010-05",61976],["2010-06",61559],["2010-07",60019],["2010-08",60866],["2010-09",62367],["2010-10",63568],["2010-11",64195],["2010-12",64705],["2011-01",65068],["2011-02",65622]];
 const CREDIT=[["2011-03",2562,66705],["2011-04",2977,67492],["2011-05",3687,68225],["2011-06",4277,68648],["2011-07",3332,67723],["2011-08",6284,69595],["2011-09",5964,71655],["2011-10",4713,73273],["2011-11",4550,74460],["2011-12",4580,76160],["2012-01",2624,76947],["2012-02",2520,77451],["2012-03",3251,78423],["2012-04",3643,79051],["2012-05",4948,80612],["2012-06",5114,81931],["2012-07",3125,79975],["2012-08",7540,83029],["2012-09",6364,85341],["2012-10",6714,87618],["2012-11",6360,90229],["2012-12",7550,94634],["2013-01",2704,94355],["2013-02",2940,94870],["2013-03",4531,96684],["2013-04",5238,98283],["2013-05",6413,100992],["2013-06",9259,105601],["2013-07",5308,103414],["2013-08",8631,106741],["2013-09",7785,110109],["2013-10",7837,112163],["2013-11",7144,115096],["2013-12",8569,119642],["2014-01",4233,120682],["2014-02",4520,122074],["2014-03",5292,124299],["2014-04",7073,127390],["2014-05",8328,130579],["2014-06",9563,133552],["2014-07",6406,131895],["2014-08",9637,135209],["2014-09",9530,138186],["2014-10",8668,139825],["2014-11",7310,142221],["2014-12",9268,146147],["2015-01",4127,146164],["2015-02",3592,146897],["2015-03",4675,147550],["2015-04",4679,147644],["2015-05",5566,148362],["2015-06",8331,148630],["2015-07",8126,145536],["2015-08",10588,148881],["2015-09",9035,150369],["2015-10",7416,149758],["2015-11",7371,151188],["2015-12",9219,153832],["2016-01",3725,154412],["2016-02",4033,154806],["2016-03",5929,156633],["2016-04",6238,158363],["2016-05",6737,158334],["2016-06",10478,159520],["2016-07",6059,157165],["2016-08",8769,157480],["2016-09",7865,158919],["2016-10",6440,158387],["2016-11",7198,158974],["2016-12",9152,162572],["2017-01",4824,164505],["2017-02",4567,165857],["2017-03",7044,167777],["2017-04",6234,170134],["2017-05",7941,170487],["2017-06",10281,170741],["2017-07",6205,166304],["2017-08",11226,169523],["2017-09",9700,171314],["2017-10",9092,172361],["2017-11",7953,173538],["2017-12",8576,176202],["2018-01",4934,177006],["2018-02",4650,177458],["2018-03",6571,178923],["2018-04",7522,179627],["2018-05",8601,179672],["2018-06",10743,180339],["2018-07",8785,177505],["2018-08",13061,181934],["2018-09",10526,184970],["2018-10",10265,186535],["2018-11",8436,188509],["2018-12",8432,190838],["2019-01",3985,190868],["2019-02",4500,191281],["2019-03",5674,192007],["2019-04",7995,191735],["2019-05",10251,192029],["2019-06",11142,192666],["2019-07",9561,189716],["2019-08",13313,194064],["2019-09",11840,197140],["2019-10",11074,199207],["2019-11",8606,201236],["2019-12",9428,204421],["2020-01",5930,206194],["2020-02",5406,207329],["2020-03",8345,208325],["2020-04",10086,207533],["2020-05",11188,207856],["2020-06",11819,208084],["2020-07",13268,209084],["2020-08",14883,214692],["2020-09",13878,219193],["2020-10",12290,223537],["2020-11",10600,227098],["2020-12",11657,232396],["2021-01",7207,235591],["2021-02",7264,238781],["2021-03",13084,243613],["2021-04",15116,245939],["2021-05",16607,250680],["2021-06",19141,257038],["2021-07",18513,264022],["2021-08",20653,275775],["2021-09",19314,285821],["2021-10",17860,295010],["2021-11",16207,304193],["2021-12",16627,313674],["2022-01",10698,319123],["2022-02",8348,322872],["2022-03",10862,324237],["2022-04",12875,322634],["2022-05",17094,324729],["2022-06",24469,332503],["2022-07",26945,339126],["2022-08",36259,360059],["2022-09",28843,374549],["2022-10",22804,386926],["2022-11",19115,395980],["2022-12",19785,407666],["2023-01",14188,414407],["2023-02",11399,420224],["2023-03",17731,427347],["2023-04",13131,422607],["2023-05",18332,419653],["2023-06",18565,423486],["2023-07",26815,426959],["2023-08",40178,447972],["2023-09",30161,458497],["2023-10",25828,465695],["2023-11",21143,471855],["2023-12",19075,480070],["2024-01",14805,487700],["2024-02",15826,494101],["2024-03",18464,500316],["2024-04",18689,502753],["2024-05",17848,502438],["2024-06",16194,501995],["2024-07",22140,502382],["2024-08",30901,513296],["2024-09",29060,523574],["2024-10",24324,527843],["2024-11",17988,532532],["2024-12",18377,537072],["2025-01",13628,541214],["2025-02",14717,545630],["2025-03",15623,548309],["2025-04",17521,545396],["2025-05",18197,541326],["2025-06",20177,540662],["2025-07",21718,534838],["2025-08",26733,542157],["2025-09",25754,544560],["2025-10",22254,548991],["2025-11",18057,556061],["2025-12",18361,558348],["2026-01",12802,568431],["2026-02",12166,575506],["2026-03",15568,575781],["2026-04",15075,574193],["2026-05",16756,569859],["2026-06",17274,562807],["2026-07",15518,558285],["2026-08",20659,561298],["2026-09",19857,550873],["2026-10",17778,550452]];
-function creditWindows(month){
- return CREDIT.flatMap(([date],i)=>{
-  if(!date.endsWith("-"+month)||i+12>CREDIT.length)return [];
-  const rows=CREDIT.slice(i,i+12);
-  return [{rows,total:rows.reduce((sum,row)=>sum+row[1],0),balance:rows.at(-1)[2]}];
- }).reverse();
+// Before March 2011 there is a portfolio balance but no originations series.
+const creditHistory=[...CREDIT_EARLY.map(([month,balance])=>[month,null,balance]),...CREDIT];
+function creditChange(current,previous){
+ if(previous===null)return null;
+ return {previous,delta:current-previous,percent:previous===0?null:
+  hundredths(BigInt(current-previous)*100n,BigInt(previous))};
+}
+function creditWindows(mode){
+ if(!["01","07","rolling","stock"].includes(mode))fail();
+ const periods=[];
+ for(let end=0;end<creditHistory.length;end++){
+  const [month,,balance]=creditHistory[end],stock=mode==="stock";
+  if(stock){
+   if(!month.endsWith("-12")&&end!==creditHistory.length-1)continue;
+  }else{
+   if(end<CREDIT_EARLY.length+11)continue;
+   if(mode!=="rolling"&&!creditHistory[end-11][0].endsWith("-"+mode))continue;
+  }
+  const start=stock?Math.max(0,end+1-Number(month.slice(5))):end-11;
+  const rows=creditHistory.slice(start,end+1);
+  const sum=part=>part.reduce((acc,row)=>acc+row[1],0);
+  const total=stock?null:sum(rows);
+  const previous=!stock&&start>=CREDIT_EARLY.length+12?creditHistory.slice(start-12,start):null;
+  const priorStock=creditHistory[end-12];
+  periods.push({rows,total,balance,priorStart:previous?.[0][0]??null,priorEnd:priorStock?.[0]??null,
+   flowChange:previous?creditChange(total,sum(previous)):null,
+   stockChange:priorStock?creditChange(balance,priorStock[2]):null});
+ }
+ return periods.reverse();
+}
+function creditCsv(rows){
+ return ["month,originations_sgs_20701_brl_million,balance_sgs_20609_brl_million",...rows.map(row=>row.join(","))].join("\r\n")+"\r\n";
 }
 function creditPanel(get,el){
  const cycle=get("bc-cycle"),year=get("bc-year"),body=get("bc-rows");
- const money=n=>n.toLocaleString("pt-BR")+" milhões";
+ const money=n=>"R$ "+n.toLocaleString("pt-BR")+" milhões";
  const label=date=>date.slice(5)+"/"+date.slice(0,4);
+ const range=rows=>label(rows[0][0])+" a "+label(rows.at(-1)[0]);
+ const percent=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"});
  let periods;
+ function changeText(delta,dates){
+  const {previous,percent:p}=delta;
+  return "Em "+dates+", "+money(previous)+". "+(p===null?"Sem variação percentual com base zero.":"Variação de "+percent.format(p)+"%.");
+ }
  function show(){
-  const {rows,total,balance}=periods[year.selectedIndex],previous=periods[year.selectedIndex+1];
-  get("bc-answer").textContent="Concessões de R$ "+money(total)+(previous?" ("+((total/previous.total-1)*100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"% frente ao período anterior)":"")+". Saldo final de R$ "+money(balance)+".";
+  const {rows,total,balance,priorStart,priorEnd,flowChange,stockChange}=periods[year.selectedIndex];
+  const answer=get("bc-answer"),stock=cycle.value==="stock";
+  answer.replaceChildren();
+  if(!stock){
+   const flow=el("p");
+   flow.append(el("strong","Novas concessões de "+range(rows)+" · "+money(total)),
+    flowChange?changeText(flowChange,label(priorStart)+" a "+label(priorEnd)):"Sem 12 meses anteriores completos para comparar as concessões.");
+   answer.append(flow);
+  }
+  const closing=el("p");
+  closing.append(el("strong","Saldo em "+label(rows.at(-1)[0])+" · "+money(balance)),
+   stockChange?changeText(stockChange,label(priorEnd)):"Sem saldo do mesmo mês do ano anterior.");
+  answer.append(closing);
+  get("bc-method").textContent=(stock?"A tabela mostra "+range(rows)+". O saldo é uma posição mensal. Não some os meses.":
+   "Somamos as concessões dos 12 meses e usamos apenas o saldo do mês final.")+
+   (cycle.value==="07"?" O período não identifica contratos do Plano Safra.":"")+
+   " Esses dados nacionais não indicam o seu limite de crédito.";
   body.replaceChildren();
-  for(const [date,flow,stock] of rows){
-   const row=el("tr");row.append(el("th",label(date)),el("td",flow.toLocaleString("pt-BR")),el("td",stock.toLocaleString("pt-BR")));body.append(row);
+  for(const [date,flow,value] of rows){
+   const row=el("tr"),heading=el("th",label(date));heading.scope="row";
+   row.append(heading,el("td",flow===null?"—":flow.toLocaleString("pt-BR")),el("td",value.toLocaleString("pt-BR")));body.append(row);
   }
  }
  cycle.onchange=()=>{
   periods=creditWindows(cycle.value);
-  year.replaceChildren(...periods.map(({rows})=>new Option(label(rows[0][0])+" a "+label(rows.at(-1)[0]))));
+  year.replaceChildren();
+  let group;
+  for(const {rows} of periods){
+   const end=rows.at(-1)[0],ending=end.slice(0,4);
+   if(cycle.value==="rolling"&&group?.label!==ending){
+    group=el("optgroup");group.label=ending;year.append(group);
+   }
+   (group||year).append(new Option(range(rows),end));
+  }
   show();
  };
  year.onchange=show;cycle.onchange();
- get("bc-export").onclick=()=>{
-  const text=["month,originations_sgs_20701_brl_million,balance_sgs_20609_brl_million",...CREDIT.map(row=>row.join(","))].join("\r\n")+"\r\n";
-  const link=el("a");link.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
-  link.download="BCB-SGS-20701-20609-ODbL-1.0.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ function download(rows,name){
+  const link=el("a");link.href=URL.createObjectURL(new Blob([creditCsv(rows)],{type:"text/csv;charset=utf-8"}));
+  link.download="BCB-SGS-20701-20609-"+name+"ODbL-1.0.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ }
+ get("bc-selection").onclick=()=>{
+  const {rows}=periods[year.selectedIndex];
+  download(rows,rows[0][0]+"-"+rows.at(-1)[0]+"-");
  };
+ get("bc-export").onclick=()=>download(CREDIT,"");
+ get("bc-full").onclick=()=>download(creditHistory,"desde-2007-");
+ function openCredit(){
+  if(location.hash!=="#credito-br")return;
+  const section=get("credito-br");
+  section.open=true;
+  section.querySelector("summary").focus({preventScroll:true});
+  section.scrollIntoView({block:"start"});
+ }
+ window.addEventListener("load",openCredit,{once:true});
+ window.addEventListener("hashchange",openCredit);
 }
 // Compare both annual ratios before rounding. Litres may have up to six decimal places.
 function compareDairy(liters,count,record){
@@ -1030,7 +1128,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={compareDairy,creditWindows,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={compareDairy,creditWindows,creditCsv,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

@@ -1888,8 +1888,37 @@ async function main() {
     assert.match(await stockText(),/Cobertura pelo cálculo\s*Exata/);
     assert.equal(await evalJS("!!document.getElementById('g-cancellations-csv')"),true);
     console.log("V9 dated contract release, excess rejection, earlier cutoff and saved changes passed.");
-    await openPage("painel.html");
+    await navigate("about:blank");
+    await navigate(pathToFileURL(path.join(__dirname,"../docs/painel.html")).href+"#credito-br");
     const filterHistory=async(id,value)=>evalJS("(()=>{const f=document.getElementById('h-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return f.value})()");
+    assert.ok(await evalJS("document.getElementById('credito-br').open&&document.activeElement===document.querySelector('#credito-br>summary')"));
+    const creditAnswer=()=>evalJS("document.getElementById('bc-answer').textContent");
+    const chooseCredit=async(id,value)=>evalJS("(()=>{const f=document.getElementById('bc-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return document.getElementById('bc-year').options.length;})()");
+    assert.match(await creditAnswer(),/11\/2025 a 10\/2026.*199[.]871.*232[.]687.*-14,10%.*550[.]452.*548[.]991.*\+0,27%/);
+    assert.equal(await chooseCredit("year","2012-02"),177);
+    assert.match(await creditAnswer(),/48[.]070.*Sem 12 meses.*77[.]451.*65[.]622/);
+    assert.equal(await chooseCredit("cycle","07"),15);
+    assert.match(await creditAnswer(),/222[.]518.*562[.]807/);
+    assert.equal(await chooseCredit("cycle","01"),14);
+    assert.match(await creditAnswer(),/232[.]740.*558[.]348/);
+    assert.equal(await chooseCredit("cycle","stock"),20);
+    assert.equal(await chooseCredit("year","2007-12"),20);
+    assert.match(await creditAnswer(),/^Saldo em 12\/2007.*Sem saldo/);
+    assert.equal(await evalJS("document.getElementById('bc-rows').rows.length"),10);
+    assert.equal(await evalJS("document.querySelector('#bc-rows td').textContent"),"—");
+    await evalJS("document.getElementById('bc-detail').open=true;true");
+    for(const [id,suffix,count] of [["selection","2007-03-2007-12-",10],["full","desde-2007-",236],["export","",188]]){
+      await evalJS("document.getElementById('bc-"+id+"').click();true");
+      const filename=path.join(downloads,"BCB-SGS-20701-20609-"+suffix+"ODbL-1.0.csv");
+      const content=await waitFor(async()=>{try{return await fs.readFile(filename,"utf8");}catch{return null;}},"BCB CSV "+id);
+      const lines=content.trimEnd().split("\r\n");
+      assert.equal(lines.length,count+1);
+      assert.equal(lines[1],id==="export"?"2011-03,2562,66705":"2007-03,,43997");
+    }
+    await chooseCredit("cycle","rolling");
+    assert.ok((await creditAnswer()).includes("199.871"));
+    await evalJS("document.querySelector('#credito-br').open=false;true");
+    console.log("Rolling and fixed credit periods, earlier stocks, missing flows and all downloads passed.");
     const productCount=await evalJS("document.querySelector('#h-product').options.length");
     assert.equal(productCount,118);
     // Bound each debugger command even on slower CI runners.

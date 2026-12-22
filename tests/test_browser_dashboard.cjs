@@ -92,6 +92,45 @@ const july=creditWindows("07"),jan=creditWindows("01");
 assert.equal(july.length,15);assert.equal(jan.length,14);
 assert.equal(july[0].total,222518);assert.equal(july[0].balance,562807);
 assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
+{
+ const {creditCsv}=ctx.module.exports,rolling=creditWindows("rolling"),stocks=creditWindows("stock");
+ assert.equal(rolling.length,177);
+ assert.equal(rolling.filter(p=>p.flowChange).length,165);
+ assert.equal(stocks.length,20);
+ assert.throws(()=>creditWindows("13"));
+ const combined=JSON.parse(html.match(/^const CREDIT=(.*);$/m)[1]);
+ const early=JSON.parse(html.match(/^const CREDIT_EARLY=(.*);$/m)[1]);
+ const history=[...early.map(([date,stock])=>[date,null,stock]),...combined];
+ assert.equal(history.length,236);
+ assert.equal(JSON.stringify(stocks.slice().reverse().flatMap(p=>p.rows)),JSON.stringify(history));
+ assert.equal(creditCsv(history).split("\r\n")[1],"2007-03,,43997");
+ assert.equal(creditCsv(history).split("\r\n")[49],"2011-03,2562,66705");
+ assert.ok(stocks.every(p=>p.total===null&&p.flowChange===null));
+ const sum=rows=>rows.reduce((s,r)=>s+r[1],0);
+ function checkChange(change,current,previous){
+  if(previous===null){assert.equal(change,null);return;}
+  assert.equal(change.previous,previous);assert.equal(change.delta,current-previous);
+  const raw=Math.abs(current-previous)*10000;
+  assert.equal(change.percent,Math.sign(current-previous)*Math.floor((raw+previous/2)/previous)/100);
+ }
+ for(const [i,p] of rolling.slice().reverse().entries()){
+  const rows=combined.slice(i,i+12);
+  assert.equal(JSON.stringify(p.rows),JSON.stringify(rows));
+  assert.equal(p.total,sum(rows));
+  assert.equal(p.balance,rows[11][2]);
+  assert.equal(p.priorEnd,history[47+i][0]);
+  assert.equal(p.priorStart,i<12?null:combined[i-12][0]);
+  checkChange(p.flowChange,p.total,i<12?null:sum(combined.slice(i-12,i)));
+  checkChange(p.stockChange,p.balance,history[47+i][2]);
+  assert.equal(creditCsv(p.rows).split("\r\n").slice(1,-1).join("\n"),rows.map(row=>row.join(",")).join("\n"));
+ }
+ for(const periods of [july,jan])for(const p of periods)assert.deepEqual(p,rolling.find(x=>x.rows[0][0]===p.rows[0][0]));
+ assert.equal(rolling[0].total,199871);assert.equal(rolling[0].flowChange.percent,-14.1);
+ assert.equal(rolling[0].stockChange.percent,.27);
+ assert.equal(rolling.at(-1).stockChange.previous,65622);
+ assert.equal(rolling.at(-1).flowChange,null);
+ console.log("BCB: 177 rolling windows, prior 12-month flows, month-end balances and 236 monthly CSV rows.");
+}
 assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);
 assert.equal(annual("32886","1",0,0).unit,"milheiros");
 

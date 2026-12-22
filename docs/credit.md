@@ -10,17 +10,41 @@ O AgroFinBR disponibiliza as seguintes séries mensais do SGS/BCB, ambas em milh
 Fontes: [Concessões, SGS 20701](https://dadosabertos.bcb.gov.br/dataset/20701-concessoes-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-total) e [Saldo, SGS 20609](https://dadosabertos.bcb.gov.br/dataset/20609-saldo-da-carteira-de-credito-com-recursos-direcionados---pessoas-fisicas---credito-rural-tota). Metadados consultados em 2026-12-08. Consulte as fichas oficiais para metodologia, revisões e licença (ODbL). Em 2026-12-13 reconferimos as duas licenças. O [Painel](painel.html#credito-br)
 incorpora uma base independente do Banco Central do Brasil, reformatada
 e alinhada por mês sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
-O botão de download oferece toda a base combinada em formato legível por máquina.
+Baixe o período escolhido ou abra **Conferir meses e baixar as séries**
+para obter os 188 meses comuns ou os 236 meses completos.
 Preserve atribuição e licença ao compartilhar a base ou derivados.
 
-São 188 meses em comum de março de 2011 a outubro de 2026. Há 14 anos
-civis completos e 15 janelas julho–junho. O período parcial fica no
-download. O percentual compara o fluxo com o dos 12 meses imediatamente
-anteriores quando completos, sem corrigir inflação. De julho de 2025
+## Comparar os últimos doze meses
+
+Abra [Crédito rural no Brasil](painel.html#credito-br). A seleção inicial
+reúne os 12 meses mais recentes das duas séries. De novembro de 2025 a
+outubro de 2026, foram concedidos R$ 199.871 milhões. Nos doze meses
+imediatamente anteriores foram R$ 232.687 milhões. A queda nominal foi
+de 14,10%. O saldo em outubro de 2026 era de R$ 550.452 milhões, alta de
+0,27% sobre os R$ 548.991 milhões de outubro de 2025. O saldo inclui
+operações de outros períodos. Nunca some saldos mensais.
+
+- **12 meses móveis** oferece 177 períodos completos, desde março de 2011
+  a fevereiro de 2012. Cada período avança um mês. A comparação usa blocos
+  de doze meses sem sobreposição. Há 165 pares de fluxos e 177 comparações
+  de saldo com o mesmo mês do ano anterior. A variação percentual usa a
+  diferença dividida pelo valor anterior, com duas casas. Sem base positiva
+  ou sem os doze meses anteriores, o percentual correspondente é omitido.
+- **Saldos desde 2007** mostra os meses disponíveis de cada ano civil e a
+  posição do último mês daquele recorte. O primeiro ano começa em março,
+  o último termina em outubro. Nos 48 meses anteriores a março de 2011
+  a concessão não está disponível. A tabela indica um traço e o CSV deixa
+  a coluna vazia. Os meses anteriores são úteis para comparar saldos,
+  inclusive fevereiro de 2012 com fevereiro de 2011.
+- **Ano civil** e **Julho a junho** preservam os 14 e 15 períodos
+  completos, respectivamente.
+
+São 188 meses em comum de março de 2011 a outubro de 2026. De julho de 2025
 a junho de 2026, a soma é R$ 222.518 milhões e a posição de junho é
 R$ 562.807 milhões. O simulador usa as condições da proposta individual.
 
-Respostas oficiais de 2026-12-13, antes de unir as competências, em SHA-256
+Respostas de 2026-12-13 reconferidas em 2026-12-22 às 17h27 UTC.
+Os dois SHA-256 originais permaneceram idênticos antes da junção.
 
 - [20701](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) · `2712b9d8548d319429381b564c145d651ba6588e1ee8d987ffacee049ee9955a`
 - [20609](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) · `8cb96f0317ccf70b74f3f906b5717748130427d12b6211815fc8b69a707ba86a`

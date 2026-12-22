@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-22 · separar concessões de saldo
+
+Antes, para comparar os últimos doze meses, era preciso baixar a série e
+somar dois períodos fora do Painel. Agora abra [Crédito rural](painel.html#credito-br)
+e leia os dois resultados. Verifique se o recorte termina em outubro de
+2026 e se é possível identificar qual medida cresceu. Para março de 2007
+escolha **Saldos desde 2007**, o primeiro ano do histórico e abra a tabela.
+Verifique que a coluna de concessões não mostra zero. Nenhum dado pessoal
+é pedido. O simulador de financiamento abre em outra aba, sem levar os
+números agregados para a proposta.
+
 ## Conferir o pacote de avaliação
 
 Em **ABRIR.html**, vá a **Ferramentas**. Use **Comparar soja por hectare**

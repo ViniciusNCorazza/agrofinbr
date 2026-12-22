@@ -1,6 +1,6 @@
 # Roadmap operacional — AgroFinBR
 
-Revisão de 2026-12-17 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md). Este arquivo é a fila operacional única de prioridades. Estados possíveis incluem pendente, em revisão, implementado (branch), concluído (integrado e verificado) e bloqueado (dependência externa). P0 indica integridade e continuidade, P1 núcleo e dados e P2 evolução.
+Revisão de 2026-12-22 UTC. A estratégia, critérios de qualidade e evolução histórica existentes permanecem em [docs/roadmap.md](docs/roadmap.md). Este arquivo é a fila operacional única de prioridades. Estados possíveis incluem pendente, em revisão, implementado (branch), concluído (integrado e verificado) e bloqueado (dependência externa). P0 indica integridade e continuidade, P1 núcleo e dados e P2 evolução.
 
 | ID | Prioridade | Estado | Próxima entrega e aceite |
 | --- | --- | --- | --- |
@@ -31,8 +31,9 @@ Revisão de 2026-12-17 UTC. A estratégia, critérios de qualidade e evolução 
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.
-Para R06, repetir a conferência integral de IPCA na próxima coleta e separar
-as janelas anuais do BCB. A ampliação PAM não preenche lacunas de cotações.
+Para R06, repetir a conferência integral de IPCA na próxima coleta.
+[Crédito rural](docs/credit.md#comparar-os-últimos-doze-meses) com 177
+janelas móveis no Painel. Integrar o recorte à API e à CLI. A ampliação PAM não preenche lacunas de cotações.
 
 ## Candidata à avaliação · 2026-12-14
 

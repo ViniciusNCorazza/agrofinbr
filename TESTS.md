@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-22 · séries de crédito no Painel
+
+Sobre `d70a154`, passaram 485 testes Python, 19 suítes Node, 15 paridades,
+privacidade, histórico, sincronização, benchmark, geradores offline e
+regressão em Chromium por loopback nas 18 páginas, cinco larguras,
+navegação, foco e contraste básico. Sem ensaio com pessoas.
+
+- `test_credit_history.py` em modo normal e com `-O`. Reprocessamento
+  das duas respostas oficiais após conferir os hashes. Coincidiram 424
+  observações. O verificador recusa lacunas, mudanças de valores, datas,
+  unidades, códigos e duplicação de meses. Não incorpora meses novos.
+- `test_browser_dashboard.cjs` reconstrói todas as comparações e verifica
+  os percentuais, os 236 meses e os CSVs. `test_browser_csv_integration.cjs`
+  confere os quatro modos e três downloads. A primeira asserção contou
+  modos em vez dos anos do seletor. Corrigida para verificar o controle
+  de datas, mantendo a expectativa de 15 períodos julho–junho.
+- Em Chromium a 320, 390 e 1.280 px, 678 seleções entre os quatro modos,
+  8.124 linhas, 36 downloads e 30 PDFs A4. Oráculo Python com Decimal.
+  O link direto deixava o painel fechado e, após abertura antecipada,
+  o navegador removia o foco. O evento de carga corrigiu ambos. Rechecados
+  acesso por fragmento, troca de fragmento, link sem acesso à aba de origem,
+  retorno, seleção, foco e tabela aberta nas três larguras.
+
 ## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year --html`)
 
 Base `f6588f8`: todos os 4 workflows do GitHub Actions concluíram com

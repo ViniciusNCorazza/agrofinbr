@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-22 · períodos móveis de crédito
+
+No Painel, `CREDIT_EARLY` é o prefixo de pares mês e saldo. A composição
+local usa concessão nula antes de `CREDIT`, sem alterar os dados da
+interseção ou seu CSV. `creditWindows` acumula apenas fluxos de doze
+meses completos e compara o saldo final com o de doze meses atrás.
+O agrupamento de saldos por ano admite períodos parciais e nunca soma
+a carteira. As porcentagens usam razão inteira com arredondamento a
+centésimos. O verificador confere datas, cobertura, hashes e códigos do
+catálogo. A consulta online é opcional e não atualiza a edição.
+
 ## 2026-12-17 · relatório HTML de crédito rural PF (`credit-year`)
 
 `rural_credit_report_html` (`src/agrofinbr/reporting.py`, exportado em
