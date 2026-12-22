@@ -1974,9 +1974,13 @@ async function main() {
     assert.deepEqual(await cellsInYear(1998),["1998","—","0,00","—","0","0"]);
     await filterHistory("product","2733");await filterHistory("place","41");
     await filterHistory("metric","3");
-    assert.equal(await evalJS("document.querySelectorAll('#h-body tr').length"),24);
+    assert.equal(await evalJS("document.querySelectorAll('#h-body tr').length"),25);
+    assert.deepEqual(await cellsInYear(2001),["2001","69.416,00","5.062,43","229,62","13.712","302.306"]);
+    assert.match(await evalJS("document.querySelector('#h-note').textContent"),/mil frutos.*preliminares/);
+    assert.equal(await evalJS("document.querySelector('#h-older').hidden"),false);
     assert.match(await evalJS("document.querySelector('#h-answer').textContent"),/1[.]185[.]699,00 mil R. em 2025/);
     await filterHistory("product","2682");
+    assert.equal(await evalJS("document.querySelector('#h-older').hidden"),true);
     const historyMetrics=()=>evalJS("Array.from(document.querySelector('#h-metric').options,x=>x.value)");
     assert.deepEqual(await historyMetrics(),["0","7","3","6"]);
     assert.ok(await evalJS("document.querySelector('#h-nominal').hidden&&!document.querySelector('#h-choice').hidden"));

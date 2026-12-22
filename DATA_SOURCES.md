@@ -1,5 +1,18 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-22 · lavouras permanentes antes de 2002
+
+IBGE · SIDRA · PAM 1613, categorias 82, Brasil e 27 UFs. [Consultas,
+respostas, horários UTC, impressões e cortes por unidade](docs/regional.md#lavouras-permanentes-antes-de-2002).
+Mesmas condições de atribuição dos agregados do IBGE de 12/12. Doze
+lotes de 1974 a 2001 com 22.008 células de área e produção e 3.556 de
+valor em mil reais desde 1995. Preservados os vetores de 2002 em diante.
+Sem incorporação dos documentos ou respostas brutas. SHA-256 de JSON
+compacto com chaves ordenadas após a incorporação
+
+- PRODUCTION · `d462ab9793f674126c5e45e4735785b452cd778cc2ac6328425855817edb9cae`
+- PAM_VALUES · `319908b1b8cdf6c2fd9349b73cf21fc7b2dc955a372e3099bf287069d89692a2`
+
 ## 2026-12-22 · histórico mensal do crédito rural PF
 
 Banco Central do Brasil, SGS, recursos direcionados a pessoas físicas.

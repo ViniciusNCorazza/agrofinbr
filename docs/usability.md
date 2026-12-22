@@ -1,5 +1,16 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-22 · conferir uma safra mais antiga
+
+No celular e no computador, abrir [laranja no Paraná](painel.html#pam-laranja-41-2001)
+e seguir para o Plano. Antes, o ano de 2001 exigia sair do produto e
+calcular a referência manualmente. Agora basta o mesmo link de um ano
+recente e a confirmação do rendimento. Sem campo adicional ou redigitação
+da média. Conferir 22,05 t/ha e o preço próprio. Repetir com uva no
+RS em 1974. A série em reais só começa em 1995 para a uva. O ano 2000
+da laranja deve continuar indisponível. Conferência técnica, sem
+pesquisa com produtores.
+
 ## 2026-12-22 · separar concessões de saldo
 
 Antes, para comparar os últimos doze meses, era preciso baixar a série e

@@ -1,5 +1,15 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Conferir anos anteriores no plano
+
+Escolha [uva no RS em 1974](projeto.html#pam-uva-43-1974) ou
+[laranja no PR em 2001](projeto.html#pam-laranja-41-2001). Confira a média
+e aplique se fizer sentido para a área. O plano usa 9.771,43 kg/ha para
+a uva e 22,05 t/ha para a laranja. A [série regional](regional.md#lavouras-permanentes-antes-de-2002)
+explica por que o primeiro ano varia entre culturas. Os valores anuais da
+PAM não preenchem o preço da venda. A edição de referências de 22/12/2026
+preserva a leitura dos planos anteriores e suas premissas.
+
 ## Buscar uma cultura
 
 O plano aceita 67 lavouras, boi e leite. As seis escolhas mais comuns

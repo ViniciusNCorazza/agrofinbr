@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-22 · PAM de lavouras permanentes
+
+#24, `integration/farm-planning`, base da etapa `84e9aea`. O Painel
+totaliza 224.140 células físicas da PAM e PPM e 64.680 monetárias da PAM.
+São 32.562 rendimentos elegíveis para o Plano. As consultas do IBGE e os
+limites das séries constam no [registro de fontes](DATA_SOURCES.md).
+As culturas disponíveis, os preços semanais e a base municipal não mudaram.
+
 ## 2026-12-22 · saldo e concessões de crédito
 
 PR #24 sobre `d70a154`. [Painel de crédito](docs/credit.md#comparar-os-últimos-doze-meses)

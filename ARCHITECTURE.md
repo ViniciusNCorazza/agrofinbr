@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-22 · início da série por categoria
+
+A [PAM 1613](docs/regional.md#lavouras-permanentes-antes-de-2002) usa
+anos iniciais por código de cultura. O verificador exige a extensão
+correta em cada território. O último ano comum de 2025 ancora os vetores.
+O deslocamento entre 215 e o par 216/214 preserva o ano de referência.
+As séries com mudança de unidade usam apenas anos comparáveis. O guia
+recebe os mesmos pares físicos das culturas elegíveis. Na edição de
+22/12, o delta inverso retira exatamente as chaves novas ao reconstruir
+a edição de 17/12. A impressão das edições anteriores continua exigida.
+
 ## 2026-12-22 · períodos móveis de crédito
 
 No Painel, `CREDIT_EARLY` é o prefixo de pares mês e saldo. A composição

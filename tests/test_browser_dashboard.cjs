@@ -143,7 +143,7 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
   if(![1612,1613].includes(table))continue;
   for(const [place,[ha,tonnes]] of Object.entries(PRODUCTION[code])){
    const source=annual(code,place,3,0).rows;
-   assert.equal(source[0].year,table===1612?1995:2002);
+   assert.equal(source[0].year,Math.max(1995,2026-ha.length));
    assert.equal(source.at(-1).year,2025);
    cells+=source.length;
    for(const metric of [3,4,5]){
@@ -174,10 +174,19 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    }
   }
  }
- assert.equal(cells,61124);
- assert.deepEqual(counts,[23176,23169,23169]);
- assert.deepEqual(ties,[0,31,17]);
+ assert.equal(cells,64680);
+ assert.deepEqual(counts,[24425,24418,24418]);
+ assert.deepEqual(ties,[0,31,21]);
  const row=(code,place,metric,year)=>annual(code,place,metric,0).rows.find(x=>x.year===year);
+ assert.equal(row("2748","43",2,1974).raw,35000);
+ assert.equal(row("2748","43",2,1974).tonnes,342000);
+ assert.equal(row("2748","43",4,1994),undefined);
+ assert.equal(row("2748","43",4,1995).value,6288.65);
+ assert.equal(row("2748","43",5,1995).value,498.35);
+ assert.equal(row("2723","31",2,2001),undefined);
+ assert.equal(row("2720","1",2,2000),undefined);
+ assert.equal(row("2733","41",2,2000),undefined);
+ assert.equal(row("2730","32",5,2001).value,0);
  assert.equal(row("2689","13",4,2005).value,null);
  assert.equal(row("2689","13",4,2006).value,0);
  assert.equal(row("2714","24",3,1998).value,0);
@@ -225,9 +234,13 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    else assert.ok(Number.isFinite(r.change));
   }
  }
- assert.equal(values,69514);
+ assert.equal(values,73261);
  const real=(code,place,metric,span=0)=>annual(code,place,metric,span,"2025");
  const year=(code,place,metric,y)=>real(code,place,metric).rows.find(r=>r.year===y).value;
+ assert.equal(year("2733","41",4,2001),21143.99);
+ assert.equal(year("2733","41",5,2001),959.05);
+ assert.equal(year("2748","43",4,1995),40232.98);
+ assert.equal(year("2748","43",5,1995),3188.31);
  assert.equal(year("2713","41",3,1995),5330427.94);
  assert.equal(year("2713","41",4,1995),2416.06);
  assert.equal(year("2713","41",5,1995),936.08);
@@ -317,8 +330,8 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    }
   }
  }
- assert.equal(accepted,29835);assert.equal(missing,41845);
- for(const invalid of ["#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
+ assert.equal(accepted,32562);assert.equal(missing,47742);
+ for(const invalid of ["#pam-cafe-31-2001","#pam-banana-1-2000","#pam-laranja-41-2000","#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
                        "#pam-constructor-41-2025","#pam-leite-1-2025","#pam-soja-41-2025\n","#pam-soja-41-2025?x=123"])
   assert.equal(regionalRequest(invalid),null);
  console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");

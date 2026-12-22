@@ -7,8 +7,9 @@ from unittest.mock import patch
 from scripts import check_production_history as history
 
 
-def synthetic_rows(table, level, cats):
-    year0 = {1612: 1995, 1613: 2002, 74: 1995, 3940: 2013}[table]
+def synthetic_rows(table, level, cats, year0=None):
+    if year0 is None:
+        year0 = {1612: 1995, 74: 1995, 3940: 2013}[table]
     places = ["1"] if level == 1 else sorted(history.UF_CODES)
     return [{"NC": "Nível"}, *[
         {"NC": str(level), "D1C": geo, "D2C": "215", "D2N": "Valor da produção",
@@ -41,21 +42,46 @@ class PamValuesTests(unittest.TestCase):
 
         def fetch(url):
             self.assertRegex(url, r"^https://apisidra\.ibge\.gov\.br/values/t/"
-                             r"(1612|1613)/n[13]/all/v/215/p/(1995|2002)-2025/c8[12]/[0-9,]+$")
+                             r"(1612|1613)/n[13]/all/v/215/p/(1995|2001|2002)-2025/c8[12]/[0-9,]+$")
             calls.append(url)
             parts = url.split("/")
             table, level, cats = int(parts[5]), int(parts[6][1]), parts[-1].split(",")
             self.assertLessEqual(len(cats), 10)
-            self.assertEqual(parts[-3:-1], {1612: ["1995-2025", "c81"], 1613: ["2002-2025", "c82"]}[table])
-            return synthetic_rows(table, level, cats)
+            self.assertEqual(parts[-2], {1612: "c81", 1613: "c82"}[table])
+            return synthetic_rows(table, level, cats, int(parts[-3][:4]))
 
         packed = history.collect_pam_values(fetch)
-        self.assertEqual(len(calls), 18)
-        self.assertEqual(len(set(calls)), 18)
+        self.assertEqual(len(calls), 20)
+        self.assertEqual(len(set(calls)), 20)
         self.assertEqual(len(packed), 79)
-        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 61124)
+        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 64680)
         self.assertTrue(packed["2713"]["1"].startswith(",-,0,1998,"))
-        self.assertTrue(packed["2733"]["41"].startswith(",-,0,2005,"))
+        self.assertTrue(packed["2748"]["43"].startswith(",-,0,1998,"))
+        self.assertTrue(packed["2733"]["41"].startswith(",-,0,2004,"))
+        self.assertTrue(packed["2723"]["31"].startswith(",-,0,2005,"))
+
+    def test_perennial_batches_do_not_cross_unit_or_coffee_changes(self):
+        self.assertEqual(set(history.PERENNIAL_FIRST), set(history.TABLES[1613][1]))
+        self.assertEqual(Counter(history.PERENNIAL_FIRST.values()),
+                         {1974: 9, 1981: 4, 1988: 3, 2001: 15, 2002: 7})
+        for code, first in (("2748", 1974), ("2721", 1981), ("2725", 1988),
+                            ("2720", 2001), ("2733", 2001), ("2723", 2002)):
+            self.assertIn(f"/p/{first}-2025/", history.query(1613, 1, [code]))
+            self.assertIn(f"/p/{max(1995, first)}-2025/",
+                          history.query(1613, 1, [code], tables=history.VALUE_TABLES))
+        for cats in (["2720", "2748"], ["2723", "2733"], ["2748", "2748"], ["2727"], []):
+            with self.subTest(cats=cats), self.assertRaises(ValueError):
+                history.query(1613, 1, cats)
+        rows = [{}, *[
+            {"NC": "1", "D1C": "1", "D2C": var, "D2N": name, "D3C": str(y), "D3N": str(y),
+             "D4C": "2720", "MC": mc, "MN": unit, "V": str(y)}
+            for y in range(2001, 2026) for var, mc, unit, name in
+            (("216", "1006", "Hectares", "Área colhida"), ("214", "1017", "Toneladas", "Quantidade produzida"))]]
+        self.assertEqual(history.normalize(rows, 1613, 1, ["2720"])["2720"]["1"][1][0], 2001)
+        # The SIDRA API can say "Toneladas" even before 2001, when bananas used thousands of bunches.
+        for bad in ({"D3C": "2000", "D3N": "2000"}, {"MC": "1006"}, {"D2N": "Área colhida"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                history.normalize(rows[:-1] + [dict(rows[-1], **bad)], 1613, 1, ["2720"])
 
     def test_sidra_requires_a_complete_unique_grid_and_monetary_units(self):
         rows = synthetic_rows(1612, 1, ["2713"])
@@ -81,8 +107,10 @@ class PamValuesTests(unittest.TestCase):
     @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
     def test_reviewed_values_and_tamper_detection(self):
         data = history.embedded("painel", "PAM_VALUES", unpack=False)
-        self.assertEqual(history.verify_pam_values(data), {"positive": 23153, "0": 23, "-": 23332, "...": 14616})
+        self.assertEqual(history.verify_pam_values(data), {"positive": 24400, "0": 25, "-": 25639, "...": 14616})
         self.assertEqual(data["2713"]["1"].split(",")[0], "3538796")
+        self.assertEqual(data["2733"]["41"].split(",")[0], "69416")
+        self.assertEqual(data["2748"]["43"].split(",")[0], "239019")
         self.assertEqual(data["2733"]["41"].split(",")[-1], "1185699")
         self.assertEqual(data["109179"]["24"].split(",")[2010-1995], "0")
         for bad in ({**data, "0000": {}}, {**data, "2713": {}}, {**data, "2713": {"1": "1"}}):

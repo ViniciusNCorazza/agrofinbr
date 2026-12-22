@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-22 · R21 e edição de referências de 22/12
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho, `integration/farm-planning` sobre main `1795b80`.
+Sete verificações passaram na base desta etapa `84e9aea`, incluindo
+[navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/51124164146).
+Conferir `git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks)
+antes de retomar. Pilha e versão 0.17.0 preservadas.
+
+- [31 permanentes](docs/regional.md#lavouras-permanentes-antes-de-2002)
+  ampliadas. Rodar `PYTHONPATH=src python scripts/check_production_history.py`
+  e `node tests/test_browser_dashboard.cjs`. Evidências em [TESTS](TESTS.md).
+- Próximo passo em R06 · correção dos dois relatórios HTML e integração
+  das janelas de 12 meses com o CSV do Painel, a biblioteca e a CLI.
+  Conferir datas, totais e percentuais com precisão decimal baixa.
+
 ## 2026-12-22 · retomada e crédito mensal
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

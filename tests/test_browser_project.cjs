@@ -436,10 +436,10 @@ assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
 const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
 assert.equal(regionalPlan[1],"demo");
 assert.equal(guidePlan(regionalPlan).sales,8424000n);
-assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-17\r\n$/);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-22\r\n$/);
 const legacyPlan=structuredClone(regionalPlan);
 legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
-assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-17\r\n$/);
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-22\r\n$/);
 for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
  ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
  assert.throws(()=>weeklyPrice("soja",quote));
@@ -457,7 +457,7 @@ for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
  assert.throws(()=>guidePlan(preserved));
  preserved[2][0][3]="58.20";
  assert.equal(guidePlan(preserved).sales,5820000n);
- assert.match(marginsCsv(preserved),/;2026-12-17\r\n$/);
+ assert.match(marginsCsv(preserved),/;2026-12-22\r\n$/);
 }
 // Simulate a revised week and a discontinued PAM series in an isolated edition.
 {

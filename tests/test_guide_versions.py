@@ -24,7 +24,7 @@ class TestGuideVersions(unittest.TestCase):
         from scripts.guide_crops import KG_CROPS
         page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
         _, _, history = editions = embedded(page, "EDITIONS")
-        previous, _, changed, added = history[0]
+        previous, _, changed, added = next(entry for entry in history if entry[0] == "2026-12-15")
         self.assertEqual(previous, "2026-12-15")
         self.assertEqual(changed, {"milho|conab_painel|MG|2026-12-07": "57.00"})
         self.assertEqual(added, sorted(KG_CROPS))
@@ -38,6 +38,20 @@ class TestGuideVersions(unittest.TestCase):
             verify(replace(page, "EDITIONS", editions))
         del changed["tomate|pam|1|2025"]
         added.remove("tomate")
+        with self.assertRaisesRegex(ValueError, "Historical"):
+            verify(replace(page, "EDITIONS", editions))
+
+    def test_perennial_backfill_preserves_previous_guide_editions(self):
+        page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
+        _, _, history = editions = embedded(page, "EDITIONS")
+        _, _, changes = next(entry for entry in history if entry[0] == "2026-12-17")
+        self.assertEqual(len(changes), 2727)
+        self.assertTrue(all("|pam|" in key and value is None for key, value in changes.items()))
+        self.assertIn("uva|pam|43|1974", changes)
+        self.assertIn("laranja|pam|41|2001", changes)
+        self.assertNotIn("laranja|pam|41|2000", changes)
+        self.assertFalse(any(key.startswith(("cafe|", "canephora|")) for key in changes))
+        del changes["uva|pam|43|1974"]
         with self.assertRaisesRegex(ValueError, "Historical"):
             verify(replace(page, "EDITIONS", editions))
 

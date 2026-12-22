@@ -1,5 +1,27 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-22 · anos adicionais na PAM 1613
+
+Sobre `84e9aea`, passaram 487 testes Python, 19 suítes Node, 15 paridades,
+verificadores de dados, estrutura, sincronização, privacidade, benchmark
+e Chromium por loopback nas 18 páginas, cinco larguras, navegação, foco,
+contraste básico e integração com os geradores locais.
+
+- [12 respostas](docs/regional.md#lavouras-permanentes-antes-de-2002)
+  reprocessadas célula a célula sem alteração dos sufixos. Conferência
+  avulsa com Decimal de 72 dígitos e Node em 11.004 pares, 54.348
+  indicadores e respectivas linhas CSV de 7.812 relatórios. Sem divergência.
+- `test_browser_dashboard.cjs` cobre os 64.680 registros de valor agrícola
+  e 73.261 indicadores nominais calculáveis. Quatro empates adicionais
+  em R$/t. Entre as 67 culturas do guia, 32.562 referências aceitas e
+  47.742 lacunas recusadas. `test_guide_versions.py` confirma 2.727
+  acréscimos e detecta a perda de um deles ao reconstruir a edição anterior.
+- `test_browser_csv_integration.cjs` confere a laranja no PR em 2001 e
+  a remoção dos avisos específicos ao mudar para leite. Ida e volta entre
+  Plano e Painel com uva e cacau em 1974 e laranja em 2001 a 320 e 1.280 px
+  por teclado. Conferidos foco, unidades e preservação dos dados manuais
+  nas seis passagens em Chromium. Sem teste humano.
+
 ## 2026-12-22 · séries de crédito no Painel
 
 Sobre `d70a154`, passaram 485 testes Python, 19 suítes Node, 15 paridades,

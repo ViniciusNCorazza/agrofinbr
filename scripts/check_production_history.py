@@ -18,10 +18,20 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 HERDS = "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()
 GOODS = "2682 2685 2686 2687 2683 2684".split()
 AQUA = "32861 32865 32866 32867 32868 32869 32870 32871 32872 32873 32874 32875 32876 32877 32878 32879 32880 32881 32886 32887 32888 32889 32890".split()
+# SIDRA 1613 notes 2 and 4 override the generic "Toneladas" label. Never join
+# thousands of individual fruit or bunches to tonnes, or coffee cherries to beans.
+# Keep the existing 2002-based vectors for later introductions (with "..." gaps).
+PERENNIAL_FIRST = {
+    **dict.fromkeys("2718 2719 2722 2726 2740 2743 2744 2746 2748".split(), 1974),
+    **dict.fromkeys("2721 2729 2732 90001".split(), 1981),
+    **dict.fromkeys("2725 2728 2747".split(), 1988),
+    **dict.fromkeys("2717 2720 2724 2730 2731 2733 2734 2735 2736 2737 2738 2739 2741 2742 2745".split(), 2001),
+    **dict.fromkeys("2723 31619 31620 45981 83385 83386 83387".split(), 2002),
+}
 TABLES = {
     3940: ("654", AQUA, ["4146"], 2013),
     1612: ("81", list(_CROPS.values()), ["216", "214"], 1974),
-    1613: ("82", list(_PERENNIALS.values()), ["216", "214"], 2002),
+    1613: ("82", list(_PERENNIALS.values()), ["216", "214"], 1974),
     3939: ("79", HERDS, ["105"], 1974),
     74: ("80", GOODS, ["106"], 1974),
 }
@@ -29,9 +39,9 @@ TABLES = {
 # the physical series' post-transition window for comparable denominators.
 VALUE_TABLES = {
     1612: ("81", TABLES[1612][1], ["215"], 1995),
-    1613: ("82", TABLES[1613][1], ["215"], 2002),
+    1613: ("82", TABLES[1613][1], ["215"], 1995),
 }
-PAM_VALUE_SHA = "0761ea4d978d56ed7ae28c145b1bb2c7bddc006dce7d3af1e2d0361b973bb9a4"
+PAM_VALUE_SHA = "319908b1b8cdf6c2fd9349b73cf21fc7b2dc955a372e3099bf287069d89692a2"
 PPM_VALUE_TABLES = {
     74: ("80", GOODS, ["215"], 1995),
     3940: ("654", AQUA, ["215"], 2013),
@@ -48,20 +58,32 @@ def unit(var, code):
     return {"216": "Hectares", "214": "Toneladas", "215": "Mil Reais", "105": "Cabeças"}[var]
 
 
-def query(table, level, cats=None, *, tables=TABLES):
-    cl, codes, variables, start = tables[table]
+def _first_year(table, code, floor):
+    return max(floor, PERENNIAL_FIRST[code]) if table == 1613 else floor
+
+
+def _batch(table, cats, tables):
+    classification, codes, variables, floor = tables[table]
     if cats is None:
         cats = codes
+    if not cats or len(set(cats)) != len(cats) or not set(cats) <= set(codes):
+        raise ValueError("Invalid SIDRA categories")
+    periods = {_first_year(table, code, floor) for code in cats}
+    if len(periods) != 1:
+        raise ValueError("Group SIDRA categories by comparable period")
+    return classification, cats, variables, periods.pop()
+
+
+def query(table, level, cats=None, *, tables=TABLES):
+    cl, cats, variables, start = _batch(table, cats, tables)
     return (f"https://apisidra.ibge.gov.br/values/t/{table}/n{level}/all/v/{','.join(variables)}"
             f"/p/{start}-{END}/c{cl}/{','.join(cats)}")
 
 
 def normalize(rows, table, level, cats=None, *, tables=TABLES):
-    _, codes, variables, start = tables[table]
-    if cats is None:
-        cats = codes
+    _, cats, variables, start = _batch(table, cats, tables)
     states = UF_CODES if level == 3 else {"1"}
-    if level not in (1, 3) or not set(cats) <= set(codes) or not isinstance(rows, list):
+    if level not in (1, 3) or not isinstance(rows, list):
         raise ValueError("Invalid source dimensions")
     cells = {}
     for row in rows[1:]:
@@ -76,6 +98,10 @@ def normalize(rows, table, level, cats=None, *, tables=TABLES):
                 or not re.fullmatch(r"[0-9]{4}", year) or not start <= int(year) <= END
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,13}|-|[.]{2,3}|X)", raw)):
             raise ValueError(f"Review dimensions, duplicates, markers or units for {key}")
+        if table == 1613 and var in ("216", "214"):
+            expected = ("1006", "Área colhida") if var == "216" else ("1017", "Quantidade produzida")
+            if (row.get("MC"), row.get("D2N")) != expected or row.get("D3N") != year:
+                raise ValueError(f"Review the physical observation for {key}")
         if var == "215" and (row.get("MC") != "40" or row.get("D2N") != "Valor da produção"
                              or row.get("D3N") != year or raw in ("..", "X")):
             raise ValueError(f"Review the monetary observation for {key}")
@@ -88,11 +114,14 @@ def normalize(rows, table, level, cats=None, *, tables=TABLES):
 
 def collect(fetch, *, tables=TABLES):
     data = {}
-    for table, (_, codes, _, _) in tables.items():
+    for table, (_, codes, _, floor) in tables.items():
+        groups = {}
+        for code in codes:
+            groups.setdefault(_first_year(table, code, floor), []).append(code)
+        # Bound response size even for 52 years across all states.
+        batches = [group[i:i+10] for group in groups.values() for i in range(0, len(group), 10)]
         for level in (1, 3):
-            # Bound response size even for 52 years across all states.
-            for start in range(0, len(codes), 10):
-                cats = codes[start:start+10]
+            for cats in batches:
                 rows = fetch(query(table, level, cats, tables=tables))
                 part = normalize(rows, table, level, cats, tables=tables)
                 for code, locations in part.items():
@@ -136,7 +165,8 @@ def collect_ppm_values(fetch):
 
 
 def _verify_values(data, tables, expected_sha, survey):
-    first = {code: year for _, codes, _, year in tables.values() for code in codes}
+    first = {code: _first_year(table, code, floor)
+             for table, (_, codes, _, floor) in tables.items() for code in codes}
     if (len(first) != sum(len(codes) for _, codes, _, _ in tables.values())
             or not isinstance(data, dict) or data.keys() != first.keys()):
         raise ValueError(f"Review {survey} value categories")
@@ -400,8 +430,9 @@ def check(online):
     assert embedded("projeto", "YIELDS") == {key: data[code] for key, code in GUIDED.items()}
     assert set(data) == {c for _, codes, _, _ in TABLES.values() for c in codes}
     totals = Counter()
-    for _, codes, variables, first in TABLES.values():
+    for table, (_, codes, variables, floor) in TABLES.items():
         for code in codes:
+            first = _first_year(table, code, floor)
             assert set(data[code]) == UF_CODES | {"1"}
             for rows in data[code].values():
                 assert len(rows) == len(variables)
@@ -417,7 +448,7 @@ def check(online):
                         else:
                             raise ValueError("Unreviewed observation")
     digest = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    assert digest == "c45a44ed07c38d3721a600d7dde9b844c6f62f10fe086e709e09c6876092ddfb"
+    assert digest == "d462ab9793f674126c5e45e4735785b452cd778cc2ac6328425855817edb9cae"
     places = embedded("painel", "PLACES")
     assert places == embedded("projeto", "PLACES") and set(places) == UF_CODES | {"1"}
     print(totals, digest)

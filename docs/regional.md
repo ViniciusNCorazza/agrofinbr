@@ -160,23 +160,71 @@ o rendimento pelo atalho em kg/ha e exige uma escolha separada de preço.
   com empates para cima. A linha é interrompida quando falta um valor.
   Confira a inflação antes de comparar anos. A série não mede margem.
 - Temporárias em 1995–2025, primeiro ano civil completo do real em
-  diante. Permanentes em 2002–2025, em linha com o recorte físico.
-  Para anos anteriores, o histórico monetário não foi consultado.
+  diante. Permanentes desde 1995, 2001 ou 2002 conforme a cultura.
+  Não encadear meses em moedas diferentes ou unidades incompatíveis.
   Café total e espécies ficam separados. Preserve cada agregado publicado.
-- Nas 61.124 células de 79 categorias por 28 locais, há 23.153 positivos,
-  23 zeros, 23.332 traços e 14.616 reticências. Por indicador, 23.169
-  razões têm denominador positivo, incluindo 16 zeros. Um zero na escala
+- Nas 64.680 células de 79 categorias por 28 locais, há 24.400 positivos,
+  25 zeros, 25.639 traços e 14.616 reticências. Por indicador, 24.418
+  razões têm denominador positivo, incluindo 18 zeros. Um zero na escala
   de mil reais não comprova venda por preço zero. Para algodão herbáceo
   no Amazonas, 1 ha e 1 t em ambos os anos, o valor de 2005 é um traço
   e o de 2006 é zero. Para sorgo no RN em 1998, os três zeros não geram
   razão. Nenhuma imputação.
-- Na conferência independente, das 213 combinações de produto e ano com
-  Brasil e todas as UFs numéricos, 156 tiveram diferença na soma das UFs,
+- Na conferência independente, das 215 combinações de produto e ano com
+  Brasil e todas as UFs numéricos, 157 tiveram diferença na soma das UFs,
   de −3 a +15 mil reais ao subtrair a soma estadual do valor nacional. Em 30 de 117 trios de
   café, a soma das espécies diferiu em mil reais do total. Pequenos
   denominadores e valores extremos pedem consulta à fonte. Em MG, o
   registro de fumo em 2003 combina 1.037 t com apenas mil reais. O
   painel preserva o registro. Não usar essa razão como preço contratado.
+
+### Lavouras permanentes antes de 2002
+
+Brasil e UFs, IBGE, SIDRA, PAM 1613. No [Painel](painel.html#historico)
+escolha toda a série. Em 1974, a uva no RS teve 342 mil t em 35 mil ha.
+A produtividade foi de 9.771,43 kg/ha. O histórico monetário começa em
+1995, com R$ 6.288,65/ha naquele ano, ou R$ 40.232,98/ha a preços de
+2025. A laranja do PR em 2001 teve 302.306 t, 13.712 ha e R$ 69.416 mil.
+Os R$ 229,62/t são uma média regional do ano, sem frete, taxas e impostos
+no preço da PAM. Consulte as notas 2 a 5, 10 e 11 abaixo. Os resultados
+de 2025 são preliminares.
+
+- Em 16 categorias, as variáveis 216 (ha) e 214 (t) começam em 1974
+  para nove, 1981 para quatro e 1988 para três. Variável 215 desde 1995.
+- Em outras 15, a unidade passou de mil frutos ou mil cachos de banana
+  para toneladas em 2001. Mantemos apenas 2001 em diante, mesmo se o
+  serviço devolver um rótulo uniforme. Não usamos os fatores do documento
+  de transição para reconstruir as safras anteriores.
+- Café em coco até 2001 e em grão a partir de 2002. As espécies aparecem
+  desde 2012. Mantemos o corte anterior. O coco-da-baía segue em mil
+  frutos, fora do cálculo em toneladas. O recorte municipal não mudou.
+
+Coleta de 22/12/2026. As doze consultas de produção acrescentam 11.004
+pares de área e quantidade. Há 3.091 rendimentos calculáveis, 7.682
+pares com traços e 231 com reticências. As 3.556 células de valor
+incluem 1.247 positivos, dois zeros e 2.307 traços. Os dois zeros
+são de figo em 2001 no ES e MT. Não transformar ausências em zeros.
+O [Plano](project.md#conferir-anos-anteriores-no-plano) ganha 2.727
+referências de 27 culturas. As demais observações ficam no Painel.
+
+| IBGE · fonte de 22/12/2026 | UTC | Células | SHA-256 dos bytes |
+| --- | --- | ---: | --- |
+| [Metadados 1613](https://servicodados.ibge.gov.br/api/v3/agregados/1613/metadados) | 17:27:36 | — | `e4249e3831ab75f415da6ccdf3f09b1289b15d5800ad0187767dd7e02a4583ce` |
+| [Notas da tabela 1613](https://apisidra.ibge.gov.br/desctabapi.aspx?c=1613) | 17:27:39 | — | `833e3d9d257835307d50af5093a9775c91a09d0a6eb8bb0616fc9b8ab833aa92` |
+| [Mudança de unidade das frutas](https://sidra.ibge.gov.br/content/documentos/pam/AlteracoesUnidadesMedidaFrutas.pdf) | 17:27:59 | — | `d827c5505aa65bda685f8be34643597b867aa6941a0ca6c422f708dfc389b60c` |
+| [Teste de unidade, Brasil](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/214/p/2000,2001,2002/c82/2717,2720,2723,2748,2722) | 17:28:04 | 15 | `a58f16b6a09fe73470f9185cacb54ea461a5bc5e265388e51d199726504aaaf6` |
+| [Brasil · 1974–2001 · ha e t · lote 1](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/1974-2001/c82/2718,2719,2722,2726,2740) | 17:28:31 | 280 | `027b0bcab493e756dca30d33cb34e51b4f9d3418bdc3ca366e425eff79265ae8` |
+| [Brasil · 1974–2001 · ha e t · lote 2](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/1974-2001/c82/2743,2744,2746,2748) | 17:28:31 | 224 | `e536b3bc78f8499c1a90355ab6181f630210d01900aa107b9a002cb3d9622431` |
+| [Brasil · 1981–2001 · ha e t](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/1981-2001/c82/2721,2729,2732,90001) | 17:28:32 | 168 | `82513aebe64f98d965a7af2e58365f8fbcfc9041e536aec6d95d1597d4a98366` |
+| [Brasil · 1988–2001 · ha e t](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214/p/1988-2001/c82/2725,2728,2747) | 17:28:32 | 84 | `069e3fd2bf43887d10f2739daf5005db671001952788ce292cb89860eace8172` |
+| [Brasil · 1995–2001 · mil R$](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/215/p/1995-2001/c82/2718,2719,2722,2726,2740,2743,2744,2746,2748,2721,2729,2732,90001,2725,2728,2747) | 17:28:33 | 112 | `16f3427a3f09e8948adadf44eb004733b1fe51bd40782904b3b6ef113db2a1bb` |
+| [Brasil · 2001 · ha, t e mil R$](https://apisidra.ibge.gov.br/values/t/1613/n1/all/v/216,214,215/p/2001/c82/2717,2720,2724,2730,2731,2733,2734,2735,2736,2737,2738,2739,2741,2742,2745) | 17:28:38 | 45 | `f877b61b7904d236fe7365f39509474188c2c967e6dd25c01465850b8c77a0e1` |
+| [UF · 1974–2001 · ha e t · lote 1](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/1974-2001/c82/2718,2719,2722,2726,2740) | 17:28:39 | 7560 | `bdc1b1d51537b1e8d91909d49779d366fa0507028bfa56c65480fe36c5abe936` |
+| [UF · 1974–2001 · ha e t · lote 2](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/1974-2001/c82/2743,2744,2746,2748) | 17:28:41 | 6048 | `cd047d2cdde37f5d7b3399a3380f913abc8766cac1cd8231f04617ac3612d813` |
+| [UF · 1981–2001 · ha e t](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/1981-2001/c82/2721,2729,2732,90001) | 17:28:41 | 4536 | `4fa8eaf4c1fe94ed362085b6132c6702f2aa37d5d7933f3ac14fac0c7981ad98` |
+| [UF · 1988–2001 · ha e t](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214/p/1988-2001/c82/2725,2728,2747) | 17:28:42 | 2268 | `78dbd1c793ba2b28706a6c94afff28c511971b0b14f6c1edc409f5ce81b19b9a` |
+| [UF · 1995–2001 · mil R$](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/215/p/1995-2001/c82/2718,2719,2722,2726,2740,2743,2744,2746,2748,2721,2729,2732,90001,2725,2728,2747) | 17:28:43 | 3024 | `61e62d8493424fc972615bd81988a60e9dbaf204dbcde005e8e71498c9fc98ad` |
+| [UF · 2001 · ha, t e mil R$](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2001/c82/2717,2720,2724,2730,2731,2733,2734,2735,2736,2737,2738,2739,2741,2742,2745) | 17:28:46 | 1215 | `0b30302d23acbc73dd66d0e133724d16dcc124ab5577e015e4377719411c7084` |
 
 ### Coleta monetária de 2026-12-17
 
@@ -257,7 +305,8 @@ disponibilidade varia por produto, local e ano.
   açaí a partir de 2015. Os códigos constam da tabela da API abaixo.
   Consultamos área colhida (216, ha) e quantidade produzida (214, t).
   O corte comum das permanentes evita encadear mudanças de unidade de
-  frutas e de apresentação do café. Ainda há períodos anteriores a revisar.
+  frutas e de apresentação do café. A [ampliação de 22/12](#lavouras-permanentes-antes-de-2002)
+  detalha o que foi incorporado depois dessa coleta.
 - PPM 3939, variável 105, de 1974 a 2025, em cabeças. Bovinos, búfalos,
   equinos, suínos totais e matrizes, caprinos, ovinos, galináceos totais,
   galinhas e codornas. Não somar totais aos subgrupos.
