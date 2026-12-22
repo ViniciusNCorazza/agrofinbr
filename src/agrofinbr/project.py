@@ -5,7 +5,7 @@ strings only. It has no arbitrary object keys, personal labels, executable
 content, automatic persistence, or source URLs supplied by the user.
 """
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal, localcontext, ROUND_HALF_UP
 from datetime import date
 import json
 import re
@@ -255,6 +255,111 @@ def project_json(data):
     if len(out.encode("utf-8"))>MAX_PROJECT_BYTES:
         raise ValueError("Project exceeds 256 KiB.")
     return out
+
+
+ACTIVITY_SCHEMA = "agrofinbr-activity-v1"
+ACTIVITY_ORIGINS = ("safra", "corte", "leite", "leite_detalhado")
+
+
+def apply_activity(data, start, text, *, suffix="", replace=False):
+    """Copy a dated BRL activity into one period. Never change debt or openings."""
+    _period(start)
+    if not isinstance(replace, bool):
+        raise ValueError("replace must be boolean.")
+    _pattern(suffix, r"[a-z0-9]{0,8}")
+    if not isinstance(text, str) or len(text) > 4096 or len(text.encode()) > 4096:
+        raise ValueError("Activity file exceeds 4 KiB.")
+    try:
+        value = json.loads(text.removeprefix("\ufeff"), object_pairs_hook=_reject,
+                           parse_int=_reject, parse_float=_reject, parse_constant=_reject)
+    except (ValueError, RecursionError):
+        raise ValueError("Invalid activity JSON.") from None
+    tag, origin, currency, months = _arr(value, 4)
+    if tag != ACTIVITY_SCHEMA or origin not in ACTIVITY_ORIGINS or currency != "BRL":
+        raise ValueError("Invalid activity version, origin or currency.")
+    code = origin + ("_" + suffix if suffix else "")
+    out = parse_project_json(project_json(data))
+    period = next((p for p in out[1] if p[0] == start), None)
+    if period is None:
+        raise ValueError("Select an existing project period.")
+    rows = []
+    year, month = map(int, start.split("-"))
+    for i, values in enumerate(_arr(months, 12)):
+        date_label, receipts, expenses = _arr(values, 3)
+        carry, index = divmod(month - 1 + i, 12)
+        if date_label != f"{year + carry:04d}-{index + 1:02d}":
+            raise ValueError("Activity months must match the selected period in order.")
+        _money(receipts)
+        _money(expenses)
+        rows.append([receipts, expenses] + ["0.00"] * 4)
+    part = [code, "activity", rows] + ([""] if out[0] == SCHEMA_V2 else [])
+    for i, old in enumerate(period[5]):
+        if old[0] == code:
+            if old[1] != "activity" or not replace:
+                raise ValueError("Code already in use. Only an activity may be explicitly replaced.")
+            period[5][i] = part
+            break
+    else:
+        period[5].append(part)
+    project_json(out)  # Recheck aggregate limits and serialized size before returning.
+    return out
+
+
+@dataclass(frozen=True)
+class ActivityImpact:
+    code: str
+    operating_net: Decimal
+    reserve_gap_without: Decimal
+    reserve_relief: Decimal
+    maximum_receipts_drop_pct: Decimal | None
+
+
+def activity_impacts(period: PeriodReport) -> tuple[ActivityImpact, ...]:
+    """One activity at a time, holding every other flow and debt service fixed.
+
+    Positive relief means including this activity reduces the peak reserve gap.
+    A drop is undefined if the base misses the reserve or the activity has no sales.
+    """
+    if not isinstance(period, PeriodReport):
+        raise ValueError("Expected a confirmed project period.")
+    base = period.base
+    results = []
+    with localcontext() as ctx:
+        ctx.prec = 40
+        for part in period.components:
+            if part.scope != "activity":
+                continue
+            sales = sum(m.receipts for m in part.months)
+            costs = sum(m.operating_costs for m in part.months)
+            if not sales and not costs:
+                continue
+            cumulative = D(0)
+            minimum = base.opening_cash
+            for month, own in zip(base.rows, part.months):
+                cumulative += own.receipts - own.operating_costs
+                minimum = min(minimum, month.closing_cash - cumulative)
+            without = max(D(0), base.minimum_reserve - minimum)
+            threshold = None
+            if sales and base.maximum_reserve_shortfall == 0:
+                # Test lost cash against actual monthly headroom, rounding the
+                # *remaining* receipt to cents, just like a price-only shock.
+                low, high = 0, 10001
+                while high - low > 1:
+                    mid = (low + high) // 2
+                    loss = D(0)
+                    for month, own in zip(base.rows, part.months):
+                        retained = (own.receipts * (10000 - mid) / 10000).quantize(
+                            D("0.01"), rounding=ROUND_HALF_UP)
+                        loss += own.receipts - retained
+                        if month.closing_cash - loss < base.minimum_reserve:
+                            high = mid
+                            break
+                    else:
+                        low = mid
+                threshold = D(low) / 100
+            results.append(ActivityImpact(part.code, sales - costs, without,
+                                          without - base.maximum_reserve_shortfall, threshold))
+    return tuple(results)
 
 
 def project_budget(data,start):

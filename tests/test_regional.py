@@ -24,6 +24,52 @@ def crops():
 
 class RegionalTests(unittest.TestCase):
     @patch("agrofinbr.regional.sidra")
+    def test_new_crop_without_previous_observation(self, source):
+        from agrofinbr.regional import REGIONAL_PRODUCTS, _PRODUCTS
+        self.assertEqual(set(REGIONAL_PRODUCTS), set(_PRODUCTS))
+        source.return_value = [row(v, year, n, u, "83384")
+                               for year, a, q, p in [(2024, None, None, None), (2025, "25", "40", "64")]
+                               for v, n, u in [("216", a, "Hectares"), ("214", q, "Toneladas"),
+                                               ("215", p, "Mil Reais")]]
+        report = regional_benchmark("canola", "31", 2025)
+        self.assertIn("Canola", regional_html(report))
+        self.assertTrue(all(m.change_pct is None for m in report.indicators))
+        self.assertEqual(report.indicators[3].current_value, 1600)
+
+    @patch("agrofinbr.regional.sidra")
+    def test_permanent_crop_pairs_and_category_guard(self, source):
+        from agrofinbr.regional import _PERENNIALS
+        for name, code in _PERENNIALS.items():
+            with self.subTest(name=name):
+                source.return_value = crops()
+                with self.assertRaises(DataSourceError):
+                    regional_benchmark(name, "31", 2024)
+                for item in source.return_value:
+                    item.fields["D4C"] = code
+                r = regional_benchmark(name, "31", 2024)
+                self.assertEqual((r.source_table, r.indicators[3].current_value), (1613, 3500))
+                self.assertTrue(r.source_url.endswith("/c82/" + code))
+                with self.assertRaises(ValueError):
+                    regional_benchmark(name, "31", 2012)
+
+    @patch("agrofinbr.regional.sidra")
+    def test_pam_categories_are_not_interchangeable(self, source):
+        categories = {"wheat": "2716", "rice": "2692", "cotton": "2689", "beans": "2702",
+                      "sorghum": "2714", "castor": "2707", "cassava": "2708", "sugarcane": "2696"}
+        for product, category in categories.items():
+            with self.subTest(product=product):
+                source.return_value = crops()
+                with self.assertRaises(DataSourceError):
+                    regional_benchmark(product, "31", 2024)
+                for item in source.return_value:
+                    item.fields["D4C"] = category
+                report = regional_benchmark(product, "31", 2024)
+                self.assertTrue(report.source_url.endswith("/c81/" + category))
+                self.assertEqual(report.indicators[3].current_value, 3500)
+                self.assertIn("kg/ha", regional_html(report))
+
+
+    @patch("agrofinbr.regional.sidra")
     def test_crop_units_and_growth(self, source):
         source.return_value = list(reversed(crops()))
         r = regional_benchmark("soybean", "31", 2024)
@@ -77,6 +123,10 @@ class RegionalTests(unittest.TestCase):
 
     @patch("agrofinbr.regional.sidra")
     def test_source_schema_fails_closed(self, source):
+        marker = replace(row("216", 2023, None, "Hectares"), raw_value="NaN")
+        source.return_value = [marker] + crops()[1:]
+        with self.assertRaises(DataSourceError):
+            regional_benchmark("soybean", "31", 2024)
         for bad in (crops()[:-1], crops()+[crops()[0]],
                     [row("216",2023,"100","Toneladas")]+crops()[1:],
                     [row("216",2023,"100","Hectares","2711")]+crops()[1:],
@@ -88,7 +138,7 @@ class RegionalTests(unittest.TestCase):
 
     @patch("agrofinbr.regional.sidra")
     def test_validation_before_network(self, source):
-        for product, code, year in (("coffee","31",2024),("soybean","https://example.org",2024),
+        for product, code, year in (("roasted_coffee","31",2024),("soybean","https://example.org",2024),
                                     ("corn","99",2024),("milk",31,2024),("cattle","1",True),
                                     ("soybean","31",1990)):
             with self.assertRaises(ValueError):

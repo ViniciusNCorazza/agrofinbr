@@ -62,3 +62,36 @@ const edge=scheduledCropCash("999999999999.99","123456789.12",edgeR,edgeC);
 assert.equal(edge.reduce((a,x)=>a+x.receipts,0n),99999999999999n);
 assert.equal(edge.reduce((a,x)=>a+x.operating,0n),12345678912n);
 console.log("Scheduled cash boundary reference:",JSON.stringify(edge.map(x=>[x.receipts.toString(),x.operating.toString()])));
+
+// A single harvest, first with no debt, then a twelve-month bullet loan.
+// Independent arithmetic in BRL: 3000 - 500000 + 350000 = -147000 at month 5.
+// Add 900000 and repay 350000 * 1.12. The project must preserve every month.
+{
+ const {seasonBudget,cropCash}=ctx.module.exports;
+ const rows=cropCash("900000","500000",6,1,5);
+ const plain=seasonBudget(rows,"3000","1000","");
+ assert.equal(plain.project,null);
+ assert.equal(plain.result.gap,497000000000n);
+ assert.equal(plain.result.reserveGap,498000000000n);
+ assert.equal(plain.result.closing,403000000000n);
+ const loan={value:"350000",rate:"12",month:12};
+ const plan=seasonBudget(rows,"3000","1000","2026-07",loan);
+ assert.equal(plan.base.gap,plain.result.gap);
+ assert.equal(plan.result.minMonth,5);
+ assert.equal(plan.result.gap,147000000000n);
+ assert.equal(plan.result.totals[4],392000000000n);
+ assert.equal(plan.result.closing,361000000000n);
+ const projectCtx={module:{exports:{}}};
+ const projectHtml=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8");
+ vm.runInNewContext(projectHtml.match(/<script>([\s\S]*?)<\/script>/)[1],projectCtx);
+ const {parseProject,analyze}=projectCtx.module.exports;
+ const reopened=analyze(parseProject(JSON.stringify(plan.project)))[0].base;
+ for(let i=0;i<12;i++)assert.equal(reopened.months[i].close,plan.result.months[i].close);
+ const small=seasonBudget(rows,"0","0","2026-07",{value:"0,01",rate:"0",month:1});
+ assert.equal(small.result.closing,small.base.closing);
+ assert.throws(()=>seasonBudget(rows,"3000","",""));
+ assert.throws(()=>seasonBudget(rows,"0","0","2026-13"));
+ for(const change of [{value:"0"},{month:13},{rate:"-1"},{rate:"101"},{rate:""}])
+  assert.throws(()=>seasonBudget(rows,"0","0","",{...loan,...change}));
+ console.log("Harvest, seasonal credit and project balances agree for all 12 months.");
+}

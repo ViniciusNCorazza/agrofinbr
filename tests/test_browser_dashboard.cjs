@@ -54,3 +54,326 @@ near(compareValue(36000,12000,2.5).delta,.5);
 assert.equal(compareValue(0,1,0).pct,null);
 assert.throws(()=>compareValue(10,0,1));
 assert.throws(()=>compareValue(10,1,null));
+
+for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora:"31620",cocoa:"2722",orange:"2733",banana:"2720",grape:"2748",apple:"2735",acai:"45981",mango:"2737",lemon:"2734",papaya:"2736"})){
+ assert.equal(source(name,"31",2025),"https://apisidra.ibge.gov.br/values/t/1613/n3/31/v/216,214,215/p/2024,2025/c82/"+code);
+ assert.throws(()=>source(name,"31",2012));
+}
+
+const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;
+let combinations=0;
+assert.equal(Object.keys(HISTORY).length,118);
+for(const [code,places] of Object.entries(PRODUCTION)){
+ assert.equal(Object.keys(places).length,28);
+ for(const [place,series] of Object.entries(places)){
+  for(const metric of series.length===2?[0,1,2]:[0])for(const range of [0,5,10,20]){
+   const r=annual(code,place,metric,range),csv=historyCsv(code,place,metric,range).trimEnd().split("\r\n");
+   assert.equal(r.rows.length,Math.min(range||series[0].length,series[0].length));
+   assert.equal(csv.length,r.rows.length+1);
+   for(const [i,row] of r.rows.entries()){
+    const j=row.year+series[0].length-2026;
+    const v=metric===2?(series[0][j]>0&&Number.isFinite(series[1][j])?series[1][j]*1000/series[0][j]:null):series[metric][j];
+    assert.equal(row.value,Number.isFinite(v)?v:null);
+    const fields=csv[i+1].split(";");
+    assert.equal(fields[6],String(row.year));assert.equal(fields.at(-2),r.unit);
+    assert.equal(fields.at(-1),row.value===null?"":String(row.value).replace(".",","));
+   }
+   combinations++;
+  }
+ }
+}
+assert.equal(annual("2714","24",0,0).rows.find(r=>r.year===1998).value,0);
+assert.equal(annual("2714","24",2,0).rows.find(r=>r.year===1998).value,null);
+assert.throws(()=>annual("2670","31",2,0));
+assert.throws(()=>annual("__proto__","31",0,0));
+console.log("IBGE series, windows, units, absent markers and CSV:",combinations);
+const {creditWindows}=ctx.module.exports;
+const july=creditWindows("07"),jan=creditWindows("01");
+assert.equal(july.length,15);assert.equal(jan.length,14);
+assert.equal(july[0].total,222518);assert.equal(july[0].balance,562807);
+assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
+{
+ const {creditCsv}=ctx.module.exports,rolling=creditWindows("rolling"),stocks=creditWindows("stock");
+ assert.equal(rolling.length,177);
+ assert.equal(rolling.filter(p=>p.flowChange).length,165);
+ assert.equal(stocks.length,20);
+ assert.throws(()=>creditWindows("13"));
+ const combined=JSON.parse(html.match(/^const CREDIT=(.*);$/m)[1]);
+ const early=JSON.parse(html.match(/^const CREDIT_EARLY=(.*);$/m)[1]);
+ const history=[...early.map(([date,stock])=>[date,null,stock]),...combined];
+ assert.equal(history.length,236);
+ assert.equal(JSON.stringify(stocks.slice().reverse().flatMap(p=>p.rows)),JSON.stringify(history));
+ assert.equal(creditCsv(history).split("\r\n")[1],"2007-03,,43997");
+ assert.equal(creditCsv(history).split("\r\n")[49],"2011-03,2562,66705");
+ assert.ok(stocks.every(p=>p.total===null&&p.flowChange===null));
+ const sum=rows=>rows.reduce((s,r)=>s+r[1],0);
+ function checkChange(change,current,previous){
+  if(previous===null){assert.equal(change,null);return;}
+  assert.equal(change.previous,previous);assert.equal(change.delta,current-previous);
+  const raw=Math.abs(current-previous)*10000;
+  assert.equal(change.percent,Math.sign(current-previous)*Math.floor((raw+previous/2)/previous)/100);
+ }
+ for(const [i,p] of rolling.slice().reverse().entries()){
+  const rows=combined.slice(i,i+12);
+  assert.equal(JSON.stringify(p.rows),JSON.stringify(rows));
+  assert.equal(p.total,sum(rows));
+  assert.equal(p.balance,rows[11][2]);
+  assert.equal(p.priorEnd,history[47+i][0]);
+  assert.equal(p.priorStart,i<12?null:combined[i-12][0]);
+  checkChange(p.flowChange,p.total,i<12?null:sum(combined.slice(i-12,i)));
+  checkChange(p.stockChange,p.balance,history[47+i][2]);
+  assert.equal(creditCsv(p.rows).split("\r\n").slice(1,-1).join("\n"),rows.map(row=>row.join(",")).join("\n"));
+ }
+ for(const periods of [july,jan])for(const p of periods)assert.deepEqual(p,rolling.find(x=>x.rows[0][0]===p.rows[0][0]));
+ assert.equal(rolling[0].total,199871);assert.equal(rolling[0].flowChange.percent,-14.1);
+ assert.equal(rolling[0].stockChange.percent,.27);
+ assert.equal(rolling.at(-1).stockChange.previous,65622);
+ assert.equal(rolling.at(-1).flowChange,null);
+ console.log("BCB: 177 rolling windows, prior 12-month flows, month-end balances and 236 monthly CSV rows.");
+}
+assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);
+assert.equal(annual("32886","1",0,0).unit,"milheiros");
+
+// PAM 215 is published in nominal thousands of reais. Rebuild each ratio
+// from its corresponding physical year, independently of annual()'s offset.
+{
+ const counts=[0,0,0],ties=[0,0,0];
+ let cells=0;
+ for(const [code,[,table]] of Object.entries(HISTORY)){
+  if(![1612,1613].includes(table))continue;
+  for(const [place,[ha,tonnes]] of Object.entries(PRODUCTION[code])){
+   const source=annual(code,place,3,0).rows;
+   assert.equal(source[0].year,Math.max(1995,2026-ha.length));
+   assert.equal(source.at(-1).year,2025);
+   cells+=source.length;
+   for(const metric of [3,4,5]){
+    const report=annual(code,place,metric,0);
+    assert.equal(report.unit,["mil R$","R$/ha","R$/t"][metric-3]);
+    counts[metric-3]+=report.valid.length;
+    const [header,...csv]=historyCsv(code,place,metric,0).trimEnd().split("\r\n");
+    assert.match(header,/;area_ha;producao_t;valor_producao_mil_reais_nominais;unidade;valor$/);
+    for(const [i,{year,raw,tonnes:t,thousands:k,value}] of report.rows.entries()){
+     assert.equal(raw,ha.at(year-2026));
+     assert.equal(t,tonnes.at(year-2026));
+     assert.equal(k,source[i].thousands);
+     const divisor=metric===4?raw:t;
+     let expected=null;
+     if(Number.isInteger(k)){
+      if(metric===3)expected=k;
+      else if(Number.isInteger(divisor)&&divisor>0){
+       const cents=k*100000,rest=cents%divisor;
+       if(2*rest===divisor)ties[metric-3]++;
+       expected=((cents-rest)/divisor+(2*rest>=divisor?1:0))/100;
+      }
+     }
+     assert.equal(value,expected);
+     assert.deepEqual(csv[i].split(";").slice(6),[year,raw,t,k,report.unit,
+      value===null?"":(metric===3?String(expected):expected.toFixed(2).replace(".",","))].map(String));
+    }
+    for(const n of [5,10,20])assert.deepEqual(annual(code,place,metric,n).rows,report.rows.slice(-n));
+   }
+  }
+ }
+ assert.equal(cells,64680);
+ assert.deepEqual(counts,[24425,24418,24418]);
+ assert.deepEqual(ties,[0,31,21]);
+ const row=(code,place,metric,year)=>annual(code,place,metric,0).rows.find(x=>x.year===year);
+ assert.equal(row("2748","43",2,1974).raw,35000);
+ assert.equal(row("2748","43",2,1974).tonnes,342000);
+ assert.equal(row("2748","43",4,1994),undefined);
+ assert.equal(row("2748","43",4,1995).value,6288.65);
+ assert.equal(row("2748","43",5,1995).value,498.35);
+ assert.equal(row("2723","31",2,2001),undefined);
+ assert.equal(row("2720","1",2,2000),undefined);
+ assert.equal(row("2733","41",2,2000),undefined);
+ assert.equal(row("2730","32",5,2001).value,0);
+ assert.equal(row("2689","13",4,2005).value,null);
+ assert.equal(row("2689","13",4,2006).value,0);
+ assert.equal(row("2714","24",3,1998).value,0);
+ assert.equal(row("2714","24",5,1998).value,null);
+ assert.equal(row("2689","23",5,2013).value,3015.63);
+ assert.equal(row("2692","35",4,1997).value,459.83);
+ assert.equal(row("2713","41",4,2025).value,7282.14);
+ assert.equal(row("2713","41",5,2025).value,1997.51);
+ for(const metric of [1,2,4,5])assert.throws(()=>annual("2682","1",metric,5));
+ for(const metric of [3,6])assert.throws(()=>annual("2670","1",metric,5));
+ assert.throws(()=>annual("2713","41",6,5));
+ console.log("PAM nominal value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
+}
+
+// Rebuild real values from the monthly series in Mercado. Verify the numerator,
+// denominator, year and CSV independently of the sums embedded in the dashboard.
+{
+ const market=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8");
+ const [,ipca]=JSON.parse(market.match(/^const PUBLIC_IPCA=(.*);$/m)[1]);
+ const sums={};
+ for(const [date,v] of ipca){
+  const year=date.slice(0,4);
+  if(+year>=1995&&+year<=2025)sums[year]=(sums[year]??0n)+BigInt(Math.round(Number(v)*100));
+ }
+ const toCSV=x=>(Number(x)/100).toFixed(2).replace(".",",");
+ let values=0;
+ for(const [code,[,table]] of Object.entries(HISTORY)){
+  if(![1612,1613].includes(table))continue;
+  for(const place of Object.keys(PRODUCTION[code]))for(const metric of [3,4,5]){
+   const r=annual(code,place,metric,0,"2025");
+   const [header,...rows]=historyCsv(code,place,metric,0,"2025").trimEnd().split("\r\n");
+   assert.match(header,/soma_12_indices_ipca_ano;soma_12_indices_ipca_base;ano_base_ipca;/);
+   for(const [i,row] of r.rows.entries()){
+    const {year,thousands:k}=row,unit=metric===3?1:metric===4?row.raw:row.tonnes;
+    let result=null;
+    if(Number.isInteger(k)&&unit>0){
+     const n=BigInt(k)*sums[2025]*(metric===3?100n:100000n),d=BigInt(unit)*sums[year];
+     result=n/d+(2n*(n%d)>=d?1n:0n);
+     values++;
+    }
+    assert.equal(row.value,result===null?null:Number(result)/100);
+    assert.deepEqual(rows[i].split(";").slice(9),[String(k),toCSV(sums[year]),"87610,10","2025",r.unit,result===null?"":toCSV(result)]);
+   }
+   if(r.valid.length<2||!r.valid[0].value)assert.equal(r.change,null);
+   else assert.ok(Number.isFinite(r.change));
+  }
+ }
+ assert.equal(values,73261);
+ const real=(code,place,metric,span=0)=>annual(code,place,metric,span,"2025");
+ const year=(code,place,metric,y)=>real(code,place,metric).rows.find(r=>r.year===y).value;
+ assert.equal(year("2733","41",4,2001),21143.99);
+ assert.equal(year("2733","41",5,2001),959.05);
+ assert.equal(year("2748","43",4,1995),40232.98);
+ assert.equal(year("2748","43",5,1995),3188.31);
+ assert.equal(year("2713","41",3,1995),5330427.94);
+ assert.equal(year("2713","41",4,1995),2416.06);
+ assert.equal(year("2713","41",5,1995),936.08);
+ assert.equal(year("109179","24",4,2013),981.86); // rounding the corrected total first gives 981.87
+ assert.equal(year("2736","43",4,2025),27390.63);
+ assert.equal(real("2713","41",4).change,201.41);
+ assert.equal(real("2713","41",4,5).change,-33.71);
+ assert.equal(real("2713","41",4,10).change,33.76);
+ assert.throws(()=>real("2713","41",2));
+ assert.throws(()=>annual("2713","41",4,5,"2026"));
+ console.log("Real annual values independently rebuilt from monthly IPCA:",values);
+
+ // SIDRA reports milk and eggs in thousands, fry per thousand, and other goods by kg.
+ // Rebuild from original vectors, using independent product codes and exact remainders.
+ const source=JSON.parse(html.match(/^const PPM_VALUES=(.*);$/m)[1]);
+ const counts=[0,0],ties=[0,0];
+ let cells=0,zeros=0,missing=0;
+ for(const [code,[,table,u]] of Object.entries(HISTORY)){
+  if(![74,3940].includes(table))continue;
+  const [unit,multiplier]=code==="2682"?["R$/L",1n]:["2685","2686"].includes(code)?["R$/dúzia",1n]:
+    [["32886","32888","32890"].includes(code)?"R$/milheiro":"R$/kg",1000n];
+  for(const [place,[physical]] of Object.entries(PRODUCTION[code])){
+   const rawValues=source[code][place].split(",");
+   cells+=rawValues.length;
+   for(const metric of [3,6])for(const basis of ["nominal","2025"]){
+    const report=annual(code,place,metric,0,basis),adjusted=basis==="2025";
+    assert.equal(report.unit,metric===3?"mil R$":unit);
+    assert.equal(report.rows.length,table===74?31:13);
+    assert.equal(report.rows.length,rawValues.length);
+    const [header,...csv]=historyCsv(code,place,metric,0,basis).trimEnd().split("\r\n");
+    assert.match(header,/;quantidade_original;unidade_quantidade;valor_producao_mil_reais_nominais;/);
+    for(const [i,{year,raw,thousands:k,value}] of report.rows.entries()){
+     assert.equal(raw,physical.at(year-2026));
+     assert.equal(String(k),rawValues[i]);
+     let expected=null;
+     if(Number.isInteger(k)&&(metric===3||raw>0)){
+      const n=BigInt(k)*(metric===3?1n:multiplier)*100n*(adjusted?sums[2025]:1n);
+      const d=(metric===3?1n:BigInt(raw))*(adjusted?sums[year]:1n);
+      if(2n*(n%d)===d)ties[+adjusted]++;
+      expected=n/d+(2n*(n%d)>=d?1n:0n);
+      if(!adjusted)counts[metric===3?0:1]++;
+      if(metric===6&&!adjusted&&k===0)zeros++;
+     }else if(metric===3&&!adjusted)missing++;
+     assert.equal(value,expected===null?null:Number(expected)/100);
+     assert.deepEqual(csv[i].split(";").slice(6),[String(year),String(raw),u,String(k),
+      ...(adjusted?[toCSV(sums[year]),"87610,10","2025"]:[]),report.unit,
+      expected===null?"":metric===3&&!adjusted?String(k):toCSV(expected)]);
+    }
+    for(const n of [5,10,20])assert.deepEqual(annual(code,place,metric,n,basis).rows,report.rows.slice(-n));
+   }
+  }
+ }
+ assert.deepEqual([cells,missing,zeros],[13580,4804,21]);
+ assert.deepEqual(counts,[8776,8773]);
+ assert.deepEqual(ties,[12,1]);
+ assert.equal(real("2682","1",6,5).change,.77);
+ assert.equal(real("2685","1",6,5).change,11.63);
+ assert.equal(real("2687","1",6,5).change,-10.95);
+ assert.equal(real("32886","1",6,5).change,-5.26);
+ assert.equal(year("2686","17",6,2025),null);
+ assert.equal(year("2686","17",3,2025),1);
+ assert.equal(year("32861","22",6,2018),15.43);
+ assert.equal(annual("32861","22",6,0).rows.find(r=>r.year===2018).value,10.63);
+ console.log("PPM value cells:",cells,"valid totals and ratios:",counts,"half-cent ties:",ties);
+}
+
+// The public fragment must name the same physical observation in both pages.
+{
+ const {regionalRequest}=ctx.module.exports;
+ const guide={module:{exports:{}}};
+ const page=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8");
+ vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],guide);
+ const crops=JSON.parse(html.match(/^const guidedCrops=(.*);$/m)[1]);
+ assert.equal(Object.keys(crops).length,67);
+ let accepted=0,missing=0;
+ for(const [code,key] of Object.entries(crops)){
+  for(const [place,[area,tonnes]] of Object.entries(PRODUCTION[code])){
+   for(let i=0;i<area.length;i++){
+    const year=String(2026-area.length+i),record=regionalRequest("#pam-"+key+"-"+place+"-"+year);
+    const rate=guide.module.exports.regionalYield(key,place,year);
+    if(area[i]>0&&tonnes[i]>0){
+     assert.deepEqual({...record},{code,place,year});
+     assert.ok(Number(rate)>0);accepted++;
+    }else{
+     assert.equal(record,null);assert.equal(rate,null);missing++;
+    }
+   }
+  }
+ }
+ assert.equal(accepted,32562);assert.equal(missing,47742);
+ for(const invalid of ["#pam-cafe-31-2001","#pam-banana-1-2000","#pam-laranja-41-2000","#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
+                       "#pam-constructor-41-2025","#pam-leite-1-2025","#pam-soja-41-2025\n","#pam-soja-41-2025?x=123"])
+  assert.equal(regionalRequest(invalid),null);
+ console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");
+
+ const {compareDairy}=ctx.module.exports;
+ let milk=0,gaps=0;
+ for(const place of Object.keys(PRODUCTION["2682"])){
+  const source=new Map(guide.module.exports.dairyHistory(place).map(r=>[r.year,r]));
+  const report=annual("2682",place,7,0),[header,...csv]=historyCsv("2682",place,7,0).trimEnd().split("\r\n");
+  assert.equal(report.unit,"L/vaca");
+  assert.equal(report.rows.length,52);
+  assert.equal(report.monetary,false);
+  assert.match(header,/;quantidade_original;unidade_quantidade;tabela_vacas;vacas_ordenhadas_cabecas;unidade;valor$/);
+  for(const [i,row] of report.rows.entries()){
+   const year=String(1974+i),item=source.get(year),link=regionalRequest("#ppm-leite-"+place+"-"+year);
+   assert.equal(String(row.year),year);
+   if(!item){
+    assert.equal(link,null);
+    assert.equal(row.value,null);
+    assert.deepEqual(csv[i].split(";").slice(7),["...","mil litros","94","...","L/vaca",""]);
+    gaps++;
+    continue;
+   }
+   assert.deepEqual({...link},{code:"2682",place,year});
+   assert.equal(row.value.toFixed(2),item.liters);
+   assert.deepEqual(csv[i].split(";").slice(7),[item.milk,"mil litros","94",item.cows,"L/vaca",item.liters.replace(".",",")]);
+   assert.deepEqual({...compareDairy(String(Number(item.milk)*1000),item.cows,row)},{ownYield:row.value,delta:0,pct:0});
+   milk++;
+  }
+  for(const span of [5,10,20])assert.deepEqual(annual("2682",place,7,span).rows,report.rows.slice(-span));
+ }
+ assert.deepEqual([milk,gaps],[1435,21]);
+ for(const ref of ["#ppm-leite-01-2025","#ppm-leite-1-2026","#ppm-leite-14-1990","#ppm-leite-31-2025?x=1",
+  "#ppm-ovos-1-2025","#ppm-leite-99-1974","#ppm-leite-17-1988","#ppm-leite-1-2025\n"])assert.equal(regionalRequest(ref),null);
+ for(const code of ["2685","2670","2713","32886"])assert.throws(()=>annual(code,"1",7,0));
+ assert.throws(()=>annual("2682","1",7,0,"2025"));
+ const ref=annual("2682","1",7,0).rows.at(-1);
+ assert.deepEqual({...compareDairy("100000","40",ref)},{ownYield:2500,delta:1.31,pct:.05});
+ assert.deepEqual({...compareDairy("0","1",ref)},{ownYield:0,delta:-2498.69,pct:-100});
+ assert.deepEqual({...compareDairy("0,995","1",{raw:1,cows:1000})},{ownYield:1,delta:-.01,pct:-.5});
+ for(const value of ["-1","1e8","2.300","0,0000001","1000000000000,000001",""])assert.throws(()=>compareDairy(value,"1",ref));
+ for(const count of ["0","1,5","1.5","1e2","-1","1000000000",""])assert.throws(()=>compareDairy("10",count,ref));
+ assert.throws(()=>compareDairy("10","1",null));
+ console.log("Milk, milked cows and farm comparisons:",milk,"public references and",gaps,"gaps.");
+}

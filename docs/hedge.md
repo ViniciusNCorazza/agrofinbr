@@ -64,6 +64,23 @@ Resultado sem hedge -R$18.000, futuro R$64.400, put R$34.700.
 Garantia hipotética R$3000/contrato e movimento adverso de R$40/@
 produzem estresse de caixa R$81.100. Valores fictícios.
 
+## Transferência de futuro vendido ao caixa
+
+Em um cenário vendedor com posição positiva dentro do volume realizado e
+preços positivos, use **Baixar futuro vendido**. O arquivo local traz
+`["agrofinbr-short-v1", instrumento, volumeRealizado, preçoFísico, contratos, entrada, saída, taxa]`.
+Use [Conciliar vendas](projeto.html#conciliar) em Projeto. O volume realizado
+no cenário de proteção precisa ser exatamente o que resta sem preço fixado.
+Selecione o mesmo produto, marque o futuro e confira o arquivo. A confirmação
+preenche o preço físico da parcela livre e os quatro campos do futuro.
+O mês de liquidação e os eventuais ajustes anteriores são declarados na
+conciliação. Confira o [exemplo com ajustes](project.md#cálculo-e-limites).
+
+Não são transferidos o resultado total da estratégia, os outros custos,
+o alvo, a garantia, a opção ou as hipóteses de estresse. O arquivo de até
+1 KiB é uma hipótese local, sem autenticação. Alterar as premissas exige
+recalcular antes de gerar novo arquivo.
+
 ## Comercialização
 
 Consultar [participantes B3](https://sistemaswebb3-listados.b3.com.br/participantsPage/)

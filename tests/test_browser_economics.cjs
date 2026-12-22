@@ -93,7 +93,7 @@ assert.equal(single.audit.worksheets,1);
 const serialized=JSON.stringify(single);
 const expected=JSON.stringify(readSelectedCost(serialized,"2026-12"));
 const shared=script.slice(script.indexOf("const COST_PRODUCTS="),script.indexOf("function costCohort(r){"));
-for(const page of ["safra.html","liquidez.html"]){
+for(const page of ["safra.html","liquidez.html","projeto.html"]){
  const src=fs.readFileSync(path.join(__dirname,"../docs",page),"utf8");
  const sc=src.match(/<script>([\s\S]*?)<\/script>/)[1],c={module:{exports:{}}};
  const copy=sc.split("/* BEGIN CONAB SELECTED REFERENCE MODEL */\n")[1].split("/* END CONAB SELECTED REFERENCE MODEL */")[0];
@@ -113,10 +113,25 @@ assert.equal(mamonaParsed.rows.length,4);
 assert.equal(mamonaParsed.rows[0].sourceGroup,"mamona");
 assert.equal(matchedCostPrices(mamonaParsed.rows[0],eligible).length,0);
 const mamonaPortable=JSON.stringify(portableCostReport(mamonaParsed.rows[0]));
-for(const page of ["safra.html","liquidez.html"]){
+for(const page of ["safra.html","liquidez.html","projeto.html"]){
  const src=fs.readFileSync(path.join(__dirname,"../docs",page),"utf8");
  const sc=src.match(/<script>([\s\S]*?)<\/script>/)[1],c={module:{exports:{}}};vm.runInNewContext(sc,c);
  assert.equal(c.module.exports.readSelectedCost(mamonaPortable,"2026-12").sourceGroup,"mamona");
 }
 console.log("Portable Conab reference roundtrip, original decimal strings, parser parity and private-field exclusion passed.");
 console.log("Cost reference parity:",JSON.stringify({accepted:parsedCosts.rows.length,review:parsedCosts.review,filtered_carira_plantio:filterCosts(parsedCosts.rows,{...allFilters,city:"Carira",tech:"plantio"}).length,cohort:comparableCosts(parsedCosts.rows,ref).length,matched_price:matched[0].value,matched_date:matched[0].date,scenario,portable_total_ha:single.sheets[0].costs.total.brl_ha,portable_productivity:single.sheets[0].productivity_kg_ha}));
+{
+ const source=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8");
+ const c={module:{exports:{}}};vm.runInNewContext(source.match(/<script>([\s\S]*?)<\/script>/)[1],c);
+ const {guidePlan}=c.module.exports;
+ for(const [text,cents] of [["1.005",101n],[".00499",0n],["2.675",268n],["9999999.999",1000000000n],
+  ["3E+4",3000000n],["5e-3",1n],["1e-20",0n]])assert.equal(c.referenceCents(text),cents);
+ const base=["agrofinbr-guide-v1","demo",[["milho","10.00","100.00","80.00","3750.00","unit"]],[],
+  ["2026-01","0.00","0.00",[["milho","2026-10","2026-02"]],[],[],[]],[]];
+ const plan=structuredClone(base);
+ plan[2][0].push(null,null,[["750.00","2000.00","","1000.00",""],portableCostReport(ref)]);
+ assert.deepEqual(guidePlan(plan),guidePlan(base));
+ for(const change of [x=>x[0]="soja",x=>x[8][1].sheets[0].crop_description=["SOJA"],x=>x[8][1].sheets[0].status="review"]){
+  const bad=structuredClone(plan);change(bad[2][0]);assert.throws(()=>guidePlan(bad));
+ }
+}

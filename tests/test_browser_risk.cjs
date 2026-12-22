@@ -24,3 +24,16 @@ assert.ok(!/<script[^>]+src=/i.test(html));
 assert.ok(!/\b(?:fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\b/.test(script));
 console.log("Monte Carlo: RNG, analytical cases, comparison, CSV and CSP checks passed.");
 console.log("Reference default summaries:",JSON.stringify(a));
+
+const fixed=(quantity,price,variable,fixed)=>Object.fromEntries(
+ [...Object.entries({quantity,price,variable,fixed}).map(([key,n])=>[key,[n,n,n]]),["coupling",0]]);
+const zeroA=fixed(100,.29,.19,10),zeroB=fixed(10,1.1,1,1);
+const tied=compare(zeroA,zeroB,100,42);
+for(const s of [tied.a,tied.b,tied.difference]){
+ assert.equal(s.mean,0);assert.equal(s.fraction_zero,1);assert.equal(s.sample_stddev,0);
+}
+const tinyPair=compare(fixed(100,.29,.19,10.0000001),fixed(100,.29,.19,9.9999999),100,42);
+assert.equal(tinyPair.a.mean,-1e-7);assert.equal(tinyPair.b.mean,1e-7);
+assert.equal(tinyPair.difference.fraction_positive,1);
+assert.equal(compare(fixed(1,1e-12,0,0),zeroA,100,42).a.fraction_positive,1);
+assert.deepEqual(compare(zeroA,defaultB,10000,42).b,a.b);

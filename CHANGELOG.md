@@ -2,6 +2,224 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Extend Brazilian and state-level IBGE histories for 31 perennial crops
+  back to the first comparable series, as early as 1974. Add 2,727 farm
+  plan yield references while keeping prior plan editions readable.
+
+- Compare 177 rolling twelve-month credit periods and monthly portfolio
+  balances since March 2007. Export the selected period or all 236 months
+  while preserving the existing 188-month CSV and missing originations.
+
+- Add standalone printable HTML report `rural_credit_report_html` and
+  `agrofinbr credit-year --html [--title]` CLI support (for both calendar
+  years and `--crop-year`), preserving nominal BRL millions (`R$ mi`) and
+  explicitly separating flow originations (SGS 20701) from portfolio stock
+  balances (SGS 20609).
+
+- Add standalone printable HTML report `reconciliation_report_html` and
+  `agrofinbr reconcile --html [--title]` CLI support (`R15`/`R07`),
+  preserving legacy 10-argument summaries without inventing missing
+  exposure calendars, and include `.warn` CSS in `price_protection_report_html`.
+
+- Enforce explicit UTF-8 (and LF writes in `sync_interface.py`) when
+  reading/writing `docs/*.html` in `scripts/sync_interface.py` and
+  `scripts/check_production_history.py` on Windows (`PYTHONUTF8=0`).
+
+- Keep the ten-argument `Reconciliation` constructor compatible and
+  reject incomplete exposure exports from legacy summaries.
+
+- Make offline evaluation ZIPs reproducible with matching inputs and
+  tooling. Print SHA-256 and support read-only `--verify` checks against
+  the current tree. Open the soybean and milk comparisons from the start page.
+
+- Compare annual milk output per milked cow across Brazil and states
+  from 1974 to 2025. Open the selected year from the plan, compare farm
+  production locally, and export the public inputs and ratio.
+
+- Compare annual production values for six livestock products and 23
+  aquaculture categories in current or constant BRL. Export original
+  quantities, units, source totals and calculated values. Keep the full
+  chart and the active selection visible on paper.
+
+- Keep unsaved project edits when opening reference tools from the form.
+  Open the matching corn or cattle example using only its contract code.
+
+- Trace physical receipts, covered volumes and signed futures payments
+  by lot. Compare monthly balances with and without futures, highlight
+  the largest extra reserve shortfall and export a separate audit CSV.
+
+- Open the same IBGE crop, territory and year from the plan or its saved
+  assumptions. Show the underlying annual totals and explicit gaps without
+  placing private inputs in the link.
+
+- Compare annual production values in 2025 purchasing power using full
+  years of national IPCA data from the market page. Keep the nominal
+  default and export both index sums with the original values.
+
+- Add offline IBGE annual production values for 79 crop categories across
+  Brazil and all 27 states. Show nominal totals and per-hectare and
+  per-tonne ratios, preserving missing markers and reported zeros in CSV.
+
+- Convert a net package price to the selling unit of any of the 67 crops.
+  Preview the revenue difference caused by cent rounding and confirm before
+  replacing an existing price.
+
+- Carry single-month forecasts for all 69 activities into the sales
+  worksheet. Keep existing lines when adding another sale from the same
+  plan and restrict futures to grain corn and beef cattle.
+
+- Add 51 crops sold by kilogram to farm planning with search, regional
+  links and 18,062 more historical yields. Recheck the 15 producer price
+  files and preserve older plans when the Minas Gerais corn quote changes.
+
+- Open all seven farm examples directly from the offline start page.
+  Keep file import available, verify each embedded plan against its JSON
+  and distinguish repository-only documents from files in the ZIP.
+
+- Filter local crop costs by state and reference year. Flag matching
+  sheet identities before selection and show year and state differences
+  in printed plans. Include the applied cost state and month in margin
+  exports when a plan uses a cost reference.
+
+- Add oranges, canola, sunflower seed and castor beans to the guided
+  plan. Carry 1,491 more regional yields and 512 weekly producer prices
+  into the guide, retaining the entire first edition. Support three
+  more local cost reports and an orange farm evaluation example.
+
+- Compare break-even yields with annual IBGE PAM regional averages for
+  2016–2025. Keep missing years visible, separate scenario thresholds,
+  print the details and export the selected region without editing the plan.
+
+- Open three verified Paraná DERAL workbooks locally in Market. Keep
+  producer and wholesale series separate, report missing months and
+  reconcile overlapping prices for soybean meal and two egg grades.
+  Preserve the 40.8 kg mass unit independently of packaging.
+
+- Compare purchase dates and fixed monthly payments against the entire
+  remaining cash calendar. Report earlier shortfalls separately, retain
+  the individual scenarios and export the alternatives as CSV.
+
+- Read the verified December 14 Prohort daily CSV locally in Market.
+  Keep wholesale quotes separate from farm prices and preserve per-unit
+  prices in browser and Python exports. Correct the published price count.
+
+- Break down the peak cash reserve shortfall into the minimum additional
+  amount at opening and each monthly close. Compare separate scenarios in
+  the guided plan, print the schedule and export it without booking debt.
+
+- Show planned and simulated margins alongside reserve shortfalls and
+  their timing in the guided farm plan. Keep invoice cash separate and
+  restore the selected sections after printing the complete result.
+
+- Connect producer prices, regional yields, local cost comparisons and
+  the farm plan. Show break-even output, margin relative to costs,
+  qualifying historical dates and a printable cash summary. Preserve
+  reviewed values in old plans and require confirmation for revisions.
+- Add annual IBGE milk per cow comparisons, a one-click soybean and
+  dairy scenario and six plans in the offline evaluation package.
+
+- Refresh 15 Conab price files via Painel Commodities, adding 151 weekly
+  observations and recording a Maranhão rice revision. Offer 8,808
+  producer prices across 12 guided activities with separate sources,
+  exact kg-to-tonne conversion and a Paraná soybean example.
+- Preserve the computed plan when a cost basis change is cancelled.
+- Compare activity margins and contributions to the lowest simulated
+  cash balance. Export planned and simulated values as CSV.
+- Preserve results while browsing IBGE and Conab data. Compare yields
+  and count weekly prices covering planned costs separately by state.
+- Combine livestock feed increases with price and output scenarios in
+  farm cash flow. Show month-by-month balances and use directional
+  rounding for minimum sale prices and feed budgets.
+- Flag dairy worksheet identity conflicts and repeated cost columns
+  without treating reconciled amounts as verified farm references.
+- Allow itemized spending and show minimum sales volume for all 14 farm
+  activities. Compare eight crops against validated local Conab cost
+  references without posting those costs to cash flow.
+- Import reviewed Incaper ES bulletins locally and preserve the intended
+  product when opening multi-product files. No Incaper prices are bundled.
+- Add 23 aquaculture histories, Brazilian rural credit flows and balances,
+  eight guided crops and 400 selectable producer quotations. Compare
+  prices to unit costs and livestock budgets to feed expense changes.
+- Date contracts and resales, preserve prior guide formats and package
+  the full site with examples and verified local market archives.
+- Record agreed cancellations of undelivered contract quantities by month.
+  Reconcile current and carried commitments with inventory, export dated
+  changes and preserve invoices, cash and earlier cutoffs.
+- Add 57 IBGE crop histories and compare farm yield against a selected
+  region and year. Validate regional ratios against exact fractions.
+- Reserve contracted volume before the first shipment. Carry obligations
+  into the next plan, prefill shipment details and reconcile spot sales.
+- Separate own use and transfers out of reserved stock from losses and
+  deliveries. Compare counts without changing invoices or cash, and keep
+  the existing CSV layout until an additional quantity is recorded.
+- Reconcile monthly losses and optional physical counts for carried contracts.
+  Retain later stock records when reviewing earlier months and export a
+  dated history without posting discrepancies to cash or inventory.
+- Compare shared opening inventory less shipments and losses against
+  outstanding commitments by product. Export shortages separately and
+  distinguish missing counts from zero without changing cash forecasts.
+- Carry outstanding delivery obligations independently of unpaid invoices.
+  Track subsequent shipments and receipts without copying stock or sales.
+  Export the remaining quantities separately from receivable instalments.
+- Reconcile fixed-price contracts against partial deliveries, spot sales
+  and invoice payments. Keep cash unchanged when linking an invoice,
+  flag duplicate delivery references and show contract IDs in the CSV.
+- Carry unpaid instalments into the next twelve-month plan, preserving
+  their origin and new payments without duplicating sales or cash.
+- Track invoices and opening receivables, allocate partial payments to
+  instalments, flag overdue balances and compare replacement cash flows.
+  Preserve monthly guide files and export a separate V2 cash project.
+
+- Fix spurious losses and gains at break-even in fixed risk budgets and
+  portfolios. Add a five-field price scenario and responsive chart labels.
+- Explore 38 IBGE production categories offline. Carry regional yields
+  into farm plans, plan both coffee species and choose which sale to reconcile.
+
+- Start a guided farm plan with production, price and costs. Add optional
+  cash timing, financing, investment, blocked collateral, price and output
+  stress, partial deliveries, outstanding receipts and plan versus actuals.
+  Reuse the forecast directly in the existing detailed project, save a
+  local copy and print a short report.
+
+- Reconcile fixed and unpriced sales, split monthly short futures adjustments
+  from their remaining settlement and eliminate matching internal transfers.
+  Compare physical and hedged cash, reopen local worksheets, print results
+  and export cash budgets from the browser or the reconcile command.
+
+- Import dated activity calendars from crop and livestock budgets into a
+  selected farm period. Preview the change, preserve debt and check every month.
+- Compare the peak reserve shortfall with each activity removed separately.
+  Reuse the largest feasible receipts drop in a sales scenario.
+- Add 12 permanent crop categories from IBGE PAM 1613 on demand, including
+  separate coffee species. Audit the published total and report differences.
+
+- Organize all 18 standalone pages around farm decisions, with searchable
+  shortcuts, shared navigation and task-specific views that retain inputs.
+- Carry reviewed crop estimates into a 12-month cash budget, compare a
+  single seasonal payment, print the result and reopen dated flows in Project.
+- Simplify monthly editing and livestock indicators, add confirmed risk
+  assumption copying and test the shared interface and balance reconciliation.
+
+- Consolidate #16–#23 for review against main without changing the package version. Retain #5's market features through the maintained implementations.
+- Transfer reviewed livestock cash schedules into the farm project and compare activity-specific price, volume, expenses and delayed sales against dated debt. Save and replay comparisons locally. Honor zero initial balances and label fictional farm examples.
+- Extend regional reports and dashboard imports to eight additional PAM crops. Validate all state-level annual pairs from 2000–2025 without bundling the data.
+
+- Compare seasonal loans with monthly project cash flows. Report the first funding gap and peak need after initial equity. Reconcile seasonal grace, exact half-cent ties, dated CSV, and operating cash in both engines.
+
+- Reconcile monthly asset and equity cash flows with the dated SAC or Price schedule. Guard against lossy numeric input, partial horizons and duplicate disbursement choices. Fix half-cent installment rounding and compare both engines with independent rational calculations.
+
+- Fix discounted payback at exact break-even and prevent a remaining cash deficit from being treated as recovery. Show sustained recovery and the peak funding gap with its first period. Align CSV rounding with the investment and loan tables, improve mobile comparison, and check both engines against exact rational cash flows.
+- Preserve the rice grade when transferring a BRL reference from Mercado to Safra. Show the target unit and converted price before confirmation in all three calculators. Enforce the same deferred-price restriction on direct reference links.
+
+- Integrate PR #15 at `1795b80` on main. Port the commercial-level filter and complete nominal CSV from PR #5 to the current Market viewer, including on-demand CEPEA archives and local offline histories.
+- Document the reconstruction of the 2004 Londrina wheat operating and total costs, including how the extra cent in the fixed-cost subtotal propagates through the reported BRL/t amounts.
+- Read the explicit hectare and tonne columns in historical three-unit wheat tables. Reconcile four more Cascavel and five more Londrina worksheets. Record the excluded sack header and independently validate the coordinates of all three cost layers.
+
+- Reconcile six historical Conab wheat worksheets in their original BRL/t unit for local use. Recognize split participation headers and verify standalone municipality and state against the sheet name and harvest year. Flag monetary headers on multiple rows in native tonne reports.
+
+- Refresh the embedded Brazilian IPCA index through November 2026, check SIDRA unit and territory metadata and isolate index normalization from caller precision. Verify nominal and inflation-adjusted prices separately.
+- Add July–June reporting for directed rural credit to individuals using BCB SGS 20701 and 20609. Preserve the calendar-year interface and reject duplicate monthly rows, unexpected observation dates and unsafe numeric formats for both series.
+
 - Require an explicit covered event in the insurance CLI and preserve that assumption in JSON, the browser model and the printable report. Match BRL display rounding at half-cent ties across reports, including rational planning results. Verify the 13-file Conab normalization matrix against the official downloads and verify the internal subtotals for the four outstanding coffee worksheets.
 
 - Cycle 33 (`feature/decision-cli-and-protection-html`, `R07`): add `price_protection_report_html` in `src/agrofinbr/reporting.py` (exported in `src/agrofinbr/__init__.py`) and add CLI subcommands `agrofinbr insurance`, `agrofinbr price-protection`, and `agrofinbr feed-budget` with JSON output and `--html`/`--title` flags in `src/agrofinbr/cli.py`, covered by unit and `PYTHONUTF8=0` CLI subprocess tests in `tests/test_decision.py` plus `docs/integration.md`, leaving all 18 static HTML pages unchanged byte-for-byte.

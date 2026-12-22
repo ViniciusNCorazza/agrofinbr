@@ -20,8 +20,89 @@ UF_CODES = frozenset("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 3
 _CROPS = {
     "soybean": "2713",
     "corn": "2711",
+    "wheat": "2716",
+    "rice": "2692",
+    "beans": "2702",
+    "sorghum": "2714",
+    "cassava": "2708",
+    "sugarcane": "2696",
+    "cotton": "2689",
+    "castor": "2707",
+    "pumpkin": "83374",
+    "hay_alfalfa": "40471",
+    "lettuce": "83375",
+    "garlic": "2690",
+    "peanut": "2691",
+    "oats": "2693",
+    "sweet_potato": "2694",
+    "potato": "2695",
+    "forage_cane": "40470",
+    "canola": "83384",
+    "onion": "2697",
+    "carrot": "83381",
+    "rye": "2698",
+    "barley": "2699",
+    "chayote": "83379",
+    "pea": "2700",
+    "fava_bean": "2701",
+    "tobacco": "2703",
+    "sesame": "83383",
+    "sunflower": "109179",
+    "yam": "83382",
+    "jute": "2704",
+    "linseed": "2705",
+    "malva": "2706",
+    "green_corn": "83377",
+    "strawberry": "83378",
+    "bell_pepper": "83376",
+    "ramie": "2712",
+    "cabbage": "83380",
+    "tomato": "2715",
+    "triticale": "109180",
 }
-REGIONAL_PRODUCTS = ("soybean", "corn", "cattle", "milk")
+# PAM 1613. Limit both years to the reviewed window, after fruit unit
+# changes and the introduction of separate coffee species.
+_PERENNIALS = {
+    "coffee": "2723",
+    "arabica": "31619",
+    "canephora": "31620",
+    "cocoa": "2722",
+    "orange": "2733",
+    "banana": "2720",
+    "grape": "2748",
+    "apple": "2735",
+    "acai": "45981",
+    "mango": "2737",
+    "lemon": "2734",
+    "papaya": "2736",
+    "avocado": "2717",
+    "tree_cotton": "2718",
+    "acerola": "83385",
+    "olive": "2719",
+    "rubber": "2721",
+    "persimmon": "2724",
+    "cashew_nut": "2725",
+    "tea": "2726",
+    "cupuacu": "83386",
+    "oil_palm": "2728",
+    "yerba_mate": "2729",
+    "fig": "2730",
+    "guava": "2731",
+    "soursop": "83387",
+    "guarana": "2732",
+    "passion_fruit": "2738",
+    "quince": "2739",
+    "walnut": "2740",
+    "palm_heart": "90001",
+    "pear": "2741",
+    "peach": "2742",
+    "black_pepper": "2743",
+    "sisal": "2744",
+    "tangerine": "2745",
+    "tung": "2746",
+    "annatto": "2747",
+}
+REGIONAL_PRODUCTS = (*_CROPS, *_PERENNIALS, "cattle", "milk")
 _CROP_METRICS = (
     ("216", "harvested_area_ha", "hectares", D(1), "ha"),
     ("214", "production_tonnes", "toneladas", D(1), "t"),
@@ -105,12 +186,16 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     dimensions cause an error. Municipality existence is checked by the source.
     """
     if not isinstance(product, str) or product not in REGIONAL_PRODUCTS:
-        raise ValueError("Supported products: soybean, corn, cattle, milk.")
+        raise ValueError("Supported products: " + ", ".join(REGIONAL_PRODUCTS) + ".")
     geo, level = _geography(geography_code)
     if isinstance(year, bool) or not isinstance(year, int) or not 2001 <= year <= 2099:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
     if product in _CROPS:
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
+    elif product in _PERENNIALS:
+        if year < 2013:
+            raise ValueError("For permanent crops compare annual pairs starting with 2012/2013.")
+        table, classification, category, metrics = 1613, "82", _PERENNIALS[product], _CROP_METRICS
     elif product == "milk":
         table, classification, category, metrics = 74, "80", "2682", _MILK_METRICS
     else:
@@ -138,6 +223,8 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         key = (int(period), metric)
         if key in observations:
             raise DataSourceError("Duplicate regional observation.")
+        if row.value is None and row.raw_value not in {"...", "..", "-", "X"}:
+            raise DataSourceError("Unknown regional source marker.")
         if row.value is not None and (not row.value.is_finite() or not 0 <= row.value <= D('1e24')):
             raise DataSourceError("Invalid regional observation.")
         names.add(name)
@@ -153,7 +240,7 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     units = {metric: unit for _, metric, _, _, unit in metrics}
     with localcontext() as ctx:
         ctx.prec = 40
-        if product in _CROPS:
+        if metrics is _CROP_METRICS:
             units.update(yield_kg_per_ha="kg/ha", implied_value_brl_per_tonne="BRL/t",
                          production_value_brl_per_ha="BRL/ha")
             for v in values.values():
@@ -208,7 +295,89 @@ _LABELS = {
     "production_litres": "Produção de leite",
     "implied_value_brl_per_litre": "Valor implícito por litro",
 }
-_PRODUCTS = {"soybean":"Soja", "corn":"Milho", "cattle":"Bovinos", "milk":"Leite"}
+_PRODUCTS = {
+    "acai": "Açaí",
+    "acerola": "Acerola",
+    "annatto": "Urucum (semente)",
+    "apple": "Maçã",
+    "arabica": "Café em grão · arábica",
+    "avocado": "Abacate",
+    "banana": "Banana em cacho",
+    "barley": "Cevada (em grão)",
+    "beans": "Feijão (em grão)",
+    "bell_pepper": "Pimentão",
+    "black_pepper": "Pimenta-do-reino",
+    "cabbage": "Repolho",
+    "canephora": "Café em grão · canephora",
+    "canola": "Canola",
+    "carrot": "Cenoura",
+    "cashew_nut": "Castanha de caju",
+    "cassava": "Mandioca",
+    "castor": "Mamona (baga)",
+    "cattle": "Bovinos",
+    "chayote": "Chuchu",
+    "cocoa": "Cacau em amêndoa",
+    "coffee": "Café em grão · total",
+    "corn": "Milho",
+    "cotton": "Algodão herbáceo (em caroço)",
+    "cupuacu": "Cupuaçu",
+    "fava_bean": "Fava (em grão)",
+    "fig": "Figo",
+    "forage_cane": "Cana para forragem",
+    "garlic": "Alho",
+    "grape": "Uva",
+    "green_corn": "Milho verde",
+    "guarana": "Guaraná (semente)",
+    "guava": "Goiaba",
+    "hay_alfalfa": "Alfafa fenada",
+    "jute": "Juta (fibra)",
+    "lemon": "Limão",
+    "lettuce": "Alface",
+    "linseed": "Linho (semente)",
+    "malva": "Malva (fibra)",
+    "mango": "Manga",
+    "milk": "Leite",
+    "oats": "Aveia (em grão)",
+    "oil_palm": "Dendê (cacho de coco)",
+    "olive": "Azeitona",
+    "onion": "Cebola",
+    "orange": "Laranja",
+    "palm_heart": "Palmito",
+    "papaya": "Mamão",
+    "passion_fruit": "Maracujá",
+    "pea": "Ervilha (em grão)",
+    "peach": "Pêssego",
+    "peanut": "Amendoim (em casca)",
+    "pear": "Pera",
+    "persimmon": "Caqui",
+    "potato": "Batata-inglesa",
+    "pumpkin": "Abóbora",
+    "quince": "Marmelo",
+    "ramie": "Rami (fibra)",
+    "rice": "Arroz (em casca)",
+    "rubber": "Borracha (látex coagulado)",
+    "rye": "Centeio (em grão)",
+    "sesame": "Gergelim",
+    "sisal": "Sisal ou agave (fibra)",
+    "sorghum": "Sorgo (em grão)",
+    "soursop": "Graviola",
+    "soybean": "Soja",
+    "strawberry": "Morango",
+    "sugarcane": "Cana-de-açúcar",
+    "sunflower": "Girassol (em grão)",
+    "sweet_potato": "Batata-doce",
+    "tangerine": "Tangerina",
+    "tea": "Chá-da-índia (folha verde)",
+    "tobacco": "Fumo (em folha)",
+    "tomato": "Tomate",
+    "tree_cotton": "Algodão arbóreo (em caroço)",
+    "triticale": "Triticale (em grão)",
+    "tung": "Tungue (fruto seco)",
+    "walnut": "Noz (fruto seco)",
+    "wheat": "Trigo (em grão)",
+    "yam": "Inhame",
+    "yerba_mate": "Erva-mate (folha verde)"
+}
 
 
 def _display(value):
