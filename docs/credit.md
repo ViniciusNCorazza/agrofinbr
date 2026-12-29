@@ -14,6 +14,29 @@ Baixe o período escolhido ou abra **Conferir meses e baixar as séries**
 para obter os 189 meses comuns ou os 237 meses completos.
 Preserve atribuição e licença ao compartilhar a base ou derivados.
 
+## Salvar o relatório direto no Painel
+
+1. Abra [Crédito rural no Brasil](painel.html#credito-br). No pacote
+   de avaliação, o atalho fica em **ABRIR.html → Ferramentas → Ver crédito no Brasil**.
+2. Escolha o período ou mantenha os últimos 12 meses. Pressione
+   **Baixar relatório em HTML**. Abra o arquivo salvo no navegador para
+   consultar sem conexão ou imprimir em A4.
+3. Confira a data de coleta e o ano de cada linha. A primeira tabela
+   compara concessões, a segunda compara saldos. Em **Saldos desde 2007**
+   aparece só a segunda. Use Tab e as setas se a tabela não couber na tela.
+
+Por exemplo, em novembro de 2026 as concessões foram de R$ 13.550 milhões,
+contra R$ 18.057 milhões em novembro de 2025. A diferença de R$ 4.507
+milhões corresponde a uma queda de 24,96% **no mês** frente ao mesmo
+mês do ano anterior. A queda de 16,72% **nos doze meses** compara dois
+períodos completos. As variações mensais não devem ser somadas.
+
+O arquivo usa apenas os dados públicos da edição do Painel. Ele conserva
+os números ao ser reaberto, mesmo depois de uma revisão da fonte.
+Não inclui as informações da fazenda nem precisa de conexão, scripts
+ou acesso a outros arquivos. Para reutilizar os números em cálculos,
+[baixe a série em CSV](#recalcular-um-período-sem-internet).
+
 ## Comparar os últimos doze meses
 
 Abra [Crédito rural no Brasil](painel.html#credito-br). A seleção inicial

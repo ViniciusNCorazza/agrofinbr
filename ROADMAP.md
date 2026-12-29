@@ -27,13 +27,13 @@ Revisão de 2026-12-29 UTC. A estratégia, critérios de qualidade e evolução 
 | R19 | P1 | [Cancelamentos por mês](docs/project.md#cancelamento-de-volume-por-acordo) em revisão no #24 | Contratação e revenda datadas implementadas no V10. Validar com R16. Reabrir multas, devoluções e renegociações apenas com casos de uso e documentos de referência. |
 | R22 | P1 | [Custos de 11 lavouras por UF e ano](docs/project.md#como-conferir-os-gastos) e [Incaper local](docs/market.md#boletins-do-espírito-santo) no #24 | R16 com usuários, incluindo [alimentação e reserva](docs/usability.md). Confirmar os [dois pares de abas de soja](docs/conab-costs-audit.md#identificação-das-abas-de-soja) e a equivalência de sistema e período da Conab, documentar revisões dos boletins e obter termos de redistribuição antes de qualquer inclusão pública. Preservar referências e planos anteriores. |
 | R23 | P1 | [Margens](docs/project.md#margem-por-atividade) e [limites de compra](docs/project.md#quanto-cabe-pagar-por-mês) no #24 | Validar com R16 se participantes distinguem redução de margem, primeira falta, reforço adicional e acumulado, inclusive nos CSVs. |
-| R24 | P0 | [ZIP verificável](docs/usability.md#conferir-o-pacote-de-avaliação), sete planos e dois atalhos regionais no #24 | Testar com R16 se a pessoa distingue o exemplo editado do plano próprio. Revisar os checks da ponta e a integração antes de eventual autorização. |
+| R24 | P0 | [ZIP verificável](docs/usability.md#conferir-o-pacote-de-avaliação), sete planos, dois atalhos regionais e crédito nacional no #24 | Testar com R16 se a pessoa distingue o exemplo editado do plano próprio. Revisar os checks da ponta e a integração antes de eventual autorização. |
 
 A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.
 Para R06, repetir a conferência integral de IPCA na próxima coleta.
 [Crédito rural](docs/credit.md#comparar-os-últimos-doze-meses) com 177
-janelas móveis no Painel. [API e CLI com leitura local](docs/credit.md#recalcular-um-período-sem-internet) no #24. Novembro e quatro revisões incorporados. Oferecer o relatório diretamente no Painel sem exigir terminal. A ampliação PAM não preenche lacunas de cotações.
+janelas móveis no Painel. [API e CLI com leitura local](docs/credit.md#recalcular-um-período-sem-internet) no #24. Novembro e quatro revisões incorporados. [Relatório portátil](docs/credit.md#salvar-o-relatório-direto-no-painel) no #24. Com R16, distinguir queda mensal e acumulada. A ampliação PAM não preenche lacunas de cotações.
 
 ## Candidata à avaliação · 2026-12-14
 

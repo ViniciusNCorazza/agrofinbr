@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · relatório mensal direto no navegador
+
+#24 sobre `2c64731`. Os 227 recortes do Painel têm relatório local
+independente com comparação mês a mês. O pacote não comercial inclui
+atalho em **Ferramentas**. A série de novembro é a mesma da biblioteca
+quando consultada em 29/12. Os relatórios gravados mantêm a data
+daquela edição. Sem alteração na versão 0.17.0.
+
 ## 2026-12-29 · edição de novembro do BCB
 
 #24 sobre `07eeaeb`, main `1795b80`. A [base de crédito PF](docs/credit.md#revisão-de-novembro-de-2026)

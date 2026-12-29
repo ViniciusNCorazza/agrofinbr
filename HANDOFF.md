@@ -1,5 +1,23 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · relatório no Painel e pacote offline
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho. `integration/farm-planning` sobre main `1795b80`.
+Pilha preservada, #5 separado. Versão 0.17.0, sem publicação.
+Sete verificações passaram em `07eeaeb` e na base desta entrega `2c64731`,
+inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52560145146).
+Conferir `git log -1` e os [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R06 e R24 · [relatório direto](docs/credit.md#salvar-o-relatório-direto-no-painel)
+  em 227 períodos. Testar com `node tests/test_browser_dashboard.cjs`
+  e `PYTHONPATH=src python scripts/check_credit_parity.py`.
+  [Impressão do ZIP e evidências](TESTS.md).
+- R16 · validar com pessoas a distinção entre queda mensal e de 12 meses.
+  Na próxima atualização do BCB, rever meses anteriores, a data de coleta
+  do relatório e o fechamento do ano civil. Conferir o ZIP a partir de
+  uma cópia limpa. Não retomar pelos números de outubro anteriores à revisão.
+
 ## 2026-12-29 · atualização do BCB
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

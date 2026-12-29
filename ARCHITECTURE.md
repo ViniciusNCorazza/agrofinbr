@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · relatório portátil do Painel
+
+`creditReport` recebe apenas modo e mês final. Resolve o par em
+`creditWindows` antes de gerar o HTML. A tabela usa a chave ano e mês
+para obter a observação de um ano antes. A comparação do resumo exige
+doze fluxos anteriores, mesmo se algumas linhas mensais já tiverem
+comparação. O modo de saldos omite concessões. Os valores vêm somente
+da base pública. Sem cópia do DOM, formulários, scripts ou recursos
+externos no arquivo. A CSP desativa a rede e permite o estilo embutido.
+Mesma ação de download local do CSV. [Uso](docs/credit.md#salvar-o-relatório-direto-no-painel).
+
 ## 2026-12-29 · revisão de séries do Banco Central
 
 A revisão de agosto e outubro e os pares de novembro atualizam a

@@ -1,5 +1,17 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-29 · guardar o comparativo de crédito pelo celular
+
+Em **ABRIR.html**, escolha **Ver crédito no Brasil** e **Baixar relatório
+em HTML**. Antes, guardar o relatório exigia baixar a base e informar
+arquivo, ano e mês no terminal. Agora são duas ativações a partir da
+abertura do pacote, sem digitação para a seleção inicial. Os dois
+seletores existentes permitem mudar o recorte. O botão CSV continua
+disponível. No relatório de novembro, localizar a queda de 24,96% no
+mês e a de 16,72% no período. Repetir em **Saldos desde 2007** sem
+confundir o saldo final com uma soma. [Roteiro](credit.md#salvar-o-relatório-direto-no-painel)
+e [testes técnicos](../TESTS.md).
+
 ## 2026-12-29 · conferir um mês revisado
 
 Em **12 meses móveis**, conferir o último período e selecionar o anterior.
@@ -41,8 +53,8 @@ pesquisa com produtores.
 
 Antes, para comparar os últimos doze meses, era preciso baixar a série e
 somar dois períodos fora do Painel. Agora abra [Crédito rural](painel.html#credito-br)
-e leia os dois resultados. Verifique se o recorte termina em outubro de
-2026 e se é possível identificar qual medida cresceu. Para março de 2007
+e leia os dois resultados. Na edição de 22/12, o recorte terminava em
+outubro de 2026. Para repetir hoje, selecione outubro e confira a revisão. Para março de 2007
 escolha **Saldos desde 2007**, o primeiro ano do histórico e abra a tabela.
 Verifique que a coluna de concessões não mostra zero. Nenhum dado pessoal
 é pedido. O simulador de financiamento abre em outra aba, sem levar os

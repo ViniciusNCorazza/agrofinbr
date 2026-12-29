@@ -133,6 +133,48 @@ assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
  assert.equal(rolling[2].total,204349);assert.equal(rolling[3].total,210246);
  assert.equal(rolling.at(-1).stockChange.previous,65622);
  assert.equal(rolling.at(-1).flowChange,null);
+ const {creditReport}=ctx.module.exports;
+ const format=n=>n===null?"—":n.toLocaleString("pt-BR");
+ const sign=n=>n>0?"+":n<0?"-":"";
+ const dateLabel=m=>m.slice(5)+"/"+m.slice(0,4);
+ let files=0,observations=0;
+ for(const [mode,periods] of [["01",jan],["07",july],["rolling",rolling],["stock",stocks]]){
+  for(const period of periods){
+   const end=period.rows.at(-1)[0],page=creditReport(mode,end);
+   assert.match(page,/^<!doctype html><html lang="pt-BR">/);
+   assert.match(page,/default-src 'none'/);
+   assert.doesNotMatch(page,/<(?:script|form|iframe|img|link|object|embed|a)\b|\s(?:src|href|on\w+)=/i);
+   assert.ok(page.includes("Banco Central do Brasil")&&page.includes("ODbL 1.0"));
+   assert.ok(page.includes(html.match(/Dados até [^,]+, conferidos em ([0-9/]+)/)[1]));
+   assert.ok(page.includes(dateLabel(period.rows[0][0])+" a "+dateLabel(end)));
+   assert.ok(page.includes("R$ "+format(period.balance)+" milhões"));
+   if(mode==="stock"){
+    assert.doesNotMatch(page,/report-flows|Concessões no período/);
+   }else assert.ok(page.includes("R$ "+format(period.total)+" milhões"));
+   for(const col of mode==="stock"?[2]:[1,2]){
+    const id=col===1?"report-flows":"report-stocks";
+    const table=page.split('<table id="'+id+'">')[1].split("</table>")[0];
+    const rows=[...table.matchAll(/<tr><th scope="row">([^<]+)<\/th>(.*?)<\/tr>/g)];
+    assert.equal(rows.length,period.rows.length);
+    for(const [i,[,label,cells]] of rows.entries()){
+     const [date]=period.rows[i],index=history.findIndex(([m])=>m===date);
+     const value=history[index][col],previous=history[index-12]?.[col]??null;
+     const change=previous===null?null:value-previous;
+     const points=previous?Math.floor((Math.abs(change)*10000+previous/2)/previous):null;
+     const pct=previous?(points?sign(change):"")+(points/100).toFixed(2).replace(".",",")+"%":"—";
+     const delta=change===null?"—":sign(change)+format(Math.abs(change));
+     assert.equal(label,dateLabel(date));
+     assert.deepEqual([...cells.matchAll(/<td>([^<]*)<\/td>/g)].map(m=>m[1]),[format(value),format(previous),delta,pct]);
+     observations++;
+    }
+   }
+   files++;
+  }
+ }
+ assert.deepEqual([files,observations],[227,5205]);
+ for(const pair of [["stock","2026-10"],["rolling","2012-01"],["07","2025-12"],["01","<img>"],["constructor","2026-11"]])
+  assert.throws(()=>creditReport(...pair));
+ console.log("BCB standalone reports:",files,"periods,",observations,"monthly comparisons.");
  console.log("BCB: 178 rolling windows, prior 12-month flows, month-end balances and 237 monthly CSV rows.");
 }
 assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);

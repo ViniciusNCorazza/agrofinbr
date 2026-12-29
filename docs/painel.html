@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UxzNIfYqapWYRKbBskLR2p5DJLtdyY8Lcv1DASgyg3Q=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LEk66mCCcxr2Tk5HBWhAOHUHkflHztgVi9Cz9tURIfg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -327,7 +327,8 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 </div>
 <div id="bc-answer" role="status" aria-atomic="true"></div>
 <p class="muted" id="bc-method"></p>
-<div class="actions"><button type="button" id="bc-selection">Baixar período em CSV</button>
+<div class="actions"><button type="button" id="bc-report">Baixar relatório em HTML</button>
+<button type="button" id="bc-selection" class="secondary">Baixar período em CSV</button>
 <a class="cta" href="investimentos.html#credito-sazonal" target="_blank" rel="noopener noreferrer">Simular financiamento (outra aba)</a></div>
 <details id="bc-detail"><summary>Conferir meses e baixar as séries</summary>
 <div class="scroll" role="region" tabindex="0" aria-label="Crédito nacional em milhões de reais">
@@ -738,12 +739,74 @@ function creditWindows(mode){
 function creditCsv(rows){
  return ["month,originations_sgs_20701_brl_million,balance_sgs_20609_brl_million",...rows.map(row=>row.join(","))].join("\r\n")+"\r\n";
 }
+// Only public periods from the embedded BCB series enter this standalone file.
+const creditMonth=iso=>iso.slice(5)+"/"+iso.slice(0,4);
+const creditRange=rows=>creditMonth(rows[0][0])+" a "+creditMonth(rows.at(-1)[0]);
+const creditMoney=n=>"R$ "+n.toLocaleString("pt-BR")+" milhões";
+const creditPercent=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"});
+function creditReport(mode,end){
+ const period=creditWindows(mode).find(w=>w.rows.at(-1)[0]===end);
+ if(!period)fail();
+ const {rows,total,balance,priorStart,priorEnd,flowChange,stockChange}=period;
+ const signed=new Intl.NumberFormat("pt-BR",{signDisplay:"exceptZero"});
+ const pct=value=>value==null?"—":creditPercent.format(value)+"%";
+ const number=value=>value==null?"—":value.toLocaleString("pt-BR");
+ const stock=mode==="stock";
+ const label={rolling:"12 meses móveis","07":"Julho a junho","01":"Ano civil",stock:"Saldos mensais"}[mode];
+ const history=new Map(creditHistory.map(row=>[row[0],row]));
+ function item(title,value,change,prior,missing){
+  const comparison=change?
+   "Em "+prior+", "+creditMoney(change.previous)+". "+
+    (change.percent===null?"Sem percentual com base zero.":"Variação de "+pct(change.percent)+"."):
+   missing;
+  return '<div><h2>'+title+'</h2><strong>'+creditMoney(value)+'</strong><p>'+comparison+'</p></div>';
+ }
+ function table(index,id,title,description){
+  const lines=rows.map(row=>{
+   const current=row[index],date=row[0];
+   const yearAgo=String(Number(date.slice(0,4))-1)+date.slice(4);
+   const previous=history.get(yearAgo)?.[index]??null;
+   const change=creditChange(current,previous);
+   return '<tr><th scope="row">'+creditMonth(date)+'</th><td>'+number(current)+'</td><td>'+number(previous)+
+    '</td><td>'+(change?signed.format(change.delta):"—")+'</td><td>'+pct(change?.percent)+'</td></tr>';
+  });
+  return '<section><h2>'+title+'</h2><p>'+description+'</p><div class="scroll" tabindex="0" role="region" aria-label="'+title+'">'+
+   '<table id="'+id+'"><thead><tr><th scope="col">Mês</th><th scope="col">Valor</th><th scope="col">Um ano antes</th>'+
+   '<th scope="col">Diferença</th><th scope="col">Variação</th></tr></thead><tbody>'+lines.join("")+'</tbody></table></div></section>';
+ }
+ const heading="Crédito rural PF · "+creditRange(rows);
+ const note=mode==="07"?" O recorte não identifica contratos do Plano Safra.":"";
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
+  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\';style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'">'+
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+heading+'</title>'+
+  `<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui,sans-serif;color:#16352b;background:#fff;margin:auto;padding:clamp(14px,4vw,40px);max-width:960px}
+header{border-top:5px solid #116445;padding-top:12px}header b{color:#136445}h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.2;margin:6px 0}
+p{margin:4px 0 10px}h2{font-size:1.1em;margin:0}section{margin:24px 0}.summary{display:flex;gap:12px;flex-wrap:wrap}
+.summary div{flex:1 1 300px;border:1px solid #90b79f;background:#edf6f0;border-radius:8px;padding:14px}.summary p{margin:4px 0 0}
+strong{font-size:1.22em;color:#10523c}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;white-space:nowrap;border-bottom:1px solid #c8d9d0}th:first-child{text-align:left}
+thead th{background:#184d3b;color:white}tbody th{background:#fff}tbody tr:nth-child(even)>*{background:#eff6f2}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid #116445;outline-offset:2px}
+@media screen{th:first-child{position:sticky;left:0;box-shadow:1px 0 #c8d9d0}}
+footer{border-top:1px solid #90b79f;padding-top:10px;font-size:.9em}
+@page{size:A4;margin:11mm}
+@media print{body{font-size:10pt;line-height:1.2;padding:0}h1{font-size:16pt}header{padding-top:4px}
+.summary div{flex-basis:0;padding:7px}section{margin:11px 0;break-inside:avoid}p{margin:3px 0 6px}
+.scroll{overflow:visible}th,td{padding:2px 6px}thead th{color:#16352b;background:#fff}footer{padding-top:6px}}
+</style></head><body><header><b>AgroFinBR · `+label+'</b><h1>'+heading+'</h1>'+
+  '<p>Recursos direcionados a pessoas físicas no Brasil. Valores nominais em milhões de reais.</p></header>'+
+  '<main><div class="summary">'+(stock?"":item("Concessões no período",total,flowChange,flowChange?creditMonth(priorStart)+" a "+creditMonth(priorEnd):"","Sem 12 meses anteriores de concessões."))+
+  item("Saldo em "+creditMonth(end),balance,stockChange,priorEnd?creditMonth(priorEnd):"","Sem saldo do mesmo mês do ano anterior.")+'</div>'+
+  (stock?"":table(1,"report-flows","Concessões mensais · R$ milhões","Cada linha compara novas concessões com o mesmo mês do ano anterior."))+
+  table(2,"report-stocks","Saldo da carteira · R$ milhões","Posição ao fim de cada mês frente ao mesmo mês do ano anterior. Não some os saldos.")+
+  '<p>O traço indica falta de base para a comparação. Uma base zero não gera percentual.'+note+'</p></main>'+
+  '<footer>Banco Central do Brasil · SGS 20701 e 20609 · ODbL 1.0 · Dados conferidos em 29/12/2026. '+
+  'As séries podem ser revistas. Estes dados nacionais não indicam o seu limite de crédito.</footer></body></html>';
+}
 function creditPanel(get,el){
  const cycle=get("bc-cycle"),year=get("bc-year"),body=get("bc-rows");
- const money=n=>"R$ "+n.toLocaleString("pt-BR")+" milhões";
- const label=date=>date.slice(5)+"/"+date.slice(0,4);
- const range=rows=>label(rows[0][0])+" a "+label(rows.at(-1)[0]);
- const percent=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:"exceptZero"});
+ const money=creditMoney,label=creditMonth,range=creditRange,percent=creditPercent;
  let periods;
  function changeText(delta,dates){
   const {previous,percent:p}=delta;
@@ -787,10 +850,18 @@ function creditPanel(get,el){
   show();
  };
  year.onchange=show;cycle.onchange();
- function download(rows,name){
-  const link=el("a");link.href=URL.createObjectURL(new Blob([creditCsv(rows)],{type:"text/csv;charset=utf-8"}));
-  link.download="BCB-SGS-20701-20609-"+name+"ODbL-1.0.csv";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+ function save(content,type,filename){
+  const link=el("a");
+  link.href=URL.createObjectURL(new Blob([content],{type:type+";charset=utf-8"}));
+  link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
  }
+ function download(rows,name){
+  save(creditCsv(rows),"text/csv","BCB-SGS-20701-20609-"+name+"ODbL-1.0.csv");
+ }
+ get("bc-report").onclick=()=>{
+  const mode=cycle.value,end=year.value;
+  save(creditReport(mode,end),"text/html","AgroFinBR-credito-"+mode+"-"+end+"-ODbL-1.0.html");
+ };
  get("bc-selection").onclick=()=>{
   const {rows}=periods[year.selectedIndex];
   download(rows,rows[0][0]+"-"+rows.at(-1)[0]+"-");
@@ -1136,7 +1207,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={compareDairy,creditWindows,creditCsv,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

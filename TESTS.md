@@ -1,5 +1,32 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · relatório no Painel e pacote offline
+
+Base `2c64731`. Passaram 502 testes Python, 19 suítes Node e 16 paridades,
+auditoria de estrutura, privacidade, sincronização, histórico, benchmark,
+geradores offline e regressão Chromium local em loopback nas 18 páginas,
+cinco larguras, navegação, foco e contraste básico. Ensaios automatizados,
+sem certificação de acessibilidade, dispositivo físico ou estudo com produtores.
+
+- `node tests/test_browser_dashboard.cjs` examina 227 arquivos gerados em
+  memória, 5.205 linhas mensais, períodos inválidos, origem e ausência de
+  conteúdo ativo. `test_browser_csv_integration.cjs` baixa o relatório de
+  novembro e o de saldos de 2007. Oráculo separado com as respostas oficiais
+  do SGS e Decimal confirmou 434 resumos, 2.484 linhas de concessões e
+  2.721 de saldos. Há 100 linhas sem base no ano anterior.
+- Em Chromium 156, 12 recortes em 320, 390 e 1.280 px. Os 36 downloads
+  por teclado produziram 36 PDFs de uma página A4, 747 linhas em 63
+  tabelas e 42 regiões com rolagem e mês fixo. Sem tráfego externo.
+  Repetido no Painel do ZIP. Conferência visual da página de novembro.
+- `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` e
+  `--verify avaliacao.zip`. SHA-256 do ZIP não comercial
+  `5ee3b3358af06c28ae80f5ac44be6de4f3c0321d58f75ceb14a1b0ef135907cd`.
+  Atalhos internos pelo teclado e 19 páginas em cinco larguras. Sete
+  exemplos salvos e reabertos em seis larguras. Ida e volta Plano e
+  Painel em nove recortes da PAM, incluindo uva e cacau em 1974 e
+  laranja em 2001, a 320 e 1.280 px. HTML de novembro com SHA-256
+  `1a09fa9321b39b9be84106cc81dd1bbf9227c14490b0a0ba7b711c0c8ee32323`.
+
 ## 2026-12-29 · revisão do BCB e integração com novembro
 
 Base `07eeaeb`. Passaram 502 testes Python, 19 suítes Node, 16 paridades,

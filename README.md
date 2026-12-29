@@ -356,6 +356,10 @@ agrofinbr credit-year 2026 --end-month 10 --html > credito_12_meses.html
 
 O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma das concessões e o saldo de dezembro, em milhões de reais nominais. Com `--crop-year`, o ano indica o julho inicial e o saldo é o de junho seguinte. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
 
+No [Painel](docs/credit.md#salvar-o-relatório-direto-no-painel), use
+**Baixar relatório em HTML** para salvar e imprimir a comparação mensal
+sem instalar Python.
+
 Com `--end-month`, informe o ano e o mês final dos doze meses. Para
 recalcular sem internet, use [o CSV do Painel](docs/credit.md#recalcular-um-período-sem-internet)
 com `--from-csv`. O relatório compara períodos consecutivos quando há

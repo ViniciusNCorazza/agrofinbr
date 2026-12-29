@@ -1895,6 +1895,18 @@ async function main() {
     const creditAnswer=()=>evalJS("document.getElementById('bc-answer').textContent");
     const chooseCredit=async(id,value)=>evalJS("(()=>{const f=document.getElementById('bc-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return document.getElementById('bc-year').options.length;})()");
     assert.match(await creditAnswer(),/12\/2025 a 11\/2026.*193[.]830.*232[.]756.*-16,72%.*546[.]591.*556[.]061.*-1,70%/);
+    const creditDocument=async(mode,month)=>{
+      await evalJS("document.getElementById('bc-report').click();true");
+      const filename=path.join(downloads,"AgroFinBR-credito-"+mode+"-"+month+"-ODbL-1.0.html");
+      const file=await waitFor(async()=>{try{return await fs.readFile(filename,"utf8");}catch{return null;}},"BCB report "+mode);
+      assert.ok(file.includes("default-src 'none'")&&file.includes("ODbL 1.0"));
+      assert.doesNotMatch(file,/<script|<form|<iframe|href=|src=/i);
+      return file;
+    };
+    const november=await creditDocument("rolling","2026-11");
+    assert.match(november,/12\/2025 a 11\/2026[\s\S]*193[.]830[\s\S]*-16,72%[\s\S]*546[.]591[\s\S]*-1,70%/);
+    assert.ok(november.includes("13.550</td><td>18.057</td><td>-4.507</td><td>-24,96%"));
+    assert.equal((november.match(/scope="row"/g)||[]).length,24);
     assert.equal(await chooseCredit("year","2026-10"),178);
     assert.match(await creditAnswer(),/11\/2025 a 10\/2026.*198[.]337.*232[.]687.*-14,76%.*550[.]049.*548[.]991.*\+0,19%/);
     assert.equal(await chooseCredit("year","2012-02"),178);
@@ -1908,6 +1920,10 @@ async function main() {
     assert.match(await creditAnswer(),/^Saldo em 12\/2007.*Sem saldo/);
     assert.equal(await evalJS("document.getElementById('bc-rows').rows.length"),10);
     assert.equal(await evalJS("document.querySelector('#bc-rows td').textContent"),"—");
+    const firstStocks=await creditDocument("stock","2007-12");
+    assert.equal((firstStocks.match(/scope="row"/g)||[]).length,10);
+    assert.doesNotMatch(firstStocks,/report-flows/);
+    assert.ok(firstStocks.includes("Sem saldo do mesmo mês do ano anterior."));
     await evalJS("document.getElementById('bc-detail').open=true;true");
     for(const [id,suffix,count] of [["selection","2007-03-2007-12-",10],["full","desde-2007-",237],["export","",189]]){
       await evalJS("document.getElementById('bc-"+id+"').click();true");

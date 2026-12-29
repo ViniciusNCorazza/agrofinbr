@@ -36,6 +36,8 @@ class EvaluationTests(unittest.TestCase):
                 start = package.read("ABRIR.html").decode()
                 self.assertIn('href="docs/painel.html#pam-soja-41-2025"', start)
                 self.assertIn('href="docs/painel.html#ppm-leite-31-2025"', start)
+                self.assertIn('href="docs/painel.html#credito-br"', start)
+                self.assertIn(b'id="bc-report"', package.read("docs/painel.html"))
                 links = re.findall(r'href="docs/projeto.html#exemplo-([^"]+)"', start)
                 self.assertCountEqual(links, sync_interface.EXAMPLES)
                 self.assertEqual({n for n in names if n.startswith("exemplos/")},

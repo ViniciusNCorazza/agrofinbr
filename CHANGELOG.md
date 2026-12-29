@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Save a self-contained credit report directly from the dashboard for any
+  of 227 periods, with monthly comparisons against the same month a year
+  earlier and a shortcut in the offline evaluation package.
+
 - Refresh BCB rural credit through November 2026, reconcile four changes
   to August and October and record both sets of figures for comparison.
 
