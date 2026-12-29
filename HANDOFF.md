@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · R06 no relatório de crédito
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho, `integration/farm-planning` sobre main `1795b80`.
+Base da entrega `31008d0`. Cinco verificações aprovadas e duas de
+navegador ainda rodando ao preparar esta nota. Reconsultar pelo SHA
+e pelos [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- A [janela móvel](docs/credit.md#recalcular-um-período-sem-internet)
+  funciona com o SGS e o CSV local. Rodar
+  `PYTHONPATH=src python scripts/check_credit_parity.py`.
+- Atualizar o Painel com novembro e quatro revisões. Em 29/12, a CLI
+  consultou o BCB para novembro de 2026 e confirmou 193.830 e 546.591
+  milhões. Preservar os números de outubro da coleta anterior como
+  histórico de revisão. Em seguida reconstruir o ZIP de avaliação.
+
 ## 2026-12-29 · relatórios recuperados e conferidos
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

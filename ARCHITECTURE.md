@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · janelas de crédito pelo SGS ou CSV
+
+`RuralCreditWindow` guarda doze pares mensais em milhões de reais,
+dois totais de fluxo e dois saldos de fechamento. A consulta e a leitura
+local compartilham as datas e a agregação. A API do BCB recebe intervalos
+delimitados por série. Ausência de observação solicitada invalida a
+consulta. No CSV do Painel ou da biblioteca, os meses anteriores são
+opcionais. Campo de comparação ausente é `None`, diferente de zero.
+A leitura é local, limitada e sem consulta alternativa. `source`
+distingue `csv`, `sgs` e objeto manual. A reexportação preserva as três
+colunas e recorta apenas os 12 meses. A CLI e o HTML anteriores mantêm
+os modos civil e julho a junho. [Contrato](docs/credit.md#recalcular-um-período-sem-internet).
+
 ## 2026-12-29 · consistência dos relatórios mensais
 
 Antes de renderizar o crédito, validar doze meses consecutivos desde

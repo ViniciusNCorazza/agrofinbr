@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · relatório de doze meses por mês final
+
+#24, base `31008d0`. API e CLI com dados do SGS ou CSV do Painel.
+[Como reproduzir](docs/credit.md#recalcular-um-período-sem-internet).
+Comparação de concessões em dois blocos de doze meses e de saldos no
+mesmo mês de anos consecutivos. O arquivo local pode corresponder a outra
+edição da fonte. A biblioteca continua sem dependências obrigatórias.
+
 ## 2026-12-29 · relatórios de crédito e conciliação
 
 #24 sobre `aaeed74`. Tabelas navegáveis com meses e valores íntegros em

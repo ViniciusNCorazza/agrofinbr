@@ -1,5 +1,15 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-29 · levar a comparação mensal ao relatório
+
+Escolher o último mês no Painel e baixar a série desde 2007. Antes,
+era preciso montar o intervalo na planilha ou aceitar o fechamento em
+junho ou dezembro. Agora, no [comando local](credit.md#recalcular-um-período-sem-internet),
+informar ano, mês final e arquivo. Sem digitar os 24 pares mensais ou
+repetir a coleta. Conferir o mês e o saldo do mesmo mês no ano anterior.
+Repetir com CSV de 12 meses. A falta de base deve ficar explícita.
+[Validação em navegador](../TESTS.md), sem estudo com usuários.
+
 ## 2026-12-29 · conferir o mês no relatório impresso
 
 Nos relatórios de crédito e conciliação, localizar a última coluna da

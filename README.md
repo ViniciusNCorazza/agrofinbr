@@ -351,9 +351,15 @@ Aliases: `selic_meta` (432, % ao ano), `ipca` (433, % ao mês), `usd_brl` (1, BR
 ```bash
 agrofinbr credit-year 2024 --csv > credito_2024.csv
 agrofinbr credit-year 2025 --crop-year --csv > credito_2025_26.csv
+agrofinbr credit-year 2026 --end-month 10 --html > credito_12_meses.html
 ```
 
 O relatório usa as concessões (SGS 20701) e o saldo (SGS 20609) de crédito rural direcionado a pessoas físicas. Retorna os doze meses, a soma das concessões e o saldo de dezembro, em milhões de reais nominais. Com `--crop-year`, o ano indica o julho inicial e o saldo é o de junho seguinte. Não soma estoques nem preenche meses ausentes. Consulte [metodologia, recorte e fontes oficiais](docs/credit.md).
+
+Com `--end-month`, informe o ano e o mês final dos doze meses. Para
+recalcular sem internet, use [o CSV do Painel](docs/credit.md#recalcular-um-período-sem-internet)
+com `--from-csv`. O relatório compara períodos consecutivos quando há
+histórico suficiente.
 
 ## IBGE (SIDRA)
 

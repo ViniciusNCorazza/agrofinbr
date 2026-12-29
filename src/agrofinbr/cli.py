@@ -48,6 +48,7 @@ from .market_intelligence import trade_ratio, market_return_correlation
 from .price_profile import historical_price_profiles
 from .budget_io import FIELDS as CASH_FIELDS
 from .cashflow import CashMonth
+from .credit import MAX_CREDIT_CSV_BYTES, read_credit_window, rural_credit_window
 from .reconciliation import exposure_csv, parse_reconciliation
 from .project import MAX_PROJECT_BYTES, _local_text, apply_activity, activity_impacts
 from .study import study_template, study_json, pack_study, analyze_study, read_study, study_report_html
@@ -115,10 +116,14 @@ def main(argv=None):
     loan.add_argument("principal")
     loan.add_argument("monthly_rate_pct")
     loan.add_argument("months", type=int)
-    credit = sub.add_parser("credit-year", help="Annual directed rural credit to individuals (BCB)")
-    credit.add_argument("year", type=int, help="Calendar year or starting July year with --crop-year")
-    credit.add_argument("--crop-year", action="store_true",
-                        help="Report July through June with the June balance")
+    credit = sub.add_parser("credit-year", help="Twelve months of directed rural credit to individuals (BCB)")
+    credit.add_argument("year", type=int, help="Calendar or ending year, or July year with --crop-year")
+    period = credit.add_mutually_exclusive_group()
+    period.add_argument("--crop-year", action="store_true", help="Report July through June with the June balance")
+    period.add_argument("--end-month", type=int, metavar="MONTH",
+                        help="Report 12 months ending in this month (1-12) of YEAR")
+    credit.add_argument("--from-csv", metavar="PATH",
+                        help="Use a local dashboard or credit CSV without network (requires --end-month)")
     credit_fmt = credit.add_mutually_exclusive_group()
     credit_fmt.add_argument("--csv", action="store_true", help="Write monthly observations as CSV")
     credit_fmt.add_argument("--html", action="store_true", help="Write a standalone printable HTML report")
@@ -477,7 +482,15 @@ def main(argv=None):
         elif args.command == "credit-year":
             if args.title is not None and not args.html:
                 raise ValueError("--title requires --html.")
-            report = rural_credit_crop_year(args.year) if args.crop_year else rural_credit_year(args.year)
+            if args.from_csv is not None:
+                if args.end_month is None:
+                    raise ValueError("--from-csv requires --end-month.")
+                report = read_credit_window(_local_text(args.from_csv, MAX_CREDIT_CSV_BYTES),
+                                            args.year, args.end_month)
+            elif args.end_month is not None:
+                report = rural_credit_window(args.year, args.end_month)
+            else:
+                report = rural_credit_crop_year(args.year) if args.crop_year else rural_credit_year(args.year)
             if args.csv:
                 _write_utf8(credit_csv(report))
                 return 0

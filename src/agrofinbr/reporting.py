@@ -6,7 +6,7 @@ from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
-from .credit import RuralCreditCropYear, RuralCreditMonth, RuralCreditYear
+from .credit import RuralCreditCropYear, RuralCreditMonth, RuralCreditWindow, RuralCreditYear, _window_dates
 from .crop import CropSeasonComparison
 from .decision import FeedBudget, InsuranceScenario, PriceProtection
 from .diagnosis import FinancialDiagnosis
@@ -2860,39 +2860,64 @@ def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = 
     return "\n".join(parts)
 
 
+def _credit_change(current: Decimal, previous: Decimal | None) -> str:
+    """Previous level, nominal difference and relative change in BRL millions."""
+    if previous is None:
+        return "Sem base anterior no período disponível."
+    prior = _as_decimal(previous)
+    if not prior.is_finite() or prior < 0:
+        raise ValueError("Expected a finite, non-negative comparison value.")
+    delta = current - prior
+    sign = "+" if delta > 0 else ""
+    if prior:
+        # Compute hundredths of a percentage point before formatting.
+        points = Fraction(delta) * 100 / Fraction(prior)
+        pct = _number(points)
+        change = ("+" if delta > 0 and pct != "0,00" else "") + pct + "%"
+    else:
+        change = "sem percentual com base zero"
+    return f"{_money(prior)} mi no período anterior. Diferença de {sign}{_money(delta)} mi ({change})."
+
+
 def rural_credit_report_html(
-    report: RuralCreditYear | RuralCreditCropYear,
+    report: RuralCreditYear | RuralCreditCropYear | RuralCreditWindow,
     *,
     title: str | None = None,
 ) -> str:
-    """Render a standalone printable HTML report for directed rural credit to individuals (BCB/SGS)."""
-    if not isinstance(report, (RuralCreditYear, RuralCreditCropYear)):
-        raise TypeError("Expected RuralCreditYear or RuralCreditCropYear.")
+    """Render a printable report for directed rural credit to individuals (BCB/SGS)."""
+    if not isinstance(report, (RuralCreditYear, RuralCreditCropYear, RuralCreditWindow)):
+        raise TypeError("Expected RuralCreditYear, RuralCreditCropYear or RuralCreditWindow.")
     if len(report.months) != 12:
         raise ValueError("Expected 12 monthly rural credit observations.")
-    is_crop_year = isinstance(report, RuralCreditCropYear)
-    first_year = report.start_year if is_crop_year else report.year
-    if type(first_year) is not int or not 1 <= first_year <= 9999:
-        raise ValueError("Invalid rural credit year.")
-    if is_crop_year and (type(report.end_year) is not int or report.end_year != first_year + 1):
-        raise ValueError("Expected consecutive July-June years.")
-    for i, row in enumerate(report.months):
-        year, month = divmod(i + (6 if is_crop_year else 0), 12)
-        if not isinstance(row, RuralCreditMonth) or row.month != date(first_year + year, month + 1, 1):
+    origin = "Dados consultados no Banco Central do Brasil."
+    if isinstance(report, RuralCreditWindow):
+        dates = _window_dates(report.end_year, report.end_month)
+        expected = dates[12:]
+        period_label = f"{expected[0]:%m/%Y} a {expected[-1]:%m/%Y}"
+        window_label = "12 meses móveis"
+        end_balance_label = f"Saldo em {expected[-1]:%m/%Y} (estoque, SGS 20609)"
+        end_balance = report.closing_balance_brl_million
+        default_title = f"Crédito rural PF — {period_label}"
+        if report.source == "csv":
+            origin = "Dados de CSV local. Confira a data da extração e possíveis revisões no BCB. O arquivo não foi autenticado."
+        elif report.source != "sgs":
+            origin = "Valores informados pelo usuário, sem verificação no BCB."
+    else:
+        crop = isinstance(report, RuralCreditCropYear)
+        year = report.start_year if crop else report.year
+        if type(year) is not int or not 1 <= year <= 9999:
+            raise ValueError("Invalid rural credit year.")
+        if crop and (type(report.end_year) is not int or report.end_year != year + 1):
+            raise ValueError("Expected consecutive July-June years.")
+        expected = tuple(date(year + i // 12, i % 12 + 1, 1) for i in (range(6, 18) if crop else range(12)))
+        period_label = f"{year}/{report.end_year}" if crop else str(year)
+        window_label = "Julho a junho" if crop else "Janeiro a dezembro (ano civil)"
+        end_balance_label = "Saldo em " + ("junho" if crop else "dezembro") + " (estoque, SGS 20609)"
+        end_balance = report.june_balance_brl_million if crop else report.year_end_balance_brl_million
+        default_title = "Crédito rural PF — " + ("período " if crop else "") + period_label
+    for row, month in zip(report.months, expected, strict=True):
+        if not isinstance(row, RuralCreditMonth) or row.month != month:
             raise ValueError("Expected the twelve consecutive months of the stated credit period.")
-    period_label = f"{report.start_year}/{report.end_year}" if is_crop_year else str(report.year)
-    window_label = "Julho a junho" if is_crop_year else "Janeiro a dezembro (ano civil)"
-    end_balance_label = (
-        "Saldo em junho (estoque, SGS 20609)"
-        if is_crop_year
-        else "Saldo em dezembro (estoque, SGS 20609)"
-    )
-    end_balance = report.june_balance_brl_million if is_crop_year else report.year_end_balance_brl_million
-    default_title = (
-        f"Crédito rural PF — período {report.start_year}/{report.end_year}"
-        if is_crop_year
-        else f"Crédito rural PF — {report.year}"
-    )
     heading = _validate_report_title(title, default_title)
 
     def _brl_million(value) -> str:
@@ -2913,7 +2938,16 @@ def rural_credit_report_html(
         max_orig = max(orig_values, default=Decimal(0))
         min_orig = min(orig_values, default=Decimal(0))
         avg_orig = total_orig / Decimal(12)
-        balance_delta = end_bal_dec - bal_values[0]
+        if isinstance(report, RuralCreditWindow):
+            comparisons = (
+                (f"Concessões frente a {dates[0]:%m/%Y} a {dates[11]:%m/%Y}",
+                 _credit_change(total_orig, report.previous_originations_brl_million)),
+                (f"Saldo frente a {dates[11]:%m/%Y}",
+                 _credit_change(end_bal_dec, report.previous_balance_brl_million)),
+            )
+        else:
+            delta = end_bal_dec - bal_values[0]
+            comparisons = (("Variação do saldo (1º ao último mês)", ("+" if delta > 0 else "") + _brl_million(delta)),)
         if max_orig == 0:
             scale_note = "Todas as concessões mensais são R$ 0,00 mi."
         else:
@@ -2941,7 +2975,6 @@ def rural_credit_report_html(
             for m, orig, bal in zip(report.months, orig_values, bal_values, strict=True)
         )
 
-    delta_prefix = "+" if balance_delta > 0 else ""
     cards = (
         ("Período", period_label),
         ("Janela", window_label),
@@ -2949,12 +2982,12 @@ def rural_credit_report_html(
         ("Média mensal de concessões", _brl_million(avg_orig)),
         ("Maior / menor mês (concessões)", f"{_brl_million(max_orig)} / {_brl_million(min_orig)}"),
         (end_balance_label, _brl_million(end_bal_dec)),
-        ("Variação do saldo (1º ao último mês)", f"{delta_prefix}{_brl_million(balance_delta)}"),
+        *comparisons,
     )
     parts = _standalone_report_head(
         heading,
         "AgroFinBR · crédito rural direcionado a pessoas físicas (BCB/SGS)",
-        "Valores em milhões de reais nominais (R$ mi), sem correção pela inflação. Fonte: Banco Central do Brasil — SGS 20701 (concessões, fluxo) e SGS 20609 (saldo da carteira, estoque), sob licença ODbL 1.0. Não identifica contratos do Plano Safra nem representa taxa de juros ou elegibilidade individual.",
+        origin + " Valores em milhões de reais nominais (R$ mi), sem correção pela inflação. Séries do Banco Central do Brasil — SGS 20701 (concessões, fluxo) e SGS 20609 (saldo da carteira, estoque), sob licença ODbL 1.0. Não identifica contratos do Plano Safra nem representa taxa de juros ou elegibilidade individual.",
         table_css=_MONTHLY_TABLE_CSS,
     )
     parts.append(f'<section><h2>1. Resumo do período</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
@@ -2979,5 +3012,5 @@ def rural_credit_report_html(
         rows,
     ))
     parts.append('</div></section>')
-    parts.append('<footer><p>Relatório local gerado offline pelo AgroFinBR a partir dos dados consultados do Banco Central do Brasil (SGS 20701 e 20609, ODbL 1.0). Valores em milhões de reais nominais (R$ mi) com duas casas decimais na apresentação (meio centavo afastado de zero).</p></footer></body></html>')
+    parts.append('<footer><p>Relatório local gerado pelo AgroFinBR. Referência do Banco Central do Brasil (SGS 20701 e 20609, ODbL 1.0). Valores em milhões de reais nominais (R$ mi) com duas casas decimais na apresentação (meio centavo afastado de zero).</p></footer></body></html>')
     return "\n".join(parts)

@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · janela de crédito, API, CLI e CSV
+
+Sobre `31008d0`, 501 testes Python, 19 suítes Node e 16 paridades.
+Regressão em Chromium local por loopback nas 18 páginas, cinco larguras,
+teclado, contraste básico, atalhos e geradores offline. Verificadores de
+estrutura, dados, privacidade, sincronização e benchmark. Sem ensaio com pessoas.
+
+- `PYTHONPATH=src:tests python -m unittest test_credit_window test_credit_window_cli`
+  em modo normal e otimizado. Doze casos, incluindo anos bissextos,
+  datas futuras, 1.200 linhas, UTF-8 com BOM, arquivo inválido, saída
+  vazia no erro, base zero e reexportação. Bloqueada a rede na leitura local.
+- `PYTHONPATH=src python scripts/check_credit_parity.py` também com `-O`.
+  Edição de 22/12 com 177 janelas, 14 anos civis, 15 períodos de julho a
+  junho e 20 recortes anuais de saldo. Conferidos 228 CSVs gerados no Node.
+- Chromium em 320, 390 e 1.280 px, oito cenários, 24 PDFs A4 e 288
+  linhas. Teclado em 16 tabelas com rolagem. Os arquivos de 188 e 236
+  meses reproduzem −14,10% e +0,27% em outubro naquela edição. Em
+  fevereiro de 2012, só a série desde 2007 permite comparar o saldo.
+  Verificados empates de ±0,005%, precisão 4 e ausência de tráfego externo.
+- Consulta efetiva em 29/12 via `agrofinbr credit-year 2026 --end-month 11`.
+  Total de concessões de 193.830 contra 232.756 e saldo de 546.591
+  contra 556.061 milhões. A edição local testada acima termina em outubro.
+
 ## 2026-12-29 · retomada dos relatórios HTML
 
 Base `aaeed74`. A árvore preservou o patch e os registros de 22/12,

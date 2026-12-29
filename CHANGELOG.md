@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add rolling rural credit reports through any completed month using
+  BCB series or an offline dashboard CSV. Compare twelve-month flows
+  and same-month balances with separate checks for missing and zero bases.
+
 - Check period boundaries, totals and closing balances in credit HTML
   reports. Preserve monthly shares under low decimal precision and keep
   dates and amounts readable in credit and reconciliation reports.

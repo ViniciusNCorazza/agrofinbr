@@ -49,6 +49,51 @@ Os dois SHA-256 originais permaneceram idênticos antes da junção.
 - [20701](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) · `2712b9d8548d319429381b564c145d651ba6588e1ee8d987ffacee049ee9955a`
 - [20609](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) · `8cb96f0317ccf70b74f3f906b5717748130427d12b6211815fc8b69a707ba86a`
 
+## Recalcular um período sem internet
+
+No [Painel](painel.html#credito-br), escolha **12 meses móveis**.
+Em **Conferir meses e baixar as séries**, baixe o histórico desde
+2007. Abra um terminal na pasta do arquivo. Com o AgroFinBR instalado,
+este exemplo gera um relatório que termina em outubro de 2026.
+
+```bash
+agrofinbr credit-year 2026 --end-month 10 --from-csv BCB-SGS-20701-20609-desde-2007-ODbL-1.0.csv --html > credito.html
+```
+
+O comando sem `--html` produz JSON. Use `--csv` para reexportar só os
+12 meses escolhidos. O ano informado com `--end-month` é o de encerramento.
+Para julho a junho, indique junho e o ano final ou consulte o BCB
+com `--crop-year` e o ano inicial. Os dois modos são exclusivos.
+
+```python
+from pathlib import Path
+from agrofinbr import read_credit_window, rural_credit_report_html
+
+arquivo = Path("BCB-SGS-20701-20609-desde-2007-ODbL-1.0.csv")
+periodo = read_credit_window(arquivo.read_text(encoding="utf-8-sig"), 2026, 10)
+print(periodo.total_originations_brl_million, periodo.closing_balance_brl_million)
+Path("credito.html").write_text(rural_credit_report_html(periodo), encoding="utf-8")
+```
+
+Para consultar o SGS, use `rural_credit_window(2026, 10)` ou omita
+`--from-csv`. A consulta requer que o mês tenha terminado no horário
+de Brasília e as observações tenham sido publicadas. O primeiro fim
+possível é fevereiro de 2012. Uma revisão pode alterar o resultado.
+
+- Com **Baixar período em CSV** só há 12 meses. O relatório preserva a
+  soma e o saldo, mas fica sem as duas bases anteriores. Com 13 meses já
+  é possível comparar saldos. A variação das concessões exige 24 meses
+  completos. Se o valor anterior for zero, aparece a diferença em reais
+  e o percentual fica indefinido.
+- A leitura local confere o arquivo inteiro, inclusive os meses fora da
+  seleção. Use o cabeçalho original, UTF-8, vírgula como separador, ponto
+  decimal e meses consecutivos em ordem crescente. São aceitos
+  `AAAA-MM` ou `AAAA-MM-01`, até 1.200 meses e 128 KiB. Antes de março
+  de 2011, a concessão fica vazia. O saldo é obrigatório.
+- Um erro de leitura encerra a operação sem buscar nada na rede.
+  A origem `csv` identifica uma cópia local. A validação estrutural não
+  autentica valores ou data da extração. Guarde o CSV original.
+
 ## Conferir o relatório
 
 Na tela pequena, use Tab até a tabela e as setas para percorrer as
