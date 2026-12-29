@@ -1,5 +1,20 @@
 # Revisão orientada à decisão do usuário
 
+## Levar o quadro regional para uma reunião · 2026-12-29
+
+No [exercício do melão](regional.md#salvar-o-relatório-regional), peça
+que a pessoa guarde a comparação, abra sem internet e explique como o
+rendimento subiu com uma safra menor. Observe se ela identifica os anos,
+o resultado preliminar, o valor em mil reais e a diferença entre o valor
+implícito por tonelada e a própria venda.
+
+Em `d11b394`, guardar o quadro fora da página exigia outro fluxo pela
+CLI ou imprimir o Painel inteiro. Agora um botão no quadro salva o HTML
+sem novo formulário ou envio. Informe valores fictícios na comparação da
+propriedade, salve de novo e confira que o relatório público continua
+idêntico. Com um JSON municipal, o caminho continua sendo o HTML da CLI.
+Ensaio técnico em navegador. A leitura por participantes segue pendente.
+
 ## O rendimento mudou junto com a produção? · 2026-12-29
 
 Abra [laranja em São Paulo](painel.html#pam-laranja-35-2002). Peça que

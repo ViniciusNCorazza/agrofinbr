@@ -1,5 +1,24 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · relatório regional e precisão
+
+`integration/farm-planning`, PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho sobre main `1795b80`. Sete verificações verdes em `d11b394`,
+inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52616545882).
+Pilha e #5 preservados. Conferir `git log -1`, remoto e
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+Versão 0.17.0. Sem publicação nem autorização de merge.
+
+- R21 · [Salvar relatório regional](docs/regional.md#salvar-o-relatório-regional)
+  e paridade concluídos. Reproduzir com
+  `PYTHONPATH=src python scripts/check_regional_parity.py`, sem rede.
+  [Evidências](TESTS.md) e [hashes históricos](DATA_SOURCES.md).
+- R16/R24 · testar com participantes a leitura conjunta de volume e
+  rendimento no [melão do RN](docs/painel.html#pam-melao-24-2025).
+  Próxima integração a avaliar é levar o ano escolhido no quadro
+  diretamente ao Plano, sem alterar o filtro ou os dados manuais.
+  Para nova coleta, conferir revisões contra as observações originais.
+
 ## 2026-12-29 · comparação de anos pelo histórico
 
 PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

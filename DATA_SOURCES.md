@@ -1,5 +1,19 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-29 · relatório regional local e precisão
+
+O arquivo estático usa os mesmos vetores incorporados de PAM 1612/1613
+e PPM 74/3939. Os dois anos mantêm as unidades e os marcadores da fonte
+na tabela de dados originais. [Método e exemplo](docs/regional.md#salvar-o-relatório-regional).
+Nenhuma nova coleta ou licença. A URL da consulta identifica dimensões
+e variáveis. O conteúdo local reflete as datas indicadas no relatório.
+
+As assinaturas de JSONL derivado da auditoria estadual abaixo identificam
+a execução com os cálculos de `8e03eef`. A nova ordem das operações nas
+variações de razões pode mudar os últimos algarismos decimais e o hash do
+relatório derivado. Isso não indica por si só uma revisão do IBGE.
+Comparar os valores originais antes de classificar qualquer mudança de fonte.
+
 ## 2026-12-29 · comparações estaduais da PAM
 
 IBGE, API SIDRA, 27 UFs. Auditoria conectada de 81 lavouras com

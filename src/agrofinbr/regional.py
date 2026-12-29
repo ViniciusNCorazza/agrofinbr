@@ -7,7 +7,7 @@ import csv
 from io import StringIO
 from html import escape
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 import re
 import unicodedata
 from .sidra import sidra
@@ -188,6 +188,21 @@ def _change(old, new):
     return (new - old) / old * 100
 
 
+def _ratio_indicator(old, new, metric, unit, numerator, denominator, scale=D(1)):
+    previous = _ratio(old[numerator], old[denominator], scale)
+    current = _ratio(new[numerator], new[denominator], scale)
+    change = None
+    if previous is not None and current is not None:
+        # Compute growth from the observations. The unit scale cancels,
+        # and rounded recurring quotients can otherwise shift half-cent ties.
+        with localcontext() as ctx:
+            ctx.prec *= 2
+            base = old[numerator] * new[denominator]
+            latest = new[numerator] * old[denominator]
+        change = _change(base, latest)
+    return RegionalIndicator(metric, unit, previous, current, change)
+
+
 def _first_crop_year(product: str) -> int:
     """Earliest prior year reviewed for two-year comparisons, by PAM product."""
     if product in _CROPS:
@@ -261,23 +276,23 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         raise DataSourceError("Incomplete or inconsistent regional source response.")
     values = {y: {metric: observations[(y, metric)].value
                   for _, metric, _, _, _ in metrics} for y in years}
-    units = {metric: unit for _, metric, _, _, unit in metrics}
+    old, new = values[years[0]], values[year]
     with localcontext() as ctx:
         ctx.prec = 40
+        indicators = tuple(RegionalIndicator(k, unit, old[k], new[k], _change(old[k], new[k]))
+                           for _, k, _, _, unit in metrics)
         if metrics is _CROP_METRICS:
-            units.update(yield_kg_per_ha="kg/ha", implied_value_brl_per_tonne="BRL/t",
-                         production_value_brl_per_ha="BRL/ha")
-            for v in values.values():
-                v["yield_kg_per_ha"] = _ratio(v["production_tonnes"], v["harvested_area_ha"], D(1000))
-                v["implied_value_brl_per_tonne"] = _ratio(v["production_value_brl"], v["production_tonnes"])
-                v["production_value_brl_per_ha"] = _ratio(v["production_value_brl"], v["harvested_area_ha"])
+            indicators += (
+                _ratio_indicator(old, new, "yield_kg_per_ha", "kg/ha",
+                                 "production_tonnes", "harvested_area_ha", D(1000)),
+                _ratio_indicator(old, new, "implied_value_brl_per_tonne", "BRL/t",
+                                 "production_value_brl", "production_tonnes"),
+                _ratio_indicator(old, new, "production_value_brl_per_ha", "BRL/ha",
+                                 "production_value_brl", "harvested_area_ha"),
+            )
         elif product == "milk":
-            units["implied_value_brl_per_litre"] = "BRL/L"
-            for v in values.values():
-                v["implied_value_brl_per_litre"] = _ratio(v["production_value_brl"], v["production_litres"])
-        indicators = tuple(RegionalIndicator(k, unit, values[years[0]][k], values[year][k],
-                                            _change(values[years[0]][k], values[year][k]))
-                           for k, unit in units.items())
+            indicators += (_ratio_indicator(old, new, "implied_value_brl_per_litre", "BRL/L",
+                                            "production_value_brl", "production_litres"),)
     return RegionalReport(product, geography_code, next(iter(names)), level, *years,
                           table, "https://apisidra.ibge.gov.br/values/" + path,
                           tuple(observations[k] for k in sorted(observations)), indicators)
@@ -414,9 +429,11 @@ def _display(value):
         raise ValueError("Expected a finite Decimal indicator.")
     if value == 0:
         value = D(0)
-    if value.copy_abs() > D("1e30"):
-        return format(value, ".4E")
-    out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+    with localcontext() as ctx:
+        ctx.rounding = ROUND_HALF_UP
+        if value.copy_abs() > D("1e30"):
+            return format(value, ".4E")
+        out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
     return "0,00" if out == "-0,00" else out
 
 

@@ -229,6 +229,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('import-status').textContent"),/importado/);
     assert.match(await evalJS("document.getElementById('region-title').textContent"),/Exemplo <img src=x>/);
     assert.equal(await evalJS("document.getElementById('region-title').querySelectorAll('img').length"),0);
+    assert.ok(await evalJS("document.querySelector('#region-actions').hidden"));
     assert.match(await evalJS("document.getElementById('regional-values').textContent"),/120/);
     assert.equal(await evalJS("document.getElementById('yield-section').hidden"),true);
     await importReport(badReportPath);
@@ -2141,6 +2142,18 @@ async function main() {
     await filterHistory("place","27");await filterHistory("year","2013");
     await panelClick("h-pair");
     assert.match(await panelText("regional-values"),/228,13%/);
+    const downloadRegional=async(name)=>{
+      await panelClick("region-save");
+      const filename=path.join(downloads,"AgroFinBR-IBGE-"+name+".html");
+      const content=await waitFor(async()=>{try{return await fs.readFile(filename,"utf8");}catch{return null;}},"IBGE report "+name);
+      assert.doesNotMatch(content,/<script|<form|<iframe|href=|src=|777123678/i);
+      assert.ok(content.includes("default-src 'none'"));
+      return content;
+    };
+    await editField("#farm-production-value","777123678");
+    const cottonReport=await downloadRegional("2689-27-2012-2013");
+    assert.match(cottonReport,/Algodão herbáceo.*Alagoas[\s\S]*228,13%[\s\S]*2012,2013\/c81\/2689/);
+    assert.equal(await evalJS("document.querySelector('#farm-production-value').value"),"777123678");
     await editField("#farm-production-value","0");
     await evalJS("window.confirm=()=>false;true");
     await filterHistory("product","2710");await filterHistory("place","24");await filterHistory("year","2025");
@@ -2152,8 +2165,10 @@ async function main() {
     assert.equal(await evalJS("document.querySelector('#farm-production-value').value"),"");
     assert.match(await panelText("region-title"),/Melão.*Rio Grande do Norte/);
     assert.match(await panelText("region-origin"),/2025 preliminares/);
+    assert.match(await downloadRegional("2710-24-2024-2025"),/27[.]341,03[\s\S]*preliminares[\s\S]*29\/12\/2026/);
     await evalJS("const pairYear=document.querySelector('#region-year');pairYear.value='2024';pairYear.dispatchEvent(new Event('change'));true");
     assert.equal(await panelText("current"),"2024");
+    assert.doesNotMatch(await downloadRegional("2710-24-2023-2024"),/preliminares/);
     assert.equal(await evalJS("document.querySelector('#h-year').value"),"2025");
     await filterHistory("year","2001");
     assert.ok(await evalJS("document.querySelector('#h-pair').hidden"));
@@ -2164,6 +2179,8 @@ async function main() {
     assert.match(await panelText("region-origin"),/Zero publicado/);
     assert.ok(await evalJS("document.querySelector('#yield-section').hidden&&document.querySelector('#value-section').hidden"));
     assert.ok(await evalJS("document.querySelector('#region-period').hidden"));
+    const favaReport=await downloadRegional("2701-41-2009-2010");
+    assert.match(favaReport,/4[.]627[.]000,00[\s\S]*<\/span>-<\/td>[\s\S]*Zero em mil reais/);
     await filterHistory("metric","2");
     await filterHistory("product","2713");await filterHistory("place","1");await filterHistory("year","1994");
     assert.match(await yearDetails(),/começa em 1995/);

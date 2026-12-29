@@ -1,5 +1,40 @@
 # Indicadores regionais do IBGE
 
+## Salvar o relatório regional
+
+1. Abra [melão no Rio Grande do Norte](painel.html#pam-melao-24-2025).
+   Use **Comparar 2024 e 2025**. Confira o produto, o local e os anos.
+2. Selecione **Salvar relatório regional**. Abra o HTML baixado sem internet.
+   Para guardar em PDF, use a opção de imprimir do navegador.
+3. Confira a primeira tabela e depois veja os números na escala da fonte.
+   A área colhida caiu de 18.930 para 13.254 ha. A quantidade produzida
+   caiu 28,27%, de 505.212 para 362.378 t. O rendimento subiu 2,45%,
+   de 26.688,43 para 27.341,03 kg/ha. A área diminuiu proporcionalmente
+   mais que a produção. Os dados da PAM de 2025 são preliminares.
+
+O HTML identifica a tabela e as variáveis do IBGE, as datas de coleta,
+os marcadores originais e a consulta correspondente no SIDRA. A consulta
+aparece como texto. A primeira tabela usa reais nominais para os totais
+monetários e litros para o leite. A segunda preserva as escalas de mil
+reais e mil litros. A correção pelo IPCA do gráfico não altera esse arquivo.
+
+Só o quadro do histórico incorporado oferece essa opção. O relatório
+exclui os campos da propriedade. Para um relatório de município ou de
+outra consulta à API, use `agrofinbr regional` com `--html`. Um arquivo
+gerado com dados atuais pode diferir do histórico local após revisões.
+
+### Arredondamento das variações
+
+O percentual usa a razão entre os dois indicadores antes do arredondamento.
+No caso do rendimento, para quantidades Q e áreas A, calculamos
+`100 × (Q2 × A1 − Q1 × A2) ÷ (Q1 × A2)` quando as duas áreas e a
+produção inicial são positivas e a produção final está disponível.
+Os empates no centésimo são arredondados para longe de zero. Por exemplo,
++228,125% resulta em +228,13% e −2,625% em −2,63%. A regra de exibição
+vale para o Painel e o HTML Python. O JSON e o CSV da CLI preservam a
+precisão de cálculo. Não use os números impressos com duas casas para
+recalcular a variação.
+
 ## Comparar dois anos sem internet
 
 Abra [laranja em São Paulo em 2002](painel.html#pam-laranja-35-2002)

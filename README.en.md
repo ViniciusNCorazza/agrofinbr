@@ -130,7 +130,8 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/p
 
 [Open the dashboard (Portuguese)](docs/painel.html#historico) to compare
 consecutive years for Brazil or a state offline. The embedded IBGE series
-support 22,819 pairs with at least one shared indicator. Import a regional
+support 22,819 pairs with at least one shared indicator. Save a standalone
+HTML report with public figures and source units. Import a regional
 JSON report for municipalities. The 2024 demonstration remains separate.
 
 ## Regional benchmarks

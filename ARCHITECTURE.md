@@ -1,5 +1,23 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · precisão e exportação dos pares do IBGE
+
+A função `historyReport` reconstrói o par por categoria, código público
+e ano final validados. O HTML estático recebe os indicadores e os dados
+originais, sem serializar a página, o arquivo importado ou os campos
+da propriedade. Sem scripts, formulários, ativos remotos ou consulta
+automática. A URL do SIDRA é texto. Uma tabela preserva a escala da
+fonte e os marcadores. A outra usa as mesmas conversões do quadro.
+O mapa de variáveis e escalas também valida os relatórios da CLI.
+
+Em Python, `_ratio_indicator` usa os mesmos produtos cruzados da
+comparação local antes de dividir. A escala de unidade é comum aos
+dois anos e se cancela na variação. As divisões continuam em Decimal
+com 40 dígitos significativos. O HTML usa `ROUND_HALF_UP` em contexto
+local, sem afetar CSV, JSON ou o modo de arredondamento do chamador.
+Mudanças nos últimos dígitos de variações calculadas podem alterar
+assinaturas derivadas sem revisão das observações.
+
 ## 2026-12-29 · do histórico para o comparador regional
 
 `historyPair` aceita somente categoria, território público local e ano

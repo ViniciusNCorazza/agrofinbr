@@ -1,5 +1,16 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · relatório regional portátil
+
+Branch `integration/farm-planning`, #24 em rascunho sobre main `1795b80`.
+A versão permanece 0.17.0. Cada um dos 22.819 pares disponíveis no
+histórico regional pode gerar um HTML offline com dados públicos,
+escalas originais e identificação da fonte. A opção não aparece em
+demonstrações ou arquivos importados. Para municípios, usar o relatório
+Python. Os percentuais derivados mantêm a precisão até a apresentação,
+com o mesmo arredondamento no Painel e no HTML da CLI. O histórico é
+uma edição local e pode divergir de consultas posteriores ao IBGE.
+
 ## 2026-12-29 · quadro regional offline
 
 PR #24 em rascunho, `integration/farm-planning`, main `1795b80`, 0.17.0.

@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Save a printable, offline IBGE comparison from the dashboard, including
+  original units and missing markers. Align regional HTML rounding across
+  Python and the browser, including growth calculated from ratios.
+
 - Compare consecutive IBGE years offline from the dashboard history, with
   exact percentage rounding, 22,819 usable pairs and a return shortcut.
   Protect manual inputs and imported reports when switching references,

@@ -298,7 +298,9 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 No [histórico do Painel](docs/painel.html#historico), escolha o produto e
 o local e use **Comparar** com os anos indicados. A [comparação anual](docs/regional.md#comparar-dois-anos-sem-internet)
-abre sem internet e conserva os filtros. São 22.819 pares com dados em
+abre sem internet e conserva os filtros. Use [Salvar relatório regional](docs/regional.md#salvar-o-relatório-regional)
+para guardar os indicadores e as observações do IBGE, sem os campos
+da propriedade. São 22.819 pares com dados em
 comum no Brasil e nas UFs. Para municípios, importe um relatório JSON.
 A demonstração de 2024 está identificada e permanece separada.
 

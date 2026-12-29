@@ -1,5 +1,33 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · relatório regional sobre d11b394
+
+- Python 3.12 · 509 testes. Comparação independente com frações para
+  22.819 relatórios, 131.314 indicadores e 393.862 números. Antes, 67
+  divergências de nível e 77 de variação na apresentação. Alterar só o
+  arredondamento deixava dez diferenças. Com produtos cruzados, nenhuma.
+  Conferidos os três formatos da CLI em algodão AL, amendoim MA e melão PA.
+- `PYTHONPATH=src python scripts/check_regional_parity.py` reproduz a
+  consulta com as séries locais. Compara HTML Python, JSON reimportado
+  e quadro offline em 393.942 células, inclusive 80 ausências. Sem rede.
+  Em `node tests/test_browser_dashboard.cjs`, 22.819 HTMLs reconstruídos
+  e verificados contra colunas originais, unidades e cálculos. O teste
+  de valores não numéricos confundiu “Banana” com “NaN” na primeira
+  execução. Delimitada a palavra, passaram todas as 19 suítes Node.
+- 17 verificadores de paridade incluindo o regional, estrutura, privacidade,
+  estabilidade, histórico, sincronização e integração em Chromium 156
+  com loopback. 18 páginas em cinco larguras, navegação, teclado,
+  contraste inicial, atalhos e Mercado offline. Downloads do relatório
+  verificados também em `node tests/test_browser_csv_integration.cjs`.
+- Laranja SP, leite MG, melão RN, bovinos Brasil e fava PR em 320, 390,
+  768 e 1.280 px. 40 downloads em 20 pares idênticos, inclusive após
+  preencher os campos disponíveis. 88 linhas de indicadores e 48 de
+  originais. Cada impressão coube em uma folha A4 via Chromium. No
+  melão, duas tabelas, sete cabeçalhos de coluna e nove de linha na
+  árvore de acessibilidade em 320 e 768 px. Sem tráfego externo.
+  São telas simuladas e impressão em PDF, sem participantes ou
+  impressora física. [Roteiro](docs/usability.md).
+
 ## 2026-12-29 · integração regional sobre 8e03eef
 
 - `node tests/test_browser_dashboard.cjs` percorreu 58.100 recortes

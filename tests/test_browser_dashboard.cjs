@@ -439,7 +439,9 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
 
 // Rebuild all pairs from annual columns, independently of rounded cards.
 {
- const {historyPair}=ctx.module.exports;
+ const {historyPair,historyReport}=ctx.module.exports;
+ const reportNumber=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+ const reportAmount=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const totals={...JSON.parse(html.match(/^const PAM_VALUES=(.*);$/m)[1]),...JSON.parse(html.match(/^const PPM_VALUES=(.*);$/m)[1])};
  let seen=0,allowed=0,partial=0,metrics=0,changes=0;
  const raw=(v,scale=1)=>Number.isSafeInteger(v)?[BigInt(v*scale),1n]:null;
@@ -471,6 +473,22 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
     assert.equal(report.origin,"history");
     assert.equal(report.url,source(report.product,place,year));
     assert.equal(report.metrics.length,now.length);
+    const file=historyReport(id,place,year);
+    assert.ok(file.includes(report.url)&&file.includes("default-src 'none'"));
+    assert.doesNotMatch(file,/<(?:script|form|iframe|img|object|input)\b|(?:href|src)=|\b(?:NaN|Infinity|undefined)\b/i);
+    const cells=Array.from(file.matchAll(/<td><span aria-hidden="true">[^<]+<\/span>([^<]+)<\/td>/g),x=>x[1]);
+    for(const m of report.metrics){
+     if(m.previous===null&&m.current===null)continue;
+     const fmt=m.key.includes("_brl")?reportAmount:reportNumber;
+     for(const n of [m.previous,m.current])assert.equal(cells.shift(),n===null?"—":fmt.format(n));
+     assert.equal(cells.shift(),m.change===null?"—":(m.displayChange>0?"+":"")+reportAmount.format(m.displayChange)+"%");
+    }
+    const columns=money?[...series,totals[id][place].split(",").map(v=>v===""?"...":/^\d+$/.test(v)?Number(v):v)]:series;
+    for(const column of columns)for(const y of [year-1,year]){
+     const rawValue=column.at(y-2026);
+     assert.equal(cells.shift(),Number.isInteger(rawValue)?reportNumber.format(rawValue):rawValue);
+    }
+    assert.equal(cells.length,0);
     for(const [i,m] of report.metrics.entries()){
      metrics++;
      const old=prev[i],next=now[i];
@@ -491,6 +509,13 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  assert.deepEqual([seen,allowed,partial,metrics,changes],[58100,22819,6,131314,131260]);
  for(const invalid of [["2713","__proto__",2024],["__proto__","1",2025],["2670","31","2024"],["2713","1",2026],["2713","3106200",2024]]){
   assert.equal(historyPair(...invalid),null);
+  assert.throws(()=>historyReport(...invalid));
  }
- console.log("Adjacent-year regional comparisons:",{seen,allowed,partial,metrics,changes});
+ assert.throws(()=>historyReport("83384","43",2025)); // A single PAM year is insufficient.
+ assert.throws(()=>historyReport("2713","1<img>",2025));
+ assert.match(historyReport("2733","35",2002),/2001 em 22\/12\/2026.*2002.*13\/12\/2026.*17\/12\/2026/);
+ assert.match(historyReport("2710","24",2025),/preliminares[\s\S]*29\/12\/2026/);
+ assert.match(historyReport("2689","27",2013),/\+228,13%/);
+ assert.match(historyReport("2691","21",2022),/-2,63%/);
+ console.log("Adjacent-year regional comparisons and static reports:",{seen,allowed,partial,metrics,changes});
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NNp711pEZt8gDCDkkLodk7gpZlkK+rmzUNz/hETKzLo=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7uezwNZL4VidhfP4y+x8NM9ixRitE1FgjXD8oHrvSeA=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -350,7 +350,11 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="field" id="region-period" hidden><label for="region-year">Anos disponíveis para comparação</label><select id="region-year"></select></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Unidade</th><th scope="col" id="reference">Ano anterior</th><th scope="col" id="current">2024</th><th scope="col">Variação</th></tr></thead><tbody id="regional-values"></tbody></table></div>
 <p class="muted" style="margin-top:12px">Valores monetários nominais. Valores implícitos são razões entre agregados, não preços de contrato ou resultados líquidos. "—" significa indisponível ou não calculado.</p>
-<button type="button" class="secondary" id="region-back" hidden>Voltar ao histórico</button>
+<div class="actions" id="region-actions" hidden>
+<button type="button" class="secondary" id="region-back">Voltar ao histórico</button>
+<button type="button" id="region-save" aria-describedby="region-save-note">Salvar relatório regional</button>
+</div>
+<p class="muted" id="region-save-note" hidden>O arquivo HTML contém somente os dados públicos dos dois anos, sem os valores digitados da propriedade.</p>
 <details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão atual do repositório, execute por exemplo</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Para café arábica de Minas Gerais, use <code>agrofinbr regional arabica 31 2025 &gt; cafe.json</code>. Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
 </section>
 <section class="panel" id="yield-section" hidden><h2>Comparar rendimento da lavoura</h2><p id="yield-reference" class="muted"></p><form id="yield-form"><p>Informe produção em quilogramas e área colhida em hectares, para a mesma cultura e período. O cálculo ocorre localmente.</p><div class="fields"><div class="field"><label for="production">Produção (kg)</label><input id="production" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="area">Área colhida (ha)</label><input id="area" type="number" min="0.000001" max="1000000000000" step="any" required></div></div><div class="actions"><button type="submit">Comparar rendimento</button></div></form><div id="yield-result" class="metrics" aria-live="polite"></div><p id="yield-message" class="muted" role="status"></p><p class="muted">Uma média estadual não controla clima, solo, tecnologia, safra ou estrutura de custos. Não use a comparação isoladamente para avaliar uma propriedade.</p></section>
@@ -533,6 +537,8 @@ function equal(a,b){
 function rawKeys(product){
  return PRODUCTS[product].keys===CROP_KEYS?CROP_KEYS.slice(0,3):Object.keys(PUBLIC_EXAMPLE[product]);
 }
+const regionalVariables={harvested_area_ha:["216","hectares",1],production_tonnes:["214","toneladas",1],
+  production_value_brl:["215","mil reais",1000],herd_heads:["105","cabecas",1],production_litres:["106","mil litros",1000]};
 function parseReport(text){
  if(typeof text!=="string"||text.length>MAX_BYTES||new TextEncoder().encode(text).length>MAX_BYTES)throw new RangeError("O JSON deve ter até 128 KiB.");
  let r;try{r=JSON.parse(text.replace(/^\uFEFF/,""));}catch(e){throw new RangeError("Não foi possível interpretar o JSON.");}
@@ -550,11 +556,10 @@ function parseReport(text){
   data[i.metric]={previous:prev,current,change};
  }
  if(!Array.isArray(r.observations)||r.observations.length!==2*rawKeys(r.product).length)fail();
- const seen=new Set(),variables={harvested_area_ha:["216","hectares",1],production_tonnes:["214","toneladas",1],
-  production_value_brl:["215","mil reais",1000],herd_heads:["105","cabecas",1],production_litres:["106","mil litros",1000]};
+ const seen=new Set();
  for(const o of r.observations){
   if(!o||!rawKeys(r.product).includes(o.metric)||![year-1,year].includes(o.year)||o.unit!==METRICS[o.metric][1]||typeof o.source_unit!=="string"||typeof o.raw_value!=="string"||o.raw_value.length>100)fail();
-  const key=o.year+":"+o.metric,v=variables[o.metric];
+  const key=o.year+":"+o.metric,v=regionalVariables[o.metric];
   if(seen.has(key)||o.variable_code!==v[0]||o.source_unit.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()!==v[1])fail();
   seen.add(key);
   const n=numeric(o.value),expected=data[o.metric][o.year===year?"current":"previous"];
@@ -823,6 +828,11 @@ footer{border-top:1px solid #90b79f;padding-top:10px;font-size:.9em}
   '<footer>Banco Central do Brasil · SGS 20701 e 20609 · ODbL 1.0 · Dados conferidos em 29/12/2026. '+
   'As séries podem ser revistas. Estes dados nacionais não indicam o seu limite de crédito.</footer></body></html>';
 }
+function saveFile(content,type,filename){
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([content],{type:type+";charset=utf-8"}));
+ link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
 function creditPanel(get,el){
  const cycle=get("bc-cycle"),year=get("bc-year"),body=get("bc-rows");
  const money=creditMoney,label=creditMonth,range=creditRange,percent=creditPercent;
@@ -869,17 +879,12 @@ function creditPanel(get,el){
   show();
  };
  year.onchange=show;cycle.onchange();
- function save(content,type,filename){
-  const link=el("a");
-  link.href=URL.createObjectURL(new Blob([content],{type:type+";charset=utf-8"}));
-  link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
- }
  function download(rows,name){
-  save(creditCsv(rows),"text/csv","BCB-SGS-20701-20609-"+name+"ODbL-1.0.csv");
+  saveFile(creditCsv(rows),"text/csv","BCB-SGS-20701-20609-"+name+"ODbL-1.0.csv");
  }
  get("bc-report").onclick=()=>{
   const mode=cycle.value,end=year.value;
-  save(creditReport(mode,end),"text/html","AgroFinBR-credito-"+mode+"-"+end+"-ODbL-1.0.html");
+  saveFile(creditReport(mode,end),"text/html","AgroFinBR-credito-"+mode+"-"+end+"-ODbL-1.0.html");
  };
  get("bc-selection").onclick=()=>{
   const {rows}=periods[year.selectedIndex];
@@ -941,22 +946,91 @@ function historyPair(category,code,year){
  if(year<firstPairYear(p))return null;
  const physical=PRODUCTION[category][code];
  const amounts=product==="cattle"?null:decodeSeries((product==="milk"?PPM_VALUES:PAM_VALUES)[category][code]);
- function values(y){
-  // Series start independently but share the final year. Keep source
-  // markers missing and preserve numeric zero at its published scale.
-  const read=(series,scale=1)=>{
-   const value=series.at(y-2026);
-   return Number.isSafeInteger(value)?value*scale:null;
-  };
-  if(product==="cattle")return {herd_heads:read(physical[0])};
-  const production_value_brl=read(amounts,1000);
-  return derive(product,product==="milk"?{production_litres:read(physical[0],1000),production_value_brl}:
-   {harvested_area_ha:read(physical[0]),production_tonnes:read(physical[1]),production_value_brl});
+ // Match years by the common final date. Preserve original IBGE markers
+ // for the source table and scale only numeric observations for the ratios.
+ const observations=rawKeys(product).map((key,index)=>{
+  const column=key==="production_value_brl"?amounts:physical[index];
+  return {key,previous:column.at(year-1-2026),current:column.at(year-2026)};
+ });
+ function values(period){
+  const data={};
+  for(const o of observations){
+   data[o.key]=Number.isSafeInteger(o[period])?o[period]*regionalVariables[o.key][2]:null;
+  }
+  return derive(product,data);
  }
- const before=values(year-1),after=values(year);
+ const before=values("previous"),after=values("current");
  const metrics=p.keys.map(key=>pairMetric(key,before,after));
  if(!metrics.some(m=>m.previous!==null&&m.current!==null))return null;
- return {product,code,name:PLACES[code],year,previous:year-1,table:p.table,url:source(product,code,year),origin:"history",metrics};
+ return {product,code,name:PLACES[code],year,previous:year-1,table:p.table,url:source(product,code,year),origin:"history",metrics,observations};
+}
+// Regenerate from the embedded public series. Never serialize the page,
+// an imported report, URL text or any of the farm comparison inputs.
+const regionalNumber=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
+const regionalAmount=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+function historyReport(category,code,year){
+ const r=historyPair(category,code,year);
+ if(!r)fail();
+ const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+ const title=esc(PRODUCTS[r.product].label)+" · "+esc(r.name);
+ const period=r.previous+" e "+year;
+ const crop=PRODUCTS[r.product].keys===CROP_KEYS;
+ const currency=u=>u.startsWith("BRL");
+ const format=(v,u)=>v===null?"—":(currency(u)?regionalAmount:regionalNumber).format(v);
+ const pct=m=>m.change===null?"—":(m.displayChange>0?"+":"")+regionalAmount.format(m.displayChange)+"%";
+ const unit=u=>u==="head"?"cabeças":u.replace("BRL","R$");
+ const cell=(name,value)=>'<td><span aria-hidden="true">'+name+'</span>'+esc(value)+'</td>';
+ const table=(id,heading,rows,change)=>'<section><h2 id="'+id+'">'+heading+'</h2><table aria-labelledby="'+id+'"><thead><tr>'+
+  '<th scope="col">Indicador e unidade</th><th scope="col">'+r.previous+'</th><th scope="col">'+year+'</th>'+
+  (change?'<th scope="col">Variação</th>':'')+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></section>';
+ const metrics=r.metrics.filter(m=>m.previous!==null||m.current!==null).map(m=>{
+  const [label,u]=METRICS[m.key];
+  return '<tr><th scope="row">'+esc(label)+' <small>('+unit(u)+')</small></th>'+
+   cell(r.previous,format(m.previous,u))+cell(year,format(m.current,u))+cell("Variação",pct(m))+'</tr>';
+ });
+ const raw=r.observations.map(o=>{
+  const [variable,u]=regionalVariables[o.key];
+  const original=v=>typeof v==="number"?regionalNumber.format(v):v;
+  return '<tr><th scope="row">'+variable+' · '+esc(METRICS[o.key][0])+' <small>('+(u==="cabecas"?"cabeças":u)+')</small></th>'+
+   cell(r.previous,original(o.previous))+cell(year,original(o.current))+'</tr>';
+ });
+ const melon=category==="2709"||category==="2710";
+ const collected=melon?"29/12/2026":r.product==="cattle"?"13/12/2026":
+  "dados físicos em 13/12/2026 e valores em 17/12/2026";
+ const vintage=r.table===1613&&r.previous<2002?
+  (year<2002?"22/12/2026":"2001 em 22/12/2026. Para 2002, "+collected):collected;
+ const zero=r.observations.some(o=>o.key==="production_value_brl"&&(o.previous===0||o.current===0));
+ return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'+
+  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\';style-src \'unsafe-inline\';base-uri \'none\';form-action \'none\'">'+
+  '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · '+period+' | AgroFinBR</title>'+
+  `<style>
+*{box-sizing:border-box}body{max-width:960px;margin:auto;padding:clamp(14px,4vw,40px);font:16px/1.45 system-ui,sans-serif;color:#18382e;overflow-wrap:anywhere}
+header{border-top:5px solid #126447;padding-top:12px}header b{color:#126447}h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.2;margin:8px 0}
+header strong{font-size:1.15em}section{margin:20px 0 12px}h2{margin:0 0 8px;font-size:1.12em}p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px;border-bottom:1px solid #bdd2c9}th:first-child{text-align:left}
+thead th{background:#184d3b;color:white}tbody tr:nth-child(even){background:#edf6f0}small{font-size:.94em;font-weight:400}
+td span{display:none}footer{margin-top:20px;border-top:2px solid #90b79f;font-size:.92em}code{font-size:.94em}
+@media screen and (max-width:740px){
+ thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ table,tbody,tr,tbody th{display:block}tr{border-top:1px solid #90b79f;padding:7px 0}
+ td{display:flex;justify-content:space-between;gap:8px}td span{display:inline}td,tbody th{padding:3px 8px;border:0}
+}
+@page{size:A4;margin:12mm}
+@media print{body{font-size:10.5pt;line-height:1.32;padding:0}h1{font-size:17pt}header{padding-top:5px}
+section,footer{margin-top:14px;break-inside:avoid}th,td{padding:4px 5px}thead th{background:white;color:#18382e}p{margin:4px 0}}
+</style></head><body><header><b>AgroFinBR · IBGE · `+(crop?"PAM":"PPM")+' '+r.table+'</b><h1>'+title+'</h1>'+
+  '<strong>'+period+'</strong> · Código IBGE '+code+'</header><main>'+
+  table("indicadores","Comparação anual",metrics,true)+
+  '<p>A variação usa o ano anterior e os valores antes do arredondamento. O travessão indica dado ausente ou cálculo sem base. Uma base zero não gera percentual.</p>'+
+  (r.product==="cattle"?'<p>O efetivo representa o rebanho em cabeças, sem indicar abates.</p>':
+   '<p>Valores nominais de cada ano, sem correção pelo IPCA. O valor por unidade é uma média regional. Não indica o preço da venda nem a margem da propriedade.</p>')+
+  (crop&&year===2025?'<p>Resultados da PAM de 2025 preliminares, sujeitos a revisão.</p>':'')+
+  table("originais","Dados publicados pelo IBGE",raw,false)+
+  '<p>O número à esquerda identifica a variável do SIDRA. Os marcadores “-” e “...” permanecem fora dos cálculos.'+
+  (zero?' Zero em mil reais não indica venda a preço zero.':'')+'</p></main>'+
+  '<footer><p>Fonte · IBGE, SIDRA, tabela '+r.table+'. Consultas ao IBGE · '+vintage+'.</p>'+
+  '<p>Consulta de referência</p><code>'+esc(r.url)+'</code></footer></body></html>';
 }
 function historyPanel(get,el,openPair){
  const h=id=>get("h-"+id),select=(k,v)=>h(k).value=v;
@@ -1229,7 +1303,7 @@ if(typeof document!=="undefined"){
   get("region-title").textContent=PRODUCTS[active.product].label+" — "+active.name;
   get("region-meta").textContent="Código IBGE "+active.code+" · Ano "+active.year+" · Tabela "+active.table;
   const local=active.origin==="history";
-  get("region-back").hidden=!local;
+  get("region-actions").hidden=get("region-save-note").hidden=!local;
   const years=get("region-year");
   years.replaceChildren();
   if(local){
@@ -1281,6 +1355,12 @@ if(typeof document!=="undefined"){
   else if(!replaceReport(pair,"Comparação aberta a partir do histórico."))return;
   get("regional-tools").open=true;focusRegion("region-title");
  }
+ get("region-save").addEventListener("click",()=>{
+  if(active.origin!=="history")return;
+  const {category}=PRODUCTS[active.product];
+  const name="AgroFinBR-IBGE-"+category+"-"+active.code+"-"+active.previous+"-"+active.year+".html";
+  saveFile(historyReport(category,active.code,active.year),"text/html",name);
+ });
  get("region-back").addEventListener("click",()=>focusRegion(get("h-pair").hidden?"h-product":"h-pair"));
  get("region-year").addEventListener("change",()=>{
   const years=get("region-year"),pair=historyPair(PRODUCTS[active.product].category,active.code,Number(years.value));
@@ -1338,7 +1418,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={historyReport,historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

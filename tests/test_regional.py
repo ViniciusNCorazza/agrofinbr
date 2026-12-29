@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 import unittest
 from contextlib import redirect_stdout
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_DOWN, localcontext
 from io import StringIO
 from unittest.mock import patch
 
@@ -137,6 +137,44 @@ class RegionalTests(unittest.TestCase):
         self.assertEqual(m["production_tonnes"].change_pct, 40)
         self.assertEqual(m["production_value_brl_per_ha"].current_value, 7000)
         self.assertEqual(r.observations[-1].source_unit, "Mil Reais")
+
+    @patch("agrofinbr.regional.sidra")
+    def test_ratio_growth_and_display_ties(self, source):
+        # PAM observations in hectares, tonnes and thousands of reais.
+        cases = [
+            ("cotton", "2689", "27", "Alagoas", 2013, (54, 8, 11), (72, 35, 42),
+             "yield_kg_per_ha", "228.125", "228,13"),
+            ("peanut", "2691", "21", "Maranhão", 2022, (152, 256, 536), (150, 246, 541),
+             "yield_kg_per_ha", "-2.625", "-2,63"),
+            ("melon", "2710", "15", "Pará", 2015, (7, 49, 32), (7, 49, 31),
+             "implied_value_brl_per_tonne", "-3.125", "-3,13"),
+        ]
+        for product, category, code, name, year, old, new, metric, exact, shown in cases:
+            with self.subTest(product=product):
+                source.return_value = [
+                    row(var, y, value, unit, category, code, name)
+                    for y, values in ((year - 1, old), (year, new))
+                    for var, value, unit in zip(("216", "214", "215"), values,
+                                                ("Hectares", "Toneladas", "Mil Reais"))
+                ]
+                report = regional_benchmark(product, code, year)
+                item = next(i for i in report.indicators if i.metric == metric)
+                self.assertEqual(item.change_pct, D(exact))
+                with localcontext() as ctx:
+                    ctx.rounding = ROUND_DOWN
+                    self.assertIn(f"<td>{shown}</td></tr>", regional_html(report))
+                    self.assertEqual(ctx.rounding, ROUND_DOWN)
+                rows = csv.DictReader(StringIO(regional_csv(report)))
+                self.assertEqual(D(next(r for r in rows if r["metric"] == metric)["change_pct"]), D(exact))
+
+    @patch("agrofinbr.regional.sidra")
+    def test_unit_value_rounds_only_in_html(self, source):
+        source.return_value = [row("216", y, 10, "Hectares") for y in (2023, 2024)]
+        for y in (2023, 2024):
+            source.return_value.extend([row("214", y, 64, "Toneladas"), row("215", y, 1, "Mil Reais")])
+        report = regional_benchmark("soybean", "31", 2024)
+        self.assertEqual(report.indicators[4].current_value, D("15.625"))
+        self.assertIn("<td>15,63</td><td>15,63</td>", regional_html(report))
 
     @patch("agrofinbr.regional.sidra")
     def test_milk_scaling_and_municipality(self, source):
