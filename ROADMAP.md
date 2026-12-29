@@ -33,7 +33,7 @@ A atividade datada preserva os meses que se perdem no CSV relativo.
 O atraso já pode ser testado com dívida datada e orçamento da propriedade.
 Para R06, repetir a conferência integral de IPCA na próxima coleta.
 [Crédito rural](docs/credit.md#comparar-os-últimos-doze-meses) com 177
-janelas móveis no Painel. [API e CLI com leitura local](docs/credit.md#recalcular-um-período-sem-internet) no #24. Conferir revisões ao incorporar novembro. A ampliação PAM não preenche lacunas de cotações.
+janelas móveis no Painel. [API e CLI com leitura local](docs/credit.md#recalcular-um-período-sem-internet) no #24. Novembro e quatro revisões incorporados. Oferecer o relatório diretamente no Painel sem exigir terminal. A ampliação PAM não preenche lacunas de cotações.
 
 ## Candidata à avaliação · 2026-12-14
 

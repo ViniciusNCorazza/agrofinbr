@@ -1,5 +1,25 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · revisão do BCB e integração com novembro
+
+Base `07eeaeb`. Passaram 502 testes Python, 19 suítes Node, 16 paridades,
+histórico, estrutura, privacidade, sincronização, benchmark e regressão
+Chromium em loopback nas 18 páginas, cinco larguras, foco, contraste básico
+e geradores offline. Conferência separada em cópia com a atualização.
+
+- [426 observações oficiais](docs/credit.md#revisão-de-novembro-de-2026).
+  Conferidos 178 períodos móveis e 356 intervalos SGS simulados a partir
+  das respostas. O verificador rejeita os valores anteriores de outubro.
+  `check_credit_parity.py` confere 229 CSVs com as bases integrais.
+- No Painel, 681 seleções em três larguras, 8.163 linhas mensais,
+  42 downloads idênticos byte a byte e 36 PDFs A4 com 423 linhas.
+- Sobre a árvore integrada, os três CSVs de 12, 189 e 237 meses para
+  outubro e novembro deram 18 relatórios Python em 320, 390 e 1.280 px.
+  Os PDFs preservaram as 216 linhas. Sem requisição na leitura local.
+  Os doze pares de novembro e os quatro indicadores coincidiram com o
+  resultado do comando online de 29/12. Só a identificação da origem
+  mudou. Sem teste em dispositivo físico.
+
 ## 2026-12-29 · janela de crédito, API, CLI e CSV
 
 Sobre `31008d0`, 501 testes Python, 19 suítes Node e 16 paridades.

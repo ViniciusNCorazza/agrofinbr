@@ -94,14 +94,14 @@ assert.equal(july[0].total,222518);assert.equal(july[0].balance,562807);
 assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
 {
  const {creditCsv}=ctx.module.exports,rolling=creditWindows("rolling"),stocks=creditWindows("stock");
- assert.equal(rolling.length,177);
- assert.equal(rolling.filter(p=>p.flowChange).length,165);
+ assert.equal(rolling.length,178);
+ assert.equal(rolling.filter(p=>p.flowChange).length,166);
  assert.equal(stocks.length,20);
  assert.throws(()=>creditWindows("13"));
  const combined=JSON.parse(html.match(/^const CREDIT=(.*);$/m)[1]);
  const early=JSON.parse(html.match(/^const CREDIT_EARLY=(.*);$/m)[1]);
  const history=[...early.map(([date,stock])=>[date,null,stock]),...combined];
- assert.equal(history.length,236);
+ assert.equal(history.length,237);
  assert.equal(JSON.stringify(stocks.slice().reverse().flatMap(p=>p.rows)),JSON.stringify(history));
  assert.equal(creditCsv(history).split("\r\n")[1],"2007-03,,43997");
  assert.equal(creditCsv(history).split("\r\n")[49],"2011-03,2562,66705");
@@ -125,11 +125,15 @@ assert.equal(jan[0].total,232740);assert.equal(jan[0].balance,558348);
   assert.equal(creditCsv(p.rows).split("\r\n").slice(1,-1).join("\n"),rows.map(row=>row.join(",")).join("\n"));
  }
  for(const periods of [july,jan])for(const p of periods)assert.deepEqual(p,rolling.find(x=>x.rows[0][0]===p.rows[0][0]));
- assert.equal(rolling[0].total,199871);assert.equal(rolling[0].flowChange.percent,-14.1);
- assert.equal(rolling[0].stockChange.percent,.27);
+ assert.equal(rolling[0].total,193830);assert.equal(rolling[0].flowChange.percent,-16.72);
+ assert.equal(rolling[0].stockChange.percent,-1.70);
+ // The August and October revisions also affect previous twelve-month sums.
+ assert.equal(rolling[1].total,198337);assert.equal(rolling[1].flowChange.percent,-14.76);
+ assert.equal(rolling[1].stockChange.percent,.19);
+ assert.equal(rolling[2].total,204349);assert.equal(rolling[3].total,210246);
  assert.equal(rolling.at(-1).stockChange.previous,65622);
  assert.equal(rolling.at(-1).flowChange,null);
- console.log("BCB: 177 rolling windows, prior 12-month flows, month-end balances and 236 monthly CSV rows.");
+ console.log("BCB: 178 rolling windows, prior 12-month flows, month-end balances and 237 monthly CSV rows.");
 }
 assert.equal(annual("32877","1",0,0).rows.at(-1).value,533656294);
 assert.equal(annual("32886","1",0,0).unit,"milheiros");

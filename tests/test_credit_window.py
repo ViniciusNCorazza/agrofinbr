@@ -136,7 +136,7 @@ class CreditWindowTests(unittest.TestCase):
         early, common = [json.loads(re.search(r"^const " + k + "=(.*);$", page, re.M)[1])
                          for k in ("CREDIT_EARLY", "CREDIT")]
         all_rows = [(d, "", n) for d, n in early] + common
-        self.assertEqual((len(all_rows), len(common)), (236, 188))
+        self.assertEqual((len(all_rows), len(common)), (237, 189))
         for rows in (common, all_rows):
             text = monthly_csv(rows)
             for i in range(11, len(common)):
@@ -150,6 +150,6 @@ class CreditWindowTests(unittest.TestCase):
                                  common[i-12][2] if i >= 12 else (65622 if rows is all_rows else None))
         self.assertEqual((r.total_originations_brl_million, r.previous_originations_brl_million,
                           r.closing_balance_brl_million, r.previous_balance_brl_million),
-                         (199871, 232687, 550452, 548991))
+                         (193830, 232756, 546591, 556061))
         with self.assertRaises(ValueError):
             credit.read_credit_window(text.replace("2007-03,,", "2007-03,0,"), 2026, 10)

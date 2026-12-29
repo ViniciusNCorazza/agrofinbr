@@ -1894,8 +1894,10 @@ async function main() {
     assert.ok(await evalJS("document.getElementById('credito-br').open&&document.activeElement===document.querySelector('#credito-br>summary')"));
     const creditAnswer=()=>evalJS("document.getElementById('bc-answer').textContent");
     const chooseCredit=async(id,value)=>evalJS("(()=>{const f=document.getElementById('bc-"+id+"');f.value="+JSON.stringify(value)+";f.dispatchEvent(new Event('change'));return document.getElementById('bc-year').options.length;})()");
-    assert.match(await creditAnswer(),/11\/2025 a 10\/2026.*199[.]871.*232[.]687.*-14,10%.*550[.]452.*548[.]991.*\+0,27%/);
-    assert.equal(await chooseCredit("year","2012-02"),177);
+    assert.match(await creditAnswer(),/12\/2025 a 11\/2026.*193[.]830.*232[.]756.*-16,72%.*546[.]591.*556[.]061.*-1,70%/);
+    assert.equal(await chooseCredit("year","2026-10"),178);
+    assert.match(await creditAnswer(),/11\/2025 a 10\/2026.*198[.]337.*232[.]687.*-14,76%.*550[.]049.*548[.]991.*\+0,19%/);
+    assert.equal(await chooseCredit("year","2012-02"),178);
     assert.match(await creditAnswer(),/48[.]070.*Sem 12 meses.*77[.]451.*65[.]622/);
     assert.equal(await chooseCredit("cycle","07"),15);
     assert.match(await creditAnswer(),/222[.]518.*562[.]807/);
@@ -1907,16 +1909,19 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('bc-rows').rows.length"),10);
     assert.equal(await evalJS("document.querySelector('#bc-rows td').textContent"),"—");
     await evalJS("document.getElementById('bc-detail').open=true;true");
-    for(const [id,suffix,count] of [["selection","2007-03-2007-12-",10],["full","desde-2007-",236],["export","",188]]){
+    for(const [id,suffix,count] of [["selection","2007-03-2007-12-",10],["full","desde-2007-",237],["export","",189]]){
       await evalJS("document.getElementById('bc-"+id+"').click();true");
       const filename=path.join(downloads,"BCB-SGS-20701-20609-"+suffix+"ODbL-1.0.csv");
       const content=await waitFor(async()=>{try{return await fs.readFile(filename,"utf8");}catch{return null;}},"BCB CSV "+id);
       const lines=content.trimEnd().split("\r\n");
       assert.equal(lines.length,count+1);
       assert.equal(lines[1],id==="export"?"2011-03,2562,66705":"2007-03,,43997");
+      if(id!=="selection")assert.deepEqual(lines.slice(-4),[
+        "2026-08,20661,561301","2026-09,19857,550873","2026-10,16242,550049","2026-11,13550,546591"
+      ]);
     }
     await chooseCredit("cycle","rolling");
-    assert.ok((await creditAnswer()).includes("199.871"));
+    assert.ok((await creditAnswer()).includes("193.830"));
     await evalJS("document.querySelector('#credito-br').open=false;true");
     console.log("Rolling and fixed credit periods, earlier stocks, missing flows and all downloads passed.");
     const productCount=await evalJS("document.querySelector('#h-product').options.length");

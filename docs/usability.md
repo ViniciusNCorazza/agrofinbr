@@ -1,5 +1,13 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-29 · conferir um mês revisado
+
+Em **12 meses móveis**, conferir o último período e selecionar o anterior.
+A última posição agora é novembro, com outubro a uma seleção. Sem campo
+novo. Comparar outubro com [a edição anterior](credit.md#revisão-de-novembro-de-2026)
+antes de interpretar diferenças entre um CSV guardado e o Painel de hoje.
+Conferência técnica em tela estreita e larga.
+
 ## 2026-12-29 · levar a comparação mensal ao relatório
 
 Escolher o último mês no Painel e baixar a série desde 2007. Antes,

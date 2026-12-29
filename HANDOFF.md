@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · atualização do BCB
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho, `integration/farm-planning`, main `1795b80`. As sete
+verificações de `31008d0` passaram. A base desta etapa é `07eeaeb`,
+com CI em andamento ao iniciar a atualização. Conferir
+`git log -1` e os [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- [Novembro e revisões](docs/credit.md#revisão-de-novembro-de-2026)
+  conferidos com os arquivos do Painel e a consulta direta. Reproduzir
+  com `PYTHONPATH=src python scripts/check_credit_parity.py` e ver [TESTS](TESTS.md).
+- R06 · oferecer o relatório no próprio Painel. Comparar cada mês com
+  o mesmo mês do ano anterior sem misturar saldo e fluxo. Revalidar os
+  recortes parciais e o pacote de avaliação.
+
 ## 2026-12-29 · R06 no relatório de crédito
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

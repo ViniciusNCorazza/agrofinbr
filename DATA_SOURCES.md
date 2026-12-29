@@ -1,5 +1,14 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-29 · crédito rural PF até novembro
+
+Banco Central do Brasil, SGS 20701 e 20609, milhões de reais nominais,
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+[Consultas, horários, SHA-256 e revisões por mês](docs/credit.md#revisão-de-novembro-de-2026).
+Reconciliadas 426 observações. Dois números novos, quatro revistos e
+420 preservados. Base independente disponível em CSV no Painel. As
+respostas brutas e arquivos pessoais não integram o pacote.
+
 ## 2026-12-22 · lavouras permanentes antes de 2002
 
 IBGE · SIDRA · PAM 1613, categorias 82, Brasil e 27 UFs. [Consultas,

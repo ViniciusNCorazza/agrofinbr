@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Refresh BCB rural credit through November 2026, reconcile four changes
+  to August and October and record both sets of figures for comparison.
+
 - Add rolling rural credit reports through any completed month using
   BCB series or an offline dashboard CSV. Compare twelve-month flows
   and same-month balances with separate checks for missing and zero bases.

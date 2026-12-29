@@ -11,35 +11,35 @@ Fontes: [Concessões, SGS 20701](https://dadosabertos.bcb.gov.br/dataset/20701-c
 incorpora uma base independente do Banco Central do Brasil, reformatada
 e alinhada por mês sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 Baixe o período escolhido ou abra **Conferir meses e baixar as séries**
-para obter os 188 meses comuns ou os 236 meses completos.
+para obter os 189 meses comuns ou os 237 meses completos.
 Preserve atribuição e licença ao compartilhar a base ou derivados.
 
 ## Comparar os últimos doze meses
 
 Abra [Crédito rural no Brasil](painel.html#credito-br). A seleção inicial
-reúne os 12 meses mais recentes das duas séries. De novembro de 2025 a
-outubro de 2026, foram concedidos R$ 199.871 milhões. Nos doze meses
-imediatamente anteriores foram R$ 232.687 milhões. A queda nominal foi
-de 14,10%. O saldo em outubro de 2026 era de R$ 550.452 milhões, alta de
-0,27% sobre os R$ 548.991 milhões de outubro de 2025. O saldo inclui
+reúne os 12 meses mais recentes das duas séries. De dezembro de 2025 a
+novembro de 2026, foram concedidos R$ 193.830 milhões. Nos doze meses
+imediatamente anteriores foram R$ 232.756 milhões. A queda nominal foi
+de 16,72%. O saldo em novembro de 2026 era de R$ 546.591 milhões, queda
+de 1,70% sobre os R$ 556.061 milhões de novembro de 2025. O saldo inclui
 operações de outros períodos. Nunca some saldos mensais.
 
-- **12 meses móveis** oferece 177 períodos completos, desde março de 2011
+- **12 meses móveis** oferece 178 períodos completos, desde março de 2011
   a fevereiro de 2012. Cada período avança um mês. A comparação usa blocos
-  de doze meses sem sobreposição. Há 165 pares de fluxos e 177 comparações
+  de doze meses sem sobreposição. Há 166 pares de fluxos e 178 comparações
   de saldo com o mesmo mês do ano anterior. A variação percentual usa a
   diferença dividida pelo valor anterior, com duas casas. Sem base positiva
   ou sem os doze meses anteriores, o percentual correspondente é omitido.
 - **Saldos desde 2007** mostra os meses disponíveis de cada ano civil e a
   posição do último mês daquele recorte. O primeiro ano começa em março,
-  o último termina em outubro. Nos 48 meses anteriores a março de 2011
+  o último termina em novembro. Nos 48 meses anteriores a março de 2011
   a concessão não está disponível. A tabela indica um traço e o CSV deixa
   a coluna vazia. Os meses anteriores são úteis para comparar saldos,
   inclusive fevereiro de 2012 com fevereiro de 2011.
 - **Ano civil** e **Julho a junho** preservam os 14 e 15 períodos
   completos, respectivamente.
 
-São 188 meses em comum de março de 2011 a outubro de 2026. De julho de 2025
+São 189 meses em comum de março de 2011 a novembro de 2026. De julho de 2025
 a junho de 2026, a soma é R$ 222.518 milhões e a posição de junho é
 R$ 562.807 milhões. O simulador usa as condições da proposta individual.
 
@@ -49,15 +49,36 @@ Os dois SHA-256 originais permaneceram idênticos antes da junção.
 - [20701](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) · `2712b9d8548d319429381b564c145d651ba6588e1ee8d987ffacee049ee9955a`
 - [20609](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) · `8cb96f0317ccf70b74f3f906b5717748130427d12b6211815fc8b69a707ba86a`
 
+## Revisão de novembro de 2026
+
+Banco Central do Brasil, SGS. Milhões de reais correntes. Mesmas fontes e licença ODbL 1.0 da coleta de 2026-12-22. Conferência integral das 426 observações das duas respostas. São 189 meses com concessões desde março de 2011 e 237 com saldo desde março de 2007. Todos os períodos são mensais e contínuos até novembro de 2026.
+
+| Série e consulta | UTC em 29/12 | Bytes | SHA-256 da resposta |
+| --- | --- | ---: | --- |
+| [20701 · concessões](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) | 16:02:02 | 7.084 | `41b438aa8a9b3b7805ee79e58593b1766d64bc646ce6fa91e9ba60f6bfdd5b76` |
+| [20609 · saldo](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) | 16:02:03 | 9.170 | `7252ca390d7ce8e26b34db69e37d6b6d704314158ef23e43aefbe0f1257e0e14` |
+
+A edição de 22/12/2026 (`84e9aea`) mantinha os valores verificados em 13/12. O BCB revisou quatro observações. Os outros 420 números da edição anterior, inclusive os 48 saldos anteriores à primeira concessão, permaneceram iguais.
+
+| Mês | Concessões em 22/12 | Concessões em 29/12 | Saldo em 22/12 | Saldo em 29/12 |
+| --- | ---: | ---: | ---: | ---: |
+| Ago/2026 | 20.659 | 20.661 | 561.298 | 561.301 |
+| Out/2026 | 17.778 | 16.242 | 550.452 | 550.049 |
+| Nov/2026 | — | 13.550 | — | 546.591 |
+
+Em outubro, a soma de 12 meses passou de R$ 199.871 milhões para R$ 198.337 milhões. A comparação anual das concessões passou de −14,10% para −14,76% e a dos saldos, de +0,27% para +0,19%.
+
+O SHA-256 do vetor mensal conjunto em JSON compacto é `8c9b212439c70db931392860fb9d27acab7337a5aa7d038db8d5e195abc9f0b8`. O hash dos saldos anteriores a março de 2011 permaneceu `d91235a6b14ab9afd97bda00b88860549db72a8b9d3fcde3ed67c2efa5f0316a`.
+
 ## Recalcular um período sem internet
 
 No [Painel](painel.html#credito-br), escolha **12 meses móveis**.
 Em **Conferir meses e baixar as séries**, baixe o histórico desde
 2007. Abra um terminal na pasta do arquivo. Com o AgroFinBR instalado,
-este exemplo gera um relatório que termina em outubro de 2026.
+este exemplo gera um relatório que termina em novembro de 2026.
 
 ```bash
-agrofinbr credit-year 2026 --end-month 10 --from-csv BCB-SGS-20701-20609-desde-2007-ODbL-1.0.csv --html > credito.html
+agrofinbr credit-year 2026 --end-month 11 --from-csv BCB-SGS-20701-20609-desde-2007-ODbL-1.0.csv --html > credito.html
 ```
 
 O comando sem `--html` produz JSON. Use `--csv` para reexportar só os
@@ -70,12 +91,12 @@ from pathlib import Path
 from agrofinbr import read_credit_window, rural_credit_report_html
 
 arquivo = Path("BCB-SGS-20701-20609-desde-2007-ODbL-1.0.csv")
-periodo = read_credit_window(arquivo.read_text(encoding="utf-8-sig"), 2026, 10)
+periodo = read_credit_window(arquivo.read_text(encoding="utf-8-sig"), 2026, 11)
 print(periodo.total_originations_brl_million, periodo.closing_balance_brl_million)
 Path("credito.html").write_text(rural_credit_report_html(periodo), encoding="utf-8")
 ```
 
-Para consultar o SGS, use `rural_credit_window(2026, 10)` ou omita
+Para consultar o SGS, use `rural_credit_window(2026, 11)` ou omita
 `--from-csv`. A consulta requer que o mês tenha terminado no horário
 de Brasília e as observações tenham sido publicadas. O primeiro fim
 possível é fevereiro de 2012. Uma revisão pode alterar o resultado.

@@ -55,7 +55,7 @@ def check():
     groups = {"rolling": windows, "01": [r for r in windows if r[0][0].endswith("-01")],
               "07": [r for r in windows if r[0][0].endswith("-07")]}
     groups["stock"] = [[r for r in full if r[0][:4] == y] for y in sorted({m[:4] for m in stocks})]
-    equal([len(g) for g in groups.values()], [177, 14, 15, 20], "number of periods")
+    equal([len(g) for g in groups.values()], [178, 14, 15, 20], "number of periods")
     for mode, periods in groups.items():
         for js, rows in zip(browser[mode], reversed(periods), strict=True):
             key = mode, rows[-1][0]
@@ -87,7 +87,7 @@ def check():
             equal(selection.months, report.months, key)
             equal((selection.previous_originations_brl_million, selection.previous_balance_brl_million),
                   (None, None), key)
-    print("BCB credit parity: 177 rolling, 14 calendar, 15 July-June and 20 stock periods; 228 CSV exports.")
+    print("BCB credit parity: 178 rolling, 14 calendar, 15 July-June and 20 stock periods; 229 CSV exports.")
 
 
 if __name__ == "__main__":

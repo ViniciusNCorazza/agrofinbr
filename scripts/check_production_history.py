@@ -277,7 +277,7 @@ def check_credit(online):
     early = embedded("painel", "CREDIT_EARLY")
     credit = embedded("painel", "CREDIT")
     _credit_vector(early, 2007, 48, 2, "d91235a6b14ab9afd97bda00b88860549db72a8b9d3fcde3ed67c2efa5f0316a")
-    _credit_vector(credit, 2011, 188, 3, "ddc775e17cba18b01e7eac9412588823f0dd8ed6f6b8e9c5efc7b720b9416136")
+    _credit_vector(credit, 2011, 189, 3, "8c9b212439c70db931392860fb9d27acab7337a5aa7d038db8d5e195abc9f0b8")
     flows = {month: flow for month, flow, _ in credit}
     balances = dict(early)
     balances.update((month, stock) for month, _, stock in credit)

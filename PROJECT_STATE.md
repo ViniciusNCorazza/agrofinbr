@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · edição de novembro do BCB
+
+#24 sobre `07eeaeb`, main `1795b80`. A [base de crédito PF](docs/credit.md#revisão-de-novembro-de-2026)
+agora cobre 189 concessões e 237 saldos. A variação anual até novembro
+é de −16,72% nas concessões e −1,70% no saldo. Houve quatro revisões
+desde o último arquivo. Uma cópia antiga continua reproduzindo a
+edição em que foi salva.
+
 ## 2026-12-29 · relatório de doze meses por mês final
 
 #24, base `31008d0`. API e CLI com dados do SGS ou CSV do Painel.

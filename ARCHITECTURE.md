@@ -1,5 +1,13 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · revisão de séries do Banco Central
+
+A revisão de agosto e outubro e os pares de novembro atualizam a
+impressão de `CREDIT` de forma explícita. `CREDIT_EARLY` segue intacto.
+O verificador compara cada mês, inclusive os anteriores ao último
+publicado. A [tabela de revisões](docs/credit.md#revisão-de-novembro-de-2026)
+registra o efeito da troca da base sem alterar arquivos já exportados.
+
 ## 2026-12-29 · janelas de crédito pelo SGS ou CSV
 
 `RuralCreditWindow` guarda doze pares mensais em milhões de reais,
