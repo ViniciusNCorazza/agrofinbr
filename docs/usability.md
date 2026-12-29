@@ -1,5 +1,13 @@
 # Revisão orientada à decisão do usuário
 
+## 2026-12-29 · conferir o mês no relatório impresso
+
+Nos relatórios de crédito e conciliação, localizar a última coluna da
+tabela por teclado em 320 e 1.280 px. Antes era preciso juntar dígitos em
+várias linhas. Agora a data e o valor ficam inteiros. A primeira coluna
+permanece visível ao rolar. Sem novo campo ou digitação. Conferir os
+mesmos valores na impressão. [Teste técnico](../TESTS.md).
+
 ## 2026-12-22 · conferir uma safra mais antiga
 
 No celular e no computador, abrir [laranja no Paraná](painel.html#pam-laranja-41-2001)

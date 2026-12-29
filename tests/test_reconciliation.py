@@ -293,6 +293,10 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(html.count('id="chart-key"'), 1)
         self.assertEqual(html.count('id="chart-scale"'), 1)
         self.assertIn('id="reconciliation-chart"', html)
+        self.assertIn('id="exposure-events"', html)
+        self.assertEqual(html.count('tabindex="0" role="region"'), 2)
+        self.assertIn("white-space:nowrap", html)
+        self.assertIn("@page{size:A4 landscape", html)
         self.assertIn(".warn{", html)
         for token in (
             "R$ 721.000,00", "R$ 769.000,00", "R$ 723.600,00",

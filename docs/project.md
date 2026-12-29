@@ -1036,6 +1036,11 @@ agrofinbr reconcile conciliacao.json --exposure-csv > vendas-ajustes.csv
 agrofinbr reconcile conciliacao.json --html > conciliacao.html
 ```
 
+Na conciliação HTML, use Tab para focar a tabela e as setas para
+consultar as colunas seguintes. A primeira coluna continua visível.
+Confira a prévia de impressão em A4 paisagem, inclusive os códigos
+dos lotes e o calendário de exposição.
+
 ## Safra, leite e reserva da fazenda
 
 1. Em [Safra](safra.html#safra-caixa), confira o calendário, informe o mês

@@ -1,8 +1,9 @@
 import csv
 import json
 import unittest
+from dataclasses import replace
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_DOWN, localcontext
 from importlib import import_module
 from io import StringIO
 from contextlib import redirect_stderr, redirect_stdout
@@ -128,6 +129,38 @@ class CreditTests(unittest.TestCase):
         with patch.object(cli_module, "rural_credit_year", return_value=report), redirect_stdout(output):
             self.assertEqual(main(["credit-year", "2024", "--csv"]), 0)
         self.assertEqual(output.getvalue(), credit_csv(report))
+
+    def test_credit_report_rejects_month_and_totals_mismatches(self):
+        calendar = tuple(RuralCreditMonth(date(2024, m, 1), D(m), D(10*m)) for m in range(1, 13))
+        civil = RuralCreditYear(2024, calendar, D(78), D(120))
+        cycle = calendar[6:] + tuple(replace(row, month=row.month.replace(year=2025)) for row in calendar[:6])
+        crop = RuralCreditCropYear(2024, 2025, cycle, D(78), D(60))
+        for invalid in (
+            replace(civil, year=True), replace(civil, year=2025),
+            replace(civil, months=(calendar[1], *calendar[1:])),
+            replace(civil, months=(calendar[1], calendar[0], *calendar[2:])),
+            replace(civil, months=(replace(calendar[0], month=date(2024, 1, 2)), *calendar[1:])),
+            replace(civil, total_originations_brl_million=D("78.001")),
+            replace(civil, year_end_balance_brl_million=D(780)),
+            replace(crop, end_year=2026), replace(crop, months=calendar),
+            replace(crop, june_balance_brl_million=D(120)),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                rural_credit_report_html(invalid)
+
+    def test_credit_report_shares_are_independent_of_caller_precision(self):
+        values = (15000, 85000, 10001, 30034, 29027, 15814, 31093, 20345, 12094, 35411, 29078, 30456)
+        months = tuple(RuralCreditMonth(date(2024, m, 1), D(v), D(m)) for m, v in enumerate(values, 1))
+        report = RuralCreditYear(2024, months, D(sum(values)), D(12))
+        normal = rural_credit_report_html(report)
+        with localcontext() as ctx:
+            ctx.prec = 4
+            ctx.rounding = ROUND_DOWN
+            self.assertEqual(rural_credit_report_html(report), normal)
+        self.assertIn("<td>5,93%</td>", normal)
+        self.assertIn("white-space:nowrap", normal)
+        self.assertIn('tabindex="0" role="region"', normal)
+        self.assertIn("overflow-wrap:anywhere", normal)
 
     def test_rural_credit_html_report_and_cli(self):
         with patch.object(credit_module, "sgs", side_effect=[self.flows, self.stocks]):

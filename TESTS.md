@@ -1,5 +1,25 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · retomada dos relatórios HTML
+
+Base `aaeed74`. A árvore preservou o patch e os registros de 22/12,
+com 489 testes Python aprovados, 19 suítes Node, 15 paridades, histórico,
+privacidade, sincronização, benchmark e regressão Chromium por loopback em
+18 páginas, cinco larguras, atalhos, contraste básico e geradores offline.
+Confirmada a correspondência exata entre o patch testado e a árvore.
+Reexecutados em 29/12 com Python 3.12 os 26 testes de
+`PYTHONPATH=src:tests python -m unittest test_credit test_reconciliation`
+e a verificação dos relatórios gerados.
+
+- Reproduzidos os meses trocados ou repetidos, total e saldo inconsistentes
+  e a participação indevida de 5,92% com precisão 4. Após a correção a
+  participação é de 5,93% com precisões de 2, 3, 4 e 28 dígitos.
+- Em Chromium, antes havia células em até 12 linhas a 320 px e título
+  longo ultrapassando a página. Sete cenários em 320, 390 e 1.280 px.
+  Revisados 21 PDFs, 342 linhas em 27 tabelas, 22 regiões com rolagem
+  por teclado, foco e integridade dos valores, sem tráfego externo.
+  Impressão simulada, sem dispositivo físico ou sessão com produtores.
+
 ## 2026-12-22 · anos adicionais na PAM 1613
 
 Sobre `84e9aea`, passaram 487 testes Python, 19 suítes Node, 15 paridades,

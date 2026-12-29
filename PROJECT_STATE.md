@@ -1,5 +1,12 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · relatórios de crédito e conciliação
+
+#24 sobre `aaeed74`. Tabelas navegáveis com meses e valores íntegros em
+tela estreita. Validação do calendário e dos totais de crédito também
+para objetos construídos em Python. Impressão em A4 paisagem para a
+conciliação. A exportação CSV permanece compatível.
+
 ## 2026-12-22 · PAM de lavouras permanentes
 
 #24, `integration/farm-planning`, base da etapa `84e9aea`. O Painel

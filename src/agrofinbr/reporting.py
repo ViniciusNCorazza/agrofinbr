@@ -1,11 +1,12 @@
 """Static printable decision report, with no network calls or active content."""
 from collections.abc import Sequence
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from fractions import Fraction
 from html import escape
 from .cashflow import LiquidityReport
 from .cost_reference import COST_PRODUCTS, CostPriceComparison, ReferenceCostScenario
-from .credit import RuralCreditCropYear, RuralCreditYear
+from .credit import RuralCreditCropYear, RuralCreditMonth, RuralCreditYear
 from .crop import CropSeasonComparison
 from .decision import FeedBudget, InsuranceScenario, PriceProtection
 from .diagnosis import FinancialDiagnosis
@@ -2085,7 +2086,28 @@ def _metric_cards_html(cards: Sequence[tuple[str, str]]) -> str:
     )
 
 
-def _standalone_report_head(heading: str, subtitle: str, note: str, *, include_warn: bool = False) -> list[str]:
+# Keep month labels and numeric columns intact, even when the table needs scrolling.
+_MONTHLY_TABLE_CSS = (
+    'h1,.metric{overflow-wrap:anywhere}'
+    '.scroll td{white-space:nowrap;overflow-wrap:normal}'
+    '@media screen{.scroll th{overflow-wrap:normal}'
+    '.scroll :is(th,td):first-child{position:sticky;left:0}'
+    '.scroll td:first-child{background:white}'
+    '.scroll tr:nth-child(even) td:first-child{background:#f7faf8}}'
+    '@media print{.chartrow{break-inside:avoid}'
+    '.scroll :is(th,td){font-size:8.5pt;padding:4px 3px}}'
+)
+_RECONCILIATION_TABLE_CSS = _MONTHLY_TABLE_CSS + (
+    '@page{size:A4 landscape;margin:10mm}'
+    # Only identifiers and unit codes may wrap in the wide exposure calendar.
+    '@media print{#exposure-events td:is(:nth-child(3),:nth-child(4),:nth-child(5))'
+    '{overflow-wrap:anywhere;white-space:normal}}'
+)
+
+
+def _standalone_report_head(
+    heading: str, subtitle: str, note: str, *, include_warn: bool = False, table_css: str = "",
+) -> list[str]:
     warn_var = ";--warn:#9a5b13" if include_warn else ""
     warn_css = ".warn{border-left:4px solid var(--warn);padding:8px 12px;background:#fffaf2;color:#5c370b}" if include_warn else ""
     return [
@@ -2105,7 +2127,7 @@ def _standalone_report_head(heading: str, subtitle: str, note: str, *, include_w
         'th,td{padding:8px;border:1px solid var(--line);text-align:right;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}'
         'th{background:#e9f0eb}tbody tr:nth-child(even){background:#f7faf8}p{max-width:85ch}'
         '.note{border-left:3px solid var(--accent);padding-left:10px;color:var(--muted)}'
-        + warn_css +
+        + warn_css + table_css +
         '.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid var(--accent);outline-offset:1px}'
         '.chart-key{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin:.75rem 0}'
         '.chart-key-item{display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem}'
@@ -2733,6 +2755,7 @@ def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = 
         "AgroFinBR · conciliação local de vendas físicas, repasses internos e futuros vendidos",
         "Cenário recalculado a partir de premissas declaradas; não comprova posição aberta em bolsa, liquidação efetiva, contrato comercial ou aprovação de crédito.",
         include_warn=True,
+        table_css=_RECONCILIATION_TABLE_CSS,
     )
     parts.append(f'<section><h2>1. Resumo executivo</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
     if max_extra_month is not None:
@@ -2804,7 +2827,7 @@ def reconciliation_report_html(scenario: Reconciliation, *, title: str | None = 
         parts.append(
             '<p class="note">O vínculo do lote não comprova posição aberta em bolsa. O mês de liquidação indica a data assumida de caixa, não o vencimento oficial do contrato.</p>'
         )
-        parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Calendário de exposição por lote">')
+        parts.append('<div class="scroll" id="exposure-events" tabindex="0" role="region" aria-label="Calendário de exposição por lote">')
         event_rows = tuple(
             (
                 ev.month,
@@ -2848,6 +2871,15 @@ def rural_credit_report_html(
     if len(report.months) != 12:
         raise ValueError("Expected 12 monthly rural credit observations.")
     is_crop_year = isinstance(report, RuralCreditCropYear)
+    first_year = report.start_year if is_crop_year else report.year
+    if type(first_year) is not int or not 1 <= first_year <= 9999:
+        raise ValueError("Invalid rural credit year.")
+    if is_crop_year and (type(report.end_year) is not int or report.end_year != first_year + 1):
+        raise ValueError("Expected consecutive July-June years.")
+    for i, row in enumerate(report.months):
+        year, month = divmod(i + (6 if is_crop_year else 0), 12)
+        if not isinstance(row, RuralCreditMonth) or row.month != date(first_year + year, month + 1, 1):
+            raise ValueError("Expected the twelve consecutive months of the stated credit period.")
     period_label = f"{report.start_year}/{report.end_year}" if is_crop_year else str(report.year)
     window_label = "Julho a junho" if is_crop_year else "Janeiro a dezembro (ano civil)"
     end_balance_label = (
@@ -2868,6 +2900,7 @@ def rural_credit_report_html(
 
     with localcontext() as ctx:
         ctx.prec = 40
+        ctx.rounding = ROUND_HALF_UP
         orig_values = [_as_decimal(m.originations_brl_million) for m in report.months]
         bal_values = [_as_decimal(m.balance_brl_million) for m in report.months]
         total_orig = _as_decimal(report.total_originations_brl_million)
@@ -2875,6 +2908,8 @@ def rural_credit_report_html(
         for val in (*orig_values, *bal_values, total_orig, end_bal_dec):
             if not val.is_finite() or val < 0:
                 raise ValueError("Expected finite, non-negative credit values.")
+        if total_orig != sum(orig_values, Decimal(0)) or end_bal_dec != bal_values[-1]:
+            raise ValueError("Credit total or closing balance disagrees with the monthly series.")
         max_orig = max(orig_values, default=Decimal(0))
         min_orig = min(orig_values, default=Decimal(0))
         avg_orig = total_orig / Decimal(12)
@@ -2895,6 +2930,17 @@ def rural_credit_report_html(
                 '</div></div>'
             )
 
+        # Divide and format shares under the same precision as the period summary.
+        rows = tuple(
+            (
+                m.month.isoformat()[:7],
+                _brl_million(orig),
+                _percent(orig / total_orig) if total_orig > 0 else "—",
+                _brl_million(bal),
+            )
+            for m, orig, bal in zip(report.months, orig_values, bal_values, strict=True)
+        )
+
     delta_prefix = "+" if balance_delta > 0 else ""
     cards = (
         ("Período", period_label),
@@ -2909,6 +2955,7 @@ def rural_credit_report_html(
         heading,
         "AgroFinBR · crédito rural direcionado a pessoas físicas (BCB/SGS)",
         "Valores em milhões de reais nominais (R$ mi), sem correção pela inflação. Fonte: Banco Central do Brasil — SGS 20701 (concessões, fluxo) e SGS 20609 (saldo da carteira, estoque), sob licença ODbL 1.0. Não identifica contratos do Plano Safra nem representa taxa de juros ou elegibilidade individual.",
+        table_css=_MONTHLY_TABLE_CSS,
     )
     parts.append(f'<section><h2>1. Resumo do período</h2><div class="metrics">{_metric_cards_html(cards)}</div>')
     parts.append(
@@ -2927,15 +2974,6 @@ def rural_credit_report_html(
     )
     parts.append('<section><h2>2. Série mensal observada (12 meses)</h2>')
     parts.append('<div class="scroll" tabindex="0" role="region" aria-label="Série mensal de crédito rural PF">')
-    rows = tuple(
-        (
-            m.month.isoformat()[:7],
-            _brl_million(orig),
-            _percent(orig / total_orig) if total_orig > 0 else "—",
-            _brl_million(bal),
-        )
-        for m, orig, bal in zip(report.months, orig_values, bal_values, strict=True)
-    )
     parts.append(_table(
         ("Mês", "Concessões — SGS 20701 (R$ mi)", "Participação no total (%)", "Saldo da carteira — SGS 20609 (R$ mi)"),
         rows,

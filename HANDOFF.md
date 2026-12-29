@@ -1,5 +1,20 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · relatórios recuperados e conferidos
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho sobre main `1795b80`, branch `integration/farm-planning`.
+[Sete verificações aprovadas](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/51125174591)
+na base `aaeed74`. Rechecadas as bases e pontas de #5 e #16–23,
+sem alteração na pilha. Versão 0.17.0. Para a ponta atual, conferir
+`git log -1` e os [checks](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- Validações do crédito e apresentação das duas tabelas recuperadas
+  da interrupção. [Reprodução e limites](TESTS.md).
+- Próximo passo em R06 · integrar a janela móvel da [série de crédito](docs/credit.md)
+  à API e CLI com leitura offline do CSV do Painel. Reconciliar o novo
+  mês e as revisões de agosto e outubro com as duas respostas do BCB.
+
 ## 2026-12-22 · R21 e edição de referências de 22/12
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

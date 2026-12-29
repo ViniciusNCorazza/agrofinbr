@@ -49,6 +49,14 @@ Os dois SHA-256 originais permaneceram idênticos antes da junção.
 - [20701](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20701/dados?formato=json) · `2712b9d8548d319429381b564c145d651ba6588e1ee8d987ffacee049ee9955a`
 - [20609](https://api.bcb.gov.br/dados/serie/bcdata.sgs.20609/dados?formato=json) · `8cb96f0317ccf70b74f3f906b5717748130427d12b6211815fc8b69a707ba86a`
 
+## Conferir o relatório
+
+Na tela pequena, use Tab até a tabela e as setas para percorrer as
+colunas sem perder o mês. Confira o saldo da última linha e a soma
+das concessões. A geração do HTML recusa meses trocados, repetições
+ou totais incompatíveis. Quando o total é zero, a participação
+percentual fica sem valor.
+
 ## Exemplo reproduzível
 
 ```bash

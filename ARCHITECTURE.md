@@ -1,5 +1,15 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · consistência dos relatórios mensais
+
+Antes de renderizar o crédito, validar doze meses consecutivos desde
+janeiro ou julho, soma das concessões e saldo final. A divisão para
+participação ocorre no contexto decimal local com 40 dígitos e
+ROUND_HALF_UP. O gerador comum aplica regras de apresentação específicas
+aos dois relatórios. Datas e valores ficam inteiros com rolagem da
+tabela. Na impressão, o calendário de exposição permite quebra de linha
+nas colunas de identificação e unidade.
+
 ## 2026-12-22 · início da série por categoria
 
 A [PAM 1613](docs/regional.md#lavouras-permanentes-antes-de-2002) usa

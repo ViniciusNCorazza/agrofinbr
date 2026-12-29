@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Check period boundaries, totals and closing balances in credit HTML
+  reports. Preserve monthly shares under low decimal precision and keep
+  dates and amounts readable in credit and reconciliation reports.
+
 - Extend Brazilian and state-level IBGE histories for 31 perennial crops
   back to the first comparable series, as early as 1974. Add 2,727 farm
   plan yield references while keeping prior plan editions readable.
