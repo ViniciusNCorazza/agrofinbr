@@ -1,5 +1,30 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-29 · comparações estaduais da PAM
+
+IBGE, API SIDRA, 27 UFs. Auditoria conectada de 81 lavouras com
+`PYTHONPATH=src python scripts/check_regional_history.py`. Lotes por
+[unidade e ano compatíveis](docs/regional.md#pares-históricos-de-lavouras-permanentes).
+Variáveis 216, 214 e 215 em hectares, toneladas e mil reais nominais.
+Inclui os marcadores dos dois anos. O hash identifica os relatórios
+derivados de cada lote em JSON Lines, sem quebra final. Sem redistribuição
+das respostas brutas ou mudança de licença da base incorporada.
+
+| Tabela e período | Células | Marcadores | Pares | SHA-256 derivado |
+| --- | ---: | ---: | ---: | --- |
+| [1612 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/2713,2711,2716,2692,2702,2714,2708,2696,2689,2707) | 21060 | 5130 | 6750 | `35b0122877f7bd293a0a47d345dc3d875516d1af1b7732cd652683a0ce93ad40` |
+| [1612 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/83374,40471,83375,2690,2691,2693,2694,2695,40470,83384) | 21060 | 15392 | 6750 | `b970e495046be781e34f57af8733b1bc1730f09f9bda8e0495a455ef03d7efef` |
+| [1612 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/2697,83381,2698,2699,83379,2700,2701,2703,83383,109179) | 21060 | 16553 | 6750 | `4a66b2813595fb9f0a9ceb5042320ea794e04d769ac302c95ef0d02a607bd475` |
+| [1612 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/83382,2704,2705,2706,83377,83378,83376,2712,83380,2715) | 21060 | 18495 | 6750 | `a03682891268ffa0437b6b71d94e8c6b6359e9d26e6d61474ae4285f4e260441` |
+| [1612 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2000-2025/c81/109180) | 2106 | 1833 | 675 | `da6c0f02b0e6f093efc2092b98af75cf26ea61b49d19d3d19b905154f3d69dfc` |
+| [1612 · 2001-2025](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2001-2025/c81/2709,2710) | 4050 | 756 | 1296 | `cf28252add1da959dc1a24c4342a63e2bae5beba2ab6d697dff47777ff0e88c7` |
+| [1613 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2000-2025/c82/2722,2748,2718,2719,2721,2725,2726,2728,2729,2732) | 21060 | 15461 | 6750 | `f642423d836b72c08f6f1004cedd72fe8989cd8847a708986b95f6655bc50117` |
+| [1613 · 2000-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2000-2025/c82/2740,90001,2743,2744,2746,2747) | 12636 | 8627 | 4050 | `a88e7ce5429e6399f6e951e85c997ef866a8aa074bb489752182e98e3ea59262` |
+| [1613 · 2001-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2001-2025/c82/2733,2720,2735,2737,2734,2736,2717,2724,2730,2731) | 20250 | 5831 | 6480 | `62fa9ab5aea3a42557f8322e4b71faed9331a131e10efd9b28258b4a11c1eb25` |
+| [1613 · 2001-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2001-2025/c82/2738,2739,2741,2742,2745) | 10125 | 5262 | 3240 | `9ca092c0af969ecf64e2138fbcc347eb117b280d584d8b3a6e02959a8d58ec81` |
+| [1613 · 2002-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2002-2025/c82/2723) | 1944 | 696 | 621 | `1dc538c710772343f58b81ec0182e41006b6b8e1f1b719a61473396aa958b98a` |
+| [1613 · 2012-2025](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2012-2025/c82/31619,31620,45981,83385,83386,83387) | 6804 | 5307 | 2106 | `7d7a4d33c26f7ff4639e181944fcfa2daa543e9ef52e201f2898f9cd830a18cc` |
+
 ## 2026-12-29 · frutas da PAM e edição semanal da Conab
 
 - IBGE · [PAM 1612, códigos 2709 e 2710](docs/regional.md#melancia-e-melão-desde-2001).

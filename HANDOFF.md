@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · retomada dos pares da PAM
+
+`integration/farm-planning`, PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho sobre main `1795b80`. Oito verificações verdes em `804e401`,
+inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52563249747).
+Pilha abaixo preservada, sem merge, versão nova ou publicação. Conferir
+`git log -1` e [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R21 · limites harmonizados e [12 lotes auditados](DATA_SOURCES.md#2026-12-29--comparações-estaduais-da-pam).
+  Não repetir a aquisição. [Primeiros pares](docs/regional.md#pares-históricos-de-lavouras-permanentes)
+  e [testes](TESTS.md) recuperados após a interrupção.
+- R16 · próximo passo é abrir o par do histórico no comparador local.
+  Proteger dados manuais inclusive durante a leitura de um JSON, cuja
+  substituição silenciosa foi reproduzida. Testar empates de variação
+  no rendimento de algodão AL em 2013 (+228,125%) e amendoim MA em 2022
+  (−2,625%). Não arredondar os níveis antes de comparar.
+
 ## 2026-12-29 · melancia, melão e preços até 21/12
 
 PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from agrofinbr.http import get_json
-from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS
+from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS, _PERENNIAL_FIRST as PERENNIAL_FIRST
 
 if __package__:
     from .guide_crops import GUIDED
@@ -21,16 +21,6 @@ AQUA = "32861 32865 32866 32867 32868 32869 32870 32871 32872 32873 32874 32875 
 # SIDRA 1612 note 2. Watermelons and melons were measured in thousands of
 # individual fruits through 2000. Restrict all three variables to the tonne era.
 TEMPORARY_FRUITS = {"2709": "Melancia", "2710": "Melão"}
-# SIDRA 1613 notes 2 and 4 override the generic "Toneladas" label. Never join
-# thousands of individual fruit or bunches to tonnes, or coffee cherries to beans.
-# Keep the existing 2002-based vectors for later introductions (with "..." gaps).
-PERENNIAL_FIRST = {
-    **dict.fromkeys("2718 2719 2722 2726 2740 2743 2744 2746 2748".split(), 1974),
-    **dict.fromkeys("2721 2729 2732 90001".split(), 1981),
-    **dict.fromkeys("2725 2728 2747".split(), 1988),
-    **dict.fromkeys("2717 2720 2724 2730 2731 2733 2734 2735 2736 2737 2738 2739 2741 2742 2745".split(), 2001),
-    **dict.fromkeys("2723 31619 31620 45981 83385 83386 83387".split(), 2002),
-}
 TABLES = {
     3940: ("654", AQUA, ["4146"], 2013),
     1612: ("81", list(_CROPS.values()), ["216", "214"], 1974),

@@ -1,5 +1,13 @@
 # Revisão orientada à decisão do usuário
 
+## Primeiros pares comparáveis · 2026-12-29
+
+Com a CLI e o Painel, peça que a pessoa confira a [laranja em SP](regional.md#pares-históricos-de-lavouras-permanentes)
+em 2001 e 2002. O comando e o arquivo JSON seguem iguais. Antes a
+comparação parava no limite de 2013. Confira a leitura de 13.529.892 e
+14.759.067 t e a distinção entre quantidade, rendimento e valor por
+tonelada. Peça que explique por que a comparação com 2000 é recusada.
+
 ## Escolher a referência e revisar uma cotação · 2026-12-29
 
 - No celular, busque `melao` em **Outras culturas** e abra a

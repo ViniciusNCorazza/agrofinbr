@@ -62,8 +62,17 @@ _CROPS = {
     "tomato": "2715",
     "triticale": "109180",
 }
-# PAM 1613. Limit both years to the reviewed window, after fruit unit
-# changes and the introduction of separate coffee species.
+# SIDRA 1613 notes 2 and 4 override the generic "Toneladas" label. Never join
+# thousands of individual fruit or bunches to tonnes, or coffee cherries to beans.
+# Keep the existing 2002-based vectors for later introductions (with "..." gaps).
+_PERENNIAL_FIRST = {
+    **dict.fromkeys("2718 2719 2722 2726 2740 2743 2744 2746 2748".split(), 1974),
+    **dict.fromkeys("2721 2729 2732 90001".split(), 1981),
+    **dict.fromkeys("2725 2728 2747".split(), 1988),
+    **dict.fromkeys("2717 2720 2724 2730 2731 2733 2734 2735 2736 2737 2738 2739 2741 2742 2745".split(), 2001),
+    **dict.fromkeys("2723 31619 31620 45981 83385 83386 83387".split(), 2002),
+}
+
 _PERENNIALS = {
     "coffee": "2723",
     "arabica": "31619",
@@ -179,6 +188,17 @@ def _change(old, new):
     return (new - old) / old * 100
 
 
+def _first_crop_year(product: str) -> int:
+    """Earliest prior year reviewed for two-year comparisons, by PAM product."""
+    if product in _CROPS:
+        # PAM 1612 note 2. Before 2001 the source used thousands of fruits.
+        return 2001 if product in ("watermelon", "melon") else 2000
+    first = _PERENNIAL_FIRST[_PERENNIALS[product]]
+    # 2002 is only a storage offset for later series. Keep their reviewed
+    # window, including gaps before a new category appears.
+    return 2012 if first == 2002 and product != "coffee" else max(2000, first)
+
+
 def regional_benchmark(product: str, geography_code: str, year: int, *, timeout: float = 30) -> RegionalReport:
     """Fetch the requested year and prior year for a single geography/product.
 
@@ -192,14 +212,13 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     geo, level = _geography(geography_code)
     if isinstance(year, bool) or not isinstance(year, int) or not 2001 <= year <= 2099:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
+    if product in _CROPS or product in _PERENNIALS:
+        start = _first_crop_year(product)
+        if year <= start:
+            raise ValueError(f"For {product} compare annual pairs starting with {start}/{start + 1}.")
     if product in _CROPS:
-        # PAM 1612 note 2. Before 2001 the source used thousands of fruits.
-        if product in ("watermelon", "melon") and year < 2002:
-            raise ValueError("For watermelon and melon compare annual pairs starting with 2001/2002.")
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
     elif product in _PERENNIALS:
-        if year < 2013:
-            raise ValueError("For permanent crops compare annual pairs starting with 2012/2013.")
         table, classification, category, metrics = 1613, "82", _PERENNIALS[product], _CROP_METRICS
     elif product == "milk":
         table, classification, category, metrics = 74, "80", "2682", _MILK_METRICS

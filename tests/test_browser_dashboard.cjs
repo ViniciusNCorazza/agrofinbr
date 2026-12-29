@@ -57,7 +57,9 @@ assert.throws(()=>compareValue(10,1,null));
 
 for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora:"31620",cocoa:"2722",orange:"2733",banana:"2720",grape:"2748",apple:"2735",acai:"45981",mango:"2737",lemon:"2734",papaya:"2736"})){
  assert.equal(source(name,"31",2025),"https://apisidra.ibge.gov.br/values/t/1613/n3/31/v/216,214,215/p/2024,2025/c82/"+code);
- assert.throws(()=>source(name,"31",2012));
+ const first=["arabica","canephora","acai"].includes(name)?2013:name==="coffee"?2003:["grape","cocoa"].includes(name)?2001:2002;
+ assert.throws(()=>source(name,"31",first-1));
+ assert.ok(source(name,"31",first).endsWith("/p/"+(first-1)+","+first+"/c82/"+code));
 }
 
 const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;

@@ -1,5 +1,13 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · pares anteriores a 2013
+
+PR #24 em rascunho em `integration/farm-planning`, main `1795b80`,
+0.17.0. Desde `804e401`, as janelas regionais de 32 permanentes foram
+ampliadas conforme a unidade. Em Brasil e UFs há 4.814 pares completos
+entre 10.276 recortes adicionais até o ano final de 2012. As ausências
+continuam explícitas. Municípios dependem do SIDRA. Sem mudança de versão.
+
 ## 2026-12-29 · ampliação agrícola e revisão de preços
 
 `integration/farm-planning` sobre main `1795b80`, #24 em rascunho, 0.17.0.

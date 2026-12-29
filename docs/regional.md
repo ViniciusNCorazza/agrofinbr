@@ -1,5 +1,50 @@
 # Indicadores regionais do IBGE
 
+## Pares históricos de lavouras permanentes
+
+A análise de dois anos da PAM 1613 parte dos conceitos da nota 2
+(frutas em toneladas desde 2001) e da nota 4 (café em grão desde
+2002). Para os 16 produtos já em toneladas até 2000, a comparação
+2000/2001 é a primeira dentro do recorte da API. Para as 15 frutas,
+o primeiro par começa em 2001 e termina em 2002. Para café total,
+em 2002 e 2003. Não mesclar café em coco com café em grão. Os limites
+das espécies de café e de produtos de introdução posterior permanecem
+inalterados.
+
+Cobertura adicional até o ano final de 2012 na base local, Brasil e
+27 UFs. Cada linha de contagem corresponde a um produto, território e
+ano final. Ano completo significa que há números para área colhida,
+quantidade em toneladas e valor publicado naquele ano.
+
+| Grupo | Pares possíveis | Ambos completos | Só anterior | Só atual | Nenhum completo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 16 culturas já em toneladas | 5.376 | 1.630 | 45 | 42 | 3.659 |
+| 15 frutas | 4.620 | 3.003 | 27 | 23 | 1.567 |
+| Café em grão total | 280 | 181 | 6 | 1 | 92 |
+| Total | 10.276 | 4.814 | 78 | 66 | 5.318 |
+
+Dos 4.814 pares completos, 358 são nacionais e 4.456 estaduais.
+Os 5.462 restantes têm lacunas em pelo menos um ano. As observações
+disponíveis permanecem válidas isoladamente. Em 2010 há traços de
+área e quantidade com valor de produção zero para algodão arbóreo no
+RN, goiaba no MA e noz em SC. Em sete pares completos o valor monetário
+anterior foi zero. A variação percentual sobre essa base fica indefinida.
+A cobertura municipal requer consulta à fonte e não entra nas contagens.
+
+Os grupos com limite mantido em 2012/2013 são arábica, canephora, açaí,
+acerola, cupuaçu e graviola. Um ano admitido pode não ter dados.
+Para conferir os limites, use a CLI conectada e abra o arquivo resultante
+em **Comparar minha produtividade ou importar um relatório regional**.
+
+```sh
+agrofinbr regional grape 43 2001 > uva.json
+agrofinbr regional orange 35 2002 > laranja.json
+agrofinbr regional coffee 31 2003 > cafe.json
+```
+
+Os três primeiros pares foram conferidos no SIDRA em 29/12/2026 e
+coincidiram com os valores incorporados. [Auditoria por lote](../DATA_SOURCES.md#2026-12-29--comparações-estaduais-da-pam).
+
 ## Melancia e melão desde 2001
 
 No [Painel](painel.html#historico), a PAM 1612, classificação 81, cobre
@@ -555,8 +600,8 @@ agrofinbr regional watermelon 1 2002
 
 Use código IBGE 1 (Brasil), UF (dois dígitos) ou município (sete dígitos).
 Para melancia e melão, informe o ano final a partir de 2002.
-Para permanentes, informe ano final de 2013 em diante. Para as demais séries,
-de 2001 em diante. A disponibilidade depende da publicação
+Para permanentes, confira os [limites por grupo](#pares-históricos-de-lavouras-permanentes).
+Para as demais séries, informe o ano final de 2001 em diante. A disponibilidade depende da publicação
 do IBGE. O ano anterior é solicitado junto. O município pode não existir
 em ambos os períodos. Não há inferência de localidade pelo endereço, GPS
 ou dados pessoais.
@@ -592,7 +637,8 @@ de consulta e dados técnicos normais de conexão. Nenhum orçamento é enviado.
 A [PAM 1613](https://sidra.ibge.gov.br/tabela/1613) distingue cultura e
 forma do produto. Conferimos os [metadados do IBGE](https://servicodados.ibge.gov.br/api/v3/agregados/1613/metadados)
 e as unidades da [consulta por UF](https://apisidra.ibge.gov.br/values/t/1613/n3/all/v/216,214,215/p/2012-2025/c82/2723,31619,31620,2722,2733,2720,2748,2735,45981,2737,2734,2736).
-O primeiro par aceito é 2012/2013, início da janela verificada em conjunto.
+Na conferência de 12/12, o primeiro par aceito era 2012/2013. A janela
+foi ampliada em 29/12 conforme o produto.
 A disponibilidade varia por produto. Em 13.608 células havia 4.506 hífens
 e 243 marcadores de três pontos. Nenhum deles foi somado como zero.
 

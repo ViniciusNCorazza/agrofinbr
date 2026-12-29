@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1q7YEsXac90OLinuB33x6ACEo7kBwSEpWCm1VhoIULE=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Qdz4eutxzynvxWVUJpRmE3FAckR/sOocfh4jFt4+/o=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -341,7 +341,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p class="muted">Banco Central do Brasil · SGS 20701 (concessões desde mar/2011) e 20609 (saldo desde mar/2007). Dados até nov/2026, conferidos em 29/12/2026. O BCB revisou agosto e outubro de 2026. Base sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
 </div></details>
 <details class="fold" id="regional-tools"><summary>Comparar minha produtividade ou importar um relatório regional</summary>
-<section class="panel" aria-labelledby="regional-heading"><h2 id="regional-heading">Indicadores regionais · IBGE</h2><p class="muted">Esta comparação usa uma referência independente dos filtros acima. Começa com um exemplo do IBGE de Minas Gerais em 2024. Para comparar outros territórios ou valores monetários, abra o relatório local. A importação aceita 79 categorias de lavouras, bovinos e leite. Para lavouras permanentes, use pares de anos a partir de 2012 e 2013. Café total já inclui arábica e canephora. </p>
+<section class="panel" aria-labelledby="regional-heading"><h2 id="regional-heading">Indicadores regionais · IBGE</h2><p class="muted">Esta comparação usa uma referência independente dos filtros acima. Começa com um exemplo do IBGE de Minas Gerais em 2024. Para comparar outros territórios ou valores monetários, abra o relatório local. A importação aceita 81 categorias de lavouras, bovinos e leite. O primeiro par varia conforme o produto e a unidade divulgada pelo IBGE. Café total já inclui arábica e canephora. </p>
 <div class="fields"><div class="field"><label for="product">Produto da demonstração</label><select id="product"><option value="soybean">Soja</option><option value="corn">Milho</option><option value="cattle">Bovinos</option><option value="milk">Leite</option></select></div><div class="field"><label for="report-file">Relatório JSON do comando regional (até 128 KiB)</label><input type="file" id="report-file" accept=".json,application/json"></div></div>
 <div class="actions"><button id="load-report" type="button">Importar relatório local</button><button id="restore" type="button" class="secondary">Restaurar demonstração</button></div><p id="import-status" role="status" class="muted"></p>
 <h3 id="region-title">Soja — Minas Gerais</h3><p class="muted" id="region-meta"></p><p class="muted note" id="region-origin"></p>
@@ -485,11 +485,18 @@ function geo(code){
  if(/^[0-9]{7}$/.test(code)&&UF.has(code.slice(0,2)))return ["n6/"+code,"municipality"];
  fail();
 }
+function firstPairYear(p){
+ // All embedded physical series end in 2025. Start only after two
+ // years in compatible units. Later 1613 categories retain the reviewed
+ // 2012 window even though the padded vectors begin in 2002.
+ if(p.table!==1613&&p.table!==1612)return 2001;
+ const first=2026-PRODUCTION[p.category]["1"][0].length;
+ if(p.table===1613&&first===2002&&p.category!=="2723")return 2013;
+ return Math.max(2001,first+1);
+}
 function source(product,code,year){
- if(!own(PRODUCTS,product)||!Number.isInteger(year)||year<2001||year>2099)fail();
+ if(!own(PRODUCTS,product)||!Number.isInteger(year)||year<firstPairYear(PRODUCTS[product])||year>2099)fail();
  const p=PRODUCTS[product],g=geo(code)[0];
- if(p.table===1613&&year<2013)fail();
- if((product==="watermelon"||product==="melon")&&year<2002)fail();
  return "https://apisidra.ibge.gov.br/values/t/"+p.table+"/"+g+"/v/"+p.vars+"/p/"+(year-1)+","+year+"/c"+p.classification+"/"+p.category;
 }
 function numeric(v){

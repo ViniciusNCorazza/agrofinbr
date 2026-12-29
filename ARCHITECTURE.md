@@ -1,5 +1,16 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · limites dos pares regionais
+
+O primeiro ano de cada vetor da PAM 1613 é compartilhado entre o
+validador de séries e a biblioteca. `_first_crop_year` limita o ano
+anterior do par pela unidade e pela janela examinada. O auditor conectado
+agrupa por esse limite antes de dividir em lotes. No Painel, `firstPairYear`
+calcula o ano final mínimo pela extensão da série nacional encerrada em 2025.
+As seis categorias tardias mantêm o limite 2012/2013, mesmo com vetores
+iniciados em 2002. Café total começa em grão em 2002. Nunca inferir
+compatibilidade pela legenda genérica de toneladas.
+
 ## 2026-12-29 · unidades das frutas e versões de referências
 
 A PAM 1612 usa toneladas para melancia e melão desde 2001. Os códigos

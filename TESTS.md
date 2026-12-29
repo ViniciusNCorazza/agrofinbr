@@ -1,5 +1,25 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · pares da PAM sobre 804e401
+
+- 507 testes Python na execução final. Com `node tests/test_browser_dashboard.cjs`
+  e as demais suítes, 19 verificações Node, 16 de paridade, histórico,
+  privacidade, estabilidade, estrutura e sincronização. Chromium em loopback,
+  18 páginas, cinco larguras, contraste inicial, teclado, importação JSON
+  e Mercado offline sintético. Sem participantes ou aparelhos físicos.
+- Conferência independente das séries locais de 2000 a 2012 em ordem inversa
+  com respostas simuladas do SIDRA. Frações e Decimal com 72 dígitos.
+  10.276 relatórios importados, 61.656 observações e 61.656 indicadores,
+  28.865 variações definidas e 32.791 ausentes. Recusados os pares anteriores
+  aos limites de 32 produtos em Python e JavaScript. JSONL derivado com
+  SHA-256 `b83325680f69d8cdd26af833d7694b45bb544f60878fca110a7099ec85932239`.
+- [Auditoria conectada](DATA_SOURCES.md#2026-12-29--comparações-estaduais-da-pam)
+  em 12 lotes. As 163.215 células incluem 99.343 marcadores. O Painel
+  aceitou 52.218 relatórios estaduais, inclusive com lacunas. Conferência
+  adicional de seis valores por par em uva RS, laranja SP e café MG
+  diretamente com os vetores. O auditor antigo começava melancia e melão
+  em 2000. Corrigido o agrupamento por janela para todas as lavouras.
+
 ## 2026-12-29 · edição agrícola sobre 998eec8
 
 - 506 testes Python, 19 suítes Node, 16 verificadores de paridade, histórico,

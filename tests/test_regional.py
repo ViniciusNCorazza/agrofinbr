@@ -58,6 +58,26 @@ class RegionalTests(unittest.TestCase):
         self.assertTrue(all(m.change_pct is None for m in report.indicators))
         self.assertEqual(report.indicators[3].current_value, 1600)
 
+    def test_live_audit_batches_cover_every_crop_without_crossing_units(self):
+        from scripts import check_regional_history as audit
+        from collections import Counter
+
+        with patch.object(audit, "audit_batch") as batch:
+            audit.audit(1612, 81, audit._CROPS)
+            audit.audit(1613, 82, audit._PERENNIALS)
+        totals = Counter()
+        seen = set()
+        for call in batch.call_args_list:
+            table, classification, products, first = call.args
+            self.assertEqual(classification, {1612: 81, 1613: 82}[table])
+            self.assertTrue(1 <= len(products) <= 10)
+            self.assertTrue(seen.isdisjoint(products))
+            seen.update(products)
+            totals[table, first] += len(products)
+        self.assertEqual(seen, set(audit._CROPS) | set(audit._PERENNIALS))
+        self.assertEqual(totals, {(1612, 2000): 41, (1612, 2001): 2, (1613, 2000): 16,
+                                  (1613, 2001): 15, (1613, 2002): 1, (1613, 2012): 6})
+
     @patch("agrofinbr.regional.sidra")
     def test_permanent_crop_pairs_and_category_guard(self, source):
         from agrofinbr.regional import _PERENNIALS
@@ -71,8 +91,18 @@ class RegionalTests(unittest.TestCase):
                 r = regional_benchmark(name, "31", 2024)
                 self.assertEqual((r.source_table, r.indicators[3].current_value), (1613, 3500))
                 self.assertTrue(r.source_url.endswith("/c82/" + code))
+                fruits = "2717 2720 2724 2730 2731 2733 2734 2735 2736 2737 2738 2739 2741 2742 2745".split()
+                later = ("arabica", "canephora", "acai", "acerola", "cupuacu", "soursop")
+                first = 2013 if name in later else 2003 if name == "coffee" else 2002 if code in fruits else 2001
+                source.reset_mock()
                 with self.assertRaises(ValueError):
-                    regional_benchmark(name, "31", 2012)
+                    regional_benchmark(name, "31", first - 1)
+                source.assert_not_called()
+                for item in source.return_value:
+                    item.fields["D3C"] = str(first - (item.fields["D3C"] == "2023"))
+                result = regional_benchmark(name, "31", first)
+                self.assertTrue(result.source_url.endswith(f"/p/{first - 1},{first}/c82/{code}"))
+                self.assertEqual(result.indicators[3].current_value, 3500)
 
     @patch("agrofinbr.regional.sidra")
     def test_pam_categories_are_not_interchangeable(self, source):

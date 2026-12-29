@@ -2,6 +2,9 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Enable earlier annual comparisons for 32 perennial crops in the regional
+  API, CLI and dashboard importer. Group SIDRA audits by comparable units.
+
 - Add 25 years of IBGE watermelon and melon data to the dashboard, guide,
   regional API and sales reconciliation. Refresh 370 weekly prices through
   December 21 and apply 14 source revisions with explicit consent for saved plans.

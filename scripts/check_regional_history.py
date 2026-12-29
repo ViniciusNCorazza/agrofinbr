@@ -9,7 +9,7 @@ import subprocess
 from unittest.mock import patch
 
 from agrofinbr import regional_benchmark, sidra
-from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS
+from agrofinbr.regional import UF_CODES, _CROPS, _PERENNIALS, _first_crop_year
 
 ROOT = Path(__file__).resolve().parents[1]
 PANEL = r"""
@@ -73,11 +73,14 @@ def verify_indicators(report, records):
         compare(indicator.change_pct, None if ratio is None else 100 * (ratio - 1))
 
 
-def audit(table, classification, products, first):
-    # Bound downloads and in-memory batches. Do not contact SIDRA per pair.
-    items = list(products.items())
-    for start in range(0, len(items), 10):
-        audit_batch(table, classification, dict(items[start:start+10]), first)
+def audit(table, classification, products):
+    # Bound downloads without crossing unit changes or contacting SIDRA per pair.
+    groups = defaultdict(list)
+    for name, code in products.items():
+        groups[_first_crop_year(name)].append((name, code))
+    for first, items in sorted(groups.items()):
+        for start in range(0, len(items), 10):
+            audit_batch(table, classification, dict(items[start:start+10]), first)
 
 
 def audit_batch(table, classification, products, first):
@@ -106,5 +109,5 @@ def audit_batch(table, classification, products, first):
 
 
 if __name__ == "__main__":
-    audit(1612, 81, _CROPS, 2000)
-    audit(1613, 82, _PERENNIALS, 2012)
+    audit(1612, 81, _CROPS)
+    audit(1613, 82, _PERENNIALS)
