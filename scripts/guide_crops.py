@@ -18,6 +18,7 @@ KG_CROPS = {
     "gergelim": "83383", "goiaba": "2731", "graviola": "83387", "guarana": "2732",
     "inhame": "83382", "limao": "2734", "maca": "2735", "malva": "2706",
     "mamao": "2736", "manga": "2737", "maracuja": "2738", "milho_verde": "83377",
+    "melancia": "2709", "melao": "2710",
     "morango": "83378", "noz": "2740", "palmito": "90001", "pera": "2741",
     "pessego": "2742", "pimenta_reino": "2743", "pimentao": "83376", "repolho": "83380",
     "sisal": "2744", "tangerina": "2745", "tomate": "2715", "triticale": "109180",

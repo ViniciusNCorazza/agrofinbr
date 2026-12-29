@@ -1,5 +1,18 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · unidades das frutas e versões de referências
+
+A PAM 1612 usa toneladas para melancia e melão desde 2001. Os códigos
+2709 e 2710 entram juntos nas séries físicas e monetárias, com primeiro
+par em 2001/2002. O Plano calcula kg/ha e mantém preço manual. A conciliação
+exige a unidade específica do produto, mesmo quando ambos usam kg. Ausência
+de quantidade ou área não gera rendimento nem referência substituta.
+
+A edição 29/12 agrupa rendimentos e preços na mesma assinatura, calculada
+contra o HTML anterior. Mudanças sucessivas da mesma chave são resolvidas
+pela edição do plano, inclusive no CSV. A data da coleta identifica a
+origem da série, separada do ano agrícola e da semana da cotação.
+
 ## 2026-12-29 · relatório portátil do Painel
 
 `creditReport` recebe apenas modo e mês final. Resolve o par em

@@ -13,7 +13,7 @@ def synthetic_rows(table, level, cats, year0=None):
     places = ["1"] if level == 1 else sorted(history.UF_CODES)
     return [{"NC": "Nível"}, *[
         {"NC": str(level), "D1C": geo, "D2C": "215", "D2N": "Valor da produção",
-         "D3C": str(year), "D3N": str(year), "D4C": code, "MC": "40", "MN": "Mil Reais",
+         "D3C": str(year), "D3N": str(year), "D4C": code, "D4N": history.TEMPORARY_FRUITS.get(code, ""), "MC": "40", "MN": "Mil Reais",
          "V": {year0: "...", year0+1: "-", year0+2: "0"}.get(year, str(year))}
         for code in cats for geo in places for year in range(2025, year0-1, -1)]]
 
@@ -51,14 +51,54 @@ class PamValuesTests(unittest.TestCase):
             return synthetic_rows(table, level, cats, int(parts[-3][:4]))
 
         packed = history.collect_pam_values(fetch)
-        self.assertEqual(len(calls), 20)
-        self.assertEqual(len(set(calls)), 20)
-        self.assertEqual(len(packed), 79)
-        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 64680)
+        self.assertEqual(len(calls), 22)
+        self.assertEqual(len(set(calls)), 22)
+        self.assertEqual(len(packed), 81)
+        self.assertEqual(sum(len(v.split(",")) for states in packed.values() for v in states.values()), 66080)
         self.assertTrue(packed["2713"]["1"].startswith(",-,0,1998,"))
         self.assertTrue(packed["2748"]["43"].startswith(",-,0,1998,"))
         self.assertTrue(packed["2733"]["41"].startswith(",-,0,2004,"))
         self.assertTrue(packed["2723"]["31"].startswith(",-,0,2005,"))
+
+    def test_melons_use_tonnes_only_from_2001(self):
+        crops = {"2709": "Melancia", "2710": "Melão"}
+        for tables in (history.TABLES, history.VALUE_TABLES):
+            self.assertIn("/p/2001-2025/c81/2709,2710", history.query(1612, 3, list(crops), tables=tables))
+            with self.assertRaisesRegex(ValueError, "comparable period"):
+                history.query(1612, 1, ["2709", "2713"], tables=tables)
+        rows = [{}, *[
+            {"NC": "1", "D1C": "1", "D2C": var, "D2N": name, "D3C": str(y), "D3N": str(y),
+             "D4C": code, "D4N": crop, "MC": mc, "MN": unit, "V": str(y)}
+            for code, crop in crops.items() for y in range(2001, 2026) for var, mc, unit, name in
+            (("216", "1006", "Hectares", "Área colhida"), ("214", "1017", "Toneladas", "Quantidade produzida"))]]
+        result = history.normalize(rows, 1612, 1, list(crops))
+        for code in crops:
+            self.assertEqual(result[code]["1"][1], list(range(2001, 2026)))
+        for bad in ({"D3C": "2000", "D3N": "2000"}, {"MN": "Mil frutos"},
+                    {"D4N": "Melancia"}, {"MC": "1006"}, {"D2N": "Área colhida"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                history.normalize(rows[:-1] + [dict(rows[-1], **bad)], 1612, 1, list(crops))
+
+    @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
+    def test_two_fruit_histories_share_dates_and_missing_markers(self):
+        physical = history.embedded("painel", "PRODUCTION")
+        prices = history.embedded("painel", "PAM_VALUES", unpack=False)
+        for code, included in (("2709", 685), ("2710", 463)):
+            self.assertEqual(set(physical[code]), history.UF_CODES | {"1"})
+            count = 0
+            for geo, (areas, tonnes) in physical[code].items():
+                self.assertEqual(len(areas), 25)
+                for area, qty, value in zip(areas, tonnes, prices[code][geo].split(","), strict=True):
+                    if value == "-":
+                        self.assertEqual((area, qty), ("-", "-"))
+                    else:
+                        self.assertGreater(min(area, qty, int(value)), 0)
+                        count += 1
+            self.assertEqual(count, included)
+        self.assertEqual([v[0] for v in physical["2709"]["1"]], [77409, 1450324])
+        self.assertEqual(prices["2709"]["1"].split(",")[0], "268717")
+        self.assertEqual([v[-1] for v in physical["2710"]["24"]], [13254, 362378])
+        self.assertEqual(prices["2710"]["24"].split(",")[-1], "727466")
 
     def test_perennial_batches_do_not_cross_unit_or_coffee_changes(self):
         self.assertEqual(set(history.PERENNIAL_FIRST), set(history.TABLES[1613][1]))
@@ -107,7 +147,7 @@ class PamValuesTests(unittest.TestCase):
     @unittest.skipUnless((history.DOCS / "painel.html").exists(), "Requires the dashboard")
     def test_reviewed_values_and_tamper_detection(self):
         data = history.embedded("painel", "PAM_VALUES", unpack=False)
-        self.assertEqual(history.verify_pam_values(data), {"positive": 24400, "0": 25, "-": 25639, "...": 14616})
+        self.assertEqual(history.verify_pam_values(data), {"positive": 25548, "0": 25, "-": 25891, "...": 14616})
         self.assertEqual(data["2713"]["1"].split(",")[0], "3538796")
         self.assertEqual(data["2733"]["41"].split(",")[0], "69416")
         self.assertEqual(data["2748"]["43"].split(",")[0], "239019")

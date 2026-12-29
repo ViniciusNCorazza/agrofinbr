@@ -1,5 +1,16 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · ampliação agrícola e revisão de preços
+
+`integration/farm-planning` sobre main `1795b80`, #24 em rascunho, 0.17.0.
+São 120 produtos no histórico regional, 81 lavouras, 226.940 células físicas
+e 66.080 valores anuais da PAM incluindo ausências. O Plano cobre 69 lavouras
+e duas atividades pecuárias, 33.710 referências de rendimento e 9.668 preços.
+A conciliação distingue 72 unidades. Melancia e melão exigem preço próprio.
+O Mercado tem 309.733 observações em 417 séries. A última semana varia
+conforme a praça. As [14 revisões](docs/market.md#semanas-até-21-de-dezembro-de-2026)
+não alteram planos guardados sem confirmação. Sem mudança de versão ou publicação.
+
 ## 2026-12-29 · relatório mensal direto no navegador
 
 #24 sobre `2c64731`. Os 227 recortes do Painel têm relatório local

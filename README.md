@@ -12,7 +12,7 @@ Continuidade do desenvolvimento: [regras dos agentes](AGENTS.md) · [retomar o p
 
 Na [página inicial do candidato](docs/index.html), escolha **Planejar minha
 fazenda** e **Testar exemplo**. O [plano guiado](docs/projeto.html#guiado)
-oferece 67 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
+oferece 69 lavouras, boi e leite. Selecione até dez atividades. Em **Outras
 culturas**, procure o nome ou abra a lista completa. Confira a [unidade de
 venda](docs/project.md#buscar-uma-cultura) antes de lançar o preço.
 Comece por vendas e gastos, depois confira
@@ -36,7 +36,7 @@ pagamento](docs/project.md#quanto-cabe-pagar-por-mês) considera inclusive
 os meses posteriores à última parcela.
 O resumo para imprimir ou salvar em PDF inclui os saldos dos 12 meses.
 Em [Soja no Paraná](docs/projeto.html#exemplo-soja-pr), confira se a cotação semanal cobriu os gastos informados.
-O guia permite consultar 9.320 preços em 13 atividades e guardar a origem
+O guia permite consultar 9.668 preços em 13 atividades e guardar a origem
 na cópia do plano e no CSV de margens. Em [Laranja no Paraná](docs/projeto.html#exemplo-laranja-pr), compare a
 [meta de rendimento](docs/project.md#em-quantos-anos-a-região-atingiu-a-meta-de-rendimento)
 com a PAM e confira os gastos de outubro antes do recebimento em janeiro.
@@ -67,7 +67,7 @@ Uso não comercial. Veja [atribuições e condições por base](DATA_SOURCES.md)
 
 Na [versão em revisão](PROJECT_STATE.md), compare seus kg/ha
 no [Painel](docs/painel.html#historico) com o Brasil ou sua UF em um ano
-escolhido. Para as 79 categorias agrícolas, consulte também o [valor anual
+escolhido. Para as 81 categorias agrícolas, consulte também o [valor anual
 da produção por hectare ou tonelada](docs/regional.md#valor-da-produção-no-painel)
 sem conexão. Para 29 produtos da [produção animal e da aquicultura](docs/regional.md#valor-da-produção-animal-e-da-aquicultura),
 consulte as médias por litro, dúzia, kg ou milheiro e compare o poder de
@@ -118,7 +118,7 @@ python -m pip install .
 
 ## Mercado agropecuário e ciclos
 
-[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.363 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.403 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
+[Consultar mercado](https://viniciusncorazza.github.io/agrofinbr/mercado.html) · [Fontes e metodologia](docs/market.md). Séries por produto, praça, unidade, origem e frequência; a base estática proposta para a versão 0.17 contém 309.733 observações em 417 séries independentes, distribuídas por 34 das 63 opções do catálogo (10.403 observações Conab/Painel Commodities e 298.960 CEPEA), gráficos, relações de troca, 118 trimestres de abate bovino IBGE, progresso observado das lavouras e correção pelo IPCA incorporado. Referências nominais com confirmação nas calculadoras e importação local. Consulta CEPEA opcional, não comercial e explícita via agrobr. Não há feed público diário automático.
 
 Para consultar o [atacado nas Ceasas](docs/market.md#atacado-nas-ceasas)
 na versão em desenvolvimento, escolha o CSV diário original do Prohort
@@ -139,7 +139,7 @@ Simule proteção de produtividade e preço, custo alimentar de uma dieta inform
 ## Projetos integrados de caixa e relatório
 
 Em [Conciliar vendas](docs/projeto.html#conciliar), aproveite as previsões das
-69 atividades do plano e separe parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
+71 atividades do plano e separe parcelas a preço fixado e livre. Compare o caixa da venda física com e sem
 futuros vendidos de milho ou boi. Registre ajustes anteriores à liquidação e
 elimine repasses entre atividades. Confira o [calendário de vendas e
 ajustes](docs/project.md#calendário-de-vendas-e-ajustes) para localizar
@@ -300,7 +300,7 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Indicadores econômicos regionais
 
-Consulte 79 categorias de lavouras, incluindo café total e por espécie,
+Consulte 81 categorias de lavouras, incluindo café total e por espécie,
 cacau e frutas, além de bovinos e leite em dados anuais públicos do IBGE, com
 validação de unidades, identificação do território, comparação anual e
 indicadores derivados de produtividade e valor da produção. Não são preços

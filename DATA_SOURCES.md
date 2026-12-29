@@ -1,5 +1,16 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-29 · frutas da PAM e edição semanal da Conab
+
+- IBGE · [PAM 1612, códigos 2709 e 2710](docs/regional.md#melancia-e-melão-desde-2001).
+  De 2001 a 2025 em Brasil e 27 UFs. Três variáveis, 4.200 células.
+  Mesma política de atribuição dos agregados, sem microdados.
+- Conab via [Painel Commodities](docs/market.md#semanas-até-21-de-dezembro-de-2026).
+  Releitura integral de 15 CSVs, 370 acréscimos e 14 revisões nas
+  observações aceitas. Preservadas as restrições de uso informativo
+  não comercial e a dupla atribuição. Os links incluem UTC e SHA-256
+  por resposta. Os arquivos brutos permanecem fora da distribuição.
+
 ## 2026-12-29 · crédito rural PF até novembro
 
 Banco Central do Brasil, SGS 20701 e 20609, milhões de reais nominais,

@@ -167,7 +167,7 @@ const {reconcile,exposureCsv,exposureMonths}=ctx.module.exports;
 const reconciliationCases=[];
 const reconciliationUnits=vm.runInNewContext("Object.keys(saleUnits)",ctx);
 console.log("Reconciliation units:",JSON.stringify(reconciliationUnits));
-assert.equal(reconciliationUnits.length,70);
+assert.equal(reconciliationUnits.length,72);
 for(const unit of reconciliationUnits){
  const size=unit==="milho_sc60"?450:unit==="boi_arroba"?330:0;
  for(const scenario of ["fixed","free","mixed","advances","loss"]){
@@ -426,20 +426,24 @@ for(const [product,uf,unit,,,source,points] of [...SNAPSHOT[1],...SUPPLEMENTAL[1
  }
  pointsChecked+=prices.length;seriesChecked++;
 }
-assert.deepEqual([pointsChecked,seriesChecked],[9320,197]);
+assert.deepEqual([pointsChecked,seriesChecked],[9668,197]);
 assert.equal(weeklyPrice("laranja",["SE","2026-02-02","conab_painel"]),"485.00");
 assert.throws(()=>weeklyPrice("laranja",["RS","2026-02-02","conab_painel"]));
-assert.equal(quoteCoverage("laranja",44445n,"PR")[0].covered,46);
+assert.equal(quoteCoverage("laranja",44445n,"PR")[0].covered,48);
 assert.equal(quoteCoverage("aveia",0n).length,0);
+assert.equal(weeklyPrice("mandioca",["RJ","2026-11-30","conab_painel"]),"1365.00");
+assert.equal(weeklyPrice("leite",["PR","2026-11-30","conab_painel"]),"2.63");
+assert.equal(weeklyPrice("laranja",["RS","2026-12-14","conab_painel"]),"370.00");
+assert.throws(()=>weeklyPrice("laranja",["RS","2026-12-21","conab_painel"]));
 assert.equal(weeklyPrice("mandioca",["AC","2026-06-01","conab_painel"]),"1285.00");
 assert.equal(weeklyPrice("arroz",["MA","2026-11-30","conab_painel"]),"85.75");
 const regionalPlan=JSON.parse(fs.readFileSync(path.join(__dirname,"../scripts/evaluation/soja-pr.json"),"utf8"));
 assert.equal(regionalPlan[1],"demo");
 assert.equal(guidePlan(regionalPlan).sales,8424000n);
-assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-22\r\n$/);
+assert.match(marginsCsv(regionalPlan),/;PR;2026-12-07;conab_painel;0,29;598,30;59,83;;2026-12-29\r\n$/);
 const legacyPlan=structuredClone(regionalPlan);
 legacyPlan[2][0][3]="142.04";legacyPlan[2][0][7]=["MT","2026-10-02"];
-assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-22\r\n$/);
+assert.match(marginsCsv(legacyPlan),/;MT;2026-10-02;conab_siagro;[^\r]+;2026-12-29\r\n$/);
 for(const quote of [["PR","2026-12-07"],["PR","2026-12-07",null],["PR","2026-12-07","conab_painel",0],
  ["PR","2026-12-07","conab_siagro"],["PR","2026-12-07","=formula"],["MT","2026-10-02","conab_painel"]]){
  assert.throws(()=>weeklyPrice("soja",quote));
@@ -450,7 +454,7 @@ for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
 // The MG corn revision must not silently change the price in an older plan.
 {
  const preserved=["agrofinbr-guide-v1","own",[["milho","10.00","100.00","57.00","5000.00","unit",null,["MG","2026-12-07","conab_painel"]]],[],[],[]];
- assert.equal(weeklyPrice("milho",preserved[2][0][7]),"58.20");
+ assert.equal(weeklyPrice("milho",preserved[2][0][7]),"58.80");
  assert.equal(guidePlan(preserved).sales,5700000n);
  assert.match(marginsCsv(preserved),/;2026-12-15\r\n$/);
  preserved[2][0][3]="57.01";
@@ -458,6 +462,9 @@ for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
  preserved[2][0][3]="58.20";
  assert.equal(guidePlan(preserved).sales,5820000n);
  assert.match(marginsCsv(preserved),/;2026-12-22\r\n$/);
+ preserved[2][0][3]="58.80";
+ assert.equal(guidePlan(preserved).sales,5880000n);
+ assert.match(marginsCsv(preserved),/;2026-12-29\r\n$/);
 }
 // Simulate a revised week and a discontinued PAM series in an isolated edition.
 {
@@ -467,7 +474,7 @@ for(const [product,state] of [["arroz","RS"],["milho","MT"]]){
  vm.runInNewContext(script,next);
  vm.runInNewContext(`
   referenceData().EDITIONS.splice(0,3,"2027-01-01","simulation",[["2026-12-14","previous",{
-    "soja|conab_painel|PR|2026-12-07":"140.40","soja|pam|41|2025":"60.76"
+    "soja|conab_painel|PR|2026-12-07":"140.40","soja|pam|41|2025":"60.76","leite|conab_painel|PR|2026-11-30":"2.67"
   }]]);
   priceBooks("soja").conab_painel.PR["2026-12-07"]="145.00";
   delete referenceData().YIELDS.soja["41"];
@@ -1200,7 +1207,7 @@ for(const change of [v=>v[8][0].pop(),v=>v[8][0][0]="1000.02",v=>v[8][0][2]="-15
 }
 
 const allCrops=vm.runInNewContext("Object.keys(guideUnits)",ctx);
-assert.equal(allCrops.length,69);
+assert.equal(allCrops.length,71);
 for(const code of allCrops){
  for(const basis of ["unit","total"]){
   const activity=[code,"20.00",code==="leite"?"":"12.00","4.00","2.50",basis];

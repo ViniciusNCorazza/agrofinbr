@@ -1,5 +1,21 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · melancia, melão e preços até 21/12
+
+PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning`, main `1795b80`. Retomada limpa em `998eec8`,
+sete verificações verdes, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52560857026).
+Pilha e #5 separados como no quadro abaixo. Sem merge ou publicação.
+Conferir `git log -1` e os [checks atuais](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R06/R14/R17 · edição 29/12 salva. Preservar assinaturas, exemplos e preços
+  antigos. [Auditoria dos arquivos e revisões](docs/market.md#semanas-até-21-de-dezembro-de-2026)
+  e [testes](TESTS.md). Não repetir a coleta desta edição.
+- R21 · [PAM 1612](docs/regional.md#melancia-e-melão-desde-2001) integrada.
+  A 1613 ainda recusa em bloco pares com ano final anterior a 2013.
+  Verificar `regional_benchmark` e `source` com notas 2 e 4, frutas e café.
+  R16 · [roteiro de uso](docs/usability.md) ainda sem participantes.
+
 ## 2026-12-29 · relatório no Painel e pacote offline
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

@@ -1941,7 +1941,7 @@ async function main() {
     await evalJS("document.querySelector('#credito-br').open=false;true");
     console.log("Rolling and fixed credit periods, earlier stocks, missing flows and all downloads passed.");
     const productCount=await evalJS("document.querySelector('#h-product').options.length");
-    assert.equal(productCount,118);
+    assert.equal(productCount,120);
     // Bound each debugger command even on slower CI runners.
     let historyCount=0;
     for(let pos=0;pos<productCount;pos+=10)historyCount+=await evalJS(`(()=>{
@@ -1963,7 +1963,7 @@ async function main() {
       }
       return checked;
     })()`);
-    assert.equal(historyCount,3304);
+    assert.equal(historyCount,3360);
     console.log(historyCount+" IBGE product and geography combinations rendered with dates, markers and segment counts.");
     await filterHistory("product","2713");await filterHistory("place","41");await filterHistory("metric","4");
     assert.match(await evalJS("document.querySelector('#h-answer').textContent"),/7[.]282,14 R.\/ha em 2025/);
@@ -1993,7 +1993,13 @@ async function main() {
     assert.equal(await evalJS("getComputedStyle(document.querySelector('#h-body td')).whiteSpace"),"nowrap");
     await filterHistory("product","2714");await filterHistory("place","24");
     assert.deepEqual(await cellsInYear(1998),["1998","—","0,00","—","0","0"]);
+    await filterHistory("product","2710");await filterHistory("place","24");
+    await filterHistory("metric","3");
+    assert.deepEqual(await cellsInYear(2025),["2025","727.466,00","54.886,52","2.007,48","13.254","362.378"]);
+    assert.match(await evalJS("document.querySelector('#h-note').textContent"),/2001.*mil frutos.*preliminares/);
+    assert.match(await evalJS("document.querySelector('#h-physical').textContent"),/29\/12\/2026/);
     await filterHistory("product","2733");await filterHistory("place","41");
+    assert.match(await evalJS("document.querySelector('#h-physical').textContent"),/13\/12\/2026/);
     await filterHistory("metric","3");
     assert.equal(await evalJS("document.querySelectorAll('#h-body tr').length"),25);
     assert.deepEqual(await cellsInYear(2001),["2001","69.416,00","5.062,43","229,62","13.712","302.306"]);
@@ -2111,15 +2117,15 @@ async function main() {
       return x.value;
     })()`);
     await choosePrice("soja","uf","PR");
-    assert.equal(await evalJS("document.getElementById('g-soja-week').options.length"),54);
+    assert.equal(await evalJS("document.getElementById('g-soja-week').options.length"),56);
     assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"");
     await evalJS("document.querySelector('#g-soja-week').closest('details').querySelector('button').click();true");
-    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
-    assert.match(await evalJS("document.getElementById('g-soja-source').textContent"),/Conab via Painel Commodities .*07.12.2026/);
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"137,40");
+    assert.match(await evalJS("document.getElementById('g-soja-source').textContent"),/Conab via Painel Commodities .*21.12.2026/);
     await choosePrice("soja","basis","unit");
     for(const [id,val] of [["size","10"],["yield","60"],["cost","8400"]])await editField("#g-soja-"+id,val);
     await evalJS("document.getElementById('g-run').click();true");
-    assert.match(await evalJS("document.getElementById('g-each').textContent"),/5 de 54 semanas/);
+    assert.match(await evalJS("document.getElementById('g-each').textContent"),/5 de 56 semanas/);
     assert.ok(await evalJS("document.getElementById('g-resources').hidden&&!document.getElementById('g-funding-csv')"));
     assert.ok(await evalJS("document.getElementById('g-offer').hidden"));
     await evalJS("window.confirm=()=>false;true");
@@ -2127,11 +2133,11 @@ async function main() {
     assert.equal(await evalJS("document.getElementById('g-soja-cost').value"),"8400");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
     const printable=await evalJS("window.print=()=>{};document.getElementById('g-short').click();document.getElementById('g-brief').textContent");
-    assert.match(printable,/140,40.*59,83/);
+    assert.match(printable,/137,40.*61,14/);
     assert.ok(await evalJS("window.dispatchEvent(new Event('afterprint'));document.getElementById('g-brief').hidden"));
     await choosePrice("soja","coverage","MT");
-    assert.match(await evalJS("document.getElementById('g-each').textContent"),/Siagro .*30 semanas.*Painel Commodities .*4 de 54 semanas/);
-    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
+    assert.match(await evalJS("document.getElementById('g-each').textContent"),/Siagro .*30 semanas.*Painel Commodities .*4 de 56 semanas/);
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"137,40");
     assert.ok(await evalJS("!document.getElementById('g-result').hidden"));
     console.log("Weekly producer prices: source separation and cost coverage passed.");
     await openPage("mercado.html");
@@ -2144,10 +2150,10 @@ async function main() {
       });
     })()`);
     assert.equal(citrus.length,10);
-    for(const [state,hash] of citrus)assert.equal(hash,"#preco-laranja-"+state+"-conab_painel-2026-12-07");
+    for(const [state,hash] of citrus)assert.equal(hash,"#preco-laranja-"+state+"-conab_painel-2026-12-"+(state==="RS"?"14":"21"));
     await navigate(pathToFileURL(path.join(__dirname,"../docs/projeto.html")).href+citrus.find(([state])=>state==="PR")[1]);
-    assert.match(await evalJS("document.querySelector('#g-pam').textContent"),/490,00 por t.*0,490 por kg.*Destino não informado/);
-    assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.querySelector('#g-laranja-price').value"),"490,00");
+    assert.match(await evalJS("document.querySelector('#g-pam').textContent"),/470,00 por t.*0,470 por kg.*Destino não informado/);
+    assert.equal(await evalJS("document.querySelector('#g-pam button').click();document.querySelector('#g-laranja-price').value"),"470,00");
     assert.equal(await evalJS("document.querySelector('#g-laranja-place').value"),"41");
     assert.equal(await evalJS("document.querySelector('#g-laranja a[href^=\"mercado.html\"]').hash"),"#laranja_generica");
     await evalJS("window.confirm=()=>true;document.querySelector('#g-laranja-regional button').click();true");
@@ -2155,10 +2161,10 @@ async function main() {
     await choosePrice("laranja","basis","unit");
     await editField("#g-laranja-size","10");await editField("#g-laranja-cost","15000");
     await calculateGuide();
-    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/444,45.*15[.]375,00.*30,62.*8 de 10.*46 de 54 semanas/);
+    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/444,45.*8[.]625,00.*31,92.*7 de 10.*48 de 56 semanas/);
     await choosePrice("laranja","uf","RS");
-    assert.equal(await evalJS("document.querySelector('#g-laranja-week').length"),32);
-    assert.equal(await evalJS("document.querySelector('#g-laranja-price').value"),"490,00");
+    assert.equal(await evalJS("document.querySelector('#g-laranja-week').length"),33);
+    assert.equal(await evalJS("document.querySelector('#g-laranja-price').value"),"470,00");
     await evalJS("document.querySelector('#g-laranja-package').open=true;window.confirm=()=>false;true");
     await editField("#g-laranja-pack-price","20");await editField("#g-laranja-pack-weight","40,80");
     assert.match(await evalJS("document.querySelector('#g-laranja-pack-result').textContent"),/490,20 por t.*165[.]442,50.*165[.]441,18.*aumenta.*1,32/);
@@ -2180,12 +2186,12 @@ async function main() {
     await openPage("projeto.html");
     await evalJS("document.getElementById('g-pick-soja').click();true");
     await choosePrice("soja","place","41");
-    assert.match(await evalJS("document.getElementById('g-soja-regional').textContent"),/140,40/);
+    assert.match(await evalJS("document.getElementById('g-soja-regional').textContent"),/137,40/);
     await evalJS("window.confirm=()=>false;document.querySelector('#g-soja-regional button').click();true");
     assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"");
     await evalJS("window.confirm=()=>true;document.querySelector('#g-soja-regional button').click();true");
     assert.equal(await evalJS("document.getElementById('g-soja-yield').value"),"60,76");
-    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"140,40");
+    assert.equal(await evalJS("document.getElementById('g-soja-price').value"),"137,40");
     await evalJS("document.getElementById('g-pick-leite').click();true");
     const milkTarget=()=>evalJS("document.getElementById('g-leite-ppm').closest('details').querySelector('a').hash");
     assert.equal(await milkTarget(),"#ppm-leite-1-2025");
@@ -2261,6 +2267,11 @@ async function main() {
     },"monthly payment comparison");
     assert.equal(offerCsv.trimEnd().split("\r\n").length,21);
     assert.ok(offerCsv.includes(";1345,84;4037,52;sim\r\n"));
+    // The preserved milk quote now opens the reference alert automatically.
+    assert.ok(await evalJS("document.getElementById('g-activities').open"));
+    assert.match(await evalJS("document.querySelector('#g-each .g-alert').innerText"),/2026-12-22.*2,67.*2,63/);
+    assert.equal(await evalJS("document.getElementById('g-leite-price').value"),"2,67");
+    await evalJS("document.querySelector('#g-activities summary').click();true");
     await openGuideSection("g-activities");
     const yieldView=state=>evalJS(`(()=>{
       const choice=document.getElementById("g-soja-yield-place"),fold=choice.closest("details");
@@ -2330,7 +2341,11 @@ async function main() {
     const otherCrops=()=>evalJS("Array.from(document.querySelectorAll('#g-extra-crops button:not([hidden])'),x=>x.id)");
     assert.equal((await otherCrops()).length,12);
     await evalJS("document.querySelector('#g-show-crops').click();true");
-    assert.equal((await otherCrops()).length,63);
+    assert.equal((await otherCrops()).length,65);
+    await editField("#g-crop-search","melao");
+    assert.deepEqual(await otherCrops(),["g-pick-melao"]);
+    await editField("#g-crop-search","melancia");
+    assert.deepEqual(await otherCrops(),["g-pick-melancia"]);
     await editField("#g-crop-search","batata");
     assert.deepEqual(await otherCrops(),["g-pick-batata_doce","g-pick-batata_inglesa"]);
     await editField("#g-crop-search","caroco algodao");
@@ -2379,14 +2394,14 @@ async function main() {
     const oldPrice=()=>evalJS("document.querySelector('#g-milho-price').value");
     const updateCorn=()=>evalJS("Array.from(document.querySelectorAll('#g-each button')).find(x=>x.textContent.startsWith('Atualizar preço')).click();true");
     assert.equal(await oldPrice(),"57,00");
-    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/2026-12-15.*57,00.*58,20/);
+    assert.match(await evalJS("document.querySelector('#g-each').textContent"),/2026-12-15.*57,00.*58,80/);
     await evalJS("window.confirm=()=>false;true");
     await updateCorn();
     assert.equal(await oldPrice(),"57,00");
     await evalJS("window.confirm=()=>true;true");
     await updateCorn();
-    assert.equal(await oldPrice(),"58,20");
-    assert.match(await evalJS("document.querySelector('#g-summary').textContent"),/8[.]200,00/);
+    assert.equal(await oldPrice(),"58,80");
+    assert.match(await evalJS("document.querySelector('#g-summary').textContent"),/8[.]800,00/);
     console.log("Crop search, kg sales, cancellation and explicit corn price revision passed.");
     await navigate("about:blank");
     await navigate(guideUrl+"#exemplo-fazenda");

@@ -148,7 +148,7 @@ class ReconciliationTests(unittest.TestCase):
         self.assertEqual(exposure_csv(report).count(";fechamento;"), 12)
 
     def test_physical_units_preserved_without_conversion(self):
-        self.assertEqual(len(set(UNITS)), 70)
+        self.assertEqual(len(set(UNITS)), 72)
         self.assertEqual(FUTURES, {"milho_sc60": "CCM", "boi_arroba": "BGI"})
         for unit in UNITS:
             with self.subTest(unit=unit):

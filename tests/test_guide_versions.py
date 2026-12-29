@@ -20,6 +20,19 @@ def replace(html, name, value):
 
 
 class TestGuideVersions(unittest.TestCase):
+    def test_regional_and_price_update_preserves_the_december_22_edition(self):
+        page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
+        _, _, history = editions = embedded(page, "EDITIONS")
+        _, _, changed, added = next(entry for entry in history if entry[0] == "2026-12-22")
+        self.assertEqual(added, ["melancia", "melao"])
+        self.assertEqual(sum(value is None for value in changed.values()), 348)
+        self.assertEqual(sum(value is not None for value in changed.values()), 14)
+        self.assertEqual(changed["leite|conab_painel|PR|2026-11-30"], "2.67")
+        self.assertEqual(changed["mandioca|conab_painel|RJ|2026-11-30"], "460.00")
+        changed["milho|conab_painel|MG|2026-12-07"] = "57.00"
+        with self.assertRaisesRegex(ValueError, "Historical"):
+            verify(replace(page, "EDITIONS", editions))
+
     def test_expanded_crops_and_revised_quote(self):
         from scripts.guide_crops import KG_CROPS
         page = (Path(__file__).resolve().parents[1] / "docs/projeto.html").read_text(encoding="utf-8")
@@ -27,7 +40,7 @@ class TestGuideVersions(unittest.TestCase):
         previous, _, changed, added = next(entry for entry in history if entry[0] == "2026-12-15")
         self.assertEqual(previous, "2026-12-15")
         self.assertEqual(changed, {"milho|conab_painel|MG|2026-12-07": "57.00"})
-        self.assertEqual(added, sorted(KG_CROPS))
+        self.assertEqual(added, sorted(set(KG_CROPS) - {"melancia", "melao"}))
         self.assertEqual(len(added), 51)
         added.append("tomate")
         with self.assertRaisesRegex(ValueError, "Invalid new PAM"):

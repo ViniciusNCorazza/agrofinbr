@@ -23,7 +23,8 @@ UNITS = (
     "borracha_kg", "cacau_kg", "caqui_kg", "castanha_caju_kg", "cebola_kg", "cenoura_kg",
     "chuchu_kg", "cupuacu_kg", "dende_kg", "erva_mate_kg", "fava_kg", "figo_kg", "fumo_kg",
     "gergelim_kg", "goiaba_kg", "graviola_kg", "guarana_kg", "inhame_kg", "limao_kg", "maca_kg",
-    "malva_kg", "mamao_kg", "manga_kg", "maracuja_kg", "milho_verde_kg", "morango_kg", "noz_kg",
+    "malva_kg", "mamao_kg", "manga_kg", "maracuja_kg", "melancia_kg", "melao_kg",
+    "milho_verde_kg", "morango_kg", "noz_kg",
     "palmito_kg", "pera_kg", "pessego_kg", "pimenta_reino_kg", "pimentao_kg", "repolho_kg",
     "sisal_kg", "tangerina_kg", "tomate_kg", "triticale_kg", "urucum_kg", "uva_kg",
 )

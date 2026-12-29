@@ -52,6 +52,8 @@ _CROPS = {
     "jute": "2704",
     "linseed": "2705",
     "malva": "2706",
+    "watermelon": "2709",
+    "melon": "2710",
     "green_corn": "83377",
     "strawberry": "83378",
     "bell_pepper": "83376",
@@ -191,6 +193,9 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     if isinstance(year, bool) or not isinstance(year, int) or not 2001 <= year <= 2099:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
     if product in _CROPS:
+        # PAM 1612 note 2. Before 2001 the source used thousands of fruits.
+        if product in ("watermelon", "melon") and year < 2002:
+            raise ValueError("For watermelon and melon compare annual pairs starting with 2001/2002.")
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
     elif product in _PERENNIALS:
         if year < 2013:
@@ -335,6 +340,8 @@ _PRODUCTS = {
     "lettuce": "Alface",
     "linseed": "Linho (semente)",
     "malva": "Malva (fibra)",
+    "watermelon": "Melancia",
+    "melon": "Melão",
     "mango": "Manga",
     "milk": "Leite",
     "oats": "Aveia (em grão)",

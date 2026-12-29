@@ -62,7 +62,7 @@ for(const [name,code] of Object.entries({coffee:"2723",arabica:"31619",canephora
 
 const {annual,PRODUCTION,HISTORY,historyCsv}=ctx.module.exports;
 let combinations=0;
-assert.equal(Object.keys(HISTORY).length,118);
+assert.equal(Object.keys(HISTORY).length,120);
 for(const [code,places] of Object.entries(PRODUCTION)){
  assert.equal(Object.keys(places).length,28);
  for(const [place,series] of Object.entries(places)){
@@ -220,10 +220,19 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    }
   }
  }
- assert.equal(cells,64680);
- assert.deepEqual(counts,[24425,24418,24418]);
- assert.deepEqual(ties,[0,31,21]);
+ assert.equal(cells,66080);
+ assert.deepEqual(counts,[25573,25566,25566]);
+ assert.deepEqual(ties,[0,33,22]);
  const row=(code,place,metric,year)=>annual(code,place,metric,0).rows.find(x=>x.year===year);
+ for(const [name,id] of [["watermelon","2709"],["melon","2710"]]){
+  assert.equal(source(name,"24",2002),"https://apisidra.ibge.gov.br/values/t/1612/n3/24/v/216,214,215/p/2001,2002/c81/"+id);
+  assert.throws(()=>source(name,"24",2001));
+  for(const metric of [0,1,2,3,4,5])assert.equal(annual(id,"1",metric,0).rows[0].year,2001);
+ }
+ assert.equal(row("2709","1",1,2001).value,1450324);
+ assert.equal(row("2709","1",4,2001).value,3471.39);
+ assert.equal(row("2710","24",4,2025).value,54886.52);
+ assert.equal(row("2710","24",5,2025).value,2007.48);
  assert.equal(row("2748","43",2,1974).raw,35000);
  assert.equal(row("2748","43",2,1974).tonnes,342000);
  assert.equal(row("2748","43",4,1994),undefined);
@@ -280,9 +289,11 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    else assert.ok(Number.isFinite(r.change));
   }
  }
- assert.equal(values,73261);
+ assert.equal(values,76705);
  const real=(code,place,metric,span=0)=>annual(code,place,metric,span,"2025");
  const year=(code,place,metric,y)=>real(code,place,metric).rows.find(r=>r.year===y).value;
+ assert.equal(year("2709","1",4,2001),14498.79);
+ assert.equal(year("2709","1",5,2001),773.85);
  assert.equal(year("2733","41",4,2001),21143.99);
  assert.equal(year("2733","41",5,2001),959.05);
  assert.equal(year("2748","43",4,1995),40232.98);
@@ -360,7 +371,7 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  const page=fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8");
  vm.runInNewContext(page.match(/<script>([\s\S]*?)<\/script>/)[1],guide);
  const crops=JSON.parse(html.match(/^const guidedCrops=(.*);$/m)[1]);
- assert.equal(Object.keys(crops).length,67);
+ assert.equal(Object.keys(crops).length,69);
  let accepted=0,missing=0;
  for(const [code,key] of Object.entries(crops)){
   for(const [place,[area,tonnes]] of Object.entries(PRODUCTION[code])){
@@ -376,8 +387,8 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    }
   }
  }
- assert.equal(accepted,32562);assert.equal(missing,47742);
- for(const invalid of ["#pam-cafe-31-2001","#pam-banana-1-2000","#pam-laranja-41-2000","#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
+ assert.equal(accepted,33710);assert.equal(missing,47994);
+ for(const invalid of ["#pam-melao-24-2000","#pam-melancia-1-2000","#pam-cafe-31-2001","#pam-banana-1-2000","#pam-laranja-41-2000","#pam-cafe-31-2011","#pam-cafe-31-2026","#pam-milho-01-2025","#pam-soja-99-2025",
                        "#pam-constructor-41-2025","#pam-leite-1-2025","#pam-soja-41-2025\n","#pam-soja-41-2025?x=123"])
   assert.equal(regionalRequest(invalid),null);
  console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");

@@ -1,5 +1,62 @@
 # Mercado agropecuário, preços históricos e ciclos
 
+## Semanas até 21 de dezembro de 2026
+
+Conab via [Painel Commodities](https://painelcommodities.com.br/dados/). Mesma atribuição dupla e uso informativo não comercial. Cada CSV foi lido por inteiro. As datas indicam a segunda-feira inicial da semana. Dos 15 arquivos de 17/12, 13 mudaram. Frango vivo e algodão em caroço mantiveram o mesmo SHA-256. Nenhuma imputação ou remoção de preço anterior.
+
+Dos 10.335 registros de preços, 10.223 foram incorporados em 203 séries estaduais. Mantidos de fora 56 de milho em MT e 56 de arroz no RS devido às divergências com os boletins. Ovos continuam fora da seleção. O Mercado totaliza 309.733 observações em 417 séries, com 34 das 63 categorias cobertas.
+
+Desde a base de 17/12 entraram 370 preços, sendo 39 em 07/12, 171 em 14/12 e 160 em 21/12. Nessas datas há, respectivamente, 170, 171 e 160 preços aceitos de 203 séries. Nem todas as UFs têm as mesmas semanas. Na laranja, o RS termina em 14/12, enquanto as outras nove séries chegam a 21/12.
+
+No Plano há 348 acréscimos e 14 revisões de preço. São 9.268 preços do Painel em 183 séries com 980 células sem observação em 56 semanas de 01/12/2025 a 21/12/2026. Com os 400 preços do Siagro, o total é de 9.668 observações em 197 séries. As datas, fontes, unidades e preços anteriores dos planos guardados continuam identificados pela edição de referência.
+
+### Revisões nas semanas já disponíveis
+
+| Produto | Estado | Semana | Unidade | Em 17/12 | Em 29/12 |
+| --- | --- | --- | --- | ---: | ---: |
+| Arroz | RJ | 2026-11-30 | R$/saca 50 kg | 73,50 | 74,50 |
+| Cana | MA | 2026-11-30 | R$/kg | 0,130 | 0,140 |
+| Cana | RJ | 2026-11-30 | R$/kg | 0,110 | 0,130 |
+| Feijão genérico | RJ | 2026-11-30 | R$/saca 60 kg | 283,20 | 294,60 |
+| Leite | MG | 2026-11-30 | R$/litro | 2,79 | 2,66 |
+| Leite | MS | 2026-11-30 | R$/litro | 2,26 | 2,31 |
+| Leite | PR | 2026-11-30 | R$/litro | 2,67 | 2,63 |
+| Leite | RJ | 2026-11-30 | R$/litro | 2,48 | 2,41 |
+| Leite | RS | 2026-11-30 | R$/litro | 2,33 | 2,28 |
+| Leite | SC | 2026-11-30 | R$/litro | 2,57 | 2,41 |
+| Raiz de mandioca | RJ | 2026-11-30 | R$/kg | 0,460 | 1,365 |
+| Milho | MG | 2026-11-30 | R$/saca 60 kg | 57,60 | 58,20 |
+| Milho | MG | 2026-12-07 | R$/saca 60 kg | 58,20 | 58,80 |
+| Milho | RJ | 2026-11-30 | R$/saca 60 kg | 85,20 | 86,40 |
+
+O motivo das revisões não foi informado. A mandioca no RJ em 30/11 passou de R$ 0,460 para R$ 1,365/kg. Nas quatro semanas anteriores o arquivo traz R$ 1,635/kg e nas três seguintes R$ 1,360/kg. O guia converte R$ 1,365/kg em R$ 1.365,00/t sem arredondar antes da conversão. O milho em MG na semana de 07/12 já tinha passado de R$ 57,00 para R$ 58,20 e agora passou para R$ 58,80 por saca de 60 kg.
+
+### Arquivos lidos em 29/12/2026
+
+| CSV | UTC | Última semana | Linhas de preço | Aceitas | Novas | SHA-256 da resposta |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| [Algodão em caroço](https://painelcommodities.com.br/dados/conab-algodao-em-caroco.csv) | 16:16:49 | 2026-09-21 | 15 | 15 | 0 | `421e7bf4ed96f352c8b5ba507190984b39261fbf31555856c18d155c8608d87c` |
+| [Algodão em pluma](https://painelcommodities.com.br/dados/conab-algodao-em-pluma.csv) | 16:16:49 | 2026-12-21 | 478 | 478 | 20 | `237b7049a258e3bb18e8c63eaf556a44001533b43bcf1477da708417db449ad3` |
+| [Arroz](https://painelcommodities.com.br/dados/conab-arroz.csv) | 16:16:48 | 2026-12-21 | 863 | 807 | 34 | `7de440e50ed372b88c74baadf4aea1080e0f4b491e7c3cc1dfa4904ce1c647b1` |
+| [Boi](https://painelcommodities.com.br/dados/conab-boi.csv) | 16:16:48 | 2026-12-21 | 500 | 500 | 18 | `35c1708cf4421fa3f5b47c75b1c18925120b71be3995d747ea82f220b5c3452e` |
+| [Cana](https://painelcommodities.com.br/dados/conab-cana-de-acucar.csv) | 16:16:49 | 2026-12-21 | 569 | 569 | 19 | `0d6aca5356bc56b9bc12e3a7f655ff2b64f24b8260eb279b9ff8da0d40d9094d` |
+| [Feijão genérico](https://painelcommodities.com.br/dados/conab-feijao.csv) | 16:16:49 | 2026-12-21 | 1125 | 1125 | 41 | `b12083a42d9f04d8969e8c732633fdad185163cde3b886ccb7dc44f1907242c6` |
+| [Frango vivo](https://painelcommodities.com.br/dados/conab-frango.csv) | 16:16:49 | 2026-11-02 | 180 | 180 | 0 | `275ec65f86e8f1c8c85b1ca85ca8a38d2c6af50d42a4a949ef79b5dea99a8dc1` |
+| [Laranja genérica](https://painelcommodities.com.br/dados/conab-laranja.csv) | 16:16:49 | 2026-12-21 | 531 | 531 | 19 | `ffe2dca558cc496e0712af6c265ac598fc4e7a8fb82943f089557b2b4fb2ac87` |
+| [Leite](https://painelcommodities.com.br/dados/conab-leite-de-vaca.csv) | 16:16:48 | 2026-12-21 | 1479 | 1479 | 60 | `9cfdcfd6d49bec96b55da7de69f0de5a23bb63f6a67d549d4ba75026267f7895` |
+| [Raiz de mandioca](https://painelcommodities.com.br/dados/conab-raiz-de-mandioca.csv) | 16:16:49 | 2026-12-21 | 1167 | 1167 | 41 | `34990572a2472cbc906e72ca3368042bddff92ad39ae1e749e8d053b06bcaeca` |
+| [Milho](https://painelcommodities.com.br/dados/conab-milho.csv) | 16:16:48 | 2026-12-21 | 1283 | 1227 | 49 | `d9374a88cdb44bca73f9c66c8c7c94b1761ffab7a30c2e23aa8d9632dbba8157` |
+| [Soja](https://painelcommodities.com.br/dados/conab-soja.csv) | 16:16:48 | 2026-12-21 | 871 | 871 | 31 | `ee3ee4e1736cbba49159e5a5b490e7b8cdd5e6afcd72b3c256797395a655ec63` |
+| [Sorgo granífero](https://painelcommodities.com.br/dados/conab-sorgo-granifero.csv) | 16:16:49 | 2026-12-21 | 560 | 560 | 21 | `7920b83ed67214e50fa0fa7476daec0d7baf4fbdccbb29a01505544789966e6f` |
+| [Suíno](https://painelcommodities.com.br/dados/conab-suino.csv) | 16:16:49 | 2026-12-21 | 282 | 282 | 2 | `190190d7b6b97f80b2b9b14c948a1270b5b6fac18e5f09cf0c41cdcabac150e8` |
+| [Trigo](https://painelcommodities.com.br/dados/conab-trigo.csv) | 16:16:49 | 2026-12-21 | 432 | 432 | 15 | `dea7ac598d764315e942faff7640bf9025f3d498df0a8979f77015caa0d3b40b` |
+
+SHA-256 do JSON compacto em UTF-8, na ordem dos vetores incorporados
+
+- SUPPLEMENTAL · `ad6a3e371f98358a08b2d8514fbefe7a419ad83ec1773acd60ddd7f79343b7b6`
+- SUPPLEMENTAL_META · `54fed6de99bd18c1667feb53d242774527714a259d871bc1b86edae2789b1bcf`
+- PANEL · `b1cc30b1535ccf0b16ef29872c11da3965d290911337e04025289b0c5dc568f2`
+
 ## Planilhas do Paraná
 
 Consulte [farelo de soja](mercado.html#farelo_soja) e clique em
@@ -98,13 +155,13 @@ com os gastos](project.md#preço-da-semana). A lista de datas e preços
 que cobrem o gasto só é montada quando solicitada.
 
 No caso da [laranja](mercado.html#laranja_generica), o atalho usa apenas
-a série geral da Conab via Painel Commodities. São 512 preços em dez UFs
-de 2025-12-01 a 2026-12-07. Há 54 semanas em AL, DF, MG, PR, SE e SP,
-53 na BA, 52 no PA, 51 em GO e 32 no RS. As semanas ausentes permanecem
+a série geral da Conab via Painel Commodities. São 531 preços em dez UFs
+de 2025-12-01 a 2026-12-21. Há 56 semanas em AL, DF, MG, PR, SE e SP,
+55 na BA, 54 no PA, 53 em GO e 33 no RS. As semanas ausentes permanecem
 vazias. As séries por destino do DERAL e o atacado das Ceasas não entram
 na conta. [Conversão em toneladas](project.md#laranja-canola-girassol-e-mamona).
 
-O recorte contém 417 séries, 309.363 pontos e 34 de 63 categorias com
+O recorte de 29/12 contém 417 séries, 309.733 pontos e 34 de 63 categorias com
 preços. As 29 restantes não ganham cotações por associação com outro
 produto. A ampliação desta rodada está na [PPM](livestock.md), separada
 das cotações. Permanecem os limites de uso e redistribuição das fontes.

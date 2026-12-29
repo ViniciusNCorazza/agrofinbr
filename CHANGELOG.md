@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Add 25 years of IBGE watermelon and melon data to the dashboard, guide,
+  regional API and sales reconciliation. Refresh 370 weekly prices through
+  December 21 and apply 14 source revisions with explicit consent for saved plans.
+
 - Save a self-contained credit report directly from the dashboard for any
   of 227 periods, with monthly comparisons against the same month a year
   earlier and a shortcut in the offline evaluation package.

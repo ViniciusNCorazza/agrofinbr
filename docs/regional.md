@@ -1,5 +1,46 @@
 # Indicadores regionais do IBGE
 
+## Melancia e melão desde 2001
+
+No [Painel](painel.html#historico), a PAM 1612, classificação 81, cobre
+melancia (2709) e melão (2710) de 2001 a 2025 em todos os agregados
+de Brasil e UFs. Segundo a nota 2, antes de 2001 as quantidades eram
+expressas em mil frutos e os rendimentos em frutos/ha. Desde 2001, são
+toneladas e kg/ha. Usamos os anos compatíveis, sem converter o período
+anterior. Para comparar dois anos consecutivos na API, o primeiro ano
+final é 2002. Abacaxi permanece em mil frutos (nota 5). O valor da
+produção não inclui no preço frete, taxas ou impostos (nota 11).
+Resultados de 2025 preliminares, sujeitos a revisão (nota 12).
+
+Variáveis 216 (ha), 214 (t) e 215 (mil reais nominais). Das 1.400
+combinações de produto, ano e território, 685 de melancia e 463 de melão
+têm os três valores positivos. Nas outras 252 faltam as três observações
+(15 e 237 trios de traços). Não imputar zeros. As 11 combinações com
+todas as UFs numéricas são de melancia. As somas de área e quantidade
+coincidem com o Brasil. Em seis combinações, o total nacional de valor
+difere da soma das UFs, entre −2 e +1 mil reais. Preservamos os agregados
+nacionais, sem substituir pelos totais calculados.
+
+Melancia no Brasil em 2001 teve 77.409 ha, 1.450.324 t e R$ 268.717 mil.
+A média de R$ 3.471,39/ha equivale a R$ 14.498,79/ha a preços de 2025.
+Melão no Rio Grande do Norte em 2025 teve 13.254 ha, 362.378 t e
+R$ 727.466 mil. O rendimento foi de 27.341,03 kg/ha. As médias de
+R$ 54.886,52/ha e R$ 2.007,48/t não substituem um preço contratado.
+
+| IBGE · PAM 1612 em 29/12/2026 | UTC | Células | SHA-256 da resposta |
+| --- | --- | ---: | --- |
+| [Metadados 1612](https://servicodados.ibge.gov.br/api/v3/agregados/1612/metadados) | 16:16:58 | — | `19755ad7514b697fce888bc0331ba222181c5d421c0918635a86545abcc8b73c` |
+| [Notas 1612](https://apisidra.ibge.gov.br/desctabapi.aspx?c=1612) | 16:17:01 | — | `540d85b4265abfae0e9b5cf13d705f0678fd5ffa529616771bc7fd0a57e4f650` |
+| [Brasil](https://apisidra.ibge.gov.br/values/t/1612/n1/all/v/216,214,215/p/2001-2025/c81/2709,2710) | 16:17:11 | 150 | `252b622d149d90e9586f73e6a552786d5e83a83c9c3a70a2dc265963e5e74c69` |
+| [27 UFs](https://apisidra.ibge.gov.br/values/t/1612/n3/all/v/216,214,215/p/2001-2025/c81/2709,2710) | 16:17:14 | 4050 | `43688c9a5ccecd977661ab62113c94bfc6cf705a07d50fcd1532351cbd486697` |
+
+Condições dos agregados públicos do IBGE já registradas em 12/12/2026.
+Sem distribuição de respostas brutas ou microdados. SHA-256 do JSON
+compacto ordenado após inclusão
+
+- PRODUCTION com vetores decodificados · `9c7ab9181033cab2517cb2fdaeb898a0a3f3ce85ef6b478109ceb25bb84c86f8`
+- PAM_VALUES · `53a08569db2c3dd8034ad56963b9ed84d12f3fb813485abe5b3a9c8d0e88db4d`
+
 ## Histórico do leite por vaca ordenhada
 
 Em **Leite**, escolha **Litros por vaca no ano** ou use o atalho do
@@ -159,19 +200,19 @@ o rendimento pelo atalho em kg/ha e exige uma escolha separada de preço.
   mesmo ano, categoria e território. Há um arredondamento ao centavo,
   com empates para cima. A linha é interrompida quando falta um valor.
   Confira a inflação antes de comparar anos. A série não mede margem.
-- Temporárias em 1995–2025, primeiro ano civil completo do real em
-  diante. Permanentes desde 1995, 2001 ou 2002 conforme a cultura.
+- Temporárias desde 1995, primeiro ano civil completo do real,
+  exceto [melancia e melão](#melancia-e-melão-desde-2001) desde 2001. Permanentes desde 1995, 2001 ou 2002 conforme a cultura.
   Não encadear meses em moedas diferentes ou unidades incompatíveis.
   Café total e espécies ficam separados. Preserve cada agregado publicado.
-- Nas 64.680 células de 79 categorias por 28 locais, há 24.400 positivos,
-  25 zeros, 25.639 traços e 14.616 reticências. Por indicador, 24.418
+- Nas 66.080 células de 81 categorias por 28 locais, há 25.548 positivos,
+  25 zeros, 25.891 traços e 14.616 reticências. Por indicador, 25.566
   razões têm denominador positivo, incluindo 18 zeros. Um zero na escala
   de mil reais não comprova venda por preço zero. Para algodão herbáceo
   no Amazonas, 1 ha e 1 t em ambos os anos, o valor de 2005 é um traço
   e o de 2006 é zero. Para sorgo no RN em 1998, os três zeros não geram
   razão. Nenhuma imputação.
-- Na conferência independente, das 215 combinações de produto e ano com
-  Brasil e todas as UFs numéricos, 157 tiveram diferença na soma das UFs,
+- Na conferência independente, das 226 combinações de produto e ano com
+  Brasil e todas as UFs numéricos, 163 tiveram diferença na soma das UFs,
   de −3 a +15 mil reais ao subtrair a soma estadual do valor nacional. Em 30 de 117 trios de
   café, a soma das espécies diferiu em mil reais do total. Pequenos
   denominadores e valores extremos pedem consulta à fonte. Em MG, o
@@ -259,6 +300,12 @@ A opção `--online` compara os dados incorporados com os agregados públicos.
 
 ## Culturas do Painel no plano
 
+Na edição de 29/12/2026 há 120 categorias no histórico, sendo 81 agrícolas.
+O Plano usa 69 delas, incluindo 53 com venda em kg. São 33.710 pares
+de área e quantidade com rendimento positivo. Os 47.994 pares restantes
+não geram uma referência. [Melancia e melão](#melancia-e-melão-desde-2001)
+mantêm os mesmos códigos e unidades nas duas páginas.
+
 Em 2026-12-17, 67 das 79 categorias da PAM ganharam ou mantiveram o
 atalho de rendimento. Critério de inclusão nesta edição do guia · área
 colhida e produção nacional positivas em 2025, preservando os cafés por
@@ -323,8 +370,8 @@ disponibilidade varia por produto, local e ano.
 Segundo a [PAM](https://www.ibge.gov.br/estatisticas/economicas/agricultura-e-pecuaria/9117-producao-agricola-municipal-culturas-temporarias-e-permanentes.html),
 14 categorias começaram em 2025 (83374 a 83387). Centeio, ervilha, juta,
 linho, rami, chá-da-índia, marmelo e tungue tiveram a série encerrada.
-Um ponto isolado não sustenta uma tendência. Não incluímos abacaxi e coco
-da baía em mil frutos, melancia e melão com mudanças históricas de unidade,
+Um ponto isolado não sustenta uma tendência. Em 13/12 ficaram fora melancia e melão,
+incorporados em 29/12. Continuam de fora abacaxi e coco-da-baía em mil frutos,
 agregados sem rendimento comparável ou as antigas séries de látex líquido
 e caju. Não confunda milho verde com milho em grão.
 
@@ -333,7 +380,7 @@ com razão positiva, informe kg e ha e compare. A diferença é kg ÷ ha menos
 o rendimento de referência. A relativa divide a diferença pela referência
 e multiplica por 100. Trocar o ano limpa o resultado. Mudar de cultura
 também limpa as entradas. Em **Rendimento**, o atalho de simulação para
-as 67 culturas compatíveis leva apenas cultura, local e ano públicos.
+as 69 culturas compatíveis leva apenas cultura, local e ano públicos.
 [No plano](project.md#laranja-canola-girassol-e-mamona), a laranja usa
 t/ha e as três oleaginosas adicionais usam sacas de 60 kg por hectare.
 
@@ -444,6 +491,8 @@ tempo real nem avaliação de uma propriedade individual.
 | jute · Juta (fibra) | PAM / 1612 | 216, 214, 215 | c81/2704 |
 | linseed · Linho (semente) | PAM / 1612 | 216, 214, 215 | c81/2705 |
 | malva · Malva (fibra) | PAM / 1612 | 216, 214, 215 | c81/2706 |
+| watermelon · Melancia | PAM / 1612 | 216, 214, 215 | c81/2709 |
+| melon · Melão | PAM / 1612 | 216, 214, 215 | c81/2710 |
 | green_corn · Milho verde | PAM / 1612 | 216, 214, 215 | c81/83377 |
 | strawberry · Morango | PAM / 1612 | 216, 214, 215 | c81/83378 |
 | bell_pepper · Pimentão | PAM / 1612 | 216, 214, 215 | c81/83376 |
@@ -500,9 +549,12 @@ print(r.source_url)
 agrofinbr regional soybean 31 2024
 agrofinbr regional milk 31 2024
 agrofinbr regional cattle 1 2024
+agrofinbr regional melon 24 2025
+agrofinbr regional watermelon 1 2002
 ```
 
 Use código IBGE 1 (Brasil), UF (dois dígitos) ou município (sete dígitos).
+Para melancia e melão, informe o ano final a partir de 2002.
 Para permanentes, informe ano final de 2013 em diante. Para as demais séries,
 de 2001 em diante. A disponibilidade depende da publicação
 do IBGE. O ano anterior é solicitado junto. O município pode não existir

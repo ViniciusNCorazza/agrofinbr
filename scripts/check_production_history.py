@@ -18,6 +18,9 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 HERDS = "2670 2675 2672 32794 32795 2681 2677 32796 32793 2680".split()
 GOODS = "2682 2685 2686 2687 2683 2684".split()
 AQUA = "32861 32865 32866 32867 32868 32869 32870 32871 32872 32873 32874 32875 32876 32877 32878 32879 32880 32881 32886 32887 32888 32889 32890".split()
+# SIDRA 1612 note 2. Watermelons and melons were measured in thousands of
+# individual fruits through 2000. Restrict all three variables to the tonne era.
+TEMPORARY_FRUITS = {"2709": "Melancia", "2710": "Melão"}
 # SIDRA 1613 notes 2 and 4 override the generic "Toneladas" label. Never join
 # thousands of individual fruit or bunches to tonnes, or coffee cherries to beans.
 # Keep the existing 2002-based vectors for later introductions (with "..." gaps).
@@ -35,13 +38,13 @@ TABLES = {
     3939: ("79", HERDS, ["105"], 1974),
     74: ("80", GOODS, ["106"], 1974),
 }
-# Nominal production values start in the first full BRL year. Perennials keep
+# Nominal production values start in the first full BRL year. Crops keep
 # the physical series' post-transition window for comparable denominators.
 VALUE_TABLES = {
     1612: ("81", TABLES[1612][1], ["215"], 1995),
     1613: ("82", TABLES[1613][1], ["215"], 1995),
 }
-PAM_VALUE_SHA = "319908b1b8cdf6c2fd9349b73cf21fc7b2dc955a372e3099bf287069d89692a2"
+PAM_VALUE_SHA = "53a08569db2c3dd8034ad56963b9ed84d12f3fb813485abe5b3a9c8d0e88db4d"
 PPM_VALUE_TABLES = {
     74: ("80", GOODS, ["215"], 1995),
     3940: ("654", AQUA, ["215"], 2013),
@@ -59,6 +62,8 @@ def unit(var, code):
 
 
 def _first_year(table, code, floor):
+    if table == 1612 and code in TEMPORARY_FRUITS:
+        return max(floor, 2001)
     return max(floor, PERENNIAL_FIRST[code]) if table == 1613 else floor
 
 
@@ -98,7 +103,10 @@ def normalize(rows, table, level, cats=None, *, tables=TABLES):
                 or not re.fullmatch(r"[0-9]{4}", year) or not start <= int(year) <= END
                 or not re.fullmatch(r"(?:0|[1-9][0-9]{0,13}|-|[.]{2,3}|X)", raw)):
             raise ValueError(f"Review dimensions, duplicates, markers or units for {key}")
-        if table == 1613 and var in ("216", "214"):
+        fruit = table == 1612 and code in TEMPORARY_FRUITS
+        if fruit and row.get("D4N") != TEMPORARY_FRUITS[code]:
+            raise ValueError(f"Review the temporary crop label for {key}")
+        if (table == 1613 or fruit) and var in ("216", "214"):
             expected = ("1006", "Área colhida") if var == "216" else ("1017", "Quantidade produzida")
             if (row.get("MC"), row.get("D2N")) != expected or row.get("D3N") != year:
                 raise ValueError(f"Review the physical observation for {key}")
@@ -448,7 +456,7 @@ def check(online):
                         else:
                             raise ValueError("Unreviewed observation")
     digest = sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-    assert digest == "d462ab9793f674126c5e45e4735785b452cd778cc2ac6328425855817edb9cae"
+    assert digest == "9c7ab9181033cab2517cb2fdaeb898a0a3f3ce85ef6b478109ceb25bb84c86f8"
     places = embedded("painel", "PLACES")
     assert places == embedded("projeto", "PLACES") and set(places) == UF_CODES | {"1"}
     print(totals, digest)

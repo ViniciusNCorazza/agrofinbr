@@ -24,6 +24,28 @@ def crops():
 
 class RegionalTests(unittest.TestCase):
     @patch("agrofinbr.regional.sidra")
+    def test_melon_pairs_stay_in_tonnes(self, source):
+        for product, category, label in (("melon", "2710", "Melão"), ("watermelon", "2709", "Melancia")):
+            with self.subTest(product=product):
+                source.reset_mock()
+                with self.assertRaisesRegex(ValueError, "2001/2002"):
+                    regional_benchmark(product, "31", 2001)
+                source.assert_not_called()
+                source.return_value = [
+                    row(var, year, value, unit, category)
+                    for year in (2001, 2002)
+                    for var, value, unit in (("216", "10", "Hectares"), ("214", "250", "Toneladas"),
+                                             ("215", "125", "Mil Reais"))
+                ]
+                result = regional_benchmark(product, "31", 2002)
+                self.assertTrue(result.source_url.endswith("/p/2001,2002/c81/" + category))
+                self.assertEqual(result.indicators[3].current_value, 25000)
+                self.assertIn(label, regional_html(result))
+                source.return_value[1] = row("214", 2001, "250", "Mil frutos", category)
+                with self.assertRaises(DataSourceError):
+                    regional_benchmark(product, "31", 2002)
+
+    @patch("agrofinbr.regional.sidra")
     def test_new_crop_without_previous_observation(self, source):
         from agrofinbr.regional import REGIONAL_PRODUCTS, _PRODUCTS
         self.assertEqual(set(REGIONAL_PRODUCTS), set(_PRODUCTS))

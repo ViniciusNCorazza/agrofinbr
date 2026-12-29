@@ -10,16 +10,26 @@ explica por que o primeiro ano varia entre culturas. Os valores anuais da
 PAM não preenchem o preço da venda. A edição de referências de 22/12/2026
 preserva a leitura dos planos anteriores e suas premissas.
 
+## Planejar melancia e melão em kg
+
+Abra [melão no Rio Grande do Norte em 2025](projeto.html#pam-melao-24-2025)
+e confira a referência de 27.341,03 kg/ha antes de aplicar. Use o peso
+líquido vendido e o preço próprio por kg. Em uma venda fictícia de
+1.000 kg a R$ 3,25/kg, a receita supera em R$ 250 a de R$ 3,00/kg.
+Na conciliação, confira se o código é `melao_kg` ou `melancia_kg`.
+Os atalhos para a [PAM](regional.md#melancia-e-melão-desde-2001) levam
+somente cultura, território e ano.
+
 ## Buscar uma cultura
 
-O plano aceita 67 lavouras, boi e leite. As seis escolhas mais comuns
+O plano aceita 69 lavouras, boi e leite. As seis escolhas mais comuns
 continuam na abertura. Em **Outras culturas**, digite parte do nome sem
 precisar dos acentos ou use **Ver todas**. Para selecionar pelo teclado,
 digite, pressione Enter para chegar ao primeiro resultado e confirme com
 Enter ou Espaço. Buscar mantém o plano calculado. Retirar uma atividade
 exige confirmação.
 
-Para as 51 [culturas em kg](regional.md#culturas-do-painel-no-plano),
+Para as 53 [culturas em kg](regional.md#culturas-do-painel-no-plano),
 informe a área colhida ou em produção, o rendimento vendável em kg/ha e
 seu preço em R$/kg. Exemplo fictício de açaí com 10 ha, 7.000 kg/ha e
 R$ 3,50/kg. A venda prevista é de R$ 245 mil. Depois de R$ 115 mil de
@@ -40,7 +50,7 @@ esse valor. Confira o peso líquido quando a venda usar caixas ou sacos.
 
 ## Converter preço por caixa ou saca
 
-Nas 67 lavouras, abra **Converter preço por caixa ou saca**. Informe
+Nas 69 lavouras, abra **Converter preço por caixa ou saca**. Informe
 o preço recebido e o peso líquido em kg da mesma embalagem, ambos com
 até duas casas. Desconte a tara. Confira produto, qualidade e descontos.
 Se já descontou frete ou comissão do preço, evite somá-los aos custos.
@@ -348,14 +358,19 @@ colheita, beneficiamento e formação apropriados ao período. A conciliação a
 
 ### Preço da semana
 
+Na [edição de 29/12](market.md#semanas-até-21-de-dezembro-de-2026), a
+semana de 30/11 do leite no Paraná mudou de R$ 2,67 para R$ 2,63/L.
+O exemplo de soja e leite preserva a primeira cotação. Em 120 mil
+litros, aceitar a nova referência reduz a venda prevista em R$ 4.800.
+
 Abra **Consultar preço da Conab**. Escolha o estado, a fonte quando
 houver duas e a semana. Confira a origem e a unidade antes de aplicar.
-O guia traz 9.320 observações semanais ao produtor, divididas entre
+O guia traz 9.668 observações semanais ao produtor, divididas entre
 197 séries. A abrangência varia por produto e estado.
 
 - **Siagro** usa o fim da semana. São 400 preços de fevereiro a outubro
   de 2026 para soja, milho, trigo, arroz, mandioca, dois cafés, boi e leite.
-- **Conab via Painel Commodities** usa o início da semana. São 8.920
+- **Conab via Painel Commodities** usa o início da semana. São 9.268
   preços de dezembro de 2025 a dezembro de 2026 para soja, milho, trigo,
   arroz, sorgo granífero, feijão sem classe ou cor especificada, cana,
   raiz de mandioca, laranja sem destino informado, boi gordo e leite. Não transfira um preço genérico
@@ -363,7 +378,7 @@ O guia traz 9.320 observações semanais ao produtor, divididas entre
   Para cana, mandioca e laranja, R$/kg × 1.000 resulta em R$/t. O guia preserva
   os milésimos do preço por kg antes da conversão. Por exemplo, R$ 1,285/kg
   equivale a R$ 1.285,00/t. Informe seu preço para aveia, cevada,
-  canola, girassol, mamona e as 51 lavouras em kg.
+  canola, girassol, mamona e as 53 lavouras em kg.
 
 A Conab é a fonte primária das duas séries. A mesma semana pode aparecer
 nas duas. Confira cada frequência separadamente. Veja as
@@ -884,7 +899,7 @@ cenários. A conciliação compara três situações para o período selecionado
   Separe antes na base recebimentos de origens distintas. Os demais fluxos
   permanecem nas datas originais.
 - Confira produto e unidade da previsão. Ao lançar manualmente, escolha
-  uma das 69 atividades ou outro produto em kg. Informe volume total, volume de preço
+  uma das 71 atividades ou outro produto em kg. Informe volume total, volume de preço
   fixado, preços em reais por unidade e meses de recebimento das parcelas
   não vazias. É possível antecipar ou postergar o recebimento no período.
 - Para milho em grão e boi gordo, marque a opção de futuro vendido. Informe contratos,

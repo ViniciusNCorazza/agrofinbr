@@ -1,5 +1,20 @@
 # Revisão orientada à decisão do usuário
 
+## Escolher a referência e revisar uma cotação · 2026-12-29
+
+- No celular, busque `melao` em **Outras culturas** e abra a
+  [referência do RN](projeto.html#pam-melao-24-2025). Peça que explique
+  a unidade e informe um preço de venda. Compare com melancia. Antes era
+  preciso consultar os dados à parte e montar o orçamento manualmente.
+  Mantivemos os seis atalhos iniciais. Na conciliação, verifique se distingue
+  os dois produtos e entende o ganho de R$ 250 no [exercício](project.md#planejar-melancia-e-melão-em-kg).
+- Abra o exemplo integrado. Peça que identifique a semana, o preço original
+  e o revisto do leite no PR. Recuse a atualização e confira R$ 81.707,04.
+  Ao aceitar R$ 2,63/L em vez de R$ 2,67/L para os 120 mil litros, a margem
+  cai R$ 4.800. Confira R$ 76.907,04. Os exercícios de cobertura abaixo usam
+  a janela até 21/12/2026. Para reproduzir a simulação original, mantenha o
+  preço salvo. A conferência técnica ainda precisa de validação com pessoas.
+
 ## 2026-12-29 · guardar o comparativo de crédito pelo celular
 
 Em **ABRIR.html**, escolha **Ver crédito no Brasil** e **Baixar relatório
@@ -204,8 +219,9 @@ nenhum campo novo exposto. Não é preciso transportar arquivos.
   9.345,24 kg/ha do Brasil com a própria estimativa. A PAM tem só 2025.
 - Abra uma cópia com milho em grão de MG, Painel de 07/12/2026, 1.000
   sacas a R$ 57,00 e R$ 50 mil gastos. Confira a margem de R$ 7 mil.
-  Cancele a atualização, depois confirme a troca por R$ 58,20. A margem
-  passa para R$ 8.200. A data da semana é a mesma nas duas edições.
+  Cancele a atualização, depois confirme a troca por R$ 58,80. A margem
+  passa para R$ 8.800. Na edição intermediária, o preço era R$ 58,20
+  para a mesma semana. Confira também a reabertura dessa cópia.
 
 ## Escolher um exemplo · 2026-12-15
 
@@ -253,7 +269,7 @@ sobre o destino da fruta.
   A venda só entra em janeiro. Com quedas de 10% em preço e volume,
   a margem passa para −R$ 16.046,25.
 - A meta de 30,62 t/ha foi atingida em oito dos dez anos. O preço mínimo
-  de R$ 444,45/t foi atingido em 46 de 54 semanas. Peça para explicar
+  de R$ 444,45/t foi atingido em 48 de 56 semanas. Peça para explicar
   por que as duas contagens não descrevem o mesmo período.
 - Em `fd7c485` as quatro lavouras adicionais não tinham formulário no
   guia. Para a laranja, a consulta em kg e a média em kg/ha exigiam
@@ -381,7 +397,7 @@ abaixo até ela terminar. Anote ações, hesitações, erros e ajuda necessária
 
 Vendas de R$ 405.707,04 menos gastos de R$ 324.000 deixam R$ 81.707,04.
 O leite responde por R$ 80.400. A soja exige R$ 138,25/sc de 60 kg
-para cobrir o gasto. Sete de 54 semanas do Painel no PR atingem esse
+para cobrir o gasto. Oito de 56 semanas do Painel no PR atingem esse
 piso. A reserva de R$ 10.000 fica descoberta em R$ 7.500 no pior mês
 previsto, novembro de 2026. Com preço −10%, volume −5% e alimentação
 +20%, a margem vai a −R$ 1.462,48. O leite perde R$ 70.800. Faltam até
@@ -405,7 +421,7 @@ O exemplo combina 10 ha, 60 sc/ha e R$ 8.400/ha fictícios com o preço
 nominal de R$ 140,40/sc de 60 kg no PR, semana iniciada em 07/12/2026
 (Conab via Painel Commodities). As 600 sacas geram R$ 84.240 em vendas
 e R$ 240 de margem sobre os gastos. A R$ 140/sc de equilíbrio, foram
-5 de 54 semanas no PR e 4 de 54 em MT via Painel. O boletim de MT
+5 de 56 semanas no PR e 4 de 56 em MT via Painel. O boletim de MT
 tem outra janela. Em `bcb47bb` não havia PR no seletor da soja e era
 preciso digitar a cotação. Agora basta selecionar e aplicar, com origem.
 O ensaio de navegador não substitui a observação de participantes.

@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · edição agrícola sobre 998eec8
+
+- 506 testes Python, 19 suítes Node, 16 verificadores de paridade, histórico,
+  sincronização, estabilidade, privacidade e estrutura. Chromium local em
+  HTTP de loopback, 18 páginas em cinco larguras, teclado, contraste inicial
+  e integração. Ajustados o total de unidades (72) e as 65 culturas adicionais.
+  A revisão do leite já abre o aviso. O teste passou a exigir esse estado
+  e os dois preços em vez de exigir o grupo fechado. Reexecução aprovada.
+- [PAM](docs/regional.md#melancia-e-melão-desde-2001) · 4.200 células, 1.148
+  novos rendimentos e 252 lacunas. Conferência independente de 12.600
+  indicadores, 504 relatórios e 112 anos fora do intervalo. O verificador
+  de histórico cobre 31.584 combinações de produto, território, indicador e janela.
+  Em 320 e 1.280 px, oito percursos com as duas frutas em 2001 e 2025,
+  arquivos reabertos, 200 linhas CSV, preço manual, ganho de R$ 250 em 1.000 kg
+  e conciliação Python. Busca sem acento. Ano 2000 rejeitado.
+- [Conab via Painel](docs/market.md#semanas-até-21-de-dezembro-de-2026) ·
+  15 CSVs conferidos, 370 inclusões no Mercado. Plano com 1.510 chaves
+  alteradas (1.148 rendimentos, 348 preços novos, 14 correções). Assinatura
+  `ca73033687d66bbcffe23836b2feaf19e874859d80c8c2aaa0860e29c24a43b0`.
+  Em 320, 390 e 1.280 px, recusar a revisão do leite no PR manteve a
+  margem de R$ 81.707,04. Aceitar reduziu para R$ 76.907,04. Sem chamadas
+  externas. Sete exemplos mantidos. Sem dispositivos físicos ou participantes.
+
 ## 2026-12-29 · relatório no Painel e pacote offline
 
 Base `2c64731`. Passaram 502 testes Python, 19 suítes Node e 16 paridades,
