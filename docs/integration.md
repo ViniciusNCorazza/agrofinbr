@@ -23,7 +23,7 @@ do cronograma corresponde ao fim desse mesmo mês. Escolha explicitamente
 se o principal entra como financiamento/aporte; exclua quando já estiver
 no caixa inicial ou em outro lançamento. Não é ferramenta de
 reamortização de dívida antiga. Cada pagamento calculado é arredondado
-a centavos (HALF_UP em Python, ponto flutuante no navegador). Confira
+a centavos, com empates para cima. Python usa Decimal e o navegador usa inteiros escalados para a prestação. A [comparação mensal](investment.md#crédito-sazonal-e-capital-adicional) usa os mesmos vencimentos do CSV datado. Confira
 parcelas reais, encargos e datas; o cronograma não é CET ou contrato.
 Pagamentos posteriores ao mês 12 são informados e não entram no CSV.
 Não interprete o saldo de caixa como quitação do empréstimo.

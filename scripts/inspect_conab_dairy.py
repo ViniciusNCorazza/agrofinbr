@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -121,6 +121,74 @@ def index_profiles(rows):
     return entries
 
 
+def city_key(city, uf):
+    """Only full state suffixes and verified variants from the dairy inventory."""
+    city = re.sub(rf"(?:\s*-\s*{uf}|\s+\({uf}\))$", "", norm(city))
+    aliases = {
+        ("PR", "M. CANDIDO RONDON"): "MARECHAL CANDIDO RONDON",
+        ("SC", "S. MIGUEL DO OESTE"): "SAO MIGUEL DO OESTE",
+        ("SP", "S. J. R. PRETO"): "SAO JOSE DO RIO PRETO",
+        ("RO", "OURO PRETO D OESTE"): "OURO PRETO DO OESTE",
+    }
+    return aliases.get((uf, city), city)
+
+
+def check_identity(record, city, uf, rows, offset):
+    # Sheet labels can contradict the header even when the price month is absent.
+    match = re.fullmatch(r"(.+)-([A-Z]{2})-(\d{4})", norm(record["sheet"]))
+    if not match:
+        match = re.fullmatch(r"([A-Z]{2})-(.+)-(\d{4})", norm(record["sheet"]))
+        if not match:
+            return
+        state, town, year = match.groups()
+    else:
+        town, state, year = match.groups()
+    flags = []
+    if state != uf:
+        flags.append("state_conflict")
+    if city_key(town, state) != city_key(city, uf):
+        if city_key(city, uf) == city_key(town, state) + " FAMILIAR":
+            flags.append("municipality_qualifier")
+        else:
+            flags.append("municipality_conflict")
+    if not offset and re.fullmatch(r"\d{4}(?:\.0)?", str(rows[2][0])) and int(float(rows[2][0])) != int(year):
+        flags.append("year_conflict")
+    if flags:
+        record.update(identity_flags=flags, header_municipality=city, header_uf=uf,
+                      municipality_cell=cell(3+offset, 0), uf_cell=cell(4+offset, 0))
+
+
+def inspect_workbook(raw, cutoff):
+    profiles = [entry for name, rows in workbook_rows(raw) if norm(name) == "INDICE"
+                for entry in index_profiles(rows)]
+    sheets = []
+    groups = defaultdict(list)
+    for name, rows in workbook_rows(raw):
+        report = inspect_sheet(name, rows, cutoff, profiles)
+        sheets.append(report)
+        if "reference_month" not in report:
+            continue
+        uf = report["uf"]
+        key = (uf, city_key(report["municipality"], uf), report["reference_month"])
+        # Fingerprint only columns A:C. Trailing worksheet formatting can differ.
+        digest = hashlib.sha256()
+        for row in rows:
+            digest.update(json.dumps(row[:3], default=str).encode() + b"\n")
+        groups[key].append((report, digest.digest()))
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        counts = Counter(digest for _, digest in group)
+        for report, digest in group:
+            flags = report.setdefault("identity_flags", [])
+            flags.append("same_location_month")
+            if counts[digest] > 1:
+                flags.append("duplicate_columns_abc")
+            report.pop("enterprise_type", None)
+            report.pop("enterprise_evidence", None)
+    return sheets
+
+
 def inspect_sheet(name, rows, cutoff, profiles=()):
     record = {"sheet": name, "status": "review"}
     if norm(name) == "INDICE":
@@ -137,8 +205,9 @@ def inspect_sheet(name, rows, cutoff, profiles=()):
         uf_text = {"UF: CEARA": "UF: CE", "UF: PARANA": "UF: PR", "UF: MINAS GERAIS": "UF: MG"}.get(norm(rows[4+offset][0]), norm(rows[4+offset][0]))
         uf = re.fullmatch(r"UF:\s*([A-Z]{2})", uf_text)
         need(municipality and uf, "unknown_location")
-        need(len(rows[5+offset]) >= 2 and norm(rows[5+offset][0]) == "A PRECOS DE:", "unknown_reference_month")
         city = municipality[1].removesuffix(" - " + uf[1])
+        check_identity(record, city, uf[1], rows, offset)
+        need(len(rows[5+offset]) >= 2 and norm(rows[5+offset][0]) == "A PRECOS DE:", "unknown_reference_month")
         month = date_month(rows[5+offset][1], cutoff)
         need(len(rows[6+offset]) >= 3 and norm(rows[6+offset][0]) in ("PRODUCAO DE LEITE", "PRODUCAO DE LEITE:")
              and norm(rows[6+offset][2]) in ("L/DIA", "LITROS DE LEITE CRU/DIA"), "unknown_production_basis")
@@ -172,9 +241,10 @@ def inspect_sheet(name, rows, cutoff, profiles=()):
             record["reason"] = "numerically_reconciled_review"
         year = int(month[:4])
         candidates = [(norm(profile), "Índice!" + ref) for indexed_city, state, start, end, profile, ref in profiles
-                      if indexed_city == city and state == uf[1] and start <= year <= end]
+                      if state == uf[1] and start <= year <= end
+                      and city_key(indexed_city, state) == city_key(city, state)]
         candidates.extend((value, ref) for value, ref in [(title[1], "A1"), (product[1], "A2")] if value)
-        if len({profile for profile, _ in candidates}) == 1:
+        if not record.get("identity_flags") and len({profile for profile, _ in candidates}) == 1:
             record["enterprise_type"] = candidates[0][0]
             record["enterprise_evidence"] = [ref for _, ref in candidates]
     except Review as exc:
@@ -192,11 +262,10 @@ def main():
     if not raw or len(raw) > MAX_FILE:
         parser.error("Empty or oversized workbook")
     cutoff = date.today()
-    profiles = [entry for name, rows in workbook_rows(raw) if norm(name) == "INDICE"
-                for entry in index_profiles(rows)]
-    sheets = [inspect_sheet(name, rows, cutoff, profiles) for name, rows in workbook_rows(raw)]
+    sheets = inspect_workbook(raw, cutoff)
     summary = {"file": args.workbook.name, "sha256": hashlib.sha256(raw).hexdigest(),
                "as_of": cutoff.isoformat(), "worksheets": len(sheets),
+               "identity_alerts": dict(Counter(f for s in sheets for f in s.get("identity_flags", []))),
                "dispositions": dict(Counter(s.get("reason", s["status"]) for s in sheets))}
     if args.output:
         with args.output.open("x", encoding="utf-8") as output:

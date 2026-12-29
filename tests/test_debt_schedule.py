@@ -6,12 +6,36 @@ from io import StringIO
 from copy import deepcopy
 from agrofinbr import (seasonal_credit, seasonal_schedule_csv, apply_debt_schedule,
                        parse_debt_schedule, analyze_project, financing_schedule,
-                       financing_dated_schedule_csv)
+                       financing_dated_schedule_csv, evaluate_investment)
 from agrofinbr.cli import main
 from test_project import sample
 
 
 class DebtScheduleTests(unittest.TestCase):
+    def test_investment_vs_two_independent_annual_cash_budgets(self):
+        # Cash at the beginning of January belongs to t=0. The dated CSV
+        # records that funding in the same month as the first instalment.
+        activity = ["producao", "activity", [["1500.00"] + ["0.00"] * 5 for _ in range(12)]]
+        project = ["agrofinbr-project-v1", [
+            [start, "0.00", "0.00", "0.00", "0.00", [deepcopy(activity)]]
+            for start in ("2026-01", "2027-01")
+        ], []]
+        schedule = financing_schedule(24000, 1, 24, "SAC")
+        csv = financing_dated_schedule_csv(schedule, "2026-01", include_disbursement=True)
+        funded = apply_debt_schedule(project, "credito", csv)
+        first, second = analyze_project(funded).periods
+        self.assertEqual(first.known_future_debt_service, second.base.debt_service)
+        self.assertEqual(second.known_future_debt_service, 0)
+
+        flows = [month for period in (first, second) for month in period.base.rows]
+        asset = evaluate_investment([-30000] + [m.cash_before_debt for m in flows], 1)
+        equity = evaluate_investment([-6000] + [m.cash_before_debt - m.debt_service for m in flows], 1)
+        self.assertEqual(equity.final_cash_flow, first.base.closing_cash + second.base.closing_cash - 30000)
+        self.assertEqual(asset.final_cash_flow - equity.final_cash_flow, 3000)
+        self.assertEqual((asset.peak_cash_deficit, equity.peak_cash_deficit), (30000, 6000))
+        # Discounting at the loan rate gives the disbursement exactly in PV.
+        self.assertAlmostEqual(asset.net_present_value, equity.net_present_value, places=25)
+
     def test_all_payments_and_future_tail(self):
         p=sample()
         s=seasonal_schedule_csv(seasonal_credit(120000,10,12,12,3),

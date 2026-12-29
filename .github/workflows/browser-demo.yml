@@ -61,6 +61,7 @@ jobs:
           python-version: '3.12'
       - run: python scripts/check_site_structure.py
       - run: PYTHONPATH=src python scripts/check_cashflow_parity.py
+      - run: PYTHONPATH=src python scripts/check_credit_parity.py
       - run: PYTHONPATH=src python scripts/check_risk_parity.py
       - run: PYTHONPATH=src python scripts/check_economics_parity.py
       - run: PYTHONPATH=src python scripts/check_wholefarm_parity.py

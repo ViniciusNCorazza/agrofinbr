@@ -378,6 +378,10 @@ class MathOracleTests(unittest.TestCase):
                 "irrStatus": "Calculada",
                 "payback": _f(inv.simple_payback_periods),
                 "discountedPayback": _f(inv.discounted_payback_periods),
+                "sustainedPayback": _f(inv.sustained_simple_payback_periods),
+                "sustainedDiscountedPayback": _f(inv.sustained_discounted_payback_periods),
+                "peakCashDeficit": _f(inv.peak_cash_deficit),
+                "peakCashDeficitPeriod": inv.peak_cash_deficit_period,
                 "total": _f(inv.final_cash_flow),
                 "rows": [
                     {
@@ -423,7 +427,7 @@ class MathOracleTests(unittest.TestCase):
                 ],
             },
         }
-        self.assertEqual(parity.verify_investment(inv_payload), 171)
+        self.assertEqual(parity.verify_investment(inv_payload), 175)
         with self.assertRaises(AssertionError):
             parity.verify_investment({**inv_payload, "price": {**inv_payload["price"], "total": 0.0}})
 

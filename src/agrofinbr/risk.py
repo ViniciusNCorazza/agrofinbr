@@ -5,6 +5,7 @@ The triangular distributions and dependence are explicit user assumptions.
 The generator is for simulation only, never cryptographic purposes.
 """
 from dataclasses import dataclass
+from fractions import Fraction
 from math import sqrt, fsum, isfinite
 from typing import Iterable
 
@@ -130,6 +131,9 @@ def _quantile(ordered, p):
 def _summary(values: Iterable[float]):
     ordered = sorted(values)
     n = len(ordered)
+    if ordered[0] == ordered[-1]:
+        x = ordered[0]
+        return RiskSummary(x, x, x, x, x, x, 0., 0., x, float(x < 0), float(x == 0), float(x > 0))
     mean = fsum(ordered) / n
     sd = sqrt(fsum((v - mean) ** 2 for v in ordered) / (n - 1))
     k = (n + 19) // 20
@@ -139,6 +143,19 @@ def _summary(values: Iterable[float]):
                        _quantile(ordered, .95), ordered[-1], mean, sd, sd / sqrt(n),
                        fsum(ordered[:k]) / k, negative / n, zero / n,
                        (n - negative - zero) / n)
+
+
+def _fixed_budget(a):
+    """Exact decimal budget when none of the inputs is random.
+
+    Work with the shortest decimal representation of each validated
+    binary64 input. No tolerance around zero and no rounding to cents.
+    """
+    inputs = (a.quantity, a.price, a.variable_cost, a.fixed_cost)
+    if any(x.low != x.high for x in inputs):
+        return None
+    q, p, v, f = (Fraction(str(x.low)) for x in inputs)
+    return q * (p - v) - f
 
 
 def _outcome(a, uniforms):
@@ -164,7 +181,9 @@ def simulate_risk(assumptions: RiskAssumptions, *, samples=10000, seed=42) -> Ri
     if not isinstance(assumptions, RiskAssumptions):
         raise ValueError("Expected RiskAssumptions.")
     n, rng = _sample_count(samples), _Generator(seed)
-    values = [_outcome(assumptions, tuple(rng.next() for _ in range(5))) for _ in range(n)]
+    fixed = _fixed_budget(assumptions)
+    values = ([float(fixed)] if fixed is not None else
+              [_outcome(assumptions, tuple(rng.next() for _ in range(5))) for _ in range(n)])
     return RiskResult(assumptions, n, seed, "xorshift32-v1", _summary(values))
 
 
@@ -181,12 +200,19 @@ def compare_risks(project_a: RiskAssumptions, project_b: RiskAssumptions,
         raise ValueError("Expected two RiskAssumptions objects.")
     n, rng = _sample_count(samples), _Generator(seed)
     a, b, differences = [], [], []
-    for _ in range(n):
-        u = tuple(rng.next() for _ in range(5))
-        av, bv = _outcome(project_a, u), _outcome(project_b, u)
-        a.append(av)
-        b.append(bv)
-        differences.append(bv - av)
+    left, right = _fixed_budget(project_a), _fixed_budget(project_b)
+    if left is not None and right is not None:
+        a, b, differences = [float(left)], [float(right)], [float(right - left)]
+    else:
+        left = None if left is None else float(left)
+        right = None if right is None else float(right)
+        for _ in range(n):
+            u = tuple(rng.next() for _ in range(5))
+            av = _outcome(project_a, u) if left is None else left
+            bv = _outcome(project_b, u) if right is None else right
+            a.append(av)
+            b.append(bv)
+            differences.append(bv - av)
     return RiskComparison(RiskResult(project_a, n, seed, "xorshift32-v1", _summary(a)),
                           RiskResult(project_b, n, seed, "xorshift32-v1", _summary(b)),
                           _summary(differences))

@@ -27,6 +27,17 @@ class InvestmentTests(unittest.TestCase):
     def assertClose(self, actual, expected, places=8):
         self.assertAlmostEqual(float(actual), float(expected), places=places)
 
+    def test_installment_exact_half_cents(self):
+        for method, principal, rate, months, index, payment in (
+            ("SAC", 100, "2.5", 12, 7, "9.375"),
+            ("SAC", "100.10", 1, 24, 4, "5.005"),
+            ("PRICE", "102.60", "2.5", 1, 0, "105.165"),
+            ("PRICE", "0.05", 50, 2, 1, "0.045"),
+        ):
+            with self.subTest(method=method, principal=principal):
+                loan = financing_schedule(principal, rate, months, method)
+                self.assertEqual(loan.installments[index].payment, D(payment))
+
     def test_npv_includes_time_zero(self):
         r = evaluate_investment([-1000, 550, 605], 10)
         self.assertClose(r.net_present_value, 0)
@@ -69,6 +80,47 @@ class InvestmentTests(unittest.TestCase):
         r = evaluate_investment([-100, 0, 0], 5)
         self.assertEqual(r.irr_status, "no_positive_inflows")
         self.assertIsNone(r.discounted_payback_periods)
+
+    def test_recovery_at_exact_break_even_and_one_cent_short(self):
+        for rate in range(1, 101):
+            with self.subTest(rate=rate):
+                result = evaluate_investment([-100, 100 + rate], rate)
+                self.assertEqual(result.net_present_value, 0)
+                self.assertEqual(result.discounted_payback_periods, 1)
+                self.assertEqual(result.sustained_discounted_payback_periods, 1)
+        short = evaluate_investment([-10**12, "999999999999.99"], 0)
+        self.assertEqual(short.final_cash_flow, D("-0.01"))
+        self.assertIsNone(short.simple_payback_periods)
+        self.assertIsNone(short.discounted_payback_periods)
+
+    def test_recovery_reversals_and_peak_funding(self):
+        result = evaluate_investment([-100, 120, -180, 200], 0)
+        self.assertClose(result.simple_payback_periods, 100/120)
+        self.assertEqual(result.sustained_simple_payback_periods, D("2.8"))
+        self.assertEqual(result.sustained_discounted_payback_periods, D("2.8"))
+        self.assertEqual((result.peak_cash_deficit, result.peak_cash_deficit_period), (160, 2))
+        self.assertIn("2,80 períodos", investment_report_html(result))
+        reversed_result = evaluate_investment([-100, 110, -1], 10)
+        self.assertEqual(reversed_result.discounted_payback_periods, 1)
+        self.assertIsNone(reversed_result.sustained_discounted_payback_periods)
+        self.assertEqual(reversed_result.sustained_simple_payback_periods,
+                         reversed_result.simple_payback_periods)
+        self.assertEqual(evaluate_investment([-10, 10, -10], 0).peak_cash_deficit_period, 0)
+        self.assertIsNone(evaluate_investment([0, 1, 0], 0).peak_cash_deficit_period)
+
+    def test_peak_deficit_agrees_with_monthly_liquidity(self):
+        flows = [-100, 120, -180, 200] + [0] * 9
+        months = [agrofinbr.CashMonth(max(v, 0), max(-v, 0)) for v in flows[1:]]
+        liquidity = agrofinbr.cash_liquidity(months)
+        result = evaluate_investment(flows, 2)
+        self.assertEqual(result.peak_cash_deficit, -flows[0] + liquidity.required_opening_cash)
+        self.assertEqual(result.peak_cash_deficit_period, liquidity.minimum_cash_month)
+        self.assertEqual(result.final_cash_flow, flows[0] + liquidity.closing_cash)
+
+    def test_irr_cannot_round_to_invalid_discount_factor(self):
+        result = evaluate_investment([-100, "1e-60"], 0)
+        self.assertEqual(result.irr_status, "outside_numeric_range")
+        self.assertIsNone(result.internal_rate_of_return_pct)
 
     def test_invalid_inputs(self):
         for flows, rate in (([], 10), ([-10], 0), ([-10, "NaN"], 0),
@@ -168,7 +220,9 @@ class InvestmentTests(unittest.TestCase):
         zero_res = evaluate_investment([0, 0], 0)
         zero_html = investment_report_html(zero_res, title='Inv <script>alert(1)</script>')
         self.assertIn("Todos os resultados são R$ 0,00.", zero_html)
-        self.assertIn("Não recupera", zero_html)
+        self.assertIn("Sem desembolso inicial", zero_html)
+        self.assertNotIn("Não recupera", zero_html)
+        self.assertIn("Não recupera", investment_report_html(evaluate_investment([-100, 99], 0)))
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", zero_html)
         self.assertNotIn("<script>", zero_html)
 

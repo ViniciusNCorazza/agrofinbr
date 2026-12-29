@@ -1,8 +1,33 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),crypto=require("node:crypto");
 const html=fs.readFileSync(path.join(__dirname,"../docs/mercado.html"),"utf8"),script=html.match(/<script>([\s\S]*?)<\/script>/)[1],ctx={module:{exports:{}},TextEncoder};vm.runInNewContext(script,ctx);
 const {summarize,parse,freshness,windowed,SNAPSHOT,REPORTS,SUPPLEMENTAL,SUPPLEMENTAL_META,SLAUGHTER,cattleIndicators,ratioPoints,CATALOG}=ctx.module.exports;
-const data=summarize(SNAPSHOT,"2026-12-08"),boi=data.find(x=>x.product==="boi");
-assert.equal(boi.latest,329.33);assert.equal(boi.age_days,67);assert.equal(boi.observations,30);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,5);assert.equal(data.length,19);
+// Fictitious quotations, never shipped as a trusted Prohort edition.
+{
+ const header="municipio_ceasa;cod_ibge_municipio;uf_ceasa;dsc_ceasa;dsc_produto;sig_unidade_medida;data_preco;preco_diario";
+ const row="EXEMPLO-PR;9999999;PR;CENTRAL TESTE;CHUCHU;KG;2026/10/20 00:00:00.000;1,50";
+ const load=(...rows)=>ctx.module.exports.parseProhort("\uFEFF"+[header,...rows,""].join("\r\n"),"2026-12-14");
+ const groups=load(row,row.replace("/20 ","/19 ").replace("1,50","1"),row.replace("TESTE","SUL"),
+  row.replace("CHUCHU;KG","COUVE-FLOR;UND"),row.replace("CHUCHU;KG","OVO;DZ"),
+  ...["BATATA","MILHO VERDE","LARANJA PERA","MANDIOCA / AIPIM"].map(p=>row.replace("CHUCHU",p)));
+ const [s,single]=groups.get("chuchu");
+ assert.equal(s.observations,2);assert.equal(s.latest,1.5);assert.equal(single.change_pct,null);
+ assert.equal(s.prohort.ibge,"9999999");assert.equal(s.prohort.city,"EXEMPLO-PR");
+ assert.equal(s.kind,"wholesale");assert.equal(s.frequency,"daily");assert.equal(s.unit,"BRL/kg");
+ assert.equal(groups.get("ceasa:OVO")[0].unit,"BRL/dz");
+ assert.equal(groups.get("couve_flor")[0].unit,"BRL/un");
+ for(const p of ["BATATA","OVO","MILHO VERDE"])assert.equal(groups.get("ceasa:"+p)[0].product,"outro");
+ assert.ok(groups.has("laranja_generica")&&groups.has("mandioca")&&!groups.has("laranja_in_natura"));
+ const [again]=ctx.module.exports.parseCSV(ctx.module.exports.nominalSeriesCSV(s),"2026-12-14");
+ assert.equal(again.market,s.market);assert.equal(again.latest,s.latest);
+ assert.equal(again.prohort,undefined);assert.notEqual(again.key,s.key);
+ for(const bad of [row,row.replace("9999999","9999998"),row.replace("KG","DZ").replace("/20 ","/19 "),"invalid"])
+  assert.throws(()=>load(row,bad));
+ for(const [from,to] of [["KG","CX"],["-PR","-SC"],["1,50","0"],["1,50","1,504"],["10/20","02/30"],["10/20","12/15"]])
+  assert.throws(()=>load(row.replace(from,to)));
+ assert.ok(html.includes("309.733 observações em 417 séries"));
+}
+const data=summarize(SNAPSHOT,"2026-12-29"),boi=data.find(x=>x.product==="boi");
+assert.equal(boi.latest,329.33);assert.equal(boi.age_days,88);assert.equal(boi.observations,30);assert.equal(freshness(boi),"Histórico desatualizado");assert.equal(windowed(boi,30).observations,5);assert.equal(data.length,19);
 assert.equal(data.reduce((sum,s)=>sum+s.observations,0),550);
 assert.equal(REPORTS.length,30);assert.equal(REPORTS.reduce((sum,r)=>sum+r[3],0),550);
 assert.equal(new Set(REPORTS.map(r=>r[0])).size,30);
@@ -41,10 +66,39 @@ assert.equal(parseIPCA('["agrofinbr-ipca-v1",[["2026-10","7000"]]]',"2026-12-08"
 assert.throws(()=>parseIPCA('["agrofinbr-ipca-v1",[["2026-12","7000"]]]',"2026-12-08"));
 console.log("History: B3 maturity separation, CSV import, merge conflicts, seasonal index and IPCA validation passed.");
 
-const extra=summarize(SUPPLEMENTAL,"2026-12-08");
-assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),9702);
+const extra=summarize(SUPPLEMENTAL,"2026-12-29");
+assert.equal(extra.length,203);assert.equal(extra.reduce((n,s)=>n+s.observations,0),10223);
+// A correction of the same week must not create a second observation.
+{
+ const mg=extra.find(s=>s.product==="milho"&&s.market==="MG");
+ assert.equal(mg.unit,"BRL/sc60kg");
+ assert.equal(mg.observations,56);
+ const quote=s=>Array.from(s.points.filter(p=>p.date==="2026-12-07"),p=>p.value);
+ assert.deepEqual(quote(mg),[58.8]);
+ assert.deepEqual(quote(parseCSV(ctx.module.exports.nominalSeriesCSV(mg),"2026-12-29")[0]),[58.8]);
+ assert.equal(SUPPLEMENTAL_META.find(r=>r[0]==="milho")[2],"d9374a88cdb44bca73f9c66c8c7c94b1761ffab7a30c2e23aa8d9632dbba8157");
+}
+assert.equal(SUPPLEMENTAL_META.reduce((n,r)=>n+r[3],0),10335);
+assert.deepEqual(Array.from(SUPPLEMENTAL_META.filter(r=>r[5].length),r=>[r[0],...r[5][0]]),[["arroz","RS",56],["milho","MT",56]]);
+const lastWeeks=["2026-12-07","2026-12-14","2026-12-21"];
+assert.deepEqual(lastWeeks.map(day=>extra.filter(s=>s.points.some(p=>p.date===day)).length),[170,171,160]);
+const rootRJ=extra.find(s=>s.product==="mandioca"&&s.market==="RJ");
+assert.equal(rootRJ.unit,"BRL/kg");
+assert.equal(rootRJ.points.find(p=>p.date==="2026-11-30").value,1.365);
 assert.equal(SUPPLEMENTAL_META.length,15);assert.ok(!extra.some(s=>s.product==="milho"&&s.market==="MT"));assert.ok(!extra.some(s=>s.product==="arroz"&&s.market==="RS"));
 assert.ok(extra.every(s=>s.source==="conab_painel"&&s.points.every(p=>new Date(p.time).getUTCDay()===1)));
+for(const [product,url,hash,raw,accepted,held] of SUPPLEMENTAL_META){
+ const rows=SUPPLEMENTAL[1].filter(x=>x[0]===product);
+ assert.equal(accepted,rows.reduce((n,x)=>n+x[6].length,0));
+ assert.equal(raw,accepted+held.reduce((n,x)=>n+x[1],0));
+ for(const [state] of held)assert.ok(!rows.some(x=>x[1]===state));
+ assert.match(hash,/^[0-9a-f]{64}$/);
+ assert.ok(markupForSource(url,hash));
+}
+function markupForSource(url,hash){
+ const piece=html.split('href="'+url+'"')[1];
+ return piece?.split("</li>")[0].includes(hash);
+}
 const corn=data.find(s=>s.product==="milho"&&s.market==="MT");
 const ratio=ratioPoints(boi,corn);assert.equal(ratio.length,30);assert.ok(Math.abs(ratio.at(-1).value-329.33/49.87)<1e-12);
 assert.throws(()=>ratioPoints(boi,extra.find(s=>s.product==="milho"&&s.market==="PR")));
@@ -56,13 +110,45 @@ console.log("Supplemental parity: "+JSON.stringify([SUPPLEMENTAL,extra.map(s=>Ob
 const {cropProgress}=ctx.module.exports;
 assert.equal(cropProgress("soja")[2],92);assert.equal(cropProgress("milho")[2],72.8);assert.equal(cropProgress("arroz")[2],84.1);assert.equal(cropProgress("trigo")[2],98.4);assert.equal(cropProgress("feijao_preto")[2],63.4);assert.equal(cropProgress("feijao_cores")[0],"Feijão 1ª safra");assert.equal(cropProgress("cafe"),null);
 assert.equal(parseCSV(header+"batata_lisa;PR;BRL/25kg;producer;monthly;deral;2023-07-31;45\n","2026-12-08")[0].unit,"BRL/25kg");
+{
+ // Synthetic BIFF records. Production can reach the decoder only after
+ // the entire file has matched a reviewed SHA-256.
+ const {deralCells,combineDeral}=ctx.module.exports;
+ const record=(type,bytes)=>{
+  const out=Buffer.alloc(bytes+4);out.writeUInt16LE(type);out.writeUInt16LE(bytes,2);return out;
+ };
+ const bof=record(0x809,16),eof=record(10,0);
+ const num=record(0x203,14);num.writeDoubleLE(12.3456,10);
+ const single=record(0x27e,10);single.writeUInt16LE(1,6);single.writeUInt32LE(1234*4+3,10);
+ const multi=record(0xbd,18);multi.writeUInt16LE(2,6);multi.writeUInt16LE(3,20);
+ const dbl=Buffer.alloc(8);dbl.writeDoubleLE(625);
+ multi.writeUInt32LE(dbl.readUInt32LE(4),10);
+ multi.writeUInt32LE(dbl.readUInt32LE(4)+1,16);
+ const dash=record(0xfd,10);dash.writeUInt16LE(4,6);dash.writeUInt32LE(10,10);
+ const data=Uint8Array.from(Buffer.concat([bof,num,single,multi,dash,eof]));
+ const cells=deralCells(data.buffer,[[0,data.length]]);
+ assert.deepEqual([...cells.values()],[12.3456,12.34,625,6.25,null]);
+ const split=Uint8Array.from([...data.slice(0,32),0,0,...data.slice(32)]);
+ assert.deepEqual([...deralCells(split.buffer,[[0,32],[34,split.length]])],[...cells]);
+ assert.throws(()=>deralCells(data.buffer,[[0,data.length-1]]));
+ assert.throws(()=>deralCells(data.buffer,[[0,38],[20,data.length]]));
+ const sample=(price,file)=>{
+  const [s]=parseCSV(header+"laranja_industria;PR;BRL/40.8kg;producer;monthly;deral;2026-11-30;"+price+"\n","2026-12-15");
+  return {...s,deralFiles:[file]};
+ };
+ const original=[sample("100.1234","first")];
+ const [joined]=combineDeral(original,[sample("100,1234","second")],"2026-12-15");
+ assert.equal(joined.observations,1);assert.equal(joined.latest,100.1234);
+ assert.deepEqual([...joined.deralFiles],["first","second"]);
+ assert.throws(()=>combineDeral(original,[sample("100.1235","second")],"2026-12-15"));
+}
 
 const {PUBLIC_IPCA,realWindow}=ctx.module.exports;
-const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,388);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-10");
-const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-10");assert.ok(Math.abs(deflated.series.latest-boi.latest)<1e-9);assert.equal(deflated.series.age_days,boi.age_days);
+const officialIndex=parseIPCA(JSON.stringify(PUBLIC_IPCA),"2026-12-08");assert.equal(officialIndex.size,389);assert.equal([...officialIndex.keys()][0],"1994-07");assert.equal([...officialIndex.keys()].at(-1),"2026-11");
+const deflated=realWindow(boi,officialIndex);assert.equal(deflated.missing,0);assert.equal(deflated.reference,"2026-11");assert.ok(Math.abs(deflated.series.latest-329.33*773433/770659)<1e-9);assert.equal(deflated.series.age_days,boi.age_days);
 
 const {CEPEA_HISTORY,CEPEA_HISTORY_META}=ctx.module.exports;
-const coffee=summarize(CEPEA_HISTORY,"2026-12-08");
+const coffee=summarize(CEPEA_HISTORY,"2026-12-29");
 assert.equal(coffee.length,4);
 assert.deepEqual(Array.from(coffee,x=>x.observations),[7537,7537,6203,6203]);
 assert.deepEqual(Array.from(coffee,x=>x.latest),[1641.64,286.98,846.21,147.93]);
@@ -70,7 +156,7 @@ assert.equal(coffee[0].first_date,"1996-09-02");
 assert.ok(coffee.every(s=>s.latest_date==="2026-12-08"&&s.points.every(p=>p.value>0)));
 assert.ok(coffee.every(s=>seasonality(s.points).every(m=>m.years>=20&&m.index!==null)));
 assert.equal(CEPEA_HISTORY_META[1][4],106);
-assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-08").reduce((n,s)=>n+s.observations,0),37732);
+assert.equal(mergeSeries([...data,...extra],coffee,"2026-12-29").reduce((n,s)=>n+s.observations,0),38253);
 assert.equal(coffee[0].points.find(p=>p.date==="2026-09-04").value,1659.93);
 assert.equal(coffee[2].points.find(p=>p.date==="2026-09-04").value,976.71);
 console.log("CEPEA historical source: 4 series, 27480 original positive prices, seasonal coverage and aggregate validation passed.");
@@ -88,7 +174,7 @@ for(const entry of ARCHIVE_FILES){
  const raw=fs.readFileSync(path.join(__dirname,"../docs",entry.file));
  assert.match(entry.data_sha256,/^[a-f0-9]{64}$/);
  assert.equal(crypto.createHash("sha256").update(raw).digest("hex"),entry.data_sha256,entry.file+" normalized content integrity");
- const parsed=validateArchive(raw.toString("utf8"),entry,"2026-12-08");
+ const parsed=validateArchive(raw.toString("utf8"),entry,"2026-12-29");
  for(const s of parsed){assert.ok(!archiveKeys.has(s.key));archiveKeys.add(s.key);archiveCount+=s.observations;}
  archiveSummaries.push([entry.file,parsed.map(s=>Object.fromEntries(keys.map(k=>[k,s[k]])))]);
 }
@@ -101,10 +187,34 @@ console.log("Archive parity: "+JSON.stringify(archiveSummaries));
 const completeCatalog=Object.keys(CATALOG),archiveProducts=new Set(ARCHIVE_FILES.map(x=>x.product));
 const markup=html.slice(0,html.indexOf('<script>'));
 for(const key of completeCatalog)assert.ok(markup.includes('id="'+key+'"'),key+' missing static navigation anchor');
-const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-08"))];
-const totalPublic=mergeSeries([],allPublic,"2026-12-08",400000,600);
-assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309212);
+const allPublic=[...data,...extra,...coffee,...ARCHIVE_FILES.flatMap(entry=>validateArchive(fs.readFileSync(path.join(__dirname,"../docs",entry.file),"utf8"),entry,"2026-12-29"))];
+const totalPublic=mergeSeries([],allPublic,"2026-12-29",400000,600);
+assert.equal(totalPublic.length,417);assert.equal(totalPublic.reduce((a,s)=>a+s.observations,0),309733);
 for(const s of totalPublic){assert.ok(completeCatalog.includes(s.product));assert.ok(s.points.length>0);assert.ok(s.points.every(p=>p.value>0));}
+const {matchesMarket,nominalSeriesCSV}=ctx.module.exports;
+for(const series of totalPublic){
+ const csv=nominalSeriesCSV(series);
+ const lines=csv.split("\r\n");
+ assert.equal(lines.shift(),"\uFEFF"+header.trimEnd());
+ assert.equal(lines.pop(),"");
+ assert.equal(lines.length,series.points.length);
+ const metadata=JSON.parse(series.key).join(";")+";";
+ series.points.forEach((point,i)=>assert.equal(lines[i],metadata+point.date+";"+point.value));
+}
+for(const kind of ["producer","physical_indicator","wholesale","retail","local","future_settlement"]){
+ const source=kind==="future_settlement"?"b3":"local";
+ for(const level of ["all","producer","physical_indicator","wholesale","retail","local","future_settlement"]){
+  const expected=level==="all"||level===kind;
+  assert.equal(matchesMarket(kind,source,"all",level),expected);
+  assert.equal(matchesMarket(kind,source,"physical",level),expected&&source!=="b3");
+  assert.equal(matchesMarket(kind,source,"future",level),expected&&source==="b3");
+ }
+}
+const precisionRows=header+"milho;São Paulo;BRL/kg;producer;weekly;local;2026-01-02;0.000001\n"+
+ "milho;São Paulo;BRL/kg;producer;weekly;local;2026-01-09;99999999.999999\n";
+const precisionSeries=parseCSV(precisionRows,"2026-12-08")[0];
+assert.deepEqual(parseCSV(nominalSeriesCSV(precisionSeries),"2026-12-08")[0],precisionSeries);
+console.log("Nominal CSV verified for all 417 series, including all 309733 dates and prices. Commercial levels and precision passed.");
 console.log("Catalog coverage: "+completeCatalog.length+" products; "+new Set(totalPublic.map(s=>s.product)).size+" with verified public prices. No synthetic observations.");
 
 // Independent reference implementations for the optimized chart inputs.

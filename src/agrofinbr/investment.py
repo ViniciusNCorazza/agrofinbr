@@ -54,6 +54,10 @@ class InvestmentResult:
     discounted_payback_periods: Decimal | None
     final_cash_flow: Decimal
     rows: tuple[CashFlowRow, ...]
+    sustained_simple_payback_periods: Decimal | None = None
+    sustained_discounted_payback_periods: Decimal | None = None
+    peak_cash_deficit: Decimal = D(0)
+    peak_cash_deficit_period: int | None = None
 
 
 def _polynomial(flows, factor):
@@ -96,25 +100,30 @@ def _irr(flows):
         middle = (low + high) / 2
         y = _polynomial(flows, middle)
         if y == 0 or high - low <= middle * D("1e-32"):
-            return (1 / middle - 1) * 100, "ok"
+            break
         if y < 0:
             low = middle
         else:
             high = middle
-    return (1 / ((low + high) / 2) - 1) * 100, "ok"
+    rate = (1 / middle - 1) * 100
+    if rate <= -100:
+        return None, "outside_numeric_range"
+    return rate, "ok"
 
 
-def _payback(values):
-    """First recovery from negative time-zero balance, linearly interpolated."""
-    if values[0] >= 0:
-        return None
-    cumulative = values[0]
-    for t, v in enumerate(values[1:], 1):
-        after = cumulative + v
-        if cumulative < 0 <= after and v > 0:
-            return D(t - 1) - cumulative / v
-        cumulative = after
-    return None
+def _paybacks(balances):
+    """First recovery and recovery sustained through the supplied horizon."""
+    if balances[0] >= 0:
+        return None, None
+    first = sustained = None
+    for t, (before, after) in enumerate(zip(balances, balances[1:])):
+        if after < 0:
+            sustained = None
+        elif before < 0:
+            sustained = D(t) - before / (after - before)
+            if first is None:
+                first = sustained
+    return first, sustained
 
 
 def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentResult:
@@ -124,28 +133,36 @@ def evaluate_investment(cash_flows: Iterable, discount_rate_pct) -> InvestmentRe
     negative initial flow followed by nonnegative flows with a positive inflow.
     Payback is first recovery; later losses may reverse it. Interpolation
     assumes uniform flow within the recovery period; no recovery means None.
+    Sustained payback requires all subsequent balances to stay nonnegative.
+    Peak deficit includes time zero and assumes no opening cash reserve.
     """
     flows, rate = _flows(cash_flows), _discount(discount_rate_pct)
     with localcontext() as ctx:
         ctx.prec = 40
-        # Add before division so a valid rate extremely close to -100%
-        # cannot round to -1 and produce a spurious zero denominator.
-        factor = D(100) / (D(100) + rate)
+        # Carry the balance in period-t money. Discounting it only after
+        # netting the current flow avoids a rounded reciprocal at break-even.
+        growth = (D(100) + rate) / 100
         power = D(1)
         cumulative = D(0)
-        discounted_cumulative = D(0)
+        balance = D(0)
         rows = []
         for t, v in enumerate(flows):
-            discounted = v * power
+            discounted = v / power
             cumulative += v
-            discounted_cumulative += discounted
+            balance = balance.fma(growth, v)
+            discounted_cumulative = balance / power
             rows.append(CashFlowRow(t, v, discounted, cumulative, discounted_cumulative))
-            power *= factor
+            power *= growth
         irr, status = _irr(flows)
+        simple, sustained = _paybacks([row.cumulative_cash_flow for row in rows])
+        discounted_first, discounted_sustained = _paybacks(
+            [row.cumulative_discounted_cash_flow for row in rows])
+        lowest = min(rows, key=lambda row: row.cumulative_cash_flow)
+        deficit = max(D(0), -lowest.cumulative_cash_flow)
         return InvestmentResult(rate, len(flows) - 1, discounted_cumulative,
-                                irr, status, _payback(flows),
-                                _payback(tuple(row.discounted_cash_flow for row in rows)),
-                                cumulative, tuple(rows))
+                                irr, status, simple, discounted_first, cumulative, tuple(rows),
+                                sustained, discounted_sustained, deficit,
+                                lowest.period if deficit else None)
 
 
 def compare_investments(projects: Mapping[str, Iterable], discount_rate_pct) -> dict[str, InvestmentResult]:
@@ -204,26 +221,34 @@ def financing_schedule(principal, monthly_rate_pct, months: int, method="PRICE")
     with localcontext() as ctx:
         ctx.prec = 40
         r = rate / 100
-        q = 1 / (1 + r)
-        # PRICE principal components grow geometrically. Computing them via
-        # normalized discount factors avoids subtracting near-equal values.
-        weights = [q ** (months - i) if method == "PRICE" else D(1)
-                   for i in range(1, months + 1)]
+        # Normalizing geometric weights avoids subtracting near-equal
+        # values. Growth is bounded by 2 and the term by 600 months.
+        growth = 1 + r
+        weights = [growth ** i if method == "PRICE" else D(1)
+                   for i in range(months)]
         total_weight = sum(weights, D(0))
         amounts = [p * w / total_weight for w in weights]
         balances = [D(0)] * (months + 1)
         for i in range(months - 1, -1, -1):
             balances[i] = balances[i + 1] + amounts[i]
         balances[0] = p
+        # Divide once, after forming the payment. Adding independently rounded
+        # components can put an exact half-cent below the rounding threshold.
+        if method == "PRICE":
+            fixed = p * growth ** months / total_weight
         rows = []
         for i, amort in enumerate(amounts):
             opening, closing = balances[i], balances[i + 1]
             interest = opening * r
-            rows.append(LoanInstallment(i + 1, opening, amort, interest,
-                                        amort + interest, closing))
-        total_interest = sum((row.interest for row in rows), D(0))
-        return FinancingResult(method, p, rate, months, total_interest,
-                               p + total_interest, tuple(rows))
+            payment = fixed if method == "PRICE" else p * (1 + (months - i) * r) / months
+            rows.append(LoanInstallment(i + 1, opening, amort, interest, payment, closing))
+        if method == "SAC":
+            total_interest = p * r * (months + 1) / 2
+            total_paid = p + total_interest
+        else:
+            total_interest = sum((row.interest for row in rows), D(0))
+            total_paid = p * growth ** months * months / total_weight
+        return FinancingResult(method, p, rate, months, total_interest, total_paid, tuple(rows))
 
 
 def _csv_report(header, rows) -> str:

@@ -78,6 +78,11 @@ Os dois XLS oficiais do [CEPEA/ESALQ — café](https://cepea.org.br/br/indicado
 
 ### Cobertura das 29 opções sem histórico público
 
+Atualização de 2026-12-15. Além do levantamento histórico abaixo,
+os [XLS do DERAL](deral-pr.md) permitem consulta direta local em
+26 das 29 opções, incluindo farelo de soja e as duas laranjas por
+destino. Sem autorização específica para incluir os preços na base.
+
 | Categoria | Evidência e decisão |
 |---|---|
 | Boi magro | DERAL PR: 372 preços, R$/cabeça. |
@@ -119,10 +124,11 @@ redistribuição. [Metodologia e arquivos DERAL](https://www.agricultura.pr.gov.
 O [Prohort/Conab](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort)
 oferece preços das Ceasas, não preços recebidos pelo produtor. A
 [página de arquivos](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/hortigranjeiros-prohort/arquivo-de-dados/arquivos-de-dados)
-publica CSV diário de 08/10/2026 a 04/12/2026, além de arquivos mensais
-de setembro e outubro, durante a indisponibilidade dos sistemas.
-Inspecionar variedade, unidade, entreposto, tipo de preço, datas, permissões
-e arquivo histórico anterior; não anunciar o recorte como histórico integral.
+estendeu o CSV diário até 2026-12-14. [Consulta local e revisão de
+2026-12-15](market.md#atacado-nas-ceasas) para os 48 produtos, com nove
+correspondências na tabela acima. A variedade pera não resolve o destino
+da laranja. Continuam pendentes o histórico anterior a 2026-10-08 e o
+direito de redistribuir as séries transformadas.
 O [portal Conab](https://consultaprecosdemercado.conab.gov.br/) autoriza
 reprodução atribuída, veda comercialização e limita consultas interativas
 a quatro semanas. Não contornar esse limite.

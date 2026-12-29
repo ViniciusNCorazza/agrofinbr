@@ -62,12 +62,27 @@ def validate(primary, native):
         tonnes = kg / 1000
         require(set(row["column_headers"]) == set(UNITS) and all(coordinate(v) for v in row["column_headers"].values()),
                 "Header coordinates missing")
+        bounded_wheat = "excluded_sack_header" in row
+        if bounded_wheat:
+            header = row["column_headers"]["brl_ha"]
+            require(a["source"] == "trigo" and header.startswith("B") and header[1:].isdigit()
+                    and row["column_headers"]["brl_t"] == "C" + header[1:]
+                    and row["excluded_sack_header"] == "D" + header[1:], "Invalid wheat header bounds")
+            header_row = int(header[1:])
+            layer_rows = set()
         require(set(row["costs"]) == set(LAYERS), "Layer mismatch")
         values = {}
         for layer in LAYERS:
             item = row["costs"][layer]
             require(set(item) == {*UNITS,"cells"} and set(item["cells"]) == set(UNITS) and
                     all(coordinate(v) for v in item["cells"].values()), "Mixed or missing original units")
+            if bounded_wheat:
+                hectare_cell = item["cells"]["brl_ha"]
+                require(hectare_cell.startswith("B") and hectare_cell[1:].isdigit()
+                        and item["cells"]["brl_t"] == "C" + hectare_cell[1:], "Invalid wheat cost columns")
+                layer_row = int(hectare_cell[1:])
+                require(layer_row > header_row and layer_row not in layer_rows, "Invalid wheat layer row")
+                layer_rows.add(layer_row)
             ha, tonne = (rational(item[u]) for u in UNITS)
             # Exact independent rational arithmetic, in native units.
             require(abs(ha / tonnes - tonne) <= Fraction(2,100) + Fraction(1,100)/tonnes,

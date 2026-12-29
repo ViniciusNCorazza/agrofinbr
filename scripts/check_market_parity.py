@@ -14,12 +14,12 @@ actual=[];expected=[];raw_cases=[]
 for raw, summaries in cases:
     raw_cases.append(raw)
     actual.extend(summaries)
-    expected.extend(summarize_market(raw,as_of="2026-12-08"))
+    expected.extend(summarize_market(raw,as_of="2026-12-29"))
 for filename,summaries in json.loads(next(s.removeprefix("Archive parity: ") for s in p.stdout.splitlines() if s.startswith("Archive parity: "))):
     raw=json.loads((root/"docs"/filename).read_text(encoding="utf-8"))
     raw_cases.append(raw)
     actual.extend(summaries)
-    expected.extend(summarize_market(raw,as_of="2026-12-08"))
+    expected.extend(summarize_market(raw,as_of="2026-12-29"))
 assert len(expected)==len(actual)==417
 count=0
 for a,b in zip(actual,expected):
@@ -47,7 +47,7 @@ assert len(profiles)==2085
 fields=0
 for raw in raw_cases:
     for days in (0,30,90,365,1825):
-        for expected_profile in historical_price_profiles(raw,as_of="2026-12-08",days=days):
+        for expected_profile in historical_price_profiles(raw,as_of="2026-12-29",days=days):
             record=asdict(expected_profile)
             actual_profile=profiles.pop(key(days,record))
             assert actual_profile.keys()==record.keys()
@@ -67,7 +67,7 @@ corr_rows=json.loads(next(s.removeprefix("Correlation parity: ") for s in p.stdo
 corr_count=0
 for days,ka,kb,actual_corr in corr_rows:
     left,right=raw_by_key[tuple(json.loads(ka))],raw_by_key[tuple(json.loads(kb))]
-    expected_corr=asdict(market_return_correlation(["agrofinbr-market-v1",[left,right]],0,1,as_of="2026-12-08",days=days))
+    expected_corr=asdict(market_return_correlation(["agrofinbr-market-v1",[left,right]],0,1,as_of="2026-12-29",days=days))
     assert actual_corr.keys()==expected_corr.keys()
     for name,value in expected_corr.items():
         if isinstance(value,Decimal):

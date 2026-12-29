@@ -41,3 +41,53 @@ const detail=context.module.exports.dairyDetail({days:30,cows:50,produced:30000,
 near(detail.coe,45000);near(detail.cot,57000);near(detail.ct,61000);near(detail.economicProfit,13500);near(detail.costProduced,61000/30000);near(detail.costSold,61000/29000);near(detail.ctBreakEven,59000/29000);
 console.log("Practical livestock reference:",JSON.stringify({gain,detail}));
 console.log("Core livestock reference:", JSON.stringify({beef: r, dairy: d}));
+
+const {herdSchedule,cropCashCsv}=context.module.exports;
+const project={module:{exports:{}}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../docs/projeto.html"),"utf8").match(/<script>([\s\S]*?)<\/script>/)[1],project);
+const budget=herdSchedule([["receipts","300.02",1,3],["operating","10",1,1],["operating","100,01",1,3]]);
+const imported=project.module.exports.readBudget(cropCashCsv(budget));
+assert.equal(imported[0][0],"100.01");
+assert.equal(imported[0][1],"43.34");
+assert.equal(imported[1][1],"33.34");
+assert.equal(imported[2][0],"100.00");
+assert.equal(imported[2][1],"33.33");
+assert.equal(imported[11][4],"0.00");
+assert.throws(()=>herdSchedule([["operating","1.00",5,4]]));
+assert.throws(()=>herdSchedule([["operating","1000000000000",1,1],["operating","0.01",1,1]]));
+const {feedStress}=context.module.exports;
+const beefStress=feedStress("beef",b,r,10);
+near(beefStress.result,51940.36);near(beefStress.perUnit,(63880.36+119400)/9950);
+near(feedStress("milk",m,d,20).result,11500);
+near(feedStress("milk",m,d,20).perUnit,47500/29000);
+assert.equal(feedStress("milk",m,{result:-35000},10).perUnit,null);
+assert.equal(feedStress("milk",{...m,feed:0},d,10).change,null);
+assert.throws(()=>feedStress("milk",m,d,101));
+
+const {cashLimits}=context.module.exports;
+const limits=(id,x,pct=0)=>cashLimits(id,x,id==="beef"?beefCalc(x):id==="milk"?milkCalc(x):context.module.exports.dairyDetail(x),pct);
+const detailInputs={...m,labor:6000,health:2000,reproduction:1000,energy:2000,other:4000,dep:7000,management:5000,opportunity:4000};
+const thresholds=limits("milkdetail",detailInputs,10);
+assert.equal(thresholds.prices.ctBreakEven,204n);
+assert.equal(thresholds.prices.coeBreakEven,149n);
+assert.equal(thresholds.prices.cotBreakEven,190n);
+assert.equal(thresholds.simulated,214n);
+assert.equal(thresholds.perUnit,150n);
+assert.equal(limits("milk",m).perUnit,163n);
+assert.equal(limits("milk",{...m,sold:0}).simulated,null);
+assert.equal(limits("milk",{...m,otherRevenue:60000}).simulated,0n);
+assert.equal(limits("milk",{...m,otherRevenue:0,feed:0.1,other:0.2,fixed:0,sold:1}).simulated,30n);
+assert.equal(limits("milk",{...m,otherRevenue:0,feed:1e-7,other:0,fixed:0,sold:1}).simulated,1n);
+assert.equal(limits("beef",{...b,deduction:100}).simulated,null);
+assert.equal(limits("beef",{...b,sold:0,exposure:0}).perUnit,null);
+for(const pct of [-20,-10,0,10,20,30,50]){
+ const value=limits("beef",b,pct);
+ const cost=449300+119400*pct/100;
+ assert.ok(Number(value.simulated)*1851.3*.99/100>=cost);
+ assert.ok(Number(value.simulated-1n)*1851.3*.99/100<cost);
+}
+
+if(process.argv.includes("--limits")){
+ const cases=JSON.parse(fs.readFileSync(0,"utf8"));
+ console.log("Limits:",JSON.stringify(cases.map(([id,x,pct])=>limits(id,x,pct)),(_,v)=>typeof v==="bigint"?String(v):v));
+}

@@ -18,3 +18,5 @@ for(const [min,max] of cases){
 assert.deepEqual(Array.from(niceAxis(0,435.449).ticks),[0,100,200,300,400,500]);
 assert.deepEqual(Array.from(niceAxis(94.288128,109.36415).ticks),[90,95,100,105,110]);
 console.log("Chart axes: "+cases.length+" adaptive ranges, unique labels, even intervals, coverage, pt-BR formatting.");
+const dashboard=fs.readFileSync(path.join(__dirname,"../docs/painel.html"),"utf8");
+assert.equal(dashboard.match(/\/\/ BEGIN CHART AXES v1\n([\s\S]*?)\/\/ END CHART AXES v1/)[1],blocks[0]);

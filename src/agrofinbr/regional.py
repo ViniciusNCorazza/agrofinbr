@@ -7,7 +7,7 @@ import csv
 from io import StringIO
 from html import escape
 from dataclasses import dataclass
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_UP, localcontext
 import re
 import unicodedata
 from .sidra import sidra
@@ -20,8 +20,100 @@ UF_CODES = frozenset("11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 3
 _CROPS = {
     "soybean": "2713",
     "corn": "2711",
+    "wheat": "2716",
+    "rice": "2692",
+    "beans": "2702",
+    "sorghum": "2714",
+    "cassava": "2708",
+    "sugarcane": "2696",
+    "cotton": "2689",
+    "castor": "2707",
+    "pumpkin": "83374",
+    "hay_alfalfa": "40471",
+    "lettuce": "83375",
+    "garlic": "2690",
+    "peanut": "2691",
+    "oats": "2693",
+    "sweet_potato": "2694",
+    "potato": "2695",
+    "forage_cane": "40470",
+    "canola": "83384",
+    "onion": "2697",
+    "carrot": "83381",
+    "rye": "2698",
+    "barley": "2699",
+    "chayote": "83379",
+    "pea": "2700",
+    "fava_bean": "2701",
+    "tobacco": "2703",
+    "sesame": "83383",
+    "sunflower": "109179",
+    "yam": "83382",
+    "jute": "2704",
+    "linseed": "2705",
+    "malva": "2706",
+    "watermelon": "2709",
+    "melon": "2710",
+    "green_corn": "83377",
+    "strawberry": "83378",
+    "bell_pepper": "83376",
+    "ramie": "2712",
+    "cabbage": "83380",
+    "tomato": "2715",
+    "triticale": "109180",
 }
-REGIONAL_PRODUCTS = ("soybean", "corn", "cattle", "milk")
+# SIDRA 1613 notes 2 and 4 override the generic "Toneladas" label. Never join
+# thousands of individual fruit or bunches to tonnes, or coffee cherries to beans.
+# Keep the existing 2002-based vectors for later introductions (with "..." gaps).
+_PERENNIAL_FIRST = {
+    **dict.fromkeys("2718 2719 2722 2726 2740 2743 2744 2746 2748".split(), 1974),
+    **dict.fromkeys("2721 2729 2732 90001".split(), 1981),
+    **dict.fromkeys("2725 2728 2747".split(), 1988),
+    **dict.fromkeys("2717 2720 2724 2730 2731 2733 2734 2735 2736 2737 2738 2739 2741 2742 2745".split(), 2001),
+    **dict.fromkeys("2723 31619 31620 45981 83385 83386 83387".split(), 2002),
+}
+
+_PERENNIALS = {
+    "coffee": "2723",
+    "arabica": "31619",
+    "canephora": "31620",
+    "cocoa": "2722",
+    "orange": "2733",
+    "banana": "2720",
+    "grape": "2748",
+    "apple": "2735",
+    "acai": "45981",
+    "mango": "2737",
+    "lemon": "2734",
+    "papaya": "2736",
+    "avocado": "2717",
+    "tree_cotton": "2718",
+    "acerola": "83385",
+    "olive": "2719",
+    "rubber": "2721",
+    "persimmon": "2724",
+    "cashew_nut": "2725",
+    "tea": "2726",
+    "cupuacu": "83386",
+    "oil_palm": "2728",
+    "yerba_mate": "2729",
+    "fig": "2730",
+    "guava": "2731",
+    "soursop": "83387",
+    "guarana": "2732",
+    "passion_fruit": "2738",
+    "quince": "2739",
+    "walnut": "2740",
+    "palm_heart": "90001",
+    "pear": "2741",
+    "peach": "2742",
+    "black_pepper": "2743",
+    "sisal": "2744",
+    "tangerine": "2745",
+    "tung": "2746",
+    "annatto": "2747",
+}
+REGIONAL_PRODUCTS = (*_CROPS, *_PERENNIALS, "cattle", "milk")
 _CROP_METRICS = (
     ("216", "harvested_area_ha", "hectares", D(1), "ha"),
     ("214", "production_tonnes", "toneladas", D(1), "t"),
@@ -96,6 +188,32 @@ def _change(old, new):
     return (new - old) / old * 100
 
 
+def _ratio_indicator(old, new, metric, unit, numerator, denominator, scale=D(1)):
+    previous = _ratio(old[numerator], old[denominator], scale)
+    current = _ratio(new[numerator], new[denominator], scale)
+    change = None
+    if previous is not None and current is not None:
+        # Compute growth from the observations. The unit scale cancels,
+        # and rounded recurring quotients can otherwise shift half-cent ties.
+        with localcontext() as ctx:
+            ctx.prec *= 2
+            base = old[numerator] * new[denominator]
+            latest = new[numerator] * old[denominator]
+        change = _change(base, latest)
+    return RegionalIndicator(metric, unit, previous, current, change)
+
+
+def _first_crop_year(product: str) -> int:
+    """Earliest prior year reviewed for two-year comparisons, by PAM product."""
+    if product in _CROPS:
+        # PAM 1612 note 2. Before 2001 the source used thousands of fruits.
+        return 2001 if product in ("watermelon", "melon") else 2000
+    first = _PERENNIAL_FIRST[_PERENNIALS[product]]
+    # 2002 is only a storage offset for later series. Keep their reviewed
+    # window, including gaps before a new category appears.
+    return 2012 if first == 2002 and product != "coffee" else max(2000, first)
+
+
 def regional_benchmark(product: str, geography_code: str, year: int, *, timeout: float = 30) -> RegionalReport:
     """Fetch the requested year and prior year for a single geography/product.
 
@@ -105,12 +223,18 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
     dimensions cause an error. Municipality existence is checked by the source.
     """
     if not isinstance(product, str) or product not in REGIONAL_PRODUCTS:
-        raise ValueError("Supported products: soybean, corn, cattle, milk.")
+        raise ValueError("Supported products: " + ", ".join(REGIONAL_PRODUCTS) + ".")
     geo, level = _geography(geography_code)
     if isinstance(year, bool) or not isinstance(year, int) or not 2001 <= year <= 2099:
         raise ValueError("Use an explicit reference year from 2001 to 2099.")
+    if product in _CROPS or product in _PERENNIALS:
+        start = _first_crop_year(product)
+        if year <= start:
+            raise ValueError(f"For {product} compare annual pairs starting with {start}/{start + 1}.")
     if product in _CROPS:
         table, classification, category, metrics = 1612, "81", _CROPS[product], _CROP_METRICS
+    elif product in _PERENNIALS:
+        table, classification, category, metrics = 1613, "82", _PERENNIALS[product], _CROP_METRICS
     elif product == "milk":
         table, classification, category, metrics = 74, "80", "2682", _MILK_METRICS
     else:
@@ -138,6 +262,8 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         key = (int(period), metric)
         if key in observations:
             raise DataSourceError("Duplicate regional observation.")
+        if row.value is None and row.raw_value not in {"...", "..", "-", "X"}:
+            raise DataSourceError("Unknown regional source marker.")
         if row.value is not None and (not row.value.is_finite() or not 0 <= row.value <= D('1e24')):
             raise DataSourceError("Invalid regional observation.")
         names.add(name)
@@ -150,23 +276,23 @@ def regional_benchmark(product: str, geography_code: str, year: int, *, timeout:
         raise DataSourceError("Incomplete or inconsistent regional source response.")
     values = {y: {metric: observations[(y, metric)].value
                   for _, metric, _, _, _ in metrics} for y in years}
-    units = {metric: unit for _, metric, _, _, unit in metrics}
+    old, new = values[years[0]], values[year]
     with localcontext() as ctx:
         ctx.prec = 40
-        if product in _CROPS:
-            units.update(yield_kg_per_ha="kg/ha", implied_value_brl_per_tonne="BRL/t",
-                         production_value_brl_per_ha="BRL/ha")
-            for v in values.values():
-                v["yield_kg_per_ha"] = _ratio(v["production_tonnes"], v["harvested_area_ha"], D(1000))
-                v["implied_value_brl_per_tonne"] = _ratio(v["production_value_brl"], v["production_tonnes"])
-                v["production_value_brl_per_ha"] = _ratio(v["production_value_brl"], v["harvested_area_ha"])
+        indicators = tuple(RegionalIndicator(k, unit, old[k], new[k], _change(old[k], new[k]))
+                           for _, k, _, _, unit in metrics)
+        if metrics is _CROP_METRICS:
+            indicators += (
+                _ratio_indicator(old, new, "yield_kg_per_ha", "kg/ha",
+                                 "production_tonnes", "harvested_area_ha", D(1000)),
+                _ratio_indicator(old, new, "implied_value_brl_per_tonne", "BRL/t",
+                                 "production_value_brl", "production_tonnes"),
+                _ratio_indicator(old, new, "production_value_brl_per_ha", "BRL/ha",
+                                 "production_value_brl", "harvested_area_ha"),
+            )
         elif product == "milk":
-            units["implied_value_brl_per_litre"] = "BRL/L"
-            for v in values.values():
-                v["implied_value_brl_per_litre"] = _ratio(v["production_value_brl"], v["production_litres"])
-        indicators = tuple(RegionalIndicator(k, unit, values[years[0]][k], values[year][k],
-                                            _change(values[years[0]][k], values[year][k]))
-                           for k, unit in units.items())
+            indicators += (_ratio_indicator(old, new, "implied_value_brl_per_litre", "BRL/L",
+                                            "production_value_brl", "production_litres"),)
     return RegionalReport(product, geography_code, next(iter(names)), level, *years,
                           table, "https://apisidra.ibge.gov.br/values/" + path,
                           tuple(observations[k] for k in sorted(observations)), indicators)
@@ -208,7 +334,91 @@ _LABELS = {
     "production_litres": "Produção de leite",
     "implied_value_brl_per_litre": "Valor implícito por litro",
 }
-_PRODUCTS = {"soybean":"Soja", "corn":"Milho", "cattle":"Bovinos", "milk":"Leite"}
+_PRODUCTS = {
+    "acai": "Açaí",
+    "acerola": "Acerola",
+    "annatto": "Urucum (semente)",
+    "apple": "Maçã",
+    "arabica": "Café em grão · arábica",
+    "avocado": "Abacate",
+    "banana": "Banana em cacho",
+    "barley": "Cevada (em grão)",
+    "beans": "Feijão (em grão)",
+    "bell_pepper": "Pimentão",
+    "black_pepper": "Pimenta-do-reino",
+    "cabbage": "Repolho",
+    "canephora": "Café em grão · canephora",
+    "canola": "Canola",
+    "carrot": "Cenoura",
+    "cashew_nut": "Castanha de caju",
+    "cassava": "Mandioca",
+    "castor": "Mamona (baga)",
+    "cattle": "Bovinos",
+    "chayote": "Chuchu",
+    "cocoa": "Cacau em amêndoa",
+    "coffee": "Café em grão · total",
+    "corn": "Milho",
+    "cotton": "Algodão herbáceo (em caroço)",
+    "cupuacu": "Cupuaçu",
+    "fava_bean": "Fava (em grão)",
+    "fig": "Figo",
+    "forage_cane": "Cana para forragem",
+    "garlic": "Alho",
+    "grape": "Uva",
+    "green_corn": "Milho verde",
+    "guarana": "Guaraná (semente)",
+    "guava": "Goiaba",
+    "hay_alfalfa": "Alfafa fenada",
+    "jute": "Juta (fibra)",
+    "lemon": "Limão",
+    "lettuce": "Alface",
+    "linseed": "Linho (semente)",
+    "malva": "Malva (fibra)",
+    "watermelon": "Melancia",
+    "melon": "Melão",
+    "mango": "Manga",
+    "milk": "Leite",
+    "oats": "Aveia (em grão)",
+    "oil_palm": "Dendê (cacho de coco)",
+    "olive": "Azeitona",
+    "onion": "Cebola",
+    "orange": "Laranja",
+    "palm_heart": "Palmito",
+    "papaya": "Mamão",
+    "passion_fruit": "Maracujá",
+    "pea": "Ervilha (em grão)",
+    "peach": "Pêssego",
+    "peanut": "Amendoim (em casca)",
+    "pear": "Pera",
+    "persimmon": "Caqui",
+    "potato": "Batata-inglesa",
+    "pumpkin": "Abóbora",
+    "quince": "Marmelo",
+    "ramie": "Rami (fibra)",
+    "rice": "Arroz (em casca)",
+    "rubber": "Borracha (látex coagulado)",
+    "rye": "Centeio (em grão)",
+    "sesame": "Gergelim",
+    "sisal": "Sisal ou agave (fibra)",
+    "sorghum": "Sorgo (em grão)",
+    "soursop": "Graviola",
+    "soybean": "Soja",
+    "strawberry": "Morango",
+    "sugarcane": "Cana-de-açúcar",
+    "sunflower": "Girassol (em grão)",
+    "sweet_potato": "Batata-doce",
+    "tangerine": "Tangerina",
+    "tea": "Chá-da-índia (folha verde)",
+    "tobacco": "Fumo (em folha)",
+    "tomato": "Tomate",
+    "tree_cotton": "Algodão arbóreo (em caroço)",
+    "triticale": "Triticale (em grão)",
+    "tung": "Tungue (fruto seco)",
+    "walnut": "Noz (fruto seco)",
+    "wheat": "Trigo (em grão)",
+    "yam": "Inhame",
+    "yerba_mate": "Erva-mate (folha verde)"
+}
 
 
 def _display(value):
@@ -219,9 +429,11 @@ def _display(value):
         raise ValueError("Expected a finite Decimal indicator.")
     if value == 0:
         value = D(0)
-    if value.copy_abs() > D("1e30"):
-        return format(value, ".4E")
-    out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
+    with localcontext() as ctx:
+        ctx.rounding = ROUND_HALF_UP
+        if value.copy_abs() > D("1e30"):
+            return format(value, ".4E")
+        out = f"{value:,.2f}".translate(str.maketrans(",.", ".,"))
     return "0,00" if out == "-0,00" else out
 
 
