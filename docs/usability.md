@@ -1,5 +1,24 @@
 # Revisão orientada à decisão do usuário
 
+## O rendimento mudou junto com a produção? · 2026-12-29
+
+Abra [laranja em São Paulo](painel.html#pam-laranja-35-2002). Peça que
+compare 2001 e 2002, mude o par e volte à referência original. Verifique
+se identifica o ano de cada coluna, os valores nominais e a diferença
+entre rendimento e quantidade total. Repita com leite e bovinos.
+
+Em `8e03eef` obter as duas colunas para São Paulo exigia executar um
+comando com internet, salvar o JSON, selecionar o arquivo e importar.
+Agora, com o recorte escolhido, uma ação abre o quadro sem redigitar
+produto ou local. Não há campo inicial adicional. O seletor de pares
+só aparece dentro do quadro se houver mais de uma opção.
+
+No comparador, preencha área e produção, calcule e volte ao histórico.
+Cancele uma mudança de referência e confira se as entradas e o resultado
+persistem. Tente também mudar entre valor por hectare e por tonelada.
+Observe se a pessoa percebe qual campo precisa mudar e por quê.
+[Ensaio técnico](../TESTS.md) realizado. Ainda falta observar participantes.
+
 ## Primeiros pares comparáveis · 2026-12-29
 
 Com a CLI e o Painel, peça que a pessoa confira a [laranja em SP](regional.md#pares-históricos-de-lavouras-permanentes)

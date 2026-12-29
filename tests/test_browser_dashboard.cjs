@@ -436,3 +436,61 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
  assert.throws(()=>compareDairy("10","1",null));
  console.log("Milk, milked cows and farm comparisons:",milk,"public references and",gaps,"gaps.");
 }
+
+// Rebuild all pairs from annual columns, independently of rounded cards.
+{
+ const {historyPair}=ctx.module.exports;
+ const totals={...JSON.parse(html.match(/^const PAM_VALUES=(.*);$/m)[1]),...JSON.parse(html.match(/^const PPM_VALUES=(.*);$/m)[1])};
+ let seen=0,allowed=0,partial=0,metrics=0,changes=0;
+ const raw=(v,scale=1)=>Number.isSafeInteger(v)?[BigInt(v*scale),1n]:null;
+ const per=(a,b,scale=1)=>a&&b&&b[0]>0n?[a[0]*BigInt(scale),b[0]]:null;
+ const value=f=>f===null?null:Number(f[0])/Number(f[1]);
+ for(const [id,places] of Object.entries(PRODUCTION)){
+  if(![1612,1613].includes(HISTORY[id][1])&&!["2670","2682"].includes(id)){
+   assert.equal(historyPair(id,"1",2025),null);
+   continue;
+  }
+  const first=["31619","31620","45981","83385","83386","83387"].includes(id)?2013:
+   id==="2723"?2003:Math.max(2001,2027-places["1"][0].length);
+  for(const [place,series] of Object.entries(places)){
+   const money=totals[id]?.[place].split(",").map(v=>/^\d+$/.test(v)?Number(v):null);
+   function expected(year){
+    const idx=year-2026,v=series[0].at(idx);
+    if(id==="2670")return [raw(v)];
+    const brl=raw(money.at(idx),1000);
+    if(id==="2682")return [raw(v,1000),brl,per(brl,raw(v,1000))];
+    const ha=raw(v),tonnes=raw(series[1].at(idx));
+    return [ha,tonnes,brl,per(tonnes,ha,1000),per(brl,tonnes),per(brl,ha)];
+   }
+   for(let year=2001;year<=2025;year++){
+    seen++;
+    const report=historyPair(id,place,year),prev=expected(year-1),now=expected(year);
+    if(year<first||!prev.some((v,i)=>v&&now[i])){assert.equal(report,null);continue;}
+    allowed++;
+    if(prev.includes(null)||now.includes(null))partial++;
+    assert.equal(report.origin,"history");
+    assert.equal(report.url,source(report.product,place,year));
+    assert.equal(report.metrics.length,now.length);
+    for(const [i,m] of report.metrics.entries()){
+     metrics++;
+     const old=prev[i],next=now[i];
+     assert.equal(m.previous,value(old));assert.equal(m.current,value(next));
+     if(!old||!next||!old[0]){assert.equal(m.change,null);continue;}
+     changes++;
+     const base=old[0]*next[1],delta=next[0]*old[1]-base;
+     const cents=(delta<0n?-delta:delta)*10000n;
+     const rounded=cents/base+(cents%base*2n>=base?1n:0n);
+     assert.equal(m.displayChange,Number(delta<0n?-rounded:rounded)/100);
+     // Unit factors cancel before division in the UI. Allow floating-point noise only on the unrounded ratio.
+     const expectedChange=Number(100n*delta)/Number(base);
+     near(m.change,expectedChange,4*Number.EPSILON*Math.max(1,Math.abs(expectedChange)));
+    }
+   }
+  }
+ }
+ assert.deepEqual([seen,allowed,partial,metrics,changes],[58100,22819,6,131314,131260]);
+ for(const invalid of [["2713","__proto__",2024],["__proto__","1",2025],["2670","31","2024"],["2713","1",2026],["2713","3106200",2024]]){
+  assert.equal(historyPair(...invalid),null);
+ }
+ console.log("Adjacent-year regional comparisons:",{seen,allowed,partial,metrics,changes});
+}

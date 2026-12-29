@@ -1,5 +1,23 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · do histórico para o comparador regional
+
+`historyPair` aceita somente categoria, território público local e ano
+final inteiro. Reúne séries pelo ano civil e preserva os limites da API.
+Mil litros e mil reais passam para litros e reais. Para haver quadro,
+um indicador precisa ser numérico nos dois anos. Bases nulas ou zero
+não geram percentual. As razões compartilham os denominadores com
+`derive`. A variação usa produtos cruzados inteiros e arredonda somente
+a apresentação a centésimos, com empates para longe de zero.
+
+A referência ativa pode ser demonstração, histórico ou arquivo. Mudar
+filtros não substitui o quadro. Reabrir o mesmo par mantém entradas.
+`replaceReport` verifica os quatro campos no momento da troca, inclusive
+após validar um JSON. Cada mudança invalida leituras pendentes. Cancelar
+mantém entradas, resultados e seleção. Mudar só a unidade do indicador
+econômico preserva o total e confirma o descarte do denominador. Nenhum
+valor da propriedade entra em URLs ou armazenamento.
+
 ## 2026-12-29 · limites dos pares regionais
 
 O primeiro ano de cada vetor da PAM 1613 é compartilhado entre o

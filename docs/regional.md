@@ -1,5 +1,46 @@
 # Indicadores regionais do IBGE
 
+## Comparar dois anos sem internet
+
+Abra [laranja em São Paulo em 2002](painel.html#pam-laranja-35-2002)
+e use **Comparar 2001 e 2002** no histórico. Confira o produto, o local
+e os dois anos no quadro. A produção passou de 13.529.892 para
+14.759.067 toneladas. Compare também a área colhida, o rendimento e o
+valor por tonelada. Cada variação usa a referência do ano anterior.
+
+- No [histórico](painel.html#historico), a comparação termina no ano de
+  referência selecionado. Quando o indicador não tem seletor de ano, vale
+  o último ano com dado no recorte. O botão indica ambos os anos. Não
+  se pula um ano ausente para formar um par.
+- **Anos disponíveis para comparação** aparece quando há outras opções
+  para aquele produto e território. A lista usa a série completa. Trocar o
+  período ali preserva o gráfico, os campos e a referência do Plano no
+  histórico. **Voltar ao histórico** devolve o foco ao botão ou à atividade.
+- O quadro usa valores nominais, mesmo quando o gráfico está em reais
+  de 2025. O total monetário está em reais e o leite em litros. O efetivo
+  bovino é contado em cabeças. Os valores por unidade são razões entre
+  totais anuais. Confira a diferença entre esse indicador e o preço de venda.
+- Ao substituir um relatório importado ou os dados digitados no comparador,
+  confirme a troca ou cancele para manter as contas. Reabrir o mesmo par
+  preserva os campos. O navegador não consulta a rede para abrir a comparação.
+  Municípios continuam disponíveis por importação de JSON da CLI.
+
+### Cobertura do quadro local em 29/12/2026
+
+Das 81 lavouras, 65 têm pelo menos um par comparável. Quatorze têm
+apenas 2025. Alfafa fenada e cana para forragem terminam em 1987,
+antes da janela de comparação. Leite e bovinos também têm pares. Dos 22.819 pares, 1.571 são do
+Brasil e 21.248 das UFs. A PAM 1612 fornece 10.710, a 1613 fornece 10.709
+e as tabelas 74 e 3939 da PPM fornecem 700 cada. Mantêm-se os
+[limites por produto](#pares-históricos-de-lavouras-permanentes).
+
+Há seis pares parciais. Por exemplo, escolha fava no Paraná e o valor
+da produção no histórico completo. Em 2009 havia R$ 4.627.000. Em 2010
+a fonte publicou zero em mil reais e traços na área e na quantidade.
+O quadro conserva o zero e deixa o rendimento e as razões monetárias de
+2010 indisponíveis. Um zero nessa escala não informa o preço de venda.
+A variação relativa fica em branco (—) se a base é zero ou ausente.
+
 ## Pares históricos de lavouras permanentes
 
 A análise de dois anos da PAM 1613 parte dos conceitos da nota 2
@@ -705,6 +746,6 @@ todos os municípios, anos ou revisões futuras.
 
 ## Painel agrofinanceiro
 
-[Abrir painel](https://viniciusncorazza.github.io/agrofinbr/painel.html). A demonstração fixa de Minas Gerais em 2024 foi extraída dos [logs públicos de integração](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968) de 08/12/2026. Não contém os valores anteriores. O painel lê localmente JSON UTF-8 do comando regional (até 128 KiB), valida códigos, fonte, dimensões, unidades, consistência e razões, mas não autentica a origem do arquivo. Nenhuma consulta à API é feita pela interface. A comparação de rendimento usa kg/ha da mesma cultura e ano; não é avaliação de eficiência ou risco. A interface utiliza ponto flutuante, enquanto o Python usa Decimal.
+[Abrir painel](https://viniciusncorazza.github.io/agrofinbr/painel.html). A demonstração fixa de Minas Gerais em 2024 foi extraída dos [logs públicos de integração](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968) de 08/12/2026. Não contém os valores anteriores. O painel lê localmente JSON UTF-8 do comando regional (até 128 KiB), valida códigos, fonte, dimensões, unidades, consistência e razões, mas não autentica a origem do arquivo. Nenhuma consulta à API é feita pela interface. A comparação de rendimento usa kg/ha da mesma cultura e ano; não é avaliação de eficiência ou risco. No quadro local, a variação exibida usa frações de inteiros e arredondamento a duas casas. As comparações com dados digitados usam ponto flutuante. O Python usa Decimal.
 
 A verificação Chromium usa um relatório sintético gerado pelo comando Python, testa importação local, rejeição de inconsistência, apresentação segura de texto, restauração e comparação de rendimento. Não usa arquivos privados nem prova a autenticidade de um JSON externo.

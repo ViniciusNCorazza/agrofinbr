@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Qdz4eutxzynvxWVUJpRmE3FAckR/sOocfh4jFt4+/o=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NNp711pEZt8gDCDkkLodk7gpZlkK+rmzUNz/hETKzLo=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -296,7 +296,9 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p id="h-nominal" hidden>Valores do ano, sem correção pela inflação. O IBGE informa o total em mil reais.</p>
 <p id="h-method" hidden></p>
 <p id="h-dairy" hidden>Produção de leite em litros dividida pelas vacas ordenhadas no ano. A média inclui o leite que não foi vendido. Não representa a produção diária por vaca em lactação.</p>
-<div class="actions"><a class="cta" id="h-plan" hidden>Simular com este rendimento</a><button type="button" class="secondary" id="h-csv">Baixar histórico do recorte</button></div>
+<div class="actions"><a class="cta" id="h-plan" hidden>Simular com este rendimento</a><button type="button" class="secondary" id="h-csv">Baixar histórico do recorte</button>
+<button type="button" class="secondary" id="h-pair" aria-controls="regional-tools" hidden>Comparar dois anos</button></div>
+<p class="muted" id="h-pair-note" hidden></p>
 <details id="h-compare" hidden><summary>Consultar um ano e comparar minha produtividade</summary>
 <div class="field"><label for="h-year">Ano de referência</label><select id="h-year" aria-describedby="h-ref h-year-data"></select></div>
 <p id="h-ref"></p>
@@ -341,12 +343,14 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p class="muted">Banco Central do Brasil · SGS 20701 (concessões desde mar/2011) e 20609 (saldo desde mar/2007). Dados até nov/2026, conferidos em 29/12/2026. O BCB revisou agosto e outubro de 2026. Base sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
 </div></details>
 <details class="fold" id="regional-tools"><summary>Comparar minha produtividade ou importar um relatório regional</summary>
-<section class="panel" aria-labelledby="regional-heading"><h2 id="regional-heading">Indicadores regionais · IBGE</h2><p class="muted">Esta comparação usa uma referência independente dos filtros acima. Começa com um exemplo do IBGE de Minas Gerais em 2024. Para comparar outros territórios ou valores monetários, abra o relatório local. A importação aceita 81 categorias de lavouras, bovinos e leite. O primeiro par varia conforme o produto e a unidade divulgada pelo IBGE. Café total já inclui arábica e canephora. </p>
+<section class="panel" aria-labelledby="regional-heading"><h2 id="regional-heading">Indicadores regionais · IBGE</h2><p class="muted">Em <a href="#historico">Histórico</a>, escolha o produto e o local e use o botão de comparar dois anos. Mudar um filtro do histórico preserva a comparação aberta aqui. Para municípios, importe o relatório regional. A comparação aceita 81 lavouras, bovinos e leite. Café total já inclui arábica e canephora. </p>
 <div class="fields"><div class="field"><label for="product">Produto da demonstração</label><select id="product"><option value="soybean">Soja</option><option value="corn">Milho</option><option value="cattle">Bovinos</option><option value="milk">Leite</option></select></div><div class="field"><label for="report-file">Relatório JSON do comando regional (até 128 KiB)</label><input type="file" id="report-file" accept=".json,application/json"></div></div>
 <div class="actions"><button id="load-report" type="button">Importar relatório local</button><button id="restore" type="button" class="secondary">Restaurar demonstração</button></div><p id="import-status" role="status" class="muted"></p>
-<h3 id="region-title">Soja — Minas Gerais</h3><p class="muted" id="region-meta"></p><p class="muted note" id="region-origin"></p>
+<h3 id="region-title" tabindex="-1">Soja — Minas Gerais</h3><p class="muted" id="region-meta"></p><p class="muted note" id="region-origin"></p>
+<div class="field" id="region-period" hidden><label for="region-year">Anos disponíveis para comparação</label><select id="region-year"></select></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Unidade</th><th scope="col" id="reference">Ano anterior</th><th scope="col" id="current">2024</th><th scope="col">Variação</th></tr></thead><tbody id="regional-values"></tbody></table></div>
 <p class="muted" style="margin-top:12px">Valores monetários nominais. Valores implícitos são razões entre agregados, não preços de contrato ou resultados líquidos. "—" significa indisponível ou não calculado.</p>
+<button type="button" class="secondary" id="region-back" hidden>Voltar ao histórico</button>
 <details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão atual do repositório, execute por exemplo</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Para café arábica de Minas Gerais, use <code>agrofinbr regional arabica 31 2025 &gt; cafe.json</code>. Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
 </section>
 <section class="panel" id="yield-section" hidden><h2>Comparar rendimento da lavoura</h2><p id="yield-reference" class="muted"></p><form id="yield-form"><p>Informe produção em quilogramas e área colhida em hectares, para a mesma cultura e período. O cálculo ocorre localmente.</p><div class="fields"><div class="field"><label for="production">Produção (kg)</label><input id="production" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="area">Área colhida (ha)</label><input id="area" type="number" min="0.000001" max="1000000000000" step="any" required></div></div><div class="actions"><button type="submit">Comparar rendimento</button></div></form><div id="yield-result" class="metrics" aria-live="polite"></div><p id="yield-message" class="muted" role="status"></p><p class="muted">Uma média estadual não controla clima, solo, tecnologia, safra ou estrutura de custos. Não use a comparação isoladamente para avaliar uma propriedade.</p></section>
@@ -507,13 +511,18 @@ function numeric(v){
  return n;
 }
 function ratio(a,b,scale=1){return a===null||b===null||b<=0?null:a*scale/b;}
+const REGIONAL_RATIOS={
+ yield_kg_per_ha:["production_tonnes","harvested_area_ha",1000],
+ implied_value_brl_per_tonne:["production_value_brl","production_tonnes",1],
+ production_value_brl_per_ha:["production_value_brl","harvested_area_ha",1],
+ implied_value_brl_per_litre:["production_value_brl","production_litres",1]
+};
 function derive(product,values){
  const v={...values};
- if(PRODUCTS[product].keys===CROP_KEYS){
-  v.yield_kg_per_ha=ratio(v.production_tonnes,v.harvested_area_ha,1000);
-  v.implied_value_brl_per_tonne=ratio(v.production_value_brl,v.production_tonnes);
-  v.production_value_brl_per_ha=ratio(v.production_value_brl,v.harvested_area_ha);
- }else if(product==="milk")v.implied_value_brl_per_litre=ratio(v.production_value_brl,v.production_litres);
+ for(const key of PRODUCTS[product].keys)if(own(REGIONAL_RATIOS,key)){
+  const [n,d,scale]=REGIONAL_RATIOS[key];
+  v[key]=ratio(v[n],v[d],scale);
+ }
  return v;
 }
 function growth(a,b){return a===null||b===null||a<=0?null:(b-a)/a*100;}
@@ -914,7 +923,42 @@ function regionalRequest(fragment){
  const [areas,tonnes]=PRODUCTION[code][place],i=Number(year)-2026+areas.length;
  return areas[i]>0&&tonnes[i]>0?{code,place,year}:null;
 }
-function historyPanel(get,el){
+const regionalProducts=new Map(Object.entries(PRODUCTS).map(([product,p])=>[p.category,product]));
+function pairMetric(key,before,after){
+ const previous=before[key],current=after[key];
+ if(previous===null||current===null||previous<=0)return {key,previous,current,change:null};
+ // Divide once after cross multiplication. The constant unit factor
+ // cancels. Never compare the displayed, rounded yields or BRL ratios.
+ const [n,d]=REGIONAL_RATIOS[key]||[key,null];
+ const a=BigInt(before[n]),b=d?BigInt(before[d]):1n,c=BigInt(after[n]),e=d?BigInt(after[d]):1n;
+ const numerator=(c*b-a*e)*100n,denominator=a*e;
+ return {key,previous,current,change:Number(numerator)/Number(denominator),displayChange:hundredths(numerator,denominator)};
+}
+function historyPair(category,code,year){
+ const product=regionalProducts.get(category);
+ if(!product||typeof code!=="string"||!own(PLACES,code)||!Number.isInteger(year)||year>2025)return null;
+ const p=PRODUCTS[product];
+ if(year<firstPairYear(p))return null;
+ const physical=PRODUCTION[category][code];
+ const amounts=product==="cattle"?null:decodeSeries((product==="milk"?PPM_VALUES:PAM_VALUES)[category][code]);
+ function values(y){
+  // Series start independently but share the final year. Keep source
+  // markers missing and preserve numeric zero at its published scale.
+  const read=(series,scale=1)=>{
+   const value=series.at(y-2026);
+   return Number.isSafeInteger(value)?value*scale:null;
+  };
+  if(product==="cattle")return {herd_heads:read(physical[0])};
+  const production_value_brl=read(amounts,1000);
+  return derive(product,product==="milk"?{production_litres:read(physical[0],1000),production_value_brl}:
+   {harvested_area_ha:read(physical[0]),production_tonnes:read(physical[1]),production_value_brl});
+ }
+ const before=values(year-1),after=values(year);
+ const metrics=p.keys.map(key=>pairMetric(key,before,after));
+ if(!metrics.some(m=>m.previous!==null&&m.current!==null))return null;
+ return {product,code,name:PLACES[code],year,previous:year-1,table:p.table,url:source(product,code,year),origin:"history",metrics};
+}
+function historyPanel(get,el,openPair){
  const h=id=>get("h-"+id),select=(k,v)=>h(k).value=v;
  const sorted=o=>Object.keys(o).sort((a,b)=>String(o[a]).localeCompare(String(o[b]),"pt-BR"));
  for(const [title,ids] of [["Lavouras temporárias",[1612]],["Lavouras permanentes",[1613]],["Rebanhos",[3939]],["Produção animal",[74]],["Aquicultura",[3940]]]){
@@ -928,11 +972,18 @@ function historyPanel(get,el){
  const decimals=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const fmt=n=>typeof n==="number"?formatter.format(n):n??"—";
  const amount=n=>n===null?"—":decimals.format(n);
- let references=new Map(),previousCode;
+ let references=new Map(),previousCode,lastYear;
  function reference(){
   h("result").textContent="";
   const year=h("year").value,record=references.get(year),value=record?.value;
   const code=h("product").value,place=h("place").value,key=guidedCrops[code];
+  const end=year?Number(year):lastYear;
+  const pair=historyPair(code,place,end),button=h("pair"),note=h("pair-note");
+  button.hidden=!pair;
+  button.textContent="Comparar "+(end-1)+" e "+end;
+  button.onclick=pair?()=>openPair(pair):null;
+  note.hidden=!end||!!pair||!regionalProducts.has(code);
+  note.textContent=note.hidden?"":"Sem indicadores comparáveis entre "+(end-1)+" e "+end+" neste recorte.";
   const plan=h("plan");
   plan.hidden=!(key&&value&&args()[2]===2);
   if(plan.hidden)plan.removeAttribute("href");
@@ -1053,6 +1104,7 @@ function historyPanel(get,el){
   const dairy=metric===7;
   if(metric<3||dairy)select("basis","nominal");
   const {rows,valid,label,table,unit,crop,monetary,adjusted,change}=annual(...args()),last=valid.at(-1);
+  lastYear=last?.year;
   h("money").hidden=h("collected").hidden=!monetary;
   h("nominal").hidden=!monetary||adjusted;
   h("method").hidden=!monetary;
@@ -1150,6 +1202,7 @@ function historyPanel(get,el){
   h("plan").closest(".actions").scrollIntoView({block:"start"});
  }else if(location.hash.startsWith("#pam-")||location.hash.startsWith("#ppm-")){
   h("unavailable").hidden=false;
+  h("pair").hidden=h("pair-note").hidden=true;h("pair").onclick=null;
   h("plan").hidden=true;h("plan").removeAttribute("href");
   h("unavailable").focus({preventScroll:true});
   h("unavailable").scrollIntoView({block:"start"});
@@ -1161,12 +1214,13 @@ if(typeof document!=="undefined"){
  const get=id=>document.getElementById(id),el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
  const number=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2,minimumFractionDigits:0});
  const money=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:2});
- historyPanel(get,el);creditPanel(get,el);
- let active=snapshot("soybean"),revision=0;
+ historyPanel(get,el,openPair);creditPanel(get,el);
+ let active=snapshot("soybean"),revision=0,valueKey;
  function format(v,unit){return v===null?"—":unit==="BRL"||unit.startsWith("BRL/")?money.format(v):number.format(v);}
  function valueRef(){
   get("value-results").replaceChildren();get("value-status").textContent="";
   const key=get("value-metric").value,m=active.metrics.find(x=>x.key===key);
+  valueKey=key;
   if(!m)return;
   get("denominator-label").textContent=VALUE_METRICS[key];
   get("value-reference").textContent=PRODUCTS[active.product].label+" — "+active.name+" · "+active.year+" · "+METRICS[key][0]+": "+format(m.current,METRICS[key][1])+" ("+METRICS[key][1]+").";
@@ -1174,30 +1228,83 @@ if(typeof document!=="undefined"){
  function render(){
   get("region-title").textContent=PRODUCTS[active.product].label+" — "+active.name;
   get("region-meta").textContent="Código IBGE "+active.code+" · Ano "+active.year+" · Tabela "+active.table;
-  get("region-origin").textContent=active.origin==="snapshot"?"Demonstração: dados públicos de 2024 verificados em 08/12/2026. Ano anterior não incluído nesta amostra.":"Arquivo local: estrutura e cálculos validados; autenticidade da origem não verificada pelo navegador.";
+  const local=active.origin==="history";
+  get("region-back").hidden=!local;
+  const years=get("region-year");
+  years.replaceChildren();
+  if(local){
+   const category=PRODUCTS[active.product].category;
+   for(let y=2025;y>=firstPairYear(PRODUCTS[active.product]);y--){
+    if(historyPair(category,active.code,y))years.add(new Option((y-1)+" e "+y,String(y)));
+   }
+   years.value=String(active.year);
+  }
+  get("region-period").hidden=years.length<2;
+  const origin=get("region-origin");
+  if(local){
+   origin.textContent="Histórico local do IBGE. "+(active.product==="cattle"?"Efetivo de bovinos em cabeças.":"Valores nominais de cada ano, sem correção pelo IPCA.");
+   if(active.year===2025&&PRODUCTS[active.product].keys===CROP_KEYS)origin.textContent+=" Dados de 2025 preliminares.";
+   if(active.metrics.some(m=>m.key==="production_value_brl"&&(m.current===0||m.previous===0)))origin.textContent+=" Zero publicado em mil reais não indica preço de venda zero.";
+  }else origin.textContent=active.origin==="snapshot"?"Demonstração com dados públicos de 2024 verificados em 08/12/2026. Ano anterior ausente da amostra.":"Arquivo local com estrutura e cálculos validados. O navegador não verifica a autenticidade da origem.";
   get("region-source").textContent=active.url;get("region-table").href="https://sidra.ibge.gov.br/tabela/"+active.table;
   get("reference").textContent=active.previous===null?"Ano anterior":String(active.previous);get("current").textContent=String(active.year);
   const body=get("regional-values");body.replaceChildren();
-  for(const m of active.metrics){if(m.previous===null&&m.current===null)continue;const [label,unit]=METRICS[m.key],row=el("tr"),th=el("th",label);th.scope="row";row.append(th,el("td",unit),el("td",format(m.previous,unit)),el("td",format(m.current,unit)),el("td",m.change===null?"—":number.format(m.change)+"%"));body.append(row);}
-  get("regional-values").closest(".scroll").hidden=!body.childElementCount;
+  for(const m of active.metrics){if(m.previous===null&&m.current===null)continue;const [label,unit]=METRICS[m.key],row=el("tr"),th=el("th",label);th.scope="row";row.append(th,el("td",unit),el("td",format(m.previous,unit)),el("td",format(m.current,unit)),el("td",m.change===null?"—":number.format(m.displayChange??(Math.abs(m.change)<0.005?0:m.change))+"%"));body.append(row);}
+  const scroll=body.closest(".scroll");
+  scroll.hidden=!body.childElementCount;scroll.scrollLeft=0;
   if(!body.childElementCount)get("region-origin").textContent+=" Sem indicadores numéricos nos dois anos. Confira os marcadores da fonte.";
   const benchmark=active.metrics.find(m=>m.key==="yield_kg_per_ha")?.current;
   get("yield-section").hidden=!(typeof benchmark==="number"&&benchmark>0);
   get("yield-result").replaceChildren();get("yield-message").textContent="";
   const available=active.metrics.filter(m=>Object.hasOwn(VALUE_METRICS,m.key)&&m.current!==null&&m.current>=0),sel=get("value-metric");sel.replaceChildren();for(const m of available){const o=el("option",METRICS[m.key][0]);o.value=m.key;sel.append(o);}
-  get("value-section").hidden=!available.length;get("farm-production-value").value="";get("farm-denominator").value="";valueRef();
+  get("value-section").hidden=!available.length;valueRef();
   if(typeof benchmark==="number"&&benchmark>0)get("yield-reference").textContent="Referência regional: "+number.format(benchmark)+" kg/ha (ano "+active.year+").";
  }
- get("product").addEventListener("change",()=>{revision++;active=snapshot(get("product").value);render();get("import-status").textContent="Demonstração pública selecionada.";});
- get("restore").addEventListener("click",()=>{revision++;active=snapshot(get("product").value);render();get("import-status").textContent="Demonstração pública restaurada.";});
+ const farmFields=["production","area","farm-production-value","farm-denominator"].map(get);
+ function replaceReport(next,message){
+  // A valid file may finish loading after the grower edits a field.
+  const dirty=farmFields.some(field=>field.value!==""||field.validity.badInput);
+  if(dirty||active.origin==="local"){
+   const loss=[active.origin==="local"?"substituir o relatório importado":"",dirty?"limpar os dados digitados nesta comparação":""].filter(Boolean).join(" e ");
+   if(!confirm("Usar "+PRODUCTS[next.product].label+" em "+next.name+" ("+next.year+")? Isso vai "+loss+"."))return false;
+  }
+  revision++;
+  for(const field of farmFields)field.value="";
+  active=next;render();get("import-status").textContent=message;
+  return true;
+ }
+ function focusRegion(id){
+  const target=get(id);target.focus({preventScroll:true});target.scrollIntoView({block:"start"});
+ }
+ function openPair(pair){
+  if(active.origin==="history"&&active.url===pair.url)revision++;
+  else if(!replaceReport(pair,"Comparação aberta a partir do histórico."))return;
+  get("regional-tools").open=true;focusRegion("region-title");
+ }
+ get("region-back").addEventListener("click",()=>focusRegion(get("h-pair").hidden?"h-product":"h-pair"));
+ get("region-year").addEventListener("change",()=>{
+  const years=get("region-year"),pair=historyPair(PRODUCTS[active.product].category,active.code,Number(years.value));
+  if(!pair||!replaceReport(pair,"Período da comparação alterado."))years.value=String(active.year);
+ });
+ let demo=get("product").value;
+ get("product").addEventListener("change",()=>{
+  const selector=get("product");
+  if(replaceReport(snapshot(selector.value),"Demonstração pública selecionada."))demo=selector.value;
+  else selector.value=demo;
+ });
+ get("restore").addEventListener("click",()=>replaceReport(snapshot(demo),"Demonstração pública restaurada."));
  get("load-report").addEventListener("click",async()=>{
   const file=get("report-file").files[0];if(!file){get("import-status").textContent="Selecione o JSON regional.";return;}
   if(file.size>MAX_BYTES){get("import-status").textContent="O arquivo excede 128 KiB.";return;}
   const started=++revision;get("load-report").disabled=true;get("report-file").disabled=true;
-  try{const bytes=await file.arrayBuffer();const text=new TextDecoder("utf-8",{fatal:true}).decode(bytes),r=parseReport(text);
-   if(started!==revision)throw new RangeError("Seleção alterada durante a leitura. Importe novamente.");
-   active=r;render();get("import-status").textContent="Relatório local importado.";
-  }catch(e){get("import-status").textContent=e instanceof RangeError?e.message:"Arquivo incompatível ou UTF-8 inválido. O painel anterior foi preservado.";}
+  try{
+   const bytes=await file.arrayBuffer();
+   if(started!==revision)return;
+   const r=parseReport(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+   if(!replaceReport(r,"Relatório local importado."))get("import-status").textContent="Importação cancelada. Comparação preservada.";
+  }catch(e){
+   if(started===revision)get("import-status").textContent=e instanceof RangeError?e.message:"Arquivo incompatível ou UTF-8 inválido. O painel anterior foi preservado.";
+  }
   finally{get("load-report").disabled=false;get("report-file").disabled=false;get("report-file").value="";}
  });
  get("yield-form").addEventListener("submit",e=>{
@@ -1208,8 +1315,19 @@ if(typeof document!=="undefined"){
   }catch(err){get("yield-message").textContent=err.message;}
  });
  get("yield-form").addEventListener("input",()=>{get("yield-result").replaceChildren();get("yield-message").textContent="Premissas alteradas. Compare novamente.";});
- get("value-metric").addEventListener("change",()=>{get("farm-denominator").value="";valueRef();});
- get("value-form").addEventListener("input",()=>{get("value-results").replaceChildren();get("value-status").textContent="Premissas alteradas. Compare novamente.";});
+ get("value-metric").addEventListener("change",e=>{
+  const denominator=get("farm-denominator");
+  if(e.target.value===valueKey)return;
+  if((denominator.value!==""||denominator.validity.badInput)&&
+     !confirm("A unidade da comparação vai mudar. Limpar o campo “"+VALUE_METRICS[valueKey]+"” e manter o valor total da produção?")){
+   e.target.value=valueKey;return;
+  }
+  denominator.value="";valueRef();
+ });
+ get("value-form").addEventListener("input",e=>{
+  if(e.target===get("value-metric"))return;
+  get("value-results").replaceChildren();get("value-status").textContent="Premissas alteradas. Compare novamente.";
+ });
  get("value-form").addEventListener("submit",e=>{
   e.preventDefault();get("value-results").replaceChildren();
   try{const key=get("value-metric").value,m=active.metrics.find(x=>x.key===key);if(!m||!Object.hasOwn(VALUE_METRICS,key))throw new RangeError("Selecione uma referência disponível.");
@@ -1220,7 +1338,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

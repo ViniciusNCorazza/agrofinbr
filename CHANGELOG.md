@@ -2,6 +2,11 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Compare consecutive IBGE years offline from the dashboard history, with
+  exact percentage rounding, 22,819 usable pairs and a return shortcut.
+  Protect manual inputs and imported reports when switching references,
+  including edits made while a file is loading.
+
 - Enable earlier annual comparisons for 32 perennial crops in the regional
   API, CLI and dashboard importer. Group SIDRA audits by comparable units.
 

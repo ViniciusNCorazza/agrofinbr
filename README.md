@@ -296,7 +296,11 @@ na receita, sem inferir validade de contratos. [Calculadora no navegador](https:
 
 ## Painel agrofinanceiro
 
-[Acesse o painel integrado](https://viniciusncorazza.github.io/agrofinbr/painel.html) com atalhos para as ferramentas, demonstração regional oficial de 2024, importação local de relatório JSON e comparação descritiva de produtividade. A amostra não é atualizada automaticamente.
+No [histórico do Painel](docs/painel.html#historico), escolha o produto e
+o local e use **Comparar** com os anos indicados. A [comparação anual](docs/regional.md#comparar-dois-anos-sem-internet)
+abre sem internet e conserva os filtros. São 22.819 pares com dados em
+comum no Brasil e nas UFs. Para municípios, importe um relatório JSON.
+A demonstração de 2024 está identificada e permanece separada.
 
 ## Indicadores econômicos regionais
 

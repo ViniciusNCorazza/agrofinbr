@@ -1,5 +1,28 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · integração regional sobre 8e03eef
+
+- `node tests/test_browser_dashboard.cjs` percorreu 58.100 recortes
+  (83 categorias, 28 territórios e 25 anos finais). 22.819 pares com
+  indicador comum, seis parciais, 2.548 fora dos limites e 32.733 sem
+  valor em comum. 131.314 indicadores e 131.260 variações. Conferência
+  independente com frações, incluindo 159 empates de nível e 158 de
+  variação. A conta com números de ponto flutuante antes da correção
+  divergia em 13 percentuais a duas casas e mostrava 25 zeros negativos.
+  O teste exige igualdade exata na apresentação. A tolerância numérica
+  se limita à razão bruta, em que os fatores de escala se cancelam.
+- `node tests/test_browser_csv_integration.cjs` em Chromium por loopback.
+  O roteiro antigo ficava aguardando o novo diálogo. Foram exercitadas
+  ambas as respostas, uma leitura atrasada seguida de outra seleção,
+  digitação no intervalo, JSON inválido, restauração, unidade e foco.
+  Fava PR em 2009/2010 tem apenas a coluna monetária em comum. Nenhuma
+  área ou produtividade inventada. Algodão AL em 2013 mostra +228,13%.
+- 507 testes Python, 19 suítes Node além da integração, 16 de paridade.
+  Estrutura, privacidade, histórico, estabilidade e sincronização.
+  Chromium nas 18 páginas em cinco larguras, navegação, contraste
+  inicial, teclado e verificações dos arquivos de mercado sem conexão.
+  Sem validação com pessoas ou em dispositivos físicos.
+
 ## 2026-12-29 · pares da PAM sobre 804e401
 
 - 507 testes Python na execução final. Com `node tests/test_browser_dashboard.cjs`

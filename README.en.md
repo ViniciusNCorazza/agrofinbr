@@ -128,7 +128,10 @@ Try the [Portuguese browser tool](https://viniciusncorazza.github.io/agrofinbr/p
 
 ## Integrated browser dashboard
 
-[Open the dashboard (Portuguese)](https://viniciusncorazza.github.io/agrofinbr/painel.html) for tool navigation, fixed official 2024 regional examples, local regional JSON import and crop yield comparison. The sample is not automatically refreshed.
+[Open the dashboard (Portuguese)](docs/painel.html#historico) to compare
+consecutive years for Brazil or a state offline. The embedded IBGE series
+support 22,819 pairs with at least one shared indicator. Import a regional
+JSON report for municipalities. The 2024 demonstration remains separate.
 
 ## Regional benchmarks
 

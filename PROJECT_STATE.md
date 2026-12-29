@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · quadro regional offline
+
+PR #24 em rascunho, `integration/farm-planning`, main `1795b80`, 0.17.0.
+O Painel oferece [22.819 comparações](docs/regional.md#comparar-dois-anos-sem-internet)
+com anos consecutivos no Brasil e nas UFs. São 65 lavouras, leite e
+bovinos com ao menos um par. Os outros 16 produtos da PAM ficam fora
+por período insuficiente ou anterior ao limite. Seis pares são parciais.
+O quadro usa valores nominais e mantém os filtros do histórico ao trocar
+o período. Para municípios continua necessária a consulta do SIDRA pela CLI.
+
 ## 2026-12-29 · pares anteriores a 2013
 
 PR #24 em rascunho em `integration/farm-planning`, main `1795b80`,

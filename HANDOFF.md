@@ -1,5 +1,22 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · comparação de anos pelo histórico
+
+PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
+em rascunho na `integration/farm-planning` sobre main `1795b80`.
+Sete verificações verdes na base `8e03eef`, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52615533115).
+Pilha abaixo inalterada. Sem merge ou publicação. Conferir `git log -1`
+e [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R21/R16 · [dois anos sem JSON](docs/regional.md#comparar-dois-anos-sem-internet).
+  Validar com `node tests/test_browser_dashboard.cjs` e
+  `node tests/test_browser_csv_integration.cjs`. Proteção da leitura
+  assíncrona e arredondamento do Painel concluídos. [Evidências](TESTS.md).
+- Próximo passo · comparar o arredondamento do relatório HTML Python
+  com o quadro local, incluindo percentuais derivados de razões. Em
+  seguida, permitir guardar o quadro regional com origem e marcadores
+  sem incluir dados da propriedade. Conferir novamente o pacote offline.
+
 ## 2026-12-29 · retomada dos pares da PAM
 
 `integration/farm-planning`, PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)
