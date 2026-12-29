@@ -1,5 +1,21 @@
 # Indicadores regionais do IBGE
 
+## Escolher qual ano simular
+
+Depois de [comparar dois anos](#comparar-dois-anos-sem-internet), abra
+**Qual rendimento quer simular?** no próprio quadro. A referência de
+cada atalho corresponde à coluna daquele ano, mesmo se o histórico ou
+o gráfico apontar para outro período. O [Plano](project.md#levar-um-dos-dois-anos-ao-plano)
+abre em outra aba para conferência. Nenhuma entrada manual vai na URL.
+
+Entre os 22.819 pares, 20.354 permitem simular os dois anos. Em fava
+no PR e goiaba no MA em 2009/2010, somente 2009 tem rendimento
+utilizável. Ao todo, 55 lavouras têm 21.448 referências distintas
+nesses quadros. Os atalhos exigem área e quantidade positivas, cultura
+do Plano e dados do histórico incorporado. Demonstrações, relatórios
+importados, bovinos e leite ficam fora desse caminho da PAM. Para anos
+isolados, use o botão de simulação no histórico quando disponível.
+
 ## Salvar o relatório regional
 
 1. Abra [melão no Rio Grande do Norte](painel.html#pam-melao-24-2025).

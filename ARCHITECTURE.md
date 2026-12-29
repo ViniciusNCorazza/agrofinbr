@@ -1,5 +1,20 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · referência pública de uma coluna do quadro
+
+`planReference` valida o mesmo fragmento público no histórico e em cada
+coluna. `pairPlanLinks` usa o par ativo de origem histórica. Os filtros
+do gráfico podem apontar para outro ano. Sem área e toneladas positivas
+ou sem mapeamento no Plano, omitir o atalho correspondente. Reconstruir
+os links ao mudar a referência e removê-los na demonstração ou importação.
+
+O destino abre isolado da aba de origem com `noopener noreferrer`.
+Somente cultura, território e ano identificam a observação. O Plano
+recalcula a média a partir dos inteiros da PAM e da massa da unidade de
+venda. O valor exibido em kg/ha no quadro não é uma entrada na conversão.
+A aplicação da referência é explícita e deixa preço, área e custo em branco
+em uma nova simulação.
+
 ## 2026-12-29 · precisão e exportação dos pares do IBGE
 
 A função `historyReport` reconstrói o par por categoria, código público

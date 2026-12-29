@@ -439,7 +439,10 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
 
 // Rebuild all pairs from annual columns, independently of rounded cards.
 {
- const {historyPair,historyReport}=ctx.module.exports;
+ const {historyPair,historyReport,pairPlanLinks}=ctx.module.exports;
+ const mapping=JSON.parse(html.match(/^const guidedCrops=(.*);$/m)[1]);
+ const coverage=[0,0,0];
+ assert.equal(pairPlanLinks(snapshot("soybean")).length,0);
  const reportNumber=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
  const reportAmount=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
  const totals={...JSON.parse(html.match(/^const PAM_VALUES=(.*);$/m)[1]),...JSON.parse(html.match(/^const PPM_VALUES=(.*);$/m)[1])};
@@ -473,6 +476,15 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
     assert.equal(report.origin,"history");
     assert.equal(report.url,source(report.product,place,year));
     assert.equal(report.metrics.length,now.length);
+    const options=pairPlanLinks(report);
+    const yields=mapping[id]?[prev[3],now[3]]:[];
+    const expectedYears=yields.flatMap((v,i)=>value(v)>0?[year-1+i]:[]);
+    assert.deepEqual(Array.from(options,o=>o.year),expectedYears);
+    for(const o of options){
+     assert.equal(o.href,"projeto.html#pam-"+mapping[id]+"-"+place+"-"+o.year);
+     assert.equal(o.rate,value(o.year===year?now[3]:prev[3]));
+    }
+    coverage[options.length]++;
     const file=historyReport(id,place,year);
     assert.ok(file.includes(report.url)&&file.includes("default-src 'none'"));
     assert.doesNotMatch(file,/<(?:script|form|iframe|img|object|input)\b|(?:href|src)=|\b(?:NaN|Infinity|undefined)\b/i);
@@ -506,6 +518,9 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    }
   }
  }
+ assert.deepEqual(coverage,[2463,2,20354]);
+ const melon=historyPair("2710","24",2025);
+ assert.equal(pairPlanLinks({...melon,origin:"local"}).length,0);
  assert.deepEqual([seen,allowed,partial,metrics,changes],[58100,22819,6,131314,131260]);
  for(const invalid of [["2713","__proto__",2024],["__proto__","1",2025],["2670","31","2024"],["2713","1",2026],["2713","3106200",2024]]){
   assert.equal(historyPair(...invalid),null);

@@ -1,5 +1,31 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · atalhos de simulação sobre 5d0340b
+
+- `node tests/test_browser_dashboard.cjs` · dos 22.819 pares, 20.354
+  oferecem os dois anos, dois só o anterior e 2.463 nenhum. São 40.710
+  atalhos, 21.448 referências distintas. Conferidos produto, território,
+  ano, média e fragmento contra as séries e a validação do Plano. Fava
+  PR e goiaba MA não permitem aplicar o ano de 2010. A importação e a
+  demonstração não oferecem atalhos de origem histórica.
+- Chromium 156 em 320 e 1.280 px · 26 aplicações por teclado, 56 linhas
+  no comparador e 38 rótulos conferidos por frações. Melão RN em kg/ha,
+  laranja SP em t/ha, soja PR em sc de 60 kg/ha e fava PR em kg/ha.
+  Troca de período, cancelamento, outra aba sem acesso à original, foco
+  ao voltar e campos preservados. Nenhum dado da propriedade na URL
+  ou nos campos de preço, área e gasto da simulação. Sem tráfego externo.
+- Python 3.12 · 509 testes. Node 24 · 19 suítes mais integração em
+  Chromium local por loopback. 17 verificadores de paridade, estrutura,
+  histórico, estabilidade, privacidade e sincronização. Regressão das
+  18 páginas em cinco larguras, navegação, contraste inicial, teclado
+  e Mercado offline. Sem validação por pessoas ou em aparelhos físicos.
+- `PYTHONPATH=src python scripts/build_evaluation.py avaliacao.zip` e
+  `--verify` com SHA-256
+  `7bf456f7bd139475d39bdb0b8511dbb9b6cb1a471bfcf7763961ca33d76cbe74`.
+  Verificação do ZIP no Chromium com 19 páginas incluindo ABRIR em
+  cinco larguras, atalhos por teclado, períodos e simulação nas duas
+  abas. Os sete exemplos da etapa anterior permaneceram inalterados.
+
 ## 2026-12-29 · relatório regional sobre d11b394
 
 - Python 3.12 · 509 testes. Comparação independente com frações para

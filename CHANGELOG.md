@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Open either usable year of an offline crop comparison in a separate
+  planning tab. The guide recalculates yield in the selling unit and waits
+  for confirmation. No private farm inputs are transferred.
+
 - Save a printable, offline IBGE comparison from the dashboard, including
   original units and missing markers. Align regional HTML rounding across
   Python and the browser, including growth calculated from ratios.

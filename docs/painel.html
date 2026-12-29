@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7uezwNZL4VidhfP4y+x8NM9ixRitE1FgjXD8oHrvSeA=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tAPT1bV/ZjvvuZPtBOKOqprAswN5+QxR0dIR9MBb4Ko=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -355,6 +355,11 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <button type="button" id="region-save" aria-describedby="region-save-note">Salvar relatório regional</button>
 </div>
 <p class="muted" id="region-save-note" hidden>O arquivo HTML contém somente os dados públicos dos dois anos, sem os valores digitados da propriedade.</p>
+<div id="region-plans" hidden>
+<h3>Qual rendimento quer simular?</h3>
+<p class="muted" id="region-plans-note">O Plano abre em outra aba. Confira a unidade de venda antes de aplicar a média. Só a cultura, o local e o ano vão para o Plano.</p>
+<div id="region-plan-links" class="quick"></div>
+</div>
 <details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão atual do repositório, execute por exemplo</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Para café arábica de Minas Gerais, use <code>agrofinbr regional arabica 31 2025 &gt; cafe.json</code>. Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
 </section>
 <section class="panel" id="yield-section" hidden><h2>Comparar rendimento da lavoura</h2><p id="yield-reference" class="muted"></p><form id="yield-form"><p>Informe produção em quilogramas e área colhida em hectares, para a mesma cultura e período. O cálculo ocorre localmente.</p><div class="fields"><div class="field"><label for="production">Produção (kg)</label><input id="production" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="area">Área colhida (ha)</label><input id="area" type="number" min="0.000001" max="1000000000000" step="any" required></div></div><div class="actions"><button type="submit">Comparar rendimento</button></div></form><div id="yield-result" class="metrics" aria-live="polite"></div><p id="yield-message" class="muted" role="status"></p><p class="muted">Uma média estadual não controla clima, solo, tecnologia, safra ou estrutura de custos. Não use a comparação isoladamente para avaliar uma propriedade.</p></section>
@@ -928,6 +933,22 @@ function regionalRequest(fragment){
  const [areas,tonnes]=PRODUCTION[code][place],i=Number(year)-2026+areas.length;
  return areas[i]>0&&tonnes[i]>0?{code,place,year}:null;
 }
+function planReference(category,place,year){
+ const key=guidedCrops[category];
+ const fragment="#pam-"+key+"-"+place+"-"+year;
+ return key&&regionalRequest(fragment)?"projeto.html"+fragment:null;
+}
+function pairPlanLinks(pair){
+ if(pair.origin!=="history")return [];
+ const metric=pair.metrics.find(m=>m.key==="yield_kg_per_ha");
+ if(!metric)return [];
+ const links=[];
+ for(const [year,rate] of [[pair.previous,metric.previous],[pair.year,metric.current]]){
+  const href=planReference(PRODUCTS[pair.product].category,pair.code,year);
+  if(href&&rate>0)links.push({year,rate,href});
+ }
+ return links;
+}
 const regionalProducts=new Map(Object.entries(PRODUCTS).map(([product,p])=>[p.category,product]));
 function pairMetric(key,before,after){
  const previous=before[key],current=after[key];
@@ -1050,7 +1071,7 @@ function historyPanel(get,el,openPair){
  function reference(){
   h("result").textContent="";
   const year=h("year").value,record=references.get(year),value=record?.value;
-  const code=h("product").value,place=h("place").value,key=guidedCrops[code];
+  const code=h("product").value,place=h("place").value;
   const end=year?Number(year):lastYear;
   const pair=historyPair(code,place,end),button=h("pair"),note=h("pair-note");
   button.hidden=!pair;
@@ -1058,12 +1079,12 @@ function historyPanel(get,el,openPair){
   button.onclick=pair?()=>openPair(pair):null;
   note.hidden=!end||!!pair||!regionalProducts.has(code);
   note.textContent=note.hidden?"":"Sem indicadores comparáveis entre "+(end-1)+" e "+end+" neste recorte.";
-  const plan=h("plan");
-  plan.hidden=!(key&&value&&args()[2]===2);
-  if(plan.hidden)plan.removeAttribute("href");
+  const plan=h("plan"),href=value&&args()[2]===2?planReference(code,place,year):null;
+  plan.hidden=!href;
+  if(!href)plan.removeAttribute("href");
   else{
    plan.textContent="Simular média regional de "+year;
-   plan.href="projeto.html#pam-"+key+"-"+h("place").value+"-"+year;
+   plan.href=href;
   }
   const milk=code==="2682";
   h("ref").textContent=value?HISTORY[code][0]+" · "+PLACES[place]+" · "+year+" · "+(milk?amount(value)+" L/vaca":fmt(value)+" kg/ha"):"";
@@ -1304,6 +1325,16 @@ if(typeof document!=="undefined"){
   get("region-meta").textContent="Código IBGE "+active.code+" · Ano "+active.year+" · Tabela "+active.table;
   const local=active.origin==="history";
   get("region-actions").hidden=get("region-save-note").hidden=!local;
+  const links=get("region-plan-links");
+  links.replaceChildren();
+  for(const {year,rate,href} of pairPlanLinks(active)){
+   const link=el("a","Simular "+year+" · "+regionalAmount.format(rate)+" kg/ha");
+   link.href=href;link.dataset.year=year;
+   link.target="_blank";link.rel="noopener noreferrer";
+   link.setAttribute("aria-describedby","region-plans-note");
+   links.append(link);
+  }
+  get("region-plans").hidden=!links.childElementCount;
   const years=get("region-year");
   years.replaceChildren();
   if(local){
@@ -1418,7 +1449,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={historyReport,historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={pairPlanLinks,historyReport,historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

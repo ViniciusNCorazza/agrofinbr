@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · comparação regional integrada ao Plano
+
+`integration/farm-planning`, #24 em rascunho sobre main `1795b80`.
+Versão 0.17.0. Entre 22.819 pares locais, há 20.354 com atalhos para
+os dois anos e dois só para o anterior. São 21.448 referências anuais
+distintas em 55 lavouras. O Plano abre em outra aba, identifica a fonte
+e aguarda aplicação. Nenhum dado da propriedade é transferido.
+A simulação direta dos anos isolados permanece disponível no histórico.
+Leite e bovinos conservam seus fluxos próprios.
+
 ## 2026-12-29 · relatório regional portátil
 
 Branch `integration/farm-planning`, #24 em rascunho sobre main `1795b80`.

@@ -1,5 +1,26 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · escolher o ano da simulação no quadro
+
+[PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,
+`integration/farm-planning` sobre main `1795b80`. Pilha #16–23 conferida
+com as mesmas pontas e destinos do quadro abaixo. #5 continua separado
+(`f22305d`, base informada `34b2332`). Sem merge, publicação ou mudança
+de versão. [Navegador na base 5d0340b](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52617342329)
+aprovado. Conferir `git log -1`, remoto e [checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- Depois de `998eec8`, ficaram salvos melancia, melão e Conab (`804e401`),
+  limites da PAM (`8e03eef`), quadro local (`d11b394`), precisão e
+  relatório (`5d0340b`). A entrega atual liga o [ano escolhido ao Plano](docs/project.md#levar-um-dos-dois-anos-ao-plano).
+  [Testes e hash do ZIP](TESTS.md). Reproduzir com
+  `node tests/test_browser_dashboard.cjs` e
+  `PYTHONPATH=src python scripts/check_regional_parity.py`.
+- R16/R24 · o [roteiro](docs/usability.md) permanece sem participantes.
+  Próximo avanço técnico em R21 · verificar a cobertura de vacas ordenhadas
+  antes de oferecer uma comparação dos dois anos em L/vaca junto ao volume
+  de leite. Separar indicadores derivados de tabelas diferentes e preservar
+  o contrato de importação da PPM 74. Não repetir a coleta agrícola atual.
+
 ## 2026-12-29 · relatório regional e precisão
 
 `integration/farm-planning`, PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24)

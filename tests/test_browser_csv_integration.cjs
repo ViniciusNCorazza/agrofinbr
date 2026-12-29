@@ -229,7 +229,7 @@ async function main() {
     assert.match(await evalJS("document.getElementById('import-status').textContent"),/importado/);
     assert.match(await evalJS("document.getElementById('region-title').textContent"),/Exemplo <img src=x>/);
     assert.equal(await evalJS("document.getElementById('region-title').querySelectorAll('img').length"),0);
-    assert.ok(await evalJS("document.querySelector('#region-actions').hidden"));
+    assert.ok(await evalJS("document.querySelector('#region-actions').hidden&&document.querySelector('#region-plans').hidden"));
     assert.match(await evalJS("document.getElementById('regional-values').textContent"),/120/);
     assert.equal(await evalJS("document.getElementById('yield-section').hidden"),true);
     await importReport(badReportPath);
@@ -2141,7 +2141,10 @@ async function main() {
     assert.equal(await panelClick("region-back"),"h-pair");
     await filterHistory("place","27");await filterHistory("year","2013");
     await panelClick("h-pair");
+    const planPair=()=>evalJS("Array.from(document.querySelectorAll('#region-plans a'),a=>a.getAttribute('href')).join(',')");
     assert.match(await panelText("regional-values"),/228,13%/);
+    const cottonLinks=await planPair();
+    assert.match(cottonLinks,/2012,.*2013$/);
     const downloadRegional=async(name)=>{
       await panelClick("region-save");
       const filename=path.join(downloads,"AgroFinBR-IBGE-"+name+".html");
@@ -2159,16 +2162,21 @@ async function main() {
     await filterHistory("product","2710");await filterHistory("place","24");await filterHistory("year","2025");
     await panelClick("h-pair");
     assert.equal(await panelText("current"),"2013");
+    assert.equal(await planPair(),cottonLinks);
     assert.equal(await evalJS("document.querySelector('#farm-production-value').value"),"0");
     await evalJS("window.confirm=()=>true;true");
     assert.equal(await panelClick("h-pair"),"region-title");
     assert.equal(await evalJS("document.querySelector('#farm-production-value').value"),"");
     assert.match(await panelText("region-title"),/Melão.*Rio Grande do Norte/);
     assert.match(await panelText("region-origin"),/2025 preliminares/);
+    assert.equal(await planPair(),"projeto.html#pam-melao-24-2024,projeto.html#pam-melao-24-2025");
+    assert.match(await panelText("region-plan-links"),/26[.]688,43 kg.ha.*27[.]341,03 kg.ha/);
+    assert.ok(await evalJS("Array.from(document.querySelectorAll('#region-plans a')).every(a=>a.target==='_blank'&&a.relList.contains('noopener')&&a.relList.contains('noreferrer'))"));
     assert.match(await downloadRegional("2710-24-2024-2025"),/27[.]341,03[\s\S]*preliminares[\s\S]*29\/12\/2026/);
     await evalJS("const pairYear=document.querySelector('#region-year');pairYear.value='2024';pairYear.dispatchEvent(new Event('change'));true");
     assert.equal(await panelText("current"),"2024");
     assert.doesNotMatch(await downloadRegional("2710-24-2023-2024"),/preliminares/);
+    assert.equal(await planPair(),"projeto.html#pam-melao-24-2023,projeto.html#pam-melao-24-2024");
     assert.equal(await evalJS("document.querySelector('#h-year').value"),"2025");
     await filterHistory("year","2001");
     assert.ok(await evalJS("document.querySelector('#h-pair').hidden"));
@@ -2179,6 +2187,7 @@ async function main() {
     assert.match(await panelText("region-origin"),/Zero publicado/);
     assert.ok(await evalJS("document.querySelector('#yield-section').hidden&&document.querySelector('#value-section').hidden"));
     assert.ok(await evalJS("document.querySelector('#region-period').hidden"));
+    assert.equal(await planPair(),"projeto.html#pam-fava-41-2009");
     const favaReport=await downloadRegional("2701-41-2009-2010");
     assert.match(favaReport,/4[.]627[.]000,00[\s\S]*<\/span>-<\/td>[\s\S]*Zero em mil reais/);
     await filterHistory("metric","2");

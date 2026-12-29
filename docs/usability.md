@@ -1,5 +1,20 @@
 # Revisão orientada à decisão do usuário
 
+## Simular uma das colunas da comparação · 2026-12-29
+
+Abra [melão no RN](painel.html#pam-melao-24-2025), compare os dois anos
+e informe produção e área fictícias no comparador. Peça para simular
+2024 e depois 2025. Observe se a pessoa encontra as duas opções, se
+reconhece a origem da média e se volta à comparação com os valores
+preservados. Confira a [diferença de receita](project.md#levar-um-dos-dois-anos-ao-plano)
+e repita com outra unidade de venda, como laranja em toneladas.
+
+Em `5d0340b`, para usar a coluna anterior era preciso sair do quadro,
+escolher rendimento e ano no histórico e abrir a simulação. Agora basta
+escolher o ano no quadro e conferir a referência na outra aba. A escolha
+continua explícita no Plano. Não há campos iniciais adicionais.
+Na fava PR em 2009/2010, peça para explicar por que só há a opção 2009.
+
 ## Levar o quadro regional para uma reunião · 2026-12-29
 
 No [exercício do melão](regional.md#salvar-o-relatório-regional), peça

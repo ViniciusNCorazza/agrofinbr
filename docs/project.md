@@ -1,5 +1,25 @@
 # Projeto integrado de caixa e relatório de crédito
 
+## Levar um dos dois anos ao Plano
+
+No [Painel](painel.html#pam-melao-24-2025), escolha **Comparar 2024 e 2025**.
+Em **Qual rendimento quer simular?**, abra 2024 ou 2025. O Plano exibe
+a referência da PAM em outra aba. Confira local, ano e unidade antes
+de selecionar **Usar referência**. Se já estiver trabalhando em um plano,
+guarde a cópia e use a consulta de rendimento dentro dele para alterar
+a atividade. A nova aba não edita um orçamento aberto em outra.
+
+Para o melão no Rio Grande do Norte, as médias são 26.688,43 e
+27.341,03 kg/ha. Em 10 ha, a diferença entre as referências arredondadas
+é de 6.526 kg. Ao preço fictício de R$ 3,00/kg, equivale a R$ 19.578 de
+receita bruta se toda a diferença puder ser vendida. A média da PAM não
+prevê a colheita da propriedade. Informe seu preço e seus gastos.
+
+A tabela regional usa kg/ha. O Plano converte a partir da quantidade e
+da área publicadas para a unidade de venda da cultura. Confira, por
+exemplo, t/ha na laranja ou sacas de 60 kg/ha na soja. Nenhum preço,
+custo ou número digitado na comparação acompanha o atalho.
+
 ## Conferir anos anteriores no plano
 
 Escolha [uva no RS em 1974](projeto.html#pam-uva-43-1974) ou
