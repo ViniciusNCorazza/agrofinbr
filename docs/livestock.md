@@ -1,5 +1,17 @@
 # Pecuária de corte e leite — indicadores e orçamento
 
+## O que mudou na produção de leite?
+
+Abra o [Brasil no Painel](painel.html#ppm-leite-1-2025) e use
+**Comparar 2024 e 2025**. O volume de leite cresceu 2,69% e a
+quantidade de vacas ordenhadas diminuiu 2,75%. A média passou de
+2.366,26 para 2.498,69 litros por vaca no ano, alta de 5,60%.
+
+O [quadro e o relatório](regional.md#comparar-o-leite-por-vaca-em-dois-anos)
+mostram as médias dos dois anos e as contagens usadas em cada cálculo.
+Não use o indicador como produção diária por vaca em lactação nem como
+volume vendido. Mudanças na composição do rebanho podem afetar a média.
+
 ## Leite por vaca ordenhada · 2026-12-17
 
 No [plano](projeto.html#guiado), escolha **Leite**, abra **Preço da Conab

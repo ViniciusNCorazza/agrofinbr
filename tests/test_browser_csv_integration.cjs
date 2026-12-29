@@ -2316,6 +2316,17 @@ async function main() {
     assert.match(await evalJS("document.querySelector('#h-year-data').textContent"),/10[.]070[.]127 mil litros.*2[.]963[.]271 vacas.*mil reais/);
     assert.ok(await evalJS("document.querySelector('#h-plan').hidden&&document.querySelector('#h-money').hidden"));
     assert.deepEqual(await cellsInYear(2025),["2025","3.398,31","10.070.127","2.963.271"]);
+    assert.equal(await panelClick("h-pair"),"region-title");
+    assert.match(await panelText("region-dairy"),/3[.]254,23 L.vaca.*3[.]398,31 L.vaca.*-1,42%.*[+]4,43%.*PPM 94/);
+    assert.ok(await evalJS("document.querySelector('#region-plans').hidden"));
+    const dairyFile=await downloadRegional("2682-31-2024-2025");
+    assert.match(dairyFile,/3[.]398,31 L.vaca[\s\S]*[+]4,43%[\s\S]*94.n3.31.v.107.p.2024,2025/);
+    await evalJS("const periodMilk=document.querySelector('#region-year');periodMilk.value='2001';periodMilk.dispatchEvent(new Event('change'));true");
+    assert.match(await panelText("region-dairy-url"),/107.p.2000,2001$/);
+    assert.doesNotMatch(await panelText("region-dairy"),/3[.]398,31/);
+    await panelClick("restore");
+    assert.equal(await panelText("region-dairy"),"");
+    assert.equal(await panelText("region-dairy-url"),"");
     const milkResult=()=>evalJS("document.querySelector('#h-form').requestSubmit();document.querySelector('#h-result').textContent");
     await editField("#h-kg","100000");await editField("#h-ha","40,5");
     assert.match(await milkResult(),/inteiro/);

@@ -395,8 +395,15 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
   assert.equal(regionalRequest(invalid),null);
  console.log("Plan to dashboard and back:",accepted,"public references and",missing,"gaps.");
 
- const {compareDairy}=ctx.module.exports;
- let milk=0,gaps=0;
+ const {compareDairy,dairyComparison,historyPair,historyReport}=ctx.module.exports;
+ const signed=new Intl.NumberFormat("pt-BR",{signDisplay:"exceptZero",minimumFractionDigits:2,maximumFractionDigits:2});
+ const amount=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+ function percent(a,b){
+  const delta=b-a,cents=(delta<0n?-delta:delta)*10000n;
+  const rounded=cents/a+(cents%a*2n>=a?1n:0n);
+  return signed.format(Number(delta<0n?-rounded:rounded)/100)+"%";
+ }
+ let milk=0,gaps=0,pairs=0,differ=0;
  for(const place of Object.keys(PRODUCTION["2682"])){
   const source=new Map(guide.module.exports.dairyHistory(place).map(r=>[r.year,r]));
   const report=annual("2682",place,7,0),[header,...csv]=historyCsv("2682",place,7,0).trimEnd().split("\r\n");
@@ -419,10 +426,34 @@ assert.equal(annual("32886","1",0,0).unit,"milheiros");
    assert.deepEqual(csv[i].split(";").slice(7),[item.milk,"mil litros","94",item.cows,"L/vaca",item.liters.replace(".",",")]);
    assert.deepEqual({...compareDairy(String(Number(item.milk)*1000),item.cows,row)},{ownYield:row.value,delta:0,pct:0});
    milk++;
+   if(row.year>=2001){
+    const previous=source.get(String(row.year-1));
+    const a=BigInt(previous.milk),b=BigInt(item.milk),c=BigInt(previous.cows),d=BigInt(item.cows);
+    const change=percent(a*d,b*c);
+    if(change!==percent(BigInt(previous.liters.replace(".","")),BigInt(item.liters.replace(".",""))))differ++;
+    const pair=historyPair("2682",place,row.year);
+    assert.equal(pair.metrics.length,3); // SIDRA 74 JSON stays independent of the local supplement.
+    const dairy=dairyComparison(pair),file=historyReport("2682",place,row.year);
+    const geo=place==="1"?"n1/all":"n3/"+place;
+    assert.equal(dairy.url,"https://apisidra.ibge.gov.br/values/t/94/"+geo+"/v/107/p/"+(row.year-1)+","+year);
+    assert.equal(dairy.changes,"Vacas ordenhadas "+percent(c,d)+" · Litros por vaca "+change+".");
+    for(const [j,obs] of [previous,item].entries()){
+     const expected=obs.year+" · "+Number(obs.cows).toLocaleString("pt-BR")+" vacas e "+amount.format(Number(obs.liters))+" L/vaca.";
+     assert.equal(dairy.years[j],expected);assert.ok(file.includes(expected));
+    }
+    assert.ok(file.includes(dairy.url)&&file.includes(dairy.changes));
+    pairs++;
+   }
   }
   for(const span of [5,10,20])assert.deepEqual(annual("2682",place,7,span).rows,report.rows.slice(-span));
  }
- assert.deepEqual([milk,gaps],[1435,21]);
+ assert.deepEqual([milk,gaps,pairs,differ],[1435,21,700,33]);
+ assert.equal(dairyComparison(snapshot("milk")),null);
+ assert.equal(dairyComparison(parsed),null);
+ assert.equal(dairyComparison(historyPair("2670","31",2025)),null);
+ const absent=historyPair("2682","1",2025);
+ absent.metrics[0].previous=null;
+ assert.equal(dairyComparison(absent),null);
  for(const ref of ["#ppm-leite-01-2025","#ppm-leite-1-2026","#ppm-leite-14-1990","#ppm-leite-31-2025?x=1",
   "#ppm-ovos-1-2025","#ppm-leite-99-1974","#ppm-leite-17-1988","#ppm-leite-1-2025\n"])assert.equal(regionalRequest(ref),null);
  for(const code of ["2685","2670","2713","32886"])assert.throws(()=>annual(code,"1",7,0));

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tAPT1bV/ZjvvuZPtBOKOqprAswN5+QxR0dIR9MBb4Ko=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-njjJvuq7HpYEIWX2zaoOpr3h01/Uw8uvBELp6oPgxKg=' 'sha256-9h0n1ErL7fOasHsezHUX7FaJOFuKigSdlUnDDxnyOow='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Painel aberto de indicadores agrofinanceiros, orçamento, crédito, investimento e risco."><title>AgroFinBR | Painel agrofinanceiro</title><style>
 :root{color-scheme:light;--bg:#f4f6f8;--surface:#ffffff;--surface-alt:#f8faf9;--ink:#1b2b23;--muted:#53655b;--line:#dce3de;--line-strong:#9cb0a3;--accent:#1b5e20;--accent-hover:#144818;--accent-soft:#eaf3ec;--loss:#a33135;--warn:#9a5b13;--radius:12px;--shadow:0 1px 3px rgba(27,43,35,.05),0 4px 14px rgba(27,43,35,.03)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -350,6 +350,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <div class="field" id="region-period" hidden><label for="region-year">Anos disponíveis para comparação</label><select id="region-year"></select></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Tabela com rolagem horizontal"><table><thead><tr><th scope="col">Indicador</th><th scope="col">Unidade</th><th scope="col" id="reference">Ano anterior</th><th scope="col" id="current">2024</th><th scope="col">Variação</th></tr></thead><tbody id="regional-values"></tbody></table></div>
 <p class="muted" style="margin-top:12px">Valores monetários nominais. Valores implícitos são razões entre agregados, não preços de contrato ou resultados líquidos. "—" significa indisponível ou não calculado.</p>
+<section id="region-dairy" hidden></section>
 <div class="actions" id="region-actions" hidden>
 <button type="button" class="secondary" id="region-back">Voltar ao histórico</button>
 <button type="button" id="region-save" aria-describedby="region-save-note">Salvar relatório regional</button>
@@ -360,7 +361,7 @@ main .task-choices button[aria-pressed=true]:focus-visible{outline-color:#f5cf76
 <p class="muted" id="region-plans-note">O Plano abre em outra aba. Confira a unidade de venda antes de aplicar a média. Só a cultura, o local e o ano vão para o Plano.</p>
 <div id="region-plan-links" class="quick"></div>
 </div>
-<details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão atual do repositório, execute por exemplo</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Para café arábica de Minas Gerais, use <code>agrofinbr regional arabica 31 2025 &gt; cafe.json</code>. Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
+<details><summary>Proveniência e consulta de outros territórios</summary><p><a id="region-table" href="https://sidra.ibge.gov.br/tabela/1612">Tabela oficial no SIDRA</a> · Consulta de referência: <code id="region-source"></code></p><p id="region-dairy-source" hidden>Vacas ordenhadas · <code id="region-dairy-url"></code></p><p>O exemplo foi extraído de <a href="https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/48147342968">teste público de integração</a> em 08/12/2026. O navegador não consulta a API nem confirma a autenticidade de relatórios importados.</p><p>Com a versão atual do repositório, execute por exemplo</p><p><code>agrofinbr regional soybean 31 2024 &gt; regional.json</code></p><p>Para café arábica de Minas Gerais, use <code>agrofinbr regional arabica 31 2025 &gt; cafe.json</code>. Substitua produto, código público IBGE e ano. Salve como UTF-8; consulte <a href="https://github.com/ViniciusNCorazza/agrofinbr/blob/main/docs/regional.md">instruções completas</a>.</p></details>
 </section>
 <section class="panel" id="yield-section" hidden><h2>Comparar rendimento da lavoura</h2><p id="yield-reference" class="muted"></p><form id="yield-form"><p>Informe produção em quilogramas e área colhida em hectares, para a mesma cultura e período. O cálculo ocorre localmente.</p><div class="fields"><div class="field"><label for="production">Produção (kg)</label><input id="production" type="number" min="0" max="1000000000000" step="any" required></div><div class="field"><label for="area">Área colhida (ha)</label><input id="area" type="number" min="0.000001" max="1000000000000" step="any" required></div></div><div class="actions"><button type="submit">Comparar rendimento</button></div></form><div id="yield-result" class="metrics" aria-live="polite"></div><p id="yield-message" class="muted" role="status"></p><p class="muted">Uma média estadual não controla clima, solo, tecnologia, safra ou estrutura de custos. Não use a comparação isoladamente para avaliar uma propriedade.</p></section>
 <section class="panel" id="value-section" hidden><h2>Comparar valor econômico da produção</h2><p>Use o mesmo produto, ano e conceito da referência regional selecionada. Informe o valor total nominal da produção e o denominador correspondente, não apenas o faturamento recebido ou a margem.</p><form id="value-form"><div class="fields"><div class="field"><label for="value-metric">Indicador regional</label><select id="value-metric"></select></div><div class="field"><label for="farm-production-value">Valor da produção no ano (R$)</label><input id="farm-production-value" type="number" min="0" max="1000000000000" step="any" required autocomplete="off"></div><div class="field"><label for="farm-denominator" id="denominator-label">Quantidade produzida ou área</label><input id="farm-denominator" type="number" min="0.000001" max="1000000000000" step="any" required autocomplete="off"></div></div><p class="muted" id="value-reference"></p><div class="actions"><button type="submit">Comparar com o IBGE</button></div></form><div id="value-results" class="metrics" aria-live="polite"></div><p id="value-status" class="muted" role="status"></p><p class="muted">O valor da produção por unidade é uma razão anual histórica. Não representa necessariamente preço de venda, custo ou lucro. Não há ajuste pela inflação nem controle de diferenças de qualidade, época de comercialização ou tecnologia.</p></section>
@@ -524,7 +525,8 @@ const REGIONAL_RATIOS={
  yield_kg_per_ha:["production_tonnes","harvested_area_ha",1000],
  implied_value_brl_per_tonne:["production_value_brl","production_tonnes",1],
  production_value_brl_per_ha:["production_value_brl","harvested_area_ha",1],
- implied_value_brl_per_litre:["production_value_brl","production_litres",1]
+ implied_value_brl_per_litre:["production_value_brl","production_litres",1],
+ litres_per_cow:["production_litres","milked_cows",1]
 };
 function derive(product,values){
  const v={...values};
@@ -989,6 +991,29 @@ function historyPair(category,code,year){
 // an imported report, URL text or any of the farm comparison inputs.
 const regionalNumber=new Intl.NumberFormat("pt-BR",{maximumFractionDigits:2});
 const regionalAmount=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const regionalPercent=m=>m.change===null?"—":(m.displayChange>0?"+":"")+regionalAmount.format(m.displayChange)+"%";
+// The imported table 74 contract has no cow count. Join table 94 only
+// for the matching two public years, never for a file or demonstration.
+function dairyComparison(pair){
+ if(pair.origin!=="history"||pair.product!=="milk")return null;
+ const series=decodeSeries(PPM_COWS[pair.code]);
+ const litres=pair.metrics.find(m=>m.key==="production_litres");
+ function record(year,volume){
+  const cows=series.at(year-2026);
+  if(!Number.isSafeInteger(cows)||cows<=0||!Number.isSafeInteger(volume)||volume<0)return null;
+  return {milked_cows:cows,production_litres:volume,litres_per_cow:volume/cows};
+ }
+ const before=record(pair.previous,litres.previous),after=record(pair.year,litres.current);
+ if(!before||!after)return null;
+ const cows=pairMetric("milked_cows",before,after),rate=pairMetric("litres_per_cow",before,after);
+ const line=(year,row)=>year+" · "+regionalNumber.format(row.milked_cows)+" vacas e "+
+  regionalAmount.format(hundredths(BigInt(row.production_litres),BigInt(row.milked_cows)))+" L/vaca.";
+ return {title:"Leite por vaca ordenhada no ano",
+  years:[line(pair.previous,before),line(pair.year,after)],
+  changes:"Vacas ordenhadas "+regionalPercent(cows)+" · Litros por vaca "+regionalPercent(rate)+".",
+  note:"Produção anual de leite em litros (PPM 74) dividida pelas vacas ordenhadas no ano (PPM 94, variável 107, em cabeças, consultada em 14/12/2026). Inclui o leite que não foi vendido.",
+  url:"https://apisidra.ibge.gov.br/values/t/94/"+geo(pair.code)[0]+"/v/107/p/"+pair.previous+","+pair.year};
+}
 function historyReport(category,code,year){
  const r=historyPair(category,code,year);
  if(!r)fail();
@@ -998,7 +1023,7 @@ function historyReport(category,code,year){
  const crop=PRODUCTS[r.product].keys===CROP_KEYS;
  const currency=u=>u.startsWith("BRL");
  const format=(v,u)=>v===null?"—":(currency(u)?regionalAmount:regionalNumber).format(v);
- const pct=m=>m.change===null?"—":(m.displayChange>0?"+":"")+regionalAmount.format(m.displayChange)+"%";
+ const dairy=dairyComparison(r);
  const unit=u=>u==="head"?"cabeças":u.replace("BRL","R$");
  const cell=(name,value)=>'<td><span aria-hidden="true">'+name+'</span>'+esc(value)+'</td>';
  const table=(id,heading,rows,change)=>'<section><h2 id="'+id+'">'+heading+'</h2><table aria-labelledby="'+id+'"><thead><tr>'+
@@ -1007,7 +1032,7 @@ function historyReport(category,code,year){
  const metrics=r.metrics.filter(m=>m.previous!==null||m.current!==null).map(m=>{
   const [label,u]=METRICS[m.key];
   return '<tr><th scope="row">'+esc(label)+' <small>('+unit(u)+')</small></th>'+
-   cell(r.previous,format(m.previous,u))+cell(year,format(m.current,u))+cell("Variação",pct(m))+'</tr>';
+   cell(r.previous,format(m.previous,u))+cell(year,format(m.current,u))+cell("Variação",regionalPercent(m))+'</tr>';
  });
  const raw=r.observations.map(o=>{
   const [variable,u]=regionalVariables[o.key];
@@ -1047,11 +1072,14 @@ section,footer{margin-top:14px;break-inside:avoid}th,td{padding:4px 5px}thead th
   (r.product==="cattle"?'<p>O efetivo representa o rebanho em cabeças, sem indicar abates.</p>':
    '<p>Valores nominais de cada ano, sem correção pelo IPCA. O valor por unidade é uma média regional. Não indica o preço da venda nem a margem da propriedade.</p>')+
   (crop&&year===2025?'<p>Resultados da PAM de 2025 preliminares, sujeitos a revisão.</p>':'')+
+  (dairy?'<section><h2>'+esc(dairy.title)+'</h2><p>'+esc(dairy.years.join(" "))+'</p><p><strong>'+
+   esc(dairy.changes)+'</strong></p><p>'+esc(dairy.note)+'</p></section>':'')+
   table("originais","Dados publicados pelo IBGE",raw,false)+
   '<p>O número à esquerda identifica a variável do SIDRA. Os marcadores “-” e “...” permanecem fora dos cálculos.'+
   (zero?' Zero em mil reais não indica venda a preço zero.':'')+'</p></main>'+
   '<footer><p>Fonte · IBGE, SIDRA, tabela '+r.table+'. Consultas ao IBGE · '+vintage+'.</p>'+
-  '<p>Consulta de referência</p><code>'+esc(r.url)+'</code></footer></body></html>';
+  '<p>Consulta de referência</p><code>'+esc(r.url)+'</code>'+
+  (dairy?'<p>Vacas ordenhadas</p><code>'+esc(dairy.url)+'</code>':'')+'</footer></body></html>';
 }
 function historyPanel(get,el,openPair){
  const h=id=>get("h-"+id),select=(k,v)=>h(k).value=v;
@@ -1351,6 +1379,10 @@ if(typeof document!=="undefined"){
    if(active.year===2025&&PRODUCTS[active.product].keys===CROP_KEYS)origin.textContent+=" Dados de 2025 preliminares.";
    if(active.metrics.some(m=>m.key==="production_value_brl"&&(m.current===0||m.previous===0)))origin.textContent+=" Zero publicado em mil reais não indica preço de venda zero.";
   }else origin.textContent=active.origin==="snapshot"?"Demonstração com dados públicos de 2024 verificados em 08/12/2026. Ano anterior ausente da amostra.":"Arquivo local com estrutura e cálculos validados. O navegador não verifica a autenticidade da origem.";
+  const dairy=dairyComparison(active),box=get("region-dairy");
+  box.replaceChildren();box.hidden=get("region-dairy-source").hidden=!dairy;
+  get("region-dairy-url").textContent=dairy?.url??"";
+  if(dairy)box.append(el("h3",dairy.title),...dairy.years.map(line=>el("p",line)),el("strong",dairy.changes),el("p",dairy.note,"muted"));
   get("region-source").textContent=active.url;get("region-table").href="https://sidra.ibge.gov.br/tabela/"+active.table;
   get("reference").textContent=active.previous===null?"Ano anterior":String(active.previous);get("current").textContent=String(active.year);
   const body=get("regional-values");body.replaceChildren();
@@ -1449,7 +1481,7 @@ if(typeof document!=="undefined"){
  });
  render();
 }
-if(typeof module!=="undefined")module.exports={pairPlanLinks,historyReport,historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
+if(typeof module!=="undefined")module.exports={dairyComparison,pairPlanLinks,historyReport,historyPair,compareDairy,creditWindows,creditCsv,creditReport,PRODUCTION,regionalRequest,annual,historyCsv,HISTORY,snapshot,parseReport,compareYield,compareProductionValue,source};
 </script><script>
 (()=>{
  const id=k=>document.getElementById(k);

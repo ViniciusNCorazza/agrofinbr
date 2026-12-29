@@ -1,5 +1,25 @@
 # Handoff — retomar o desenvolvimento
 
+## 2026-12-29 · comparação de produtividade do leite
+
+PR [#24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho.
+`integration/farm-planning` sobre main `1795b80`. Base `35b3abe` com sete
+verificações aprovadas, inclusive [navegador](https://github.com/ViniciusNCorazza/agrofinbr/actions/runs/52617903922).
+Pilha #16–23 e #5 preservados conforme o quadro abaixo. Versão 0.17.0.
+Sem autorização de merge ou publicação. Conferir `git log -1`, remoto e
+[checks da ponta](https://github.com/ViniciusNCorazza/agrofinbr/pull/24/checks).
+
+- R21 concluído para os [700 pares de leite](docs/regional.md#comparar-o-leite-por-vaca-em-dois-anos).
+  Sem nova coleta. Reproduzir com `node tests/test_browser_dashboard.cjs`,
+  `node tests/test_browser_csv_integration.cjs` e
+  `PYTHONPATH=src python scripts/check_regional_parity.py`.
+  [Evidências e ZIP](TESTS.md). Os atalhos das lavouras ficaram em `35b3abe`.
+- R16/R24 · verificar com pessoas a distinção entre produção e venda,
+  volume total e litros por vaca. Em R06, na próxima edição de preços,
+  conferir as revisões por chave, com atenção ao leite no PR, milho
+  em MG e mandioca no RJ. Usar o histórico de edições e preservar as
+  escolhas das cópias salvas. Não assumir que uma semana é completa.
+
 ## 2026-12-29 · escolher o ano da simulação no quadro
 
 [PR #24](https://github.com/ViniciusNCorazza/agrofinbr/pull/24) em rascunho,

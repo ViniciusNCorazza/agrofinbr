@@ -2,6 +2,10 @@
 
 ## Unreleased (0.18 development; no package publication)
 
+- Show annual milk output per milked cow and changes in cow counts for
+  all 700 offline milk comparisons, with separate IBGE sources in the
+  dashboard and saved report. Keep file imports independent.
+
 - Open either usable year of an offline crop comparison in a separate
   planning tab. The guide recalculates yield in the selling unit and waits
   for confirmation. No private farm inputs are transferred.

@@ -1,5 +1,16 @@
 # Fontes de dados — registro permanente
 
+## 2026-12-29 · comparação anual de leite e vacas ordenhadas
+
+Reuso das [séries do IBGE](docs/regional.md#ppm-de-leite--coleta-de-2026-12-14).
+Mesmas observações da PPM 74 (106, mil litros, categoria 2682) e da PPM
+94 (107, cabeças), sem nova aquisição. A seção adicional abrange 2000–2025
+em Brasil e UFs e mantém os denominadores de cada ano. A série mais longa
+e as lacunas territoriais permanecem no histórico. Conferência local com
+`PYTHONPATH=src python scripts/check_production_history.py` e
+`node tests/test_browser_dashboard.cjs`. O cálculo não altera a origem
+dos relatórios importados nem mescla dados municipais com estaduais.
+
 ## 2026-12-29 · relatório regional local e precisão
 
 O arquivo estático usa os mesmos vetores incorporados de PAM 1612/1613

@@ -1,5 +1,15 @@
 # Estado do projeto — AgroFinBR
 
+## 2026-12-29 · leite por vaca em anos consecutivos
+
+`integration/farm-planning` no PR #24 sobre main `1795b80`, versão
+0.17.0. Os 700 pares locais de leite, 25 por território em Brasil
+e UFs, agora incluem vacas ordenhadas e litros por vaca. O quadro
+e o relatório usam as duas fontes e preservam a precisão até a
+apresentação. Contratos da API e dos relatórios importados mantidos.
+A medida anual inclui produção sem venda. A integração com o Plano
+não preenche volume comercializável ou receita.
+
 ## 2026-12-29 · comparação regional integrada ao Plano
 
 `integration/farm-planning`, #24 em rascunho sobre main `1795b80`.

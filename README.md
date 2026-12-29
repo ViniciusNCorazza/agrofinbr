@@ -303,6 +303,8 @@ para guardar os indicadores e as observações do IBGE, sem os campos
 da propriedade. São 22.819 pares com dados em comum no Brasil e nas UFs.
 Para lavouras compatíveis, [escolha o ano a simular](docs/project.md#levar-um-dos-dois-anos-ao-plano)
 diretamente na comparação. Para municípios, importe um relatório JSON.
+Em [leite](docs/regional.md#comparar-o-leite-por-vaca-em-dois-anos), confira
+o volume, o número de vacas ordenhadas e a média anual por vaca.
 A demonstração de 2024 está identificada e permanece separada.
 
 ## Indicadores econômicos regionais

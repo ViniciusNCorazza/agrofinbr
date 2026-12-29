@@ -1,5 +1,31 @@
 # Testes e evidências — AgroFinBR
 
+## 2026-12-29 · produtividade do leite sobre 35b3abe
+
+- `node tests/test_browser_dashboard.cjs` · 28 territórios e 25 pares por
+  território. Todos os 700 pares têm dados numéricos. Conferência por
+  frações com as séries do Plano. Em 33 casos arredondar os dois níveis
+  antes da variação mudaria o centésimo de ponto percentual. No Acre
+  em 2005/06, +15,03% usando as quantidades originais.
+- Chromium 156 · os 700 pares acessados pelos controles em 320 px.
+  Cada contagem, média, variação e consulta da PPM 94 conferida.
+  Minas Gerais, Brasil e Acre em 320, 768 e 1.280 px, dois períodos
+  por local. 36 downloads em pares idênticos antes e após editar,
+  18 impressões PDF de uma folha A4. Limpeza da seção e da URL após
+  importar, restaurar e trocar de produto. Nenhum tráfego externo.
+  Sem participantes ou dispositivos físicos.
+- 509 testes Python 3.12, 19 suítes Node 24 e integração Chromium por
+  loopback. 17 verificadores de paridade, privacidade, estabilidade,
+  estrutura, histórico, sincronização e regressão nas 18 páginas em
+  cinco larguras, navegação, contraste inicial e teclado.
+- Pacote de avaliação com SHA-256
+  `3009fa8d506f8ca4f0f24970fea243bca6a61a65452aa9ba3e5156b552af747f`.
+  Uma execução concorrente excedeu o limite local de 5,5 s ao abrir
+  Mercado. O mesmo teste do ZIP, sem alteração, passou nas 19 páginas
+  em cinco larguras. Atalhos de teclado, seletor de anos e 26 simulações
+  em nova aba conferidos. Reproduzir com `scripts/build_evaluation.py`
+  e `--verify`. Nenhuma publicação.
+
 ## 2026-12-29 · atalhos de simulação sobre 5d0340b
 
 - `node tests/test_browser_dashboard.cjs` · dos 22.819 pares, 20.354

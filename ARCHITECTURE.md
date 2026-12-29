@@ -1,5 +1,17 @@
 # Arquitetura do AgroFinBR
 
+## 2026-12-29 · complemento da PPM 94
+
+`dairyComparison` só aceita a seleção local de leite do histórico.
+Alinha o volume anual em litros da PPM 74 com as vacas ordenhadas
+da PPM 94 por código territorial e ano. Exige contagem positiva e
+produção numérica nos dois anos. A razão de cada ano e a variação
+são calculadas diretamente dos inteiros. O quadro e o relatório
+estático compartilham o mesmo conteúdo e a consulta da tabela 94.
+O complemento não integra o vetor de indicadores da tabela 74.
+A CLI, os JSONs e os municípios não recebem contagens da UF.
+Ao trocar de origem, a seção e a segunda consulta são removidas.
+
 ## 2026-12-29 · referência pública de uma coluna do quadro
 
 `planReference` valida o mesmo fragmento público no histórico e em cada

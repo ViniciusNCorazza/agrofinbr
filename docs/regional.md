@@ -1,5 +1,32 @@
 # Indicadores regionais do IBGE
 
+## Comparar o leite por vaca em dois anos
+
+No [Painel de Minas Gerais](painel.html#ppm-leite-31-2025), use
+**Comparar 2024 e 2025**. A produção de leite aumentou 2,94%.
+No mesmo período, o número de vacas ordenhadas recuou 1,42%.
+Com isso, a média anual passou de 3.254,23 para 3.398,31 L/vaca,
+aumento de 4,43%. Use **Salvar relatório regional** para levar os
+totais e as duas fontes junto com a comparação.
+
+O [histórico local](#histórico-do-leite-por-vaca-ordenhada) combina a
+produção da PPM 74, em mil litros, com as cabeças da PPM 94, variável 107.
+O quadro principal continua identificando a tabela 74. A seção adicional
+detalha as vacas ordenhadas e a média em cada ano. As consultas das duas
+tabelas aparecem separadamente na proveniência e no arquivo salvo.
+Relatórios JSON da CLI e a demonstração não incluem esse complemento.
+
+Há 25 pares anuais por território, de 2000/2001 até 2024/2025, no
+Brasil e nas 27 UFs. Todos os 700 pares têm volumes e contagens
+positivos em ambos os anos. O cálculo usa os valores publicados para
+cada território. Não se faz média entre UFs. Em 33 pares, arredondar
+as médias antes de calcular a variação alteraria o último centésimo de
+ponto percentual. No Acre em 2005/2006, o resultado com as quantidades
+originais é +15,03%. Com as médias impressas, seria +15,02%.
+
+A PPM inclui o leite que não foi vendido. Para comparar a propriedade,
+[use a produção anual completa](livestock.md#comparar-a-produção-da-fazenda-com-a-região).
+
 ## Escolher qual ano simular
 
 Depois de [comparar dois anos](#comparar-dois-anos-sem-internet), abra

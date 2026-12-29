@@ -1,5 +1,19 @@
 # Revisão orientada à decisão do usuário
 
+## O volume de leite subiu porque havia mais vacas? · 2026-12-29
+
+Com o [quadro de Minas Gerais](painel.html#ppm-leite-31-2025), peça para
+comparar 2024 e 2025 e explicar como o volume cresceu 2,94% com 1,42%
+menos vacas ordenhadas. Confira se identifica a alta de 4,43% nos litros
+por vaca, se distingue produção de venda e se encontra as duas fontes
+no relatório. Mude o período e repita a leitura.
+
+Em `35b3abe`, conferir as duas contagens exigia voltar à série histórica
+e procurar os anos na tabela ou no CSV. A comparação agora reúne volume,
+número de vacas e médias anuais com o mesmo botão. Nenhum novo campo
+para preencher. Ensaio com navegador. Ainda falta testar a compreensão
+com participantes.
+
 ## Simular uma das colunas da comparação · 2026-12-29
 
 Abra [melão no RN](painel.html#pam-melao-24-2025), compare os dois anos
